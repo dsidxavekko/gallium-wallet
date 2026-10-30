@@ -44,6 +44,30 @@ class HdWalletFactoryVectorsTest {
     }
 
     @Test
+    fun twentyFourWordVectorIsValid() {
+        val p = phrase(List(23) { "abandon" }.joinToString(" ") + " art")
+        assertTrue(factory.isValid(p))
+    }
+
+    @Test
+    fun wordlistLookup() {
+        assertTrue(factory.isValidWord("abandon"))
+        assertTrue(factory.isValidWord("zoo"))
+        assertFalse(factory.isValidWord("gallium"))
+        assertFalse(factory.isValidWord(""))
+    }
+
+    @Test
+    fun suggestionsMatchPrefix() {
+        val words = factory.suggest("aba")
+        assertTrue("abandon" in words)
+        assertTrue(words.all { it.startsWith("aba") })
+        assertTrue(factory.suggest("").isEmpty())
+        assertTrue(factory.suggest("xq").isEmpty())
+        assertTrue(factory.suggest("a", limit = 4).size == 4)
+    }
+
+    @Test
     fun generatedPhrasesAreValidAndUnique() {
         val a = factory.generate(12)
         val b = factory.generate(12)

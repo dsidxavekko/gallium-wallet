@@ -29,6 +29,14 @@ class TrustWalletCoreHdWalletFactory @Inject constructor() : HdWalletFactory {
 
     override fun isValid(phrase: SeedPhrase): Boolean = Mnemonic.isValid(phrase.reveal())
 
+    override fun isValidWord(word: String): Boolean = Mnemonic.isValidWord(word)
+
+    override fun suggest(prefix: String, limit: Int): List<String> {
+        if (prefix.isEmpty()) return emptyList()
+        // Wallet Core returns matches as one space-separated string.
+        return Mnemonic.suggest(prefix).split(' ').filter { it.isNotEmpty() }.take(limit)
+    }
+
     override fun address(phrase: SeedPhrase): EvmAddress {
         require(isValid(phrase)) { "Invalid seed phrase" }
         // ETHEREUM uses the standard EVM path m/44'/60'/0'/0/0, which Arc shares.

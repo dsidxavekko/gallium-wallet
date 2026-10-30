@@ -3,6 +3,19 @@
     <string name="onboarding_welcome_title">Dollars in your pocket</string>
     <string name="onboarding_welcome_body">Send and receive USDC on Arc in seconds. Fees are paid in dollars too.</string>
     <string name="onboarding_create_wallet">Create a new wallet</string>
+    <string name="onboarding_import_wallet">I already have a wallet</string>
+
+    <string name="onboarding_import_title">Enter your secret phrase</string>
+    <string name="onboarding_import_paste">Paste</string>
+    <string name="onboarding_import_continue">Continue</string>
+    <string name="onboarding_import_unknown_words">Check word %1$s — it\'s not in the word list.</string>
+    <string name="onboarding_import_bad_checksum">All words are valid, but this isn\'t a correct phrase. Check the order and spelling.</string>
+
+    <string name="onboarding_confirm_title">Is this your wallet?</string>
+    <string name="onboarding_confirm_body">This is the address for your phrase on Arc. It should match the address in your other wallet (MetaMask, Rabby and others).</string>
+    <string name="onboarding_confirm_import">Import wallet</string>
+    <string name="onboarding_confirm_edit">Edit phrase</string>
+    <string name="onboarding_done_imported_title">Your wallet is restored</string>
 
     <string name="onboarding_warning_title">Your secret phrase</string>
     <string name="onboarding_warning_body">Next you will see 12 words. They are the only way to restore your wallet if you lose this phone.</string>

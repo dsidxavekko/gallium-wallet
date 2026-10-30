@@ -43,13 +43,16 @@ fun OnboardingScreen(
 ) {
     val step by viewModel.step.collectAsStateWithLifecycle()
 
-    BackHandler(enabled = step != OnboardingStep.Welcome && step != OnboardingStep.Done) {
+    BackHandler(enabled = step != OnboardingStep.Welcome && step !is OnboardingStep.Done) {
         viewModel.onBack()
     }
 
     Surface(Modifier.fillMaxSize()) {
         when (val s = step) {
-            OnboardingStep.Welcome -> WelcomeStep(onCreate = viewModel::onCreateWallet)
+            OnboardingStep.Welcome -> WelcomeStep(
+                onCreate = viewModel::onCreateWallet,
+                onImport = viewModel::onImportWallet,
+            )
             OnboardingStep.Warning -> WarningStep(onAccept = viewModel::onWarningAccepted)
             is OnboardingStep.ShowPhrase -> SecureWindow {
                 PhraseStep(words = s.words, retry = s.retry, onDone = viewModel::onPhraseWrittenDown)
@@ -57,8 +60,28 @@ fun OnboardingScreen(
             is OnboardingStep.Verify -> SecureWindow {
                 VerifyStep(step = s, onAnswer = viewModel::onAnswer)
             }
+            is OnboardingStep.Import -> SecureWindow {
+                ImportStep(
+                    step = s,
+                    actions = ImportActions(
+                        onKey = viewModel::onKey,
+                        onBackspace = viewModel::onBackspace,
+                        onNext = viewModel::onNextWord,
+                        onSuggestion = viewModel::onSuggestion,
+                        onSlot = viewModel::onSlotSelected,
+                        onWordCount = viewModel::onWordCount,
+                        onPaste = viewModel::onPaste,
+                        onContinue = viewModel::onImportContinue,
+                    ),
+                )
+            }
+            is OnboardingStep.ConfirmImport -> ConfirmImportStep(
+                address = s.address,
+                onImport = viewModel::onImportConfirmed,
+                onEdit = { viewModel.onBack() },
+            )
             OnboardingStep.Saving -> SavingStep()
-            OnboardingStep.Done -> DoneStep(onContinue = onWalletReady)
+            is OnboardingStep.Done -> DoneStep(imported = s.imported, onContinue = onWalletReady)
             OnboardingStep.Error -> ErrorStep(onRetry = { viewModel.onBack() })
         }
     }
@@ -113,10 +136,15 @@ private fun PrimaryButton(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun WelcomeStep(onCreate: () -> Unit) = StepLayout(
+private fun WelcomeStep(onCreate: () -> Unit, onImport: () -> Unit) = StepLayout(
     title = stringResource(R.string.onboarding_welcome_title),
     body = stringResource(R.string.onboarding_welcome_body),
-    bottom = { PrimaryButton(stringResource(R.string.onboarding_create_wallet), onCreate) },
+    bottom = {
+        PrimaryButton(stringResource(R.string.onboarding_create_wallet), onCreate)
+        OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            Text(stringResource(R.string.onboarding_import_wallet), style = MaterialTheme.typography.titleMedium)
+        }
+    },
 )
 
 @Composable
@@ -203,8 +231,8 @@ private fun SavingStep() {
 }
 
 @Composable
-private fun DoneStep(onContinue: () -> Unit) = StepLayout(
-    title = stringResource(R.string.onboarding_done_title),
+private fun DoneStep(imported: Boolean, onContinue: () -> Unit) = StepLayout(
+    title = stringResource(if (imported) R.string.onboarding_done_imported_title else R.string.onboarding_done_title),
     bottom = { PrimaryButton(stringResource(R.string.onboarding_done_continue), onContinue) },
 )
 
