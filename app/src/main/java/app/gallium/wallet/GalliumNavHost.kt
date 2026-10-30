@@ -5,18 +5,32 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.gallium.wallet.feature.home.HomeScreen
+import app.gallium.wallet.feature.onboarding.OnboardingScreen
 
 private object Routes {
+    const val ONBOARDING = "onboarding"
     const val HOME = "home"
 }
 
 /** App navigation graph. Send, Receive, Settings etc. are added here as nested screens. */
 @Composable
-fun GalliumNavHost() {
+fun GalliumNavHost(hasWallet: Boolean) {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = Routes.HOME) {
+    NavHost(
+        navController = navController,
+        startDestination = if (hasWallet) Routes.HOME else Routes.ONBOARDING,
+    ) {
+        composable(Routes.ONBOARDING) {
+            OnboardingScreen(
+                onWalletReady = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.ONBOARDING) { inclusive = true }
+                    }
+                },
+            )
+        }
         composable(Routes.HOME) {
-            // Balance is a placeholder until the wallet and RPC modules exist.
+            // Balance is a placeholder until the RPC module exists.
             HomeScreen(
                 balanceText = "$0.00",
                 onSend = {},

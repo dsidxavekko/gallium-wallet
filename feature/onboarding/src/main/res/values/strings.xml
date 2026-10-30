@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome_title">Dollars in your pocket</string>
+    <string name="onboarding_welcome_body">Send and receive USDC on Arc in seconds. Fees are paid in dollars too.</string>
+    <string name="onboarding_create_wallet">Create a new wallet</string>
+
+    <string name="onboarding_warning_title">Your secret phrase</string>
+    <string name="onboarding_warning_body">Next you will see 12 words. They are the only way to restore your wallet if you lose this phone.</string>
+    <string name="onboarding_warning_point_paper">Write them down on paper, in order.</string>
+    <string name="onboarding_warning_point_never_share">Never share them. Anyone with these words can take your money.</string>
+    <string name="onboarding_warning_point_no_recovery">We cannot recover them for you.</string>
+    <string name="onboarding_warning_accept">I understand, show the words</string>
+
+    <string name="onboarding_phrase_title">Write down these 12 words</string>
+    <string name="onboarding_phrase_body">Keep them offline. Screenshots are blocked on this screen.</string>
+    <string name="onboarding_phrase_retry">That word didn\'t match. Check your notes against the phrase and try again.</string>
+    <string name="onboarding_phrase_done">I wrote them down</string>
+
+    <string name="onboarding_verify_title">Check your phrase</string>
+    <string name="onboarding_verify_question">Which is word #%1$d?</string>
+    <string name="onboarding_verify_progress">Question %1$d of %2$d</string>
+
+    <string name="onboarding_saving">Securing your wallet…</string>
+    <string name="onboarding_done_title">Your wallet is ready</string>
+    <string name="onboarding_done_continue">Go to wallet</string>
+    <string name="onboarding_error_title">Something went wrong</string>
+    <string name="onboarding_error_body">The wallet could not be saved on this device. Nothing was lost. Please try again.</string>
+    <string name="onboarding_error_retry">Start again</string>
+</resources>

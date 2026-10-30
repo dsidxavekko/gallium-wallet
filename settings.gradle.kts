@@ -11,6 +11,16 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Trust Wallet Core is only published to GitHub Packages, which needs a token even for public
+        // packages. Locally: gpr.user / gpr.key in ~/.gradle/gradle.properties. CI: GPR_USER / GPR_KEY env.
+        maven {
+            url = uri("https://maven.pkg.github.com/trustwallet/wallet-core")
+            credentials {
+                username = providers.gradleProperty("gpr.user").orElse(providers.environmentVariable("GPR_USER")).orNull
+                password = providers.gradleProperty("gpr.key").orElse(providers.environmentVariable("GPR_KEY")).orNull
+            }
+            content { includeGroup("com.trustwallet") }
+        }
     }
 }
 
@@ -18,4 +28,7 @@ rootProject.name = "gallium-wallet"
 
 include(":app")
 include(":core:ui")
+include(":core:crypto")
+include(":core:data")
 include(":feature:home")
+include(":feature:onboarding")

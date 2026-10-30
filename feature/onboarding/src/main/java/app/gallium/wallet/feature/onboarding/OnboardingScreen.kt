@@ -1,0 +1,228 @@
+package app.gallium.wallet.feature.onboarding
+
+import android.view.WindowManager
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.gallium.wallet.core.ui.theme.GalliumTheme
+
+@Composable
+fun OnboardingScreen(
+    onWalletReady: () -> Unit,
+    viewModel: OnboardingViewModel = hiltViewModel(),
+) {
+    val step by viewModel.step.collectAsStateWithLifecycle()
+
+    BackHandler(enabled = step != OnboardingStep.Welcome && step != OnboardingStep.Done) {
+        viewModel.onBack()
+    }
+
+    Surface(Modifier.fillMaxSize()) {
+        when (val s = step) {
+            OnboardingStep.Welcome -> WelcomeStep(onCreate = viewModel::onCreateWallet)
+            OnboardingStep.Warning -> WarningStep(onAccept = viewModel::onWarningAccepted)
+            is OnboardingStep.ShowPhrase -> SecureWindow {
+                PhraseStep(words = s.words, retry = s.retry, onDone = viewModel::onPhraseWrittenDown)
+            }
+            is OnboardingStep.Verify -> SecureWindow {
+                VerifyStep(step = s, onAnswer = viewModel::onAnswer)
+            }
+            OnboardingStep.Saving -> SavingStep()
+            OnboardingStep.Done -> DoneStep(onContinue = onWalletReady)
+            OnboardingStep.Error -> ErrorStep(onRetry = { viewModel.onBack() })
+        }
+    }
+}
+
+/** Blocks screenshots and screen recording (FLAG_SECURE) while [content] is shown. */
+@Composable
+private fun SecureWindow(content: @Composable () -> Unit) {
+    val window = LocalActivity.current?.window
+    DisposableEffect(window) {
+        window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+    }
+    content()
+}
+
+@Composable
+private fun StepLayout(
+    title: String,
+    body: String? = null,
+    bottom: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.() -> Unit = {},
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .padding(24.dp),
+    ) {
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Spacer(Modifier.height(32.dp))
+            Text(title, style = MaterialTheme.typography.headlineMedium)
+            if (body != null) {
+                Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            content()
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = bottom)
+    }
+}
+
+@Composable
+private fun PrimaryButton(text: String, onClick: () -> Unit) {
+    Button(onClick = onClick, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        Text(text, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@Composable
+private fun WelcomeStep(onCreate: () -> Unit) = StepLayout(
+    title = stringResource(R.string.onboarding_welcome_title),
+    body = stringResource(R.string.onboarding_welcome_body),
+    bottom = { PrimaryButton(stringResource(R.string.onboarding_create_wallet), onCreate) },
+)
+
+@Composable
+private fun WarningStep(onAccept: () -> Unit) = StepLayout(
+    title = stringResource(R.string.onboarding_warning_title),
+    body = stringResource(R.string.onboarding_warning_body),
+    bottom = { PrimaryButton(stringResource(R.string.onboarding_warning_accept), onAccept) },
+) {
+    listOf(
+        R.string.onboarding_warning_point_paper,
+        R.string.onboarding_warning_point_never_share,
+        R.string.onboarding_warning_point_no_recovery,
+    ).forEach { res ->
+        Row {
+            Text("•  ", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(res), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+@Composable
+private fun PhraseStep(words: List<String>, retry: Boolean, onDone: () -> Unit) = StepLayout(
+    title = stringResource(R.string.onboarding_phrase_title),
+    body = stringResource(R.string.onboarding_phrase_body),
+    bottom = { PrimaryButton(stringResource(R.string.onboarding_phrase_done), onDone) },
+) {
+    if (retry) {
+        Text(
+            stringResource(R.string.onboarding_phrase_retry),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            words.chunked(2).forEachIndexed { row, pair ->
+                Row(Modifier.fillMaxWidth()) {
+                    pair.forEachIndexed { col, word ->
+                        val number = row * 2 + col + 1
+                        Row(Modifier.weight(1f)) {
+                            Text(
+                                "$number.",
+                                modifier = Modifier.width(32.dp),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(word, style = MaterialTheme.typography.bodyLarge, fontFamily = FontFamily.Monospace)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VerifyStep(step: OnboardingStep.Verify, onAnswer: (String) -> Unit) = StepLayout(
+    title = stringResource(R.string.onboarding_verify_title),
+    body = stringResource(R.string.onboarding_verify_progress, step.number, step.total),
+    bottom = {},
+) {
+    Text(
+        stringResource(R.string.onboarding_verify_question, step.question.position + 1),
+        style = MaterialTheme.typography.titleLarge,
+    )
+    step.question.options.forEach { option ->
+        OutlinedButton(onClick = { onAnswer(option) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            Text(option, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
+        }
+    }
+}
+
+@Composable
+private fun SavingStep() {
+    Column(
+        Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        CircularProgressIndicator()
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(R.string.onboarding_saving), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun DoneStep(onContinue: () -> Unit) = StepLayout(
+    title = stringResource(R.string.onboarding_done_title),
+    bottom = { PrimaryButton(stringResource(R.string.onboarding_done_continue), onContinue) },
+)
+
+@Composable
+private fun ErrorStep(onRetry: () -> Unit) = StepLayout(
+    title = stringResource(R.string.onboarding_error_title),
+    body = stringResource(R.string.onboarding_error_body),
+    bottom = { PrimaryButton(stringResource(R.string.onboarding_error_retry), onRetry) },
+)
+
+@Preview(showBackground = true)
+@Composable
+private fun PhraseStepPreview() {
+    GalliumTheme {
+        PhraseStep(
+            words = "legal winner thank year wave sausage worth useful legal winner thank yellow".split(" "),
+            retry = false,
+            onDone = {},
+        )
+    }
+}
