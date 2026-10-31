@@ -147,7 +147,7 @@ class HomeViewModelTest {
         vm.refresh()
         advanceUntilIdle()
         // 250 × 1.1172 = 279.30; 1,284.50 + 279.30 = 1,563.80.
-        assertEquals("≈ $1,563.80", vm.state.value.balanceText)
+        assertEquals("$1,563.80", vm.state.value.balanceText)
         assertEquals(BalanceLabel.TOTAL, vm.state.value.balanceLabel)
         assertEquals(
             listOf(AssetLine(Asset.USDC, "$1,284.50"), AssetLine(Asset.EURC, "€250.00", "≈ $279.30")),
@@ -186,7 +186,7 @@ class HomeViewModelTest {
         )
         vm.refresh()
         advanceUntilIdle()
-        assertEquals("≈ €1,399.74", vm.state.value.balanceText)
+        assertEquals("€1,399.74", vm.state.value.balanceText)
         assertEquals(BalanceLabel.TOTAL, vm.state.value.balanceLabel)
         // In euros, it's the dollar row that shows a converted value.
         assertEquals(
@@ -207,10 +207,10 @@ class HomeViewModelTest {
         )
         vm.refresh()
         advanceUntilIdle()
-        assertEquals("≈ $1,563.80", vm.state.value.balanceText)
+        assertEquals("$1,563.80", vm.state.value.balanceText)
         settings.setTotalCurrency(Fiat.EUR)
         advanceUntilIdle()
-        assertEquals("≈ €1,399.74", vm.state.value.balanceText)
+        assertEquals("€1,399.74", vm.state.value.balanceText)
         assertEquals(1, balanceReads)
     }
 

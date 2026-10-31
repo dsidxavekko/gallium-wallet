@@ -18,6 +18,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -33,10 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -131,7 +129,8 @@ fun HomeScreen(
                     .padding(top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                BalanceCard(state, onSend, onReceive)
+                BalanceCard(state)
+                SendReceiveButtons(onSend, onReceive)
                 if (state.assets.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
                     SectionHeader(stringResource(R.string.home_assets))
@@ -146,9 +145,9 @@ fun HomeScreen(
     }
 }
 
-/** The dollar balance on a tinted card, with Send and Receive right under it: the heart of the app. */
+/** The total balance on a tinted card: the heart of the app. */
 @Composable
-private fun BalanceCard(state: HomeUiState, onSend: () -> Unit, onReceive: () -> Unit) {
+private fun BalanceCard(state: HomeUiState) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -189,55 +188,40 @@ private fun BalanceCard(state: HomeUiState, onSend: () -> Unit, onReceive: () ->
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
-            Spacer(Modifier.height(24.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Button(onClick = onSend, modifier = Modifier.weight(1f).height(56.dp)) {
-                    ButtonLabel(CoreUiR.drawable.ic_send, stringResource(R.string.home_send))
-                }
-                // A surface-coloured button reads clearly on the tinted card in every wallpaper palette.
-                Button(
-                    onClick = onReceive,
-                    modifier = Modifier.weight(1f).height(56.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.primary,
-                    ),
-                ) {
-                    ButtonLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive))
-                }
-            }
         }
     }
 }
 
 /**
- * The big number on one line: a long balance shrinks instead of wrapping, and the "≈" of a converted total
- * is drawn smaller so the digits stay the focus.
+ * Send and Receive under the balance card, not on it: the card alone can later be swiped to switch wallets
+ * (like cards in Google Pay) while the buttons stay put.
  */
+@Composable
+private fun SendReceiveButtons(onSend: () -> Unit, onReceive: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Button(onClick = onSend, modifier = Modifier.weight(1f).height(56.dp)) {
+            ButtonLabel(CoreUiR.drawable.ic_send, stringResource(R.string.home_send))
+        }
+        FilledTonalButton(onClick = onReceive, modifier = Modifier.weight(1f).height(56.dp)) {
+            ButtonLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive))
+        }
+    }
+}
+
+/** The big number on one line: a long balance shrinks instead of wrapping. */
 @Composable
 private fun BalanceText(text: String) {
     val style = MaterialTheme.typography.displayLarge
-    val approx = text.startsWith(APPROX)
-    val shown = buildAnnotatedString {
-        if (approx) {
-            withStyle(SpanStyle(fontSize = style.fontSize * 0.6f)) { append(APPROX) }
-            append(text.removePrefix(APPROX))
-        } else {
-            append(text)
-        }
-    }
     Text(
-        text = shown,
+        text = text,
         style = style,
         maxLines = 1,
         autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = style.fontSize),
     )
 }
-
-private const val APPROX = "≈ "
 
 @Composable
 private fun ButtonLabel(@DrawableRes icon: Int, text: String) {

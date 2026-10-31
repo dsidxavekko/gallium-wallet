@@ -46,7 +46,7 @@ enum class BalanceLabel { TOTAL, DOLLARS, EUROS }
 
 /**
  * [balanceText] is the big number, null until balances first arrive; on errors the last known values stay.
- * It is the total in the currency chosen in Settings ("≈ $1,563.80" / "≈ €1,399.74" once something is converted),
+ * It is the total in the currency chosen in Settings ("$1,563.80" / "€1,399.74"),
  * or only the certain part while no euro rate is known ([balanceLabel]). [leftOut] are held assets the total
  * can't include (USYC has no price on Arc).
  * [assets] lists every asset the wallet holds, USDC first, and is empty when it holds only dollars.
@@ -193,7 +193,8 @@ internal fun homeBalance(state: HomeUiState, all: Map<Asset, TokenAmount>, eurUs
     }
     val total = PortfolioValue.total(all, eurUsd, currency)
     return state.copy(
-        balanceText = if (total.converted) FiatFormat.approx(currency, total.value) else FiatFormat.balance(currency, total.value),
+        // No "≈" on the big number, even when a rate went into it: the asset rows show what was converted.
+        balanceText = FiatFormat.balance(currency, total.value),
         balanceLabel = BalanceLabel.TOTAL,
         leftOut = total.left,
         assets = lines,

@@ -44,7 +44,7 @@ class HomeScreenshotTest {
         HomeScreen(
             state = HomeUiState(
                 networkName = "Arc Testnet",
-                balanceText = "≈ $1,563.80",
+                balanceText = "$1,563.80",
                 leftOut = setOf(Asset.USYC),
                 assets = listOf(
                     AssetLine(Asset.USDC, "$1,284.50"),
@@ -70,7 +70,7 @@ class HomeScreenshotTest {
         HomeScreen(
             state = HomeUiState(
                 networkName = "Arc Testnet",
-                balanceText = "≈ $12,345,678.90",
+                balanceText = "$12,345,678.90",
                 assets = listOf(AssetLine(Asset.USDC, "$12,000,000.00"), AssetLine(Asset.EURC, "€309,560.00", "≈ $345,678.90")),
             ),
             onRefresh = {},
@@ -86,7 +86,7 @@ class HomeScreenshotTest {
         HomeScreen(
             state = HomeUiState(
                 networkName = "Arc Testnet",
-                balanceText = "≈ €1,399.74",
+                balanceText = "€1,399.74",
                 assets = listOf(AssetLine(Asset.USDC, "$1,284.50", "≈ €1,149.74"), AssetLine(Asset.EURC, "€250.00")),
             ),
             onRefresh = {},
