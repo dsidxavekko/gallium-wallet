@@ -51,7 +51,7 @@ fun HomeRoute(
     }
     HomeScreen(
         state = state,
-        onRefresh = viewModel::refresh,
+        onRefresh = { viewModel.refresh(manual = true) },
         onSend = onSend,
         onReceive = onReceive,
         onSettings = onSettings,
@@ -90,7 +90,7 @@ fun HomeScreen(
         },
     ) { padding ->
         PullToRefreshBox(
-            isRefreshing = state.refreshing && state.balanceText != null,
+            isRefreshing = state.refreshing,
             onRefresh = onRefresh,
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {

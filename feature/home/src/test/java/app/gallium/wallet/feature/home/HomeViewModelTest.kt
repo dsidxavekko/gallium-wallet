@@ -1,0 +1,131 @@
+package app.gallium.wallet.feature.home
+
+import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.ChainException
+import app.gallium.wallet.core.chain.ChainRpc
+import app.gallium.wallet.core.chain.FeeSuggestion
+import app.gallium.wallet.core.chain.ReceiptStatus
+import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.chain.Usdc
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.SeedPhrase
+import app.gallium.wallet.core.data.PinCheck
+import app.gallium.wallet.core.data.SeedVault
+import java.math.BigInteger
+import javax.crypto.Cipher
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class HomeViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+    private val address = EvmAddress("0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
+
+    @Before fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After fun tearDown() = Dispatchers.resetMain()
+
+    private fun TestScope.viewModel(rpc: ChainRpc, vaultAddress: EvmAddress? = address) =
+        HomeViewModel(Vault(vaultAddress), rpc, dispatcher)
+
+    @Test
+    fun automaticRefreshIsSilent() = runTest(dispatcher) {
+        val vm = viewModel(Rpc { usdc("12.5") })
+        vm.refresh()
+        assertFalse(vm.state.value.refreshing)
+        advanceUntilIdle()
+        assertEquals("$12.50", vm.state.value.balanceText)
+        assertFalse(vm.state.value.refreshing)
+    }
+
+    @Test
+    fun pullToRefreshShowsTheIndicatorUntilTheBalanceIsIn() = runTest(dispatcher) {
+        val vm = viewModel(Rpc { usdc("3") })
+        vm.refresh(manual = true)
+        assertTrue(vm.state.value.refreshing)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.refreshing)
+        assertEquals("$3.00", vm.state.value.balanceText)
+    }
+
+    @Test
+    fun pullDuringAnAutomaticRefreshShowsTheIndicatorUntilItEnds() = runTest(dispatcher) {
+        val reply = CompletableDeferred<TokenAmount>()
+        val vm = viewModel(Rpc { reply.await() })
+        vm.refresh()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.refreshing)
+
+        vm.refresh(manual = true)
+        assertTrue(vm.state.value.refreshing)
+        reply.complete(usdc("7"))
+        advanceUntilIdle()
+        assertFalse(vm.state.value.refreshing)
+        assertEquals("$7.00", vm.state.value.balanceText)
+    }
+
+    @Test
+    fun networkErrorKeepsTheLastBalanceAndStopsTheIndicator() = runTest(dispatcher) {
+        var fail = false
+        val vm = viewModel(Rpc { if (fail) throw ChainException("offline") else usdc("5") })
+        vm.refresh()
+        advanceUntilIdle()
+        fail = true
+        vm.refresh(manual = true)
+        advanceUntilIdle()
+        assertEquals("$5.00", vm.state.value.balanceText)
+        assertTrue(vm.state.value.error)
+        assertFalse(vm.state.value.refreshing)
+    }
+
+    @Test
+    fun missingAddressDoesNotLeaveTheIndicatorSpinning() = runTest(dispatcher) {
+        val vm = viewModel(Rpc { usdc("1") }, vaultAddress = null)
+        vm.refresh(manual = true)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.refreshing)
+    }
+
+    private fun usdc(text: String) = TokenAmount.parse(text, Usdc.NATIVE_DECIMALS)!!
+
+    private class Rpc(private val balance: suspend () -> TokenAmount) : ChainRpc {
+        override val network = ArcNetwork.TESTNET
+        override suspend fun nativeBalance(address: EvmAddress): TokenAmount = balance()
+        override suspend fun gasPrice(): BigInteger = error("unused")
+        override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): BigInteger = error("unused")
+        override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray = error("unused")
+        override suspend fun feeSuggestion(): FeeSuggestion = error("unused")
+        override suspend fun nonce(address: EvmAddress): BigInteger = error("unused")
+        override suspend fun sendRawTransaction(raw: ByteArray): String = error("unused")
+        override suspend fun receiptStatus(hash: String): ReceiptStatus? = error("unused")
+    }
+
+    private class Vault(private val address: EvmAddress?) : SeedVault {
+        override fun hasWallet() = address != null
+        override fun address() = address
+        override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) = error("unused")
+        override fun verifyPin(pin: CharArray): PinCheck<Unit> = error("unused")
+        override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = error("unused")
+        override fun pinLockoutRemaining(): Long = error("unused")
+        override fun isBiometricsEnabled(): Boolean = error("unused")
+        override fun biometricCipherForEnroll(): Cipher = error("unused")
+        override fun enableBiometrics(cipher: Cipher, pin: CharArray): PinCheck<Unit> = error("unused")
+        override fun biometricCipherForUnlock(): Cipher? = error("unused")
+        override fun unlockWithBiometrics(cipher: Cipher): Boolean = error("unused")
+        override fun readPhraseWithBiometrics(cipher: Cipher): SeedPhrase? = error("unused")
+    }
+}

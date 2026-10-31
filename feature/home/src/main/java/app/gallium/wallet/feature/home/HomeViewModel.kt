@@ -8,6 +8,7 @@ import app.gallium.wallet.core.chain.DollarFormat
 import app.gallium.wallet.core.data.SeedVault
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +18,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** [balanceText] is null until the first balance arrives; on errors the last known balance stays. */
+/**
+ * [balanceText] is null until the first balance arrives; on errors the last known balance stays.
+ * [refreshing] is true only while a pull-to-refresh the user started is running.
+ */
 data class HomeUiState(
     val networkName: String,
     val balanceText: String? = null,
@@ -26,23 +30,30 @@ data class HomeUiState(
 )
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(
+class HomeViewModel internal constructor(
     private val seedVault: SeedVault,
     private val rpc: ChainRpc,
+    private val io: CoroutineDispatcher,
 ) : ViewModel() {
+
+    @Inject constructor(seedVault: SeedVault, rpc: ChainRpc) : this(seedVault, rpc, Dispatchers.IO)
 
     private val _state = MutableStateFlow(HomeUiState(networkName = rpc.network.name))
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
     private var loading: Job? = null
 
-    fun refresh() {
+    /**
+     * Reloads the balance. Automatic refreshes (each time the screen shows) are silent;
+     * [manual] (pull-to-refresh) shows the indicator until the balance is in.
+     */
+    fun refresh(manual: Boolean = false) {
+        if (manual) _state.update { it.copy(refreshing = true) }
         if (loading?.isActive == true) return
-        _state.update { it.copy(refreshing = true) }
         loading = viewModelScope.launch {
             val text = try {
-                val address = withContext(Dispatchers.IO) { seedVault.address() } ?: return@launch
-                // Native balance (18 decimals) is the full USDC balance, including what goes to fees.
-                DollarFormat.balance(rpc.nativeBalance(address))
+                withContext(io) { seedVault.address() }
+                    // Native balance (18 decimals) is the full USDC balance, including what goes to fees.
+                    ?.let { DollarFormat.balance(rpc.nativeBalance(it)) }
             } catch (_: ChainException) {
                 null
             }
