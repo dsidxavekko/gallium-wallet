@@ -6,10 +6,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.gallium.wallet.feature.home.HomeScreen
 import app.gallium.wallet.feature.onboarding.OnboardingScreen
+import app.gallium.wallet.feature.receive.ReceiveScreen
 
 private object Routes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
+    const val RECEIVE = "receive"
 }
 
 /** App navigation graph. Send, Receive, Settings etc. are added here as nested screens. */
@@ -34,9 +36,12 @@ fun GalliumNavHost(hasWallet: Boolean) {
             HomeScreen(
                 balanceText = "$0.00",
                 onSend = {},
-                onReceive = {},
+                onReceive = { navController.navigate(Routes.RECEIVE) { launchSingleTop = true } },
                 onSettings = {},
             )
+        }
+        composable(Routes.RECEIVE) {
+            ReceiveScreen(onBack = { navController.popBackStack() })
         }
     }
 }

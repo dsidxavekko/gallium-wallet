@@ -38,6 +38,7 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:lock"))
+    implementation(project(":feature:receive"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
