@@ -30,6 +30,12 @@ interface ExplorerApi {
 
     /** Human name of a verified contract (for a proxy, the name of its implementation), or null. */
     suspend fun contractName(address: EvmAddress): String?
+
+    /** The latest transactions from or to [address] (one page, newest first). */
+    suspend fun transactions(address: EvmAddress): List<ExplorerTx>
+
+    /** The latest ERC-20 transfers from or to [address] (one page, newest first). */
+    suspend fun tokenTransfers(address: EvmAddress): List<ExplorerTokenTransfer>
 }
 
 /** [ExplorerApi] over Arcscan (Blockscout): the Etherscan-style `getLogs` and the v2 address endpoint. No API key. */
@@ -74,6 +80,52 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
         return implementation ?: info.text("name")
     }
 
+    override suspend fun transactions(address: EvmAddress): List<ExplorerTx> {
+        val page = getJson("$baseUrl/api/v2/addresses/${address.checksummed}/transactions") as? JsonObject
+            ?: throw ChainException("Malformed explorer reply")
+        return (page["items"] as? JsonArray).orEmpty().mapNotNull { item ->
+            val tx = item as? JsonObject ?: return@mapNotNull null
+            runCatching {
+                val to = tx["to"] as? JsonObject
+                ExplorerTx(
+                    hash = tx.text("hash")!!,
+                    from = EvmAddress.fromAnyCase((tx["from"] as JsonObject).text("hash")!!),
+                    to = to?.text("hash")?.let(EvmAddress::fromAnyCase),
+                    value = TokenAmount(BigInteger(tx.text("value") ?: "0"), Usdc.NATIVE_DECIMALS),
+                    input = tx.text("raw_input")?.let(Hex::decode) ?: ByteArray(0),
+                    fee = TokenAmount(BigInteger((tx["fee"] as? JsonObject)?.text("value") ?: "0"), Usdc.NATIVE_DECIMALS),
+                    failed = tx.text("status") == "error",
+                    timestamp = timestamp(tx.text("timestamp")!!),
+                    toName = to?.let { (it["implementations"] as? JsonArray)?.firstOrNull()?.let { i -> (i as? JsonObject)?.text("name") } ?: it.text("name") },
+                )
+            }.getOrNull()
+        }
+    }
+
+    override suspend fun tokenTransfers(address: EvmAddress): List<ExplorerTokenTransfer> {
+        val page = getJson("$baseUrl/api/v2/addresses/${address.checksummed}/token-transfers?type=ERC-20") as? JsonObject
+            ?: throw ChainException("Malformed explorer reply")
+        return (page["items"] as? JsonArray).orEmpty().mapNotNull { item ->
+            val t = item as? JsonObject ?: return@mapNotNull null
+            runCatching {
+                val token = t["token"] as JsonObject
+                ExplorerTokenTransfer(
+                    hash = t.text("transaction_hash")!!,
+                    from = EvmAddress.fromAnyCase((t["from"] as JsonObject).text("hash")!!),
+                    to = EvmAddress.fromAnyCase((t["to"] as JsonObject).text("hash")!!),
+                    token = EvmAddress.fromAnyCase(token.text("address_hash") ?: token.text("address")!!),
+                    symbol = token.text("symbol"),
+                    decimals = token.text("decimals")?.toIntOrNull(),
+                    units = BigInteger((t["total"] as JsonObject).text("value")!!),
+                    timestamp = timestamp(t.text("timestamp")!!),
+                )
+            }.getOrNull()
+        }
+    }
+
+    /** "2026-10-31T10:55:00.000000Z" → Unix seconds. */
+    private fun timestamp(text: String): Long = java.time.Instant.parse(text).epochSecond
+
     /** ERC-20 approvals have 3 topics and a 32-byte value; ERC-721's same-named event has 4 topics and is skipped. */
     private fun parseApproval(log: JsonObject): ApprovalEvent? {
         val topics = (log["topics"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: return null
@@ -93,6 +145,7 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
     private suspend fun getJson(url: String): JsonElement {
         val request = Request.Builder().url(url).get().build()
         val text = http.newCall(request).await().use { response ->
+            if (response.code == HTTP_TOO_MANY_REQUESTS) throw ChainException("Explorer is busy (HTTP 429)", rateLimited = true)
             if (!response.isSuccessful) throw ChainException("Explorer HTTP ${response.code}")
             response.body.string()
         }
@@ -113,6 +166,7 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
 
     private companion object {
         const val PAGE_SIZE = 1000
+        const val HTTP_TOO_MANY_REQUESTS = 429
         const val MAX_PAGES = 20
     }
 }

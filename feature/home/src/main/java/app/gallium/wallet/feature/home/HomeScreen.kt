@@ -21,6 +21,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -37,7 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.ui.ActivityRow
 import app.gallium.wallet.core.ui.NetworkLabel
 import app.gallium.wallet.core.ui.displayName
 import app.gallium.wallet.core.ui.theme.GalliumTheme
@@ -49,6 +53,8 @@ fun HomeRoute(
     onSend: (Asset?) -> Unit,
     onReceive: () -> Unit,
     onSettings: () -> Unit,
+    onHistory: () -> Unit = {},
+    onActivity: (String) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -63,6 +69,8 @@ fun HomeRoute(
         onAsset = onSend,
         onReceive = onReceive,
         onSettings = onSettings,
+        onHistory = onHistory,
+        onActivity = onActivity,
     )
 }
 
@@ -80,6 +88,8 @@ fun HomeScreen(
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onAsset: (Asset) -> Unit = {},
+    onHistory: () -> Unit = {},
+    onActivity: (String) -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -144,8 +154,32 @@ fun HomeScreen(
                     Spacer(Modifier.height(32.dp))
                     AssetList(state.assets, onAsset)
                 }
+                state.recent?.let { recent ->
+                    Spacer(Modifier.height(24.dp))
+                    Recent(recent, state.names, onHistory, onActivity)
+                }
             }
         }
+    }
+}
+
+/** The latest few activities and "See all". */
+@Composable
+private fun Recent(recent: List<Activity>, names: Map<EvmAddress, String>, onHistory: () -> Unit, onActivity: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            if (recent.isNotEmpty()) TextButton(onClick = onHistory) { Text(stringResource(R.string.home_see_all)) }
+        }
+        if (recent.isEmpty()) {
+            Text(
+                stringResource(R.string.home_no_activity),
+                modifier = Modifier.padding(16.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        recent.forEach { activity -> ActivityRow(activity, names, onClick = { onActivity(activity.hash) }) }
     }
 }
 

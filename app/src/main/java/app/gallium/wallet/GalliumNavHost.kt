@@ -7,7 +7,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.feature.contacts.ContactsRoute
+import app.gallium.wallet.feature.history.ActivityDetailsRoute
+import app.gallium.wallet.feature.history.ActivityDetailsViewModel
+import app.gallium.wallet.feature.history.HistoryRoute
 import app.gallium.wallet.feature.home.HomeRoute
 import app.gallium.wallet.feature.onboarding.OnboardingScreen
 import app.gallium.wallet.feature.receive.ReceiveScreen
@@ -20,9 +24,16 @@ private object Routes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
     const val RECEIVE = "receive"
-    const val SEND = "send?${SendViewModel.ASSET_ARG}={${SendViewModel.ASSET_ARG}}"
+    const val SEND = "send?${SendViewModel.ASSET_ARG}={${SendViewModel.ASSET_ARG}}&${SendViewModel.TO_ARG}={${SendViewModel.TO_ARG}}"
+    const val HISTORY = "history"
+    const val ACTIVITY = "activity/{${ActivityDetailsViewModel.HASH_ARG}}"
 
-    fun send(asset: Asset?) = if (asset == null) "send" else "send?${SendViewModel.ASSET_ARG}=${asset.name}"
+    fun send(asset: Asset?, to: EvmAddress? = null): String {
+        val args = listOfNotNull(asset?.let { "${SendViewModel.ASSET_ARG}=${it.name}" }, to?.let { "${SendViewModel.TO_ARG}=${it.checksummed}" })
+        return if (args.isEmpty()) "send" else "send?" + args.joinToString("&")
+    }
+
+    fun activity(hash: String) = "activity/$hash"
     const val SETTINGS = "settings"
     const val PERMISSIONS = "permissions"
     const val CONTACTS = "contacts"
@@ -50,6 +61,8 @@ fun GalliumNavHost(hasWallet: Boolean) {
                 onSend = { asset -> navController.navigate(Routes.send(asset)) { launchSingleTop = true } },
                 onReceive = { navController.navigate(Routes.RECEIVE) { launchSingleTop = true } },
                 onSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
+                onHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } },
+                onActivity = { hash -> navController.navigate(Routes.activity(hash)) { launchSingleTop = true } },
             )
         }
         composable(Routes.SETTINGS) {
@@ -57,6 +70,18 @@ fun GalliumNavHost(hasWallet: Boolean) {
                 onBack = { navController.popBackStack() },
                 onPermissions = { navController.navigate(Routes.PERMISSIONS) { launchSingleTop = true } },
                 onContacts = { navController.navigate(Routes.CONTACTS) { launchSingleTop = true } },
+            )
+        }
+        composable(Routes.HISTORY) {
+            HistoryRoute(
+                onBack = { navController.popBackStack() },
+                onActivity = { hash -> navController.navigate(Routes.activity(hash)) { launchSingleTop = true } },
+            )
+        }
+        composable(Routes.ACTIVITY, arguments = listOf(navArgument(ActivityDetailsViewModel.HASH_ARG) { type = NavType.StringType })) {
+            ActivityDetailsRoute(
+                onBack = { navController.popBackStack() },
+                onSendAgain = { asset, to -> navController.navigate(Routes.send(asset, to)) { launchSingleTop = true } },
             )
         }
         composable(Routes.CONTACTS) {
@@ -67,7 +92,10 @@ fun GalliumNavHost(hasWallet: Boolean) {
         }
         composable(
             Routes.SEND,
-            arguments = listOf(navArgument(SendViewModel.ASSET_ARG) { type = NavType.StringType; nullable = true; defaultValue = null }),
+            arguments = listOf(
+                navArgument(SendViewModel.ASSET_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument(SendViewModel.TO_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
+            ),
         ) {
             SendScreen(onClose = { navController.popBackStack() })
         }

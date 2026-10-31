@@ -50,7 +50,7 @@ object AssetFormat {
     /** A transfer amount as chosen: 2 to 6 decimals, finer digits cut off. */
     fun amount(asset: Asset, amount: TokenAmount): String = when (asset) {
         Asset.USDC -> DollarFormat.amount(amount)
-        else -> money(asset, Money.exact(amount.toBigDecimal(), Asset.INPUT_DECIMALS), Asset.INPUT_DECIMALS)
+        else -> money(asset, MoneyText.exact(amount.toBigDecimal(), Asset.INPUT_DECIMALS), Asset.INPUT_DECIMALS)
     }
 
     /** "$", "€", or null when the asset is shown with its symbol after the number. */
@@ -63,9 +63,9 @@ object AssetFormat {
     private fun money(asset: Asset, value: java.math.BigDecimal, maxDecimals: Int): String {
         val prefix = prefix(asset)
         return if (prefix != null) {
-            Money.format(value, prefix = prefix, maxDecimals = maxDecimals)
+            MoneyText.format(value, prefix = prefix, maxDecimals = maxDecimals)
         } else {
-            Money.format(value, suffix = " ${asset.symbol}", maxDecimals = maxDecimals)
+            MoneyText.format(value, suffix = " ${asset.symbol}", maxDecimals = maxDecimals)
         }
     }
 }

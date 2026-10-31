@@ -1,0 +1,127 @@
+package app.gallium.wallet.core.data
+
+import androidx.core.util.AtomicFile
+import app.gallium.wallet.core.chain.Activity
+import app.gallium.wallet.core.chain.ActivityCodec
+import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.ChainException
+import app.gallium.wallet.core.chain.ExplorerApi
+import app.gallium.wallet.core.chain.HistoryBuilder
+import app.gallium.wallet.core.crypto.EvmAddress
+import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * History for Home and the History screen. [items] is null until the cache or the explorer answers.
+ * [names] are explorer names of contracts (apps given a permission, contracts used).
+ */
+data class ActivityState(
+    val items: List<Activity>? = null,
+    val names: Map<EvmAddress, String> = emptyMap(),
+    val refreshing: Boolean = false,
+    val problem: Problem? = null,
+) {
+    enum class Problem {
+        /** No connection: the cached list is shown. */
+        Offline,
+
+        /** The explorer asked us to slow down (HTTP 429): the cached list is shown. */
+        Busy,
+    }
+}
+
+/**
+ * Loads history from the explorer (two requests: transactions and token transfers) and keeps the last
+ * [CACHE_SIZE] items in an encrypted file, so the list shows instantly and offline. Automatic refreshes run
+ * at most every [MIN_INTERVAL_MS]; the explorer allows only a few requests per minute per phone.
+ */
+class ActivityRepository(
+    private val seedVault: SeedVault,
+    private val explorer: ExplorerApi,
+    private val network: ArcNetwork,
+    cacheFile: File,
+    private val sealer: Sealer,
+    private val now: () -> Long,
+    private val io: CoroutineDispatcher,
+) {
+    private val file = AtomicFile(cacheFile)
+    private val mutex = Mutex()
+    private val _state = MutableStateFlow(ActivityState())
+    val state: StateFlow<ActivityState> = _state.asStateFlow()
+    private var lastLoad = 0L
+    private var cacheRead = false
+
+    fun find(hash: String): Activity? = _state.value.items?.firstOrNull { it.hash == hash }
+
+    /** After the wallet sends something: the next refresh goes to the explorer even within [MIN_INTERVAL_MS]. */
+    fun invalidate() {
+        lastLoad = 0
+    }
+
+    /** [force] (pull-to-refresh) skips the [MIN_INTERVAL_MS] pause. */
+    suspend fun refresh(force: Boolean = false) {
+        mutex.withLock {
+            if (!cacheRead) readCache()
+            if (!force && now() - lastLoad < MIN_INTERVAL_MS) return
+            val owner = withContext(io) { seedVault.address() } ?: return
+            _state.update { it.copy(refreshing = true) }
+            try {
+                val (items, names) = load(owner)
+                lastLoad = now()
+                _state.value = ActivityState(items, names)
+                writeCache(items, names)
+            } catch (e: ChainException) {
+                val problem = if (e.rateLimited) ActivityState.Problem.Busy else ActivityState.Problem.Offline
+                _state.update { it.copy(refreshing = false, problem = problem, items = it.items) }
+            }
+        }
+    }
+
+    private suspend fun load(owner: EvmAddress): Pair<List<Activity>, Map<EvmAddress, String>> = coroutineScope {
+        val txs = async { explorer.transactions(owner) }
+        val transfers = async { explorer.tokenTransfers(owner) }
+        val txList = txs.await()
+        val items = HistoryBuilder.build(owner, network, txList, transfers.await())
+        // Contract names: the explorer already named the called contracts; spenders need their own lookup.
+        val names = HashMap(_state.value.names)
+        txList.forEach { tx -> if (tx.to != null && tx.toName != null) names[tx.to!!] = tx.toName!! }
+        val spenders = items.mapNotNull { (it.kind as? Activity.Kind.Approved)?.spender ?: (it.kind as? Activity.Kind.Revoked)?.spender }.toSet()
+        for (spender in spenders - names.keys) {
+            runCatching { explorer.contractName(spender) }.getOrNull()?.let { names[spender] = it }
+        }
+        items to names
+    }
+
+    private suspend fun readCache() {
+        cacheRead = true
+        val cached = withContext(io) {
+            if (!file.baseFile.exists()) return@withContext null
+            runCatching { ActivityCodec.decode(sealer.open(file.readFully()).decodeToString(), network) }.getOrNull()
+        } ?: return
+        _state.update { if (it.items == null) it.copy(items = cached.first, names = cached.second) else it }
+    }
+
+    private suspend fun writeCache(items: List<Activity>, names: Map<EvmAddress, String>) = withContext(io) {
+        val out = file.startWrite()
+        try {
+            out.write(sealer.seal(ActivityCodec.encode(items.take(CACHE_SIZE), names).encodeToByteArray()))
+            file.finishWrite(out)
+        } catch (e: Exception) {
+            file.failWrite(out)
+        }
+    }
+
+    companion object {
+        const val CACHE_SIZE = 50
+        const val MIN_INTERVAL_MS = 30_000L
+    }
+}

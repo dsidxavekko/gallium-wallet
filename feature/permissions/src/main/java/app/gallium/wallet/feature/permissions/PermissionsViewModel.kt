@@ -14,6 +14,7 @@ import app.gallium.wallet.core.chain.TransactionPreviewer
 import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.chain.Usdc
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SendResult
@@ -67,6 +68,7 @@ class PermissionsViewModel @Inject constructor(
     private val planner: TransactionPlanner,
     private val previewer: TransactionPreviewer,
     private val sender: TransactionSender,
+    private val history: ActivityRepository,
 ) : ViewModel() {
 
     val owner: EvmAddress = checkNotNull(seedVault.address()) { "No wallet" }
@@ -82,7 +84,10 @@ class PermissionsViewModel @Inject constructor(
         _state.value = PermissionsState.Working
         when (val result = sender.send(phrase, quote)) {
             // The node may still report the old allowance for a moment, so hide the removed one from this reload.
-            is SendResult.Done -> load(Notice.Removed, removed = confirm.item)
+            is SendResult.Done -> {
+                history.invalidate()
+                load(Notice.Removed, removed = confirm.item)
+            }
             is SendResult.Failed -> load(Notice.Failed(result.reason))
         }
     }

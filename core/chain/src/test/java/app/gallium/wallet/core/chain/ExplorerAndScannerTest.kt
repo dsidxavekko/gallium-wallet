@@ -83,6 +83,8 @@ class ExplorerAndScannerTest {
                 ApprovalEvent(Usdc.ERC20_ADDRESS, other, 3, 300),
             )
             override suspend fun contractName(address: EvmAddress) = if (address == spender) "XyloRouter" else null
+            override suspend fun transactions(address: EvmAddress) = emptyList<ExplorerTx>()
+            override suspend fun tokenTransfers(address: EvmAddress) = emptyList<ExplorerTokenTransfer>()
         }
         val rpc = object : FakeChainRpc() {
             override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =

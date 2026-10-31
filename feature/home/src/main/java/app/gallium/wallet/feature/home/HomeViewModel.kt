@@ -8,6 +8,11 @@ import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.DollarFormat
+import app.gallium.wallet.core.chain.Activity
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.ActivityRepository
+import app.gallium.wallet.core.data.ActivityState
+import app.gallium.wallet.core.data.ContactBook
 import app.gallium.wallet.core.data.SeedVault
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -16,7 +21,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,6 +43,9 @@ data class HomeUiState(
     val assets: List<AssetLine> = emptyList(),
     val refreshing: Boolean = false,
     val error: Boolean = false,
+    /** The latest few activities (null until history first loads); [names] are contacts over explorer names. */
+    val recent: List<Activity>? = null,
+    val names: Map<EvmAddress, String> = emptyMap(),
 )
 
 @HiltViewModel
@@ -42,13 +53,25 @@ class HomeViewModel internal constructor(
     private val seedVault: SeedVault,
     rpc: ChainRpc,
     private val balances: AssetBalances,
+    private val history: ActivityRepository?,
+    contactBook: ContactBook?,
     private val io: CoroutineDispatcher,
 ) : ViewModel() {
 
-    @Inject constructor(seedVault: SeedVault, rpc: ChainRpc, balances: AssetBalances) : this(seedVault, rpc, balances, Dispatchers.IO)
+    @Inject constructor(seedVault: SeedVault, rpc: ChainRpc, balances: AssetBalances, history: ActivityRepository, contactBook: ContactBook) :
+        this(seedVault, rpc, balances, history, contactBook, Dispatchers.IO)
 
     private val _state = MutableStateFlow(HomeUiState(networkName = rpc.network.name))
-    val state: StateFlow<HomeUiState> = _state.asStateFlow()
+    val state: StateFlow<HomeUiState> = combine(
+        _state,
+        history?.state ?: flowOf(ActivityState()),
+        contactBook?.contacts ?: flowOf(emptyList()),
+    ) { home, activity, contacts ->
+        home.copy(
+            recent = activity.items?.take(RECENT),
+            names = activity.names + contacts.associate { it.address to it.name },
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, _state.value)
     private var loading: Job? = null
 
     /**
@@ -57,6 +80,7 @@ class HomeViewModel internal constructor(
      */
     fun refresh(manual: Boolean = false) {
         if (manual) _state.update { it.copy(refreshing = true) }
+        history?.let { repository -> viewModelScope.launch { repository.refresh(force = manual) } }
         if (loading?.isActive == true) return
         loading = viewModelScope.launch {
             val all = try {
@@ -76,5 +100,9 @@ class HomeViewModel internal constructor(
                 }
             }
         }
+    }
+
+    private companion object {
+        const val RECENT = 3
     }
 }

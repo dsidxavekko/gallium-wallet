@@ -1,0 +1,755 @@
+{
+ "items": [
+  {
+   "has_error_in_internal_transactions": null,
+   "block_number": 69998306,
+   "exchange_rate": null,
+   "transaction_types": [
+    "contract_call",
+    "token_transfer"
+   ],
+   "historic_exchange_rate": null,
+   "nonce": 5,
+   "timestamp": "2026-10-31T10:55:00.000000Z",
+   "base_fee_per_gas": "20000000000",
+   "token_transfers": null,
+   "fhe_operations_count": 0,
+   "decoded_input": {
+    "method_call": "transfer(address to, uint256 value)",
+    "method_id": "a9059cbb",
+    "parameters": [
+     {
+      "name": "to",
+      "type": "address",
+      "value": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"
+     },
+     {
+      "name": "value",
+      "type": "uint256",
+      "value": "1000000"
+     }
+    ]
+   },
+   "gas_price": "25000000000",
+   "gas_limit": "54526",
+   "fee": {
+    "type": "actual",
+    "value": "1126475000000000"
+   },
+   "method": "transfer",
+   "authorization_list": [],
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a",
+    "implementations": [
+     {
+      "address_hash": "0xECA045ED98a6D70887d2050F3BE1Fb0F0311017c",
+      "name": "FiatTokenV2_2"
+     }
+    ],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": {
+     "tags": [
+      {
+       "meta": {
+        "appID": "circle",
+        "appMarketplaceURL": "https://app.circle.com/get-started",
+        "bgColor": "#2775ca",
+        "tagIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/circle-icon-white.png",
+        "textColor": "#FFFFFF",
+        "tooltipUrl": "https://www.circle.com/"
+       },
+       "name": "Circle",
+       "ordinal": 0,
+       "slug": "circle",
+       "tagType": "protocol"
+      }
+     ]
+    },
+    "name": "FiatTokenProxy",
+    "private_tags": [],
+    "proxy_type": "eip1967_oz",
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "status": "ok",
+   "gas_used": "45059",
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "value": "0",
+   "created_contract": null,
+   "transaction_tag": null,
+   "max_priority_fee_per_gas": "5000000000",
+   "position": 9,
+   "confirmations": 183,
+   "token_transfers_overflow": null,
+   "type": 2,
+   "transaction_burnt_fee": "901180000000000",
+   "confirmation_duration": [
+    0,
+    510.0
+   ],
+   "revert_reason": null,
+   "max_fee_per_gas": "45000000000",
+   "hash": "0xeaeb16f6c2190ba4bb7ab966c78c7640e537cd147ec6a5905d7156047b3ff98b",
+   "result": "success",
+   "is_pending_update": false,
+   "raw_input": "0xa9059cbb00000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a6500000000000000000000000000000000000000000000000000000000000f4240",
+   "priority_fee": "225295000000000"
+  },
+  {
+   "has_error_in_internal_transactions": false,
+   "block_number": 69997131,
+   "exchange_rate": null,
+   "transaction_types": [
+    "contract_call",
+    "token_transfer"
+   ],
+   "historic_exchange_rate": null,
+   "nonce": 4,
+   "timestamp": "2026-10-31T10:45:02.000000Z",
+   "base_fee_per_gas": "20000000000",
+   "token_transfers": null,
+   "fhe_operations_count": 0,
+   "decoded_input": {
+    "method_call": "transfer(address to, uint256 value)",
+    "method_id": "a9059cbb",
+    "parameters": [
+     {
+      "name": "to",
+      "type": "address",
+      "value": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"
+     },
+     {
+      "name": "value",
+      "type": "uint256",
+      "value": "1000000"
+     }
+    ]
+   },
+   "gas_price": "25000000000",
+   "gas_limit": "54526",
+   "fee": {
+    "type": "actual",
+    "value": "1126475000000000"
+   },
+   "method": "transfer",
+   "authorization_list": [],
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a",
+    "implementations": [
+     {
+      "address_hash": "0xECA045ED98a6D70887d2050F3BE1Fb0F0311017c",
+      "name": "FiatTokenV2_2"
+     }
+    ],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": {
+     "tags": [
+      {
+       "meta": {
+        "appID": "circle",
+        "appMarketplaceURL": "https://app.circle.com/get-started",
+        "bgColor": "#2775ca",
+        "tagIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/circle-icon-white.png",
+        "textColor": "#FFFFFF",
+        "tooltipUrl": "https://www.circle.com/"
+       },
+       "name": "Circle",
+       "ordinal": 0,
+       "slug": "circle",
+       "tagType": "protocol"
+      }
+     ]
+    },
+    "name": "FiatTokenProxy",
+    "private_tags": [],
+    "proxy_type": "eip1967_oz",
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "status": "ok",
+   "gas_used": "45059",
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "value": "0",
+   "created_contract": null,
+   "transaction_tag": null,
+   "max_priority_fee_per_gas": "5000000000",
+   "position": 1,
+   "confirmations": 1358,
+   "token_transfers_overflow": null,
+   "type": 2,
+   "transaction_burnt_fee": "901180000000000",
+   "confirmation_duration": [
+    0,
+    510.0
+   ],
+   "revert_reason": null,
+   "max_fee_per_gas": "45000000000",
+   "hash": "0xf46b96d251961e799cd7627eb03a8d427295161cc3d05d982e084e599bbd9c44",
+   "result": "success",
+   "is_pending_update": false,
+   "raw_input": "0xa9059cbb00000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a6500000000000000000000000000000000000000000000000000000000000f4240",
+   "priority_fee": "225295000000000"
+  },
+  {
+   "has_error_in_internal_transactions": false,
+   "block_number": 69978283,
+   "exchange_rate": null,
+   "transaction_types": [
+    "contract_call"
+   ],
+   "historic_exchange_rate": null,
+   "nonce": 3,
+   "timestamp": "2026-10-31T08:05:10.000000Z",
+   "base_fee_per_gas": "20000000000",
+   "token_transfers": null,
+   "fhe_operations_count": 0,
+   "decoded_input": {
+    "method_call": "approve(address spender, uint256 value)",
+    "method_id": "095ea7b3",
+    "parameters": [
+     {
+      "name": "spender",
+      "type": "address",
+      "value": "0x73742278c31a76dBb0D2587d03ef92E6E2141023"
+     },
+     {
+      "name": "value",
+      "type": "uint256",
+      "value": "0"
+     }
+    ]
+   },
+   "gas_price": "20927819625",
+   "gas_limit": "46590",
+   "fee": {
+    "type": "actual",
+    "value": "701123813076750"
+   },
+   "method": "approve",
+   "authorization_list": [],
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0x3600000000000000000000000000000000000000",
+    "implementations": [
+     {
+      "address_hash": "0xC6AD664ac6679F4Ce74e10E91449C93Ec1ae3cA6",
+      "name": "NativeFiatTokenV2_2"
+     }
+    ],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": {
+     "tags": [
+      {
+       "meta": {
+        "appID": "circle",
+        "appMarketplaceURL": "https://app.circle.com/get-started",
+        "bgColor": "#2775ca",
+        "tagIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/circle-icon-white.png",
+        "textColor": "#FFFFFF",
+        "tooltipUrl": "https://www.circle.com/"
+       },
+       "name": "Circle",
+       "ordinal": 0,
+       "slug": "circle",
+       "tagType": "protocol"
+      }
+     ]
+    },
+    "name": "FiatTokenProxy",
+    "private_tags": [],
+    "proxy_type": "eip1967_oz",
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "status": "ok",
+   "gas_used": "33502",
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "value": "0",
+   "created_contract": null,
+   "transaction_tag": null,
+   "max_priority_fee_per_gas": "927819625",
+   "position": 4,
+   "confirmations": 20206,
+   "token_transfers_overflow": null,
+   "type": 2,
+   "transaction_burnt_fee": "670040000000000",
+   "confirmation_duration": [
+    0,
+    510.0
+   ],
+   "revert_reason": null,
+   "max_fee_per_gas": "40927819625",
+   "hash": "0xca918d0416db421b3af3684f7846f649ed21eea1d3978822c76a67778f61ca31",
+   "result": "success",
+   "is_pending_update": false,
+   "raw_input": "0x095ea7b300000000000000000000000073742278c31a76dbb0d2587d03ef92e6e21410230000000000000000000000000000000000000000000000000000000000000000",
+   "priority_fee": "31083813076750"
+  },
+  {
+   "has_error_in_internal_transactions": false,
+   "block_number": 69978038,
+   "exchange_rate": null,
+   "transaction_types": [
+    "contract_call"
+   ],
+   "historic_exchange_rate": null,
+   "nonce": 2,
+   "timestamp": "2026-10-31T08:03:05.000000Z",
+   "base_fee_per_gas": "20000000000",
+   "token_transfers": null,
+   "fhe_operations_count": 0,
+   "decoded_input": {
+    "method_call": "approve(address spender, uint256 value)",
+    "method_id": "095ea7b3",
+    "parameters": [
+     {
+      "name": "spender",
+      "type": "address",
+      "value": "0x73742278c31a76dBb0D2587d03ef92E6E2141023"
+     },
+     {
+      "name": "value",
+      "type": "uint256",
+      "value": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+     }
+    ]
+   },
+   "gas_price": "25000000000",
+   "gas_limit": "56590",
+   "fee": {
+    "type": "actual",
+    "value": "1394650000000000"
+   },
+   "method": "approve",
+   "authorization_list": [],
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0x3600000000000000000000000000000000000000",
+    "implementations": [
+     {
+      "address_hash": "0xC6AD664ac6679F4Ce74e10E91449C93Ec1ae3cA6",
+      "name": "NativeFiatTokenV2_2"
+     }
+    ],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": {
+     "tags": [
+      {
+       "meta": {
+        "appID": "circle",
+        "appMarketplaceURL": "https://app.circle.com/get-started",
+        "bgColor": "#2775ca",
+        "tagIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/circle-icon-white.png",
+        "textColor": "#FFFFFF",
+        "tooltipUrl": "https://www.circle.com/"
+       },
+       "name": "Circle",
+       "ordinal": 0,
+       "slug": "circle",
+       "tagType": "protocol"
+      }
+     ]
+    },
+    "name": "FiatTokenProxy",
+    "private_tags": [],
+    "proxy_type": "eip1967_oz",
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "status": "ok",
+   "gas_used": "55786",
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "value": "0",
+   "created_contract": null,
+   "transaction_tag": null,
+   "max_priority_fee_per_gas": "5000000000",
+   "position": 3,
+   "confirmations": 20451,
+   "token_transfers_overflow": null,
+   "type": 2,
+   "transaction_burnt_fee": "1115720000000000",
+   "confirmation_duration": [
+    0,
+    510.0
+   ],
+   "revert_reason": null,
+   "max_fee_per_gas": "45000000000",
+   "hash": "0x2848982b74c0a00063a3a1eb6294c91544243485bb4991f703b353b0d35a0291",
+   "result": "success",
+   "is_pending_update": false,
+   "raw_input": "0x095ea7b300000000000000000000000073742278c31a76dbb0d2587d03ef92e6e2141023ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "priority_fee": "278930000000000"
+  },
+  {
+   "has_error_in_internal_transactions": false,
+   "block_number": 69977834,
+   "exchange_rate": null,
+   "transaction_types": [
+    "contract_call"
+   ],
+   "historic_exchange_rate": null,
+   "nonce": 1,
+   "timestamp": "2026-10-31T08:01:21.000000Z",
+   "base_fee_per_gas": "20000000000",
+   "token_transfers": null,
+   "fhe_operations_count": 0,
+   "decoded_input": {
+    "method_call": "approve(address spender, uint256 value)",
+    "method_id": "095ea7b3",
+    "parameters": [
+     {
+      "name": "spender",
+      "type": "address",
+      "value": "0x73742278c31a76dBb0D2587d03ef92E6E2141023"
+     },
+     {
+      "name": "value",
+      "type": "uint256",
+      "value": "0"
+     }
+    ]
+   },
+   "gas_price": "25000000000",
+   "gas_limit": "46590",
+   "fee": {
+    "type": "actual",
+    "value": "837550000000000"
+   },
+   "method": "approve",
+   "authorization_list": [],
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0x3600000000000000000000000000000000000000",
+    "implementations": [
+     {
+      "address_hash": "0xC6AD664ac6679F4Ce74e10E91449C93Ec1ae3cA6",
+      "name": "NativeFiatTokenV2_2"
+     }
+    ],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": {
+     "tags": [
+      {
+       "meta": {
+        "appID": "circle",
+        "appMarketplaceURL": "https://app.circle.com/get-started",
+        "bgColor": "#2775ca",
+        "tagIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/circle-icon-white.png",
+        "textColor": "#FFFFFF",
+        "tooltipUrl": "https://www.circle.com/"
+       },
+       "name": "Circle",
+       "ordinal": 0,
+       "slug": "circle",
+       "tagType": "protocol"
+      }
+     ]
+    },
+    "name": "FiatTokenProxy",
+    "private_tags": [],
+    "proxy_type": "eip1967_oz",
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "status": "ok",
+   "gas_used": "33502",
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "value": "0",
+   "created_contract": null,
+   "transaction_tag": null,
+   "max_priority_fee_per_gas": "5000000000",
+   "position": 6,
+   "confirmations": 20655,
+   "token_transfers_overflow": null,
+   "type": 2,
+   "transaction_burnt_fee": "670040000000000",
+   "confirmation_duration": [
+    0,
+    510.0
+   ],
+   "revert_reason": null,
+   "max_fee_per_gas": "45000000000",
+   "hash": "0x7dc2b063b7e528daea4b8115647132cfd0426e71bf48a9c98f7bcc62c1df7da8",
+   "result": "success",
+   "is_pending_update": false,
+   "raw_input": "0x095ea7b300000000000000000000000073742278c31a76dbb0d2587d03ef92e6e21410230000000000000000000000000000000000000000000000000000000000000000",
+   "priority_fee": "167510000000000"
+  },
+  {
+   "has_error_in_internal_transactions": false,
+   "block_number": 69977355,
+   "exchange_rate": null,
+   "transaction_types": [
+    "contract_call"
+   ],
+   "historic_exchange_rate": null,
+   "nonce": 0,
+   "timestamp": "2026-10-31T07:57:18.000000Z",
+   "base_fee_per_gas": "20000000000",
+   "token_transfers": null,
+   "fhe_operations_count": 0,
+   "decoded_input": {
+    "method_call": "approve(address spender, uint256 value)",
+    "method_id": "095ea7b3",
+    "parameters": [
+     {
+      "name": "spender",
+      "type": "address",
+      "value": "0x73742278c31a76dBb0D2587d03ef92E6E2141023"
+     },
+     {
+      "name": "value",
+      "type": "uint256",
+      "value": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+     }
+    ]
+   },
+   "gas_price": "25000000000",
+   "gas_limit": "56590",
+   "fee": {
+    "type": "actual",
+    "value": "1394650000000000"
+   },
+   "method": "approve",
+   "authorization_list": [],
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0x3600000000000000000000000000000000000000",
+    "implementations": [
+     {
+      "address_hash": "0xC6AD664ac6679F4Ce74e10E91449C93Ec1ae3cA6",
+      "name": "NativeFiatTokenV2_2"
+     }
+    ],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": {
+     "tags": [
+      {
+       "meta": {
+        "appID": "circle",
+        "appMarketplaceURL": "https://app.circle.com/get-started",
+        "bgColor": "#2775ca",
+        "tagIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/circle-icon-white.png",
+        "textColor": "#FFFFFF",
+        "tooltipUrl": "https://www.circle.com/"
+       },
+       "name": "Circle",
+       "ordinal": 0,
+       "slug": "circle",
+       "tagType": "protocol"
+      }
+     ]
+    },
+    "name": "FiatTokenProxy",
+    "private_tags": [],
+    "proxy_type": "eip1967_oz",
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "status": "ok",
+   "gas_used": "55786",
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "value": "0",
+   "created_contract": null,
+   "transaction_tag": null,
+   "max_priority_fee_per_gas": "5000000000",
+   "position": 11,
+   "confirmations": 21134,
+   "token_transfers_overflow": null,
+   "type": 2,
+   "transaction_burnt_fee": "1115720000000000",
+   "confirmation_duration": [
+    0,
+    510.0
+   ],
+   "revert_reason": null,
+   "max_fee_per_gas": "45000000000",
+   "hash": "0xf070de4db0f91756a3e18ac963d866cf86029b77728be5c77a9f8213db6ab605",
+   "result": "success",
+   "is_pending_update": false,
+   "raw_input": "0x095ea7b300000000000000000000000073742278c31a76dbb0d2587d03ef92e6e2141023ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "priority_fee": "278930000000000"
+  },
+  {
+   "has_error_in_internal_transactions": false,
+   "block_number": 69977308,
+   "exchange_rate": null,
+   "transaction_types": [
+    "coin_transfer",
+    "token_transfer"
+   ],
+   "historic_exchange_rate": null,
+   "nonce": 1,
+   "timestamp": "2026-10-31T07:56:54.000000Z",
+   "base_fee_per_gas": "20000000000",
+   "token_transfers": null,
+   "fhe_operations_count": 0,
+   "decoded_input": null,
+   "gas_price": "23708023924",
+   "gas_limit": "21000",
+   "fee": {
+    "type": "actual",
+    "value": "497868502404000"
+   },
+   "method": null,
+   "authorization_list": [],
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "status": "ok",
+   "gas_used": "21000",
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "value": "150000000000000000",
+   "created_contract": null,
+   "transaction_tag": null,
+   "max_priority_fee_per_gas": "3708023924",
+   "position": 1,
+   "confirmations": 21181,
+   "token_transfers_overflow": null,
+   "type": 2,
+   "transaction_burnt_fee": "420000000000000",
+   "confirmation_duration": [
+    0,
+    510.0
+   ],
+   "revert_reason": null,
+   "max_fee_per_gas": "43708023924",
+   "hash": "0x77d796cedcf8b4293b965a27f86af0ef890a7c6aca24a9ef2a01d8e40d80cebd",
+   "result": "success",
+   "is_pending_update": false,
+   "raw_input": "0x",
+   "priority_fee": "77868502404000"
+  }
+ ],
+ "next_page_params": null
+}

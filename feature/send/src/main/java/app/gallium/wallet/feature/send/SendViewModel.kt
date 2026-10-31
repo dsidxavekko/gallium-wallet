@@ -14,6 +14,7 @@ import app.gallium.wallet.core.chain.TransactionPreviewer
 import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.crypto.Eip55
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.ContactBook
 import app.gallium.wallet.core.data.SaveContact
@@ -139,6 +140,7 @@ class SendViewModel @Inject constructor(
     private val previewer: TransactionPreviewer,
     private val sender: TransactionSender,
     private val contactBook: ContactBook,
+    private val history: ActivityRepository,
 ) : ViewModel() {
 
     /** Saved contacts, recent first; the recipient step lists them under the address field. */
@@ -161,6 +163,7 @@ class SendViewModel @Inject constructor(
         _step.value = when (val result = sender.send(phrase, review.quote)) {
             is SendResult.Done -> {
                 contactBook.markUsed(review.recipient)
+                history.invalidate()
                 SendStep.Done(review.amount, review.asset, review.recipient, result, review.recipientName)
             }
             is SendResult.Failed -> SendStep.Failed(result)
@@ -369,10 +372,19 @@ class SendViewModel @Inject constructor(
         return true
     }
 
+    // Last, so every property above is initialized.
+    init {
+        // "Send again" from history: the recipient is filled in, still checked like a typed address.
+        savedState.get<String>(TO_ARG)?.let(::onRecipientChanged)
+    }
+
     override fun onCleared() = approval.clear()
 
     companion object {
         /** Navigation argument: the [Asset] name to start with. */
         const val ASSET_ARG = "asset"
+
+        /** Navigation argument: a recipient address to start with. */
+        const val TO_ARG = "to"
     }
 }

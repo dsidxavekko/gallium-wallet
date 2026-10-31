@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">History</string>
+    <string name="history_details_title">Details</string>
+    <string name="history_empty">Nothing here yet. Money you send and receive will show up here.</string>
+    <string name="history_busy">History will update in a minute — the network is busy.</string>
+    <string name="history_offline">Showing saved history. Couldn\'t reach the network.</string>
+    <string name="history_to">To</string>
+    <string name="history_from">From</string>
+    <string name="history_app">App</string>
+    <string name="history_contract">Contract</string>
+    <string name="history_address">Address</string>
+    <string name="history_date">Date</string>
+    <string name="history_fee">Network fee</string>
+    <string name="history_status">Status</string>
+    <string name="history_status_done">Done</string>
+    <string name="history_status_failed">Failed — nothing was sent, only the fee was paid</string>
+    <string name="history_send_again">Send again</string>
+    <string name="history_view_explorer">View on Arcscan</string>
+    <string name="history_unknown_token">This token calls itself %1$s, but it isn\'t from Circle. Tokens like this are often worthless or part of a scam: don\'t try to sell or send it, and don\'t visit links in its name.</string>
+</resources>

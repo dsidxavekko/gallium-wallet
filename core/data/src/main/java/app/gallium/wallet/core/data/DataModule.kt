@@ -1,6 +1,8 @@
 package app.gallium.wallet.core.data
 
 import android.content.Context
+import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.ExplorerApi
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -27,6 +29,24 @@ internal abstract class DataModule {
         fun contactBook(@ApplicationContext context: Context): ContactBook = FileContactBook(
             file = File(File(context.noBackupFilesDir, "wallet").apply { mkdirs() }, "contacts.enc"),
             sealer = KeystoreSealer("gallium_contacts"),
+            now = System::currentTimeMillis,
+            io = Dispatchers.IO,
+        )
+
+        /** History cache: encrypted like contacts, with its own key. */
+        @Provides
+        @Singleton
+        fun activityRepository(
+            @ApplicationContext context: Context,
+            seedVault: SeedVault,
+            explorer: ExplorerApi,
+            network: ArcNetwork,
+        ): ActivityRepository = ActivityRepository(
+            seedVault = seedVault,
+            explorer = explorer,
+            network = network,
+            cacheFile = File(File(context.noBackupFilesDir, "wallet").apply { mkdirs() }, "history.enc"),
+            sealer = KeystoreSealer("gallium_history"),
             now = System::currentTimeMillis,
             io = Dispatchers.IO,
         )

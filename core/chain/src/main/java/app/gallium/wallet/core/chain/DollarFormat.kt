@@ -29,15 +29,15 @@ object DollarFormat {
      * (USDC precision); anything finer, such as dust in a native "Max" amount, is cut off, never rounded up.
      */
     fun amount(amount: TokenAmount): String =
-        format(Money.exact(amount.toBigDecimal(), MAX_SHOWN_DECIMALS), maxDecimals = MAX_SHOWN_DECIMALS)
+        format(MoneyText.exact(amount.toBigDecimal(), MAX_SHOWN_DECIMALS), maxDecimals = MAX_SHOWN_DECIMALS)
 
     private const val MAX_SHOWN_DECIMALS = 6
 
-    private fun format(value: BigDecimal, maxDecimals: Int = 2): String = Money.format(value, prefix = "$", maxDecimals = maxDecimals)
+    private fun format(value: BigDecimal, maxDecimals: Int = 2): String = MoneyText.format(value, prefix = "$", maxDecimals = maxDecimals)
 }
 
 /** Shared number formatting for money: "€1,234.56", "12.5 USYC". English-only in v1. */
-internal object Money {
+internal object MoneyText {
     /** [value] must already have the scale to show (between 2 and [maxDecimals]); nothing is rounded here. */
     fun format(value: BigDecimal, prefix: String = "", suffix: String = "", maxDecimals: Int = 2): String {
         // A new instance per call: DecimalFormat isn't thread-safe.

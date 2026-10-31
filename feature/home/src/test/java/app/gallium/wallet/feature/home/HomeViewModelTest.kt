@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -43,12 +44,13 @@ class HomeViewModelTest {
     @After fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.viewModel(rpc: ChainRpc, vaultAddress: EvmAddress? = address) =
-        HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), dispatcher)
+        HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, dispatcher)
 
     @Test
     fun automaticRefreshIsSilent() = runTest(dispatcher) {
         val vm = viewModel(Rpc { usdc("12.5") })
         vm.refresh()
+        runCurrent()
         assertFalse(vm.state.value.refreshing)
         advanceUntilIdle()
         assertEquals("$12.50", vm.state.value.balanceText)
@@ -57,9 +59,12 @@ class HomeViewModelTest {
 
     @Test
     fun pullToRefreshShowsTheIndicatorUntilTheBalanceIsIn() = runTest(dispatcher) {
-        val vm = viewModel(Rpc { usdc("3") })
+        val reply = CompletableDeferred<TokenAmount>()
+        val vm = viewModel(Rpc { reply.await() })
         vm.refresh(manual = true)
+        runCurrent()
         assertTrue(vm.state.value.refreshing)
+        reply.complete(usdc("3"))
         advanceUntilIdle()
         assertFalse(vm.state.value.refreshing)
         assertEquals("$3.00", vm.state.value.balanceText)
@@ -74,6 +79,7 @@ class HomeViewModelTest {
         assertFalse(vm.state.value.refreshing)
 
         vm.refresh(manual = true)
+        runCurrent()
         assertTrue(vm.state.value.refreshing)
         reply.complete(usdc("7"))
         advanceUntilIdle()

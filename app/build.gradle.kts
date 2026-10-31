@@ -47,6 +47,7 @@ dependencies {
     implementation(project(":feature:permissions"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:contacts"))
+    implementation(project(":feature:history"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

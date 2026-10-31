@@ -40,4 +40,12 @@
     <string name="contact_delete">Delete</string>
     <string name="contact_bad_name">Enter a name up to 32 characters.</string>
     <string name="contact_name_taken">You already have a contact with this name.</string>
+    <string name="activity_sent_to">Sent to %1$s</string>
+    <string name="activity_received_from">Received from %1$s</string>
+    <string name="activity_approved">Gave permission to %1$s</string>
+    <string name="activity_revoked">Removed permission from %1$s</string>
+    <string name="activity_called">Used %1$s</string>
+    <string name="activity_failed">Failed</string>
+    <string name="activity_all">ALL %1$s</string>
+    <string name="activity_unknown_token">Unknown token — not from Circle</string>
 </resources>
