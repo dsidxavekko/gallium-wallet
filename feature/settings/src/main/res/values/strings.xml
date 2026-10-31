@@ -13,4 +13,8 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_black">Black</string>
     <string name="settings_theme_hint">Black is the dark theme with a pure black background</string>
+    <string name="settings_currency">Total balance in</string>
+    <string name="settings_currency_usd">$ Dollars</string>
+    <string name="settings_currency_eur">€ Euros</string>
+    <string name="settings_currency_hint">Your coins don\'t change: only the total on the main screen is converted, at the European Central Bank rate (updated daily).</string>
 </resources>

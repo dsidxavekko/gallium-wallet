@@ -162,8 +162,14 @@ private fun BalanceCard(state: HomeUiState, onSend: () -> Unit, onReceive: () ->
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                // "Dollars" only while euros are held but no euro rate is known yet.
-                text = stringResource(if (state.balanceLabel == BalanceLabel.TOTAL) R.string.home_total_balance else R.string.home_dollars),
+                // "Dollars" / "Euros" only while a needed euro rate isn't known yet.
+                text = stringResource(
+                    when (state.balanceLabel) {
+                        BalanceLabel.TOTAL -> R.string.home_total_balance
+                        BalanceLabel.DOLLARS -> R.string.home_dollars
+                        BalanceLabel.EUROS -> R.string.home_euros
+                    },
+                ),
                 style = MaterialTheme.typography.titleMedium,
             )
             BalanceText(state.balanceText ?: stringResource(R.string.home_balance_loading))

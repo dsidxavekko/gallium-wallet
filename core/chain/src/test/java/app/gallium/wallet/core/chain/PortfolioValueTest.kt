@@ -1,6 +1,7 @@
 package app.gallium.wallet.core.chain
 
 import java.math.BigDecimal
+import java.math.BigInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -16,7 +17,7 @@ class PortfolioValueTest {
     @Test
     fun onlyDollarsIsExactAndNotConverted() {
         val total = PortfolioValue.total(mapOf(Asset.USDC to usdc, Asset.EURC to Asset.EURC.zero()), rate)
-        assertEquals(0, BigDecimal("1284.5").compareTo(total.usd))
+        assertEquals(0, BigDecimal("1284.5").compareTo(total.value))
         assertFalse(total.converted)
         assertTrue(total.left.isEmpty())
     }
@@ -24,39 +25,71 @@ class PortfolioValueTest {
     @Test
     fun eurosCountAtTheRate() {
         val total = PortfolioValue.total(mapOf(Asset.USDC to usdc, Asset.EURC to eurc), rate)
-        assertEquals(0, BigDecimal("1563.8").compareTo(total.usd))
+        assertEquals(0, BigDecimal("1563.8").compareTo(total.value))
         assertTrue(total.converted)
-        assertEquals("≈ $1,563.80", DollarFormat.approx(total.usd))
+        assertEquals("≈ $1,563.80", FiatFormat.approx(Fiat.USD, total.value))
     }
 
     @Test
-    fun withoutARateEurosAreLeftOut() {
-        val total = PortfolioValue.total(mapOf(Asset.USDC to usdc, Asset.EURC to eurc), null)
-        assertEquals(setOf(Asset.EURC), total.left)
+    fun inEurosDollarsAreDividedByTheRate() {
+        val total = PortfolioValue.total(mapOf(Asset.USDC to usdc, Asset.EURC to eurc), rate, Fiat.EUR)
+        // 1,284.50 / 1.1172 = 1,149.749…; + 250 = 1,399.749… → €1,399.74 (rounded down).
+        assertEquals("≈ €1,399.74", FiatFormat.approx(Fiat.EUR, total.value))
+        assertTrue(total.converted)
+    }
+
+    @Test
+    fun onlyEurosInEurosIsExact() {
+        val total = PortfolioValue.total(mapOf(Asset.USDC to Asset.USDC.zero(), Asset.EURC to eurc), null, Fiat.EUR)
+        assertEquals("€250.00", FiatFormat.balance(Fiat.EUR, total.value))
         assertFalse(total.converted)
+        assertTrue(total.left.isEmpty())
+    }
+
+    @Test
+    fun needsRateOnlyForTheOtherCurrency() {
+        val dollarsOnly = mapOf(Asset.USDC to usdc, Asset.EURC to Asset.EURC.zero(), Asset.USYC to usyc)
+        assertFalse(PortfolioValue.needsRate(dollarsOnly, Fiat.USD))
+        assertTrue(PortfolioValue.needsRate(dollarsOnly, Fiat.EUR))
+        val eurosOnly = mapOf(Asset.USDC to Asset.USDC.zero(), Asset.EURC to eurc)
+        assertTrue(PortfolioValue.needsRate(eurosOnly, Fiat.USD))
+        assertFalse(PortfolioValue.needsRate(eurosOnly, Fiat.EUR))
+    }
+
+    @Test
+    fun withoutARateTheOtherCurrencyIsLeftOut() {
+        assertEquals(setOf(Asset.EURC), PortfolioValue.total(mapOf(Asset.USDC to usdc, Asset.EURC to eurc), null).left)
+        assertEquals(setOf(Asset.USDC), PortfolioValue.total(mapOf(Asset.USDC to usdc, Asset.EURC to eurc), null, Fiat.EUR).left)
     }
 
     @Test
     fun usycIsNeverGuessed() {
-        assertNull(PortfolioValue.usd(Asset.USYC, usyc, rate))
+        assertNull(PortfolioValue.value(Asset.USYC, usyc, rate))
+        assertNull(PortfolioValue.value(Asset.USYC, usyc, rate, Fiat.EUR))
         val total = PortfolioValue.total(mapOf(Asset.USDC to usdc, Asset.USYC to usyc), rate)
         assertEquals(setOf(Asset.USYC), total.left)
-        assertEquals(0, BigDecimal("1284.5").compareTo(total.usd))
+        assertEquals(0, BigDecimal("1284.5").compareTo(total.value))
+    }
+
+    @Test
+    fun aZeroRateIsNeverUsed() {
+        assertNull(PortfolioValue.value(Asset.USDC, usdc, BigDecimal.ZERO, Fiat.EUR))
     }
 
     @Test
     fun convertedValuesRoundDown() {
-        // 0.01 € × 1.1172 = $0.011172 → shown as $0.01, never rounded up.
-        val cent = PortfolioValue.usd(Asset.EURC, TokenAmount.parse("0.01", 6)!!, rate)!!
-        assertEquals("≈ $0.01", DollarFormat.approx(cent))
-        // 1/3 of a cent less than $0.02 still shows $0.01.
-        assertEquals("$0.01", DollarFormat.balance(BigDecimal("0.019999")))
+        // €0.01 × 1.1172 = $0.011172 → $0.01, never rounded up.
+        val cent = PortfolioValue.value(Asset.EURC, TokenAmount.parse("0.01", 6)!!, rate)!!
+        assertEquals("≈ $0.01", FiatFormat.approx(Fiat.USD, cent))
+        // $0.02 / 1.1172 = €0.0179… → €0.01.
+        val euroCent = PortfolioValue.value(Asset.USDC, TokenAmount.parse("0.02", Usdc.NATIVE_DECIMALS)!!, rate, Fiat.EUR)!!
+        assertEquals("€0.01", FiatFormat.balance(Fiat.EUR, euroCent))
     }
 
     @Test
     fun uint256SizedBalancesDoNotOverflow() {
-        val huge = TokenAmount((java.math.BigInteger.ONE.shiftLeft(256)).subtract(java.math.BigInteger.ONE), 6)
-        val value = PortfolioValue.usd(Asset.EURC, huge, rate)!!
-        assertTrue(value.signum() > 0)
+        val huge = TokenAmount(BigInteger.ONE.shiftLeft(256).subtract(BigInteger.ONE), Usdc.NATIVE_DECIMALS)
+        assertTrue(PortfolioValue.value(Asset.USDC, huge, rate, Fiat.EUR)!!.signum() > 0)
+        assertTrue(PortfolioValue.value(Asset.EURC, TokenAmount(huge.units, 6), rate)!!.signum() > 0)
     }
 }

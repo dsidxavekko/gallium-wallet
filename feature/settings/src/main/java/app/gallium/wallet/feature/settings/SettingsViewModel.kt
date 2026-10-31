@@ -2,6 +2,7 @@ package app.gallium.wallet.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,6 +21,14 @@ class SettingsViewModel @Inject constructor(private val settings: AppSettings) :
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { settings.setThemeMode(mode) }
+    }
+
+    /** Null until read, like [themeMode]. */
+    val totalCurrency: StateFlow<Fiat?> = settings.totalCurrency
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
+
+    fun setTotalCurrency(currency: Fiat) {
+        viewModelScope.launch { settings.setTotalCurrency(currency) }
     }
 
     private companion object {

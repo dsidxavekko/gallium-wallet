@@ -5,6 +5,12 @@ import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.data.ExchangeRates
+import app.gallium.wallet.core.data.AppSettings
+import app.gallium.wallet.core.data.ThemeMode
+import app.gallium.wallet.core.chain.Fiat
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
@@ -45,8 +51,12 @@ class HomeViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(rpc: ChainRpc, vaultAddress: EvmAddress? = address, rates: ExchangeRates? = null) =
-        HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, rates, dispatcher)
+    private fun TestScope.viewModel(
+        rpc: ChainRpc,
+        vaultAddress: EvmAddress? = address,
+        rates: ExchangeRates? = null,
+        settings: AppSettings? = null,
+    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, rates, settings, dispatcher)
 
     @Test
     fun automaticRefreshIsSilent() = runTest(dispatcher) {
@@ -166,7 +176,86 @@ class HomeViewModelTest {
         assertEquals("$3.00", vm.state.value.balanceText)
     }
 
+    @Test
+    fun totalInEurosConvertsTheDollars() = runTest(dispatcher) {
+        val eurc = ArcNetwork.TESTNET.eurc
+        val vm = viewModel(
+            Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("1284.5") },
+            rates = { BigDecimal("1.1172") },
+            settings = Settings(Fiat.EUR),
+        )
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("≈ €1,399.74", vm.state.value.balanceText)
+        assertEquals(BalanceLabel.TOTAL, vm.state.value.balanceLabel)
+        // In euros, it's the dollar row that shows a converted value.
+        assertEquals(
+            listOf(AssetLine(Asset.USDC, "$1,284.50", "≈ €1,149.74"), AssetLine(Asset.EURC, "€250.00")),
+            vm.state.value.assets,
+        )
+    }
+
+    @Test
+    fun switchingTheCurrencyRedrawsWithoutReloadingBalances() = runTest(dispatcher) {
+        val eurc = ArcNetwork.TESTNET.eurc
+        var balanceReads = 0
+        val settings = Settings(Fiat.USD)
+        val vm = viewModel(
+            Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { balanceReads++; usdc("1284.5") },
+            rates = { BigDecimal("1.1172") },
+            settings = settings,
+        )
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("≈ $1,563.80", vm.state.value.balanceText)
+        settings.setTotalCurrency(Fiat.EUR)
+        advanceUntilIdle()
+        assertEquals("≈ €1,399.74", vm.state.value.balanceText)
+        assertEquals(1, balanceReads)
+    }
+
+    @Test
+    fun inEurosWithoutARateOnlyTheEurosAreShown() = runTest(dispatcher) {
+        val eurc = ArcNetwork.TESTNET.eurc
+        val vm = viewModel(Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("3") }, rates = { null }, settings = Settings(Fiat.EUR))
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("€250.00", vm.state.value.balanceText)
+        assertEquals(BalanceLabel.EUROS, vm.state.value.balanceLabel)
+    }
+
+    @Test
+    fun inEurosWithOnlyDollarsAndNoRateTheDollarsAreShown() = runTest(dispatcher) {
+        val vm = viewModel(Rpc { usdc("3") }, rates = { null }, settings = Settings(Fiat.EUR))
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("$3.00", vm.state.value.balanceText)
+        assertEquals(BalanceLabel.DOLLARS, vm.state.value.balanceLabel)
+    }
+
+    @Test
+    fun onlyEurosInEurosNeedsNoRate() = runTest(dispatcher) {
+        val eurc = ArcNetwork.TESTNET.eurc
+        val vm = viewModel(
+            Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("0") },
+            rates = { error("no rate needed") },
+            settings = Settings(Fiat.EUR),
+        )
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("€250.00", vm.state.value.balanceText)
+        assertEquals(BalanceLabel.TOTAL, vm.state.value.balanceLabel)
+    }
+
     private fun usdc(text: String) = TokenAmount.parse(text, Usdc.NATIVE_DECIMALS)!!
+
+    private class Settings(currency: Fiat) : AppSettings {
+        private val chosen = MutableStateFlow(currency)
+        override val themeMode: Flow<ThemeMode> = flowOf(ThemeMode.SYSTEM)
+        override suspend fun setThemeMode(mode: ThemeMode) = Unit
+        override val totalCurrency: Flow<Fiat> = chosen
+        override suspend fun setTotalCurrency(currency: Fiat) { chosen.value = currency }
+    }
 
     private class Rpc(
         private val tokens: Map<EvmAddress, BigInteger> = emptyMap(),

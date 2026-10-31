@@ -80,6 +80,22 @@ class HomeScreenshotTest {
         )
     }
 
+    /** Total shown in euros (Settings → Total balance in): the dollar row shows its euro value. */
+    @Test
+    fun totalInEuros() = captureThemes("home_total_euros") {
+        HomeScreen(
+            state = HomeUiState(
+                networkName = "Arc Testnet",
+                balanceText = "≈ €1,399.74",
+                assets = listOf(AssetLine(Asset.USDC, "$1,284.50", "≈ €1,149.74"), AssetLine(Asset.EURC, "€250.00")),
+            ),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
+
     @Test fun loading() = home(HomeUiState(networkName = "Arc Testnet", balanceText = null))
 
     @Test fun networkError() = home(HomeUiState(networkName = "Arc Testnet", balanceText = "$1,284.50", error = true))

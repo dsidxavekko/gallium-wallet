@@ -17,11 +17,8 @@ object DollarFormat {
     /** "$1,234.56", rounded down to the cent. */
     fun balance(amount: TokenAmount): String = balance(amount.toBigDecimal())
 
-    /** A dollar value already worked out (e.g. euros at today's rate), rounded down to the cent. */
+    /** A dollar value already worked out, rounded down to the cent. */
     fun balance(value: BigDecimal): String = format(value.setScale(2, RoundingMode.DOWN))
-
-    /** "≈ $279.30": a converted value, rounded down, marked as approximate. */
-    fun approx(value: BigDecimal): String = "≈ " + balance(value)
 
     /** "$0.02", rounded up to the cent; "< $0.01" for a fee that is above zero but under a cent. */
     fun fee(amount: TokenAmount): String {

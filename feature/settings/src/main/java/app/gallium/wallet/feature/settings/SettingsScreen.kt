@@ -36,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.data.ThemeMode
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.GroupedTile
@@ -47,9 +48,12 @@ import app.gallium.wallet.core.ui.R as CoreUiR
 @Composable
 fun SettingsRoute(onBack: () -> Unit, onPermissions: () -> Unit, onContacts: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val totalCurrency by viewModel.totalCurrency.collectAsStateWithLifecycle()
     SettingsScreen(
         themeMode = themeMode,
         onThemeMode = viewModel::setThemeMode,
+        totalCurrency = totalCurrency,
+        onTotalCurrency = viewModel::setTotalCurrency,
         onBack = onBack,
         onPermissions = onPermissions,
         onContacts = onContacts,
@@ -65,6 +69,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onPermissions: () -> Unit,
     onContacts: () -> Unit = {},
+    totalCurrency: Fiat? = Fiat.USD,
+    onTotalCurrency: (Fiat) -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -96,6 +102,7 @@ fun SettingsScreen(
             SectionHeader(stringResource(R.string.settings_section_appearance))
             ListGroup {
                 GroupedTile { ThemeChoice(themeMode, onThemeMode) }
+                GroupedTile { CurrencyChoice(totalCurrency, onTotalCurrency) }
             }
         }
     }
@@ -126,6 +133,41 @@ private fun SettingsIcon(@DrawableRes icon: Int) {
         }
     }
 }
+
+/** Which currency the total on Home is shown in. Only the display changes: balances and payments stay as they are. */
+@Composable
+private fun CurrencyChoice(selected: Fiat?, onSelect: (Fiat) -> Unit) {
+    Column(Modifier.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            SettingsIcon(CoreUiR.drawable.ic_currency_exchange)
+            Text(stringResource(R.string.settings_currency), style = MaterialTheme.typography.bodyLarge)
+        }
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+            Fiat.entries.forEachIndexed { index, currency ->
+                SegmentedButton(
+                    selected = currency == selected,
+                    onClick = { onSelect(currency) },
+                    shape = SegmentedButtonDefaults.itemShape(index, Fiat.entries.size),
+                    icon = {},
+                ) {
+                    Text(stringResource(currency.label), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        Text(
+            stringResource(R.string.settings_currency_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
+private val Fiat.label: Int
+    get() = when (this) {
+        Fiat.USD -> R.string.settings_currency_usd
+        Fiat.EUR -> R.string.settings_currency_eur
+    }
 
 @Composable
 private fun ThemeChoice(selected: ThemeMode?, onSelect: (ThemeMode) -> Unit) {
