@@ -6,6 +6,7 @@ import javax.inject.Inject
 /**
  * A [Simulation] plus what's needed to say it in words: token symbols/decimals, contract names, and which
  * tokens are Circle's own [assets] (shown as "€25.00" rather than "25 EURC"; look-alike tokens never match).
+ * [risks] holds a [TokenReport] for every other token the transaction sends or lets someone spend.
  */
 data class TransactionPreview(
     val simulation: Simulation,
@@ -13,6 +14,7 @@ data class TransactionPreview(
     val tokens: Map<EvmAddress, TokenInfo>,
     val names: Map<EvmAddress, String>,
     val assets: Map<EvmAddress, Asset> = emptyMap(),
+    val risks: Map<EvmAddress, TokenReport> = emptyMap(),
 )
 
 class TransactionPreviewer @Inject constructor(
@@ -20,6 +22,7 @@ class TransactionPreviewer @Inject constructor(
     private val simulator: TransactionSimulator,
     private val tokenReader: TokenReader,
     private val explorer: ExplorerApi,
+    private val inspector: TokenInspector,
 ) {
     suspend fun preview(quote: TransactionQuote): TransactionPreview {
         val simulation = simulator.simulate(quote.from, quote.to, quote.value, quote.data)
@@ -46,6 +49,18 @@ class TransactionPreviewer @Inject constructor(
             runCatching { explorer.contractName(address) }.getOrNull()?.let { address to it }
         }.toMap()
         val assets = tokens.keys.mapNotNull { token -> network.assetOf(token)?.let { token to it } }.toMap()
-        return TransactionPreview(simulation, quote.expectedFee, tokens, names, assets)
+        // Removing a permission is always safe, so only tokens that leave the wallet (or may leave it) are checked.
+        val risky = simulation.effects.mapNotNull { effect ->
+            when (effect) {
+                is TxEffect.SendsToken -> effect.token
+                is TxEffect.MovesTokenFrom -> effect.token
+                is TxEffect.GrantsAllowance -> effect.token
+                else -> null
+            }
+        }.filter { it !in assets }.toSet()
+        val risks = risky.mapNotNull { token ->
+            runCatching { inspector.inspect(token, holder = quote.from) }.getOrNull()?.let { token to it }
+        }.toMap()
+        return TransactionPreview(simulation, quote.expectedFee, tokens, names, assets, risks)
     }
 }

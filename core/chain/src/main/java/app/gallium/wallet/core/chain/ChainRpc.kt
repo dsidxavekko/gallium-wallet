@@ -25,6 +25,12 @@ interface ChainRpc {
      */
     suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress? = null, value: TokenAmount? = null): ByteArray
 
+    /** Deployed code at [address]; empty for an ordinary wallet address. */
+    suspend fun code(address: EvmAddress): ByteArray
+
+    /** One 32-byte storage slot of a contract (how proxies keep the address of their code). */
+    suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray
+
     /** EIP-1559 prices right now: base fee of the latest block and the suggested tip. */
     suspend fun feeSuggestion(): FeeSuggestion
 

@@ -23,6 +23,9 @@ data class ApprovalEvent(
     val timestamp: Long?,
 )
 
+/** One holder of a token, as the explorer indexed it. */
+data class TokenHolder(val address: EvmAddress, val isContract: Boolean, val units: BigInteger)
+
 /** Indexed history the RPC node can't answer quickly. An interface so it can later be the user's own server. */
 interface ExplorerApi {
     /** Every ERC-20 Approval event ever emitted for [owner], across all tokens (approve() and permit() both emit it). */
@@ -36,6 +39,12 @@ interface ExplorerApi {
 
     /** The latest ERC-20 transfers from or to [address] (one page, newest first). */
     suspend fun tokenTransfers(address: EvmAddress): List<ExplorerTokenTransfer>
+
+    /** The largest holders of [token] (one page, biggest first). */
+    suspend fun tokenHolders(token: EvmAddress): List<TokenHolder>
+
+    /** Whether the contract's source code is published and verified on the explorer. */
+    suspend fun isVerified(contract: EvmAddress): Boolean
 }
 
 /** [ExplorerApi] over Arcscan (Blockscout): the Etherscan-style `getLogs` and the v2 address endpoint. No API key. */
@@ -121,6 +130,28 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
                 )
             }.getOrNull()
         }
+    }
+
+    override suspend fun tokenHolders(token: EvmAddress): List<TokenHolder> {
+        val page = getJson("$baseUrl/api/v2/tokens/${token.checksummed}/holders") as? JsonObject
+            ?: throw ChainException("Malformed explorer reply")
+        return (page["items"] as? JsonArray).orEmpty().mapNotNull { item ->
+            val h = item as? JsonObject ?: return@mapNotNull null
+            runCatching {
+                val address = h["address"] as JsonObject
+                TokenHolder(
+                    address = EvmAddress.fromAnyCase(address.text("hash")!!),
+                    isContract = address["is_contract"]?.jsonPrimitive?.booleanOrNull == true,
+                    units = BigInteger(h.text("value")!!),
+                )
+            }.getOrNull()
+        }
+    }
+
+    override suspend fun isVerified(contract: EvmAddress): Boolean {
+        // An unverified contract still gets a reply, just without "is_verified".
+        val info = getJson("$baseUrl/api/v2/smart-contracts/${contract.checksummed}") as? JsonObject ?: return false
+        return info["is_verified"]?.jsonPrimitive?.booleanOrNull == true
     }
 
     /** "2026-10-31T10:55:00.000000Z" → Unix seconds. */

@@ -25,6 +25,8 @@ import app.gallium.wallet.feature.permissions.PermissionsScreen
 import app.gallium.wallet.feature.send.SendScreen
 import app.gallium.wallet.feature.send.SendViewModel
 import app.gallium.wallet.feature.settings.SettingsRoute
+import app.gallium.wallet.feature.tokens.TokenCheckRoute
+import app.gallium.wallet.feature.tokens.TokenCheckViewModel
 import app.gallium.wallet.feature.tutorial.TutorialRoute
 
 private object Routes {
@@ -51,6 +53,10 @@ private object Routes {
     const val PERMISSIONS = "permissions"
     const val CONTACTS = "contacts"
     const val TUTORIAL = "tutorial"
+    const val TOKEN_CHECK = "token-check?${TokenCheckViewModel.TOKEN_ARG}={${TokenCheckViewModel.TOKEN_ARG}}"
+
+    fun tokenCheck(token: EvmAddress? = null) =
+        if (token == null) "token-check" else "token-check?${TokenCheckViewModel.TOKEN_ARG}=${token.checksummed}"
 }
 
 /** App navigation graph. Send, Receive, Settings etc. are added here as nested screens. */
@@ -107,7 +113,14 @@ fun GalliumNavHost(hasWallet: Boolean) {
                 onPermissions = { navController.navigate(Routes.PERMISSIONS) { launchSingleTop = true } },
                 onContacts = { navController.navigate(Routes.CONTACTS) { launchSingleTop = true } },
                 onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
+                onCheckToken = { navController.navigate(Routes.tokenCheck()) { launchSingleTop = true } },
             )
+        }
+        composable(
+            Routes.TOKEN_CHECK,
+            arguments = listOf(navArgument(TokenCheckViewModel.TOKEN_ARG) { type = NavType.StringType; nullable = true; defaultValue = null }),
+        ) {
+            TokenCheckRoute(onBack = { navController.popBackStack() })
         }
         composable(Routes.HISTORY) {
             HistoryRoute(
@@ -119,6 +132,7 @@ fun GalliumNavHost(hasWallet: Boolean) {
             ActivityDetailsRoute(
                 onBack = { navController.popBackStack() },
                 onSendAgain = { asset, to -> navController.navigate(Routes.send(asset, to)) { launchSingleTop = true } },
+                onCheckToken = { token -> navController.navigate(Routes.tokenCheck(token)) { launchSingleTop = true } },
             )
         }
         composable(Routes.CONTACTS) {

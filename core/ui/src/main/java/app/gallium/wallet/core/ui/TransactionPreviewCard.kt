@@ -23,6 +23,7 @@ import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.DollarFormat
 import app.gallium.wallet.core.chain.DryRun
 import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.chain.TokenReport
 import app.gallium.wallet.core.chain.TransactionPreview
 import app.gallium.wallet.core.chain.TxEffect
 import app.gallium.wallet.core.crypto.EvmAddress
@@ -60,6 +61,27 @@ fun TransactionPreviewCard(preview: TransactionPreview, owner: EvmAddress, modif
                         color = if (danger) scheme.error else Color.Unspecified,
                         fontWeight = if (danger) FontWeight.SemiBold else null,
                     )
+                }
+            }
+            // Tokens that aren't Circle's: say what the check found, worst finding first.
+            preview.risks.values.filter { it.verdict == TokenReport.Verdict.Danger || it.verdict == TokenReport.Verdict.Caution }.forEach { report ->
+                val danger = report.verdict == TokenReport.Verdict.Danger
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(
+                        painterResource(if (danger) R.drawable.ic_error else R.drawable.ic_warning),
+                        contentDescription = null,
+                        tint = if (danger) scheme.error else scheme.tertiary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Column {
+                        Text(
+                            stringResource(R.string.token_in_transaction, report.symbol ?: stringResource(R.string.preview_unknown_token), verdictTitle(report)),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (danger) scheme.error else Color.Unspecified,
+                        )
+                        report.findings.firstOrNull()?.let { Text(stringResource(it.text()), style = MaterialTheme.typography.bodyMedium) }
+                    }
                 }
             }
             if (showFee) {

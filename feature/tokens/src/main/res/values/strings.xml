@@ -1,0 +1,17 @@
+<resources>
+    <string name="tokens_entry_hint">Paste the address of a token on Arc to see what its code can do.</string>
+    <string name="tokens_address">Token address</string>
+    <string name="tokens_paste">Paste</string>
+    <string name="tokens_scan">Scan QR</string>
+    <string name="tokens_check">Check token</string>
+    <string name="tokens_bad_format">That isn\'t an Arc address (0x and 40 characters).</string>
+    <string name="tokens_bad_checksum">This address has a typo: some letters have the wrong case.</string>
+    <string name="tokens_no_address">No address in this QR code.</string>
+    <string name="tokens_checking">Reading the token\'s code…</string>
+    <string name="tokens_failed">Couldn\'t reach the network. Check your connection and try again.</string>
+    <string name="tokens_try_again">Try again</string>
+    <string name="tokens_token">Token</string>
+    <string name="tokens_found">What we found</string>
+    <string name="tokens_nothing_found">Nothing suspicious in its code.</string>
+    <string name="tokens_view_explorer">View on Arcscan</string>
+</resources>

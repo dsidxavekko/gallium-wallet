@@ -51,6 +51,7 @@ fun SettingsRoute(
     onPermissions: () -> Unit,
     onContacts: () -> Unit,
     onTutorial: () -> Unit = {},
+    onCheckToken: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -64,6 +65,7 @@ fun SettingsRoute(
         onPermissions = onPermissions,
         onContacts = onContacts,
         onTutorial = if (viewModel.tutorialAvailable) onTutorial else null,
+        onCheckToken = onCheckToken,
     )
 }
 
@@ -79,6 +81,7 @@ fun SettingsScreen(
     totalCurrency: Fiat? = Fiat.USD,
     onTotalCurrency: (Fiat) -> Unit = {},
     onTutorial: (() -> Unit)? = null,
+    onCheckToken: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -105,6 +108,7 @@ fun SettingsScreen(
             ListGroup {
                 SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts)
                 SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions)
+                SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken)
                 onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it) }
             }
             Spacer(Modifier.height(8.dp))

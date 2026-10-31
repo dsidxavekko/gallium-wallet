@@ -47,6 +47,8 @@ class ActivityRepositoryTest {
             return emptyList()
         }
         override suspend fun tokenTransfers(address: EvmAddress) = transfers.toList()
+        override suspend fun tokenHolders(token: EvmAddress): List<app.gallium.wallet.core.chain.TokenHolder> = error("unused")
+        override suspend fun isVerified(contract: EvmAddress): Boolean = error("unused")
     }
 
     private fun incoming(hash: String, cents: Long) =

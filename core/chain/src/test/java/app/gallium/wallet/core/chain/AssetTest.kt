@@ -98,5 +98,7 @@ class AssetTest {
         override suspend fun nonce(address: EvmAddress): BigInteger = BigInteger.ONE
         override suspend fun sendRawTransaction(raw: ByteArray) = error("unused")
         override suspend fun receiptStatus(hash: String): ReceiptStatus? = error("unused")
+        override suspend fun code(address: EvmAddress): ByteArray = error("unused")
+        override suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray = error("unused")
     }
 }

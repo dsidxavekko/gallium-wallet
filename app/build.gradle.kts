@@ -49,6 +49,7 @@ dependencies {
     implementation(project(":feature:contacts"))
     implementation(project(":feature:history"))
     implementation(project(":feature:tutorial"))
+    implementation(project(":feature:tokens"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

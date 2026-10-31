@@ -56,14 +56,20 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
             if (value != null) put("value", HexQuantity.format(value.units))
             put("data", Hex.encode(data))
         }
-        val result = rpc.call("eth_call", buildJsonArray { add(call); add("latest") })
-        val text = (result as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
-            ?: throw ChainException("Expected call result bytes")
-        return try {
-            Hex.decode(text)
-        } catch (e: IllegalArgumentException) {
-            throw ChainException("Expected call result bytes", e)
-        }
+        return bytes(rpc.call("eth_call", buildJsonArray { add(call); add("latest") }))
+    }
+
+    override suspend fun code(address: EvmAddress): ByteArray {
+        verifyChain()
+        return bytes(rpc.call("eth_getCode", buildJsonArray { add(address.checksummed); add("latest") }))
+    }
+
+    override suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray {
+        require(slot.size == Abi.WORD) { "A storage slot is 32 bytes" }
+        verifyChain()
+        val word = bytes(rpc.call("eth_getStorageAt", buildJsonArray { add(address.checksummed); add(Hex.encode(slot)); add("latest") }))
+        if (word.size > Abi.WORD) throw ChainException("Storage slot longer than 32 bytes")
+        return ByteArray(Abi.WORD - word.size) + word
     }
 
     override suspend fun feeSuggestion(): FeeSuggestion {
@@ -91,6 +97,16 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
         if (receipt is JsonNull) return null
         val status = (receipt as? JsonObject)?.get("status") ?: throw ChainException("Receipt has no status")
         return if (quantity(status) == BigInteger.ONE) ReceiptStatus.Success else ReceiptStatus.Failed
+    }
+
+    private fun bytes(result: JsonElement): ByteArray {
+        val text = (result as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+            ?: throw ChainException("Expected bytes")
+        return try {
+            Hex.decode(text)
+        } catch (e: IllegalArgumentException) {
+            throw ChainException("Expected bytes", e)
+        }
     }
 
     private fun hash(result: JsonElement): String {

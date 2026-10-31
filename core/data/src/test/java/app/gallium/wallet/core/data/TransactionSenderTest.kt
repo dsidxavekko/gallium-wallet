@@ -46,6 +46,8 @@ class TransactionSenderTest {
         override val network = ArcNetwork.TESTNET
         override suspend fun sendRawTransaction(raw: ByteArray) = send()
         override suspend fun receiptStatus(hash: String) = if (receipts.size > 1) receipts.removeAt(0) else receipts.firstOrNull()
+        override suspend fun code(address: EvmAddress): ByteArray = error("unused")
+        override suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray = error("unused")
         override suspend fun nativeBalance(address: EvmAddress): TokenAmount = error("unused")
         override suspend fun gasPrice(): BigInteger = error("unused")
         override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): BigInteger = error("unused")

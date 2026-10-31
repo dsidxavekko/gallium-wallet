@@ -226,6 +226,8 @@ class TutorialViewModelTest {
         override suspend fun feeSuggestion(): FeeSuggestion = error("unused")
         override suspend fun sendRawTransaction(raw: ByteArray): String = error("unused")
         override suspend fun receiptStatus(hash: String): ReceiptStatus? = error("unused")
+        override suspend fun code(address: EvmAddress): ByteArray = error("unused")
+        override suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray = error("unused")
     }
 
     private class Settings : AppSettings {

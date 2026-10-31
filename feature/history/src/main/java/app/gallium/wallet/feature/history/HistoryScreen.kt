@@ -168,6 +168,7 @@ private fun BackBar(title: String, onBack: () -> Unit) {
 fun ActivityDetailsRoute(
     onBack: () -> Unit,
     onSendAgain: (Asset, EvmAddress) -> Unit,
+    onCheckToken: (EvmAddress) -> Unit = {},
     viewModel: ActivityDetailsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -189,6 +190,7 @@ fun ActivityDetailsRoute(
         saved = saved,
         onDialogClosed = viewModel::clearSaveState,
         onSendAgain = onSendAgain,
+        onCheckToken = onCheckToken,
     )
 }
 
@@ -203,6 +205,7 @@ internal fun ActivityDetailsScreen(
     saved: Boolean = false,
     onDialogClosed: () -> Unit = {},
     onSendAgain: (Asset, EvmAddress) -> Unit = { _, _ -> },
+    onCheckToken: (EvmAddress) -> Unit = {},
 ) {
     val context = LocalContext.current
     var naming by rememberSaveable { mutableStateOf(false) }
@@ -261,9 +264,14 @@ internal fun ActivityDetailsScreen(
                         contentColor = MaterialTheme.colorScheme.onErrorContainer,
                     ),
                 ) {
-                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(painterResource(CoreUiR.drawable.ic_error), contentDescription = null)
-                        Text(stringResource(R.string.history_unknown_token, money.symbol ?: "?"))
+                    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Icon(painterResource(CoreUiR.drawable.ic_error), contentDescription = null)
+                            Text(stringResource(R.string.history_unknown_token, money.symbol ?: "?"))
+                        }
+                        TextButton(onClick = { onCheckToken(money.token) }, modifier = Modifier.align(Alignment.End)) {
+                            Text(stringResource(CoreUiR.string.token_check_action), color = MaterialTheme.colorScheme.onErrorContainer)
+                        }
                     }
                 }
             }

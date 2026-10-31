@@ -60,4 +60,29 @@
     <string name="look_alike_sent_to">An address you sent to before</string>
     <string name="look_alike_received_from">An address that sent you money</string>
     <string name="look_alike_checked">I checked every character. This is the right address.</string>
+    <!-- Token check -->
+    <string name="token_check_title">Token check</string>
+    <string name="token_check_action">Is this token safe?</string>
+    <string name="token_verdict_official">Circle\'s official %1$s</string>
+    <string name="token_verdict_no_red_flags">No red flags found</string>
+    <string name="token_verdict_caution">Be careful with this token</string>
+    <string name="token_verdict_danger">This token looks dangerous</string>
+    <string name="token_official_note">Issued by Circle. As on every network, Circle can freeze addresses and update the contract.</string>
+    <string name="token_disclaimer">This check reads the token\'s code on Arc. It can miss tricks and can\'t prove a token is safe.</string>
+    <string name="token_finding_not_a_contract">This is a wallet address, not a token.</string>
+    <string name="token_finding_not_a_token">It doesn\'t work like a normal token.</string>
+    <string name="token_finding_imitates_circle">It pretends to be Circle\'s USDC, EURC or USYC, but it\'s a different contract. Scammers use fakes like this.</string>
+    <string name="token_finding_scam_name">Its name has a link or a reward offer, a common scam trick. Don\'t visit it.</string>
+    <string name="token_finding_transfer_blocked">A test transfer failed: you may be able to receive it but not send it on.</string>
+    <string name="token_finding_mentions_circle">Its name mentions Circle or USDC, but Circle didn\'t issue it.</string>
+    <string name="token_finding_can_mint">Its owner can create more of it at any time.</string>
+    <string name="token_finding_can_block">Its owner can freeze any address that holds it.</string>
+    <string name="token_finding_can_pause">Its owner can stop all transfers.</string>
+    <string name="token_finding_can_change_fees">Its owner can take a cut of transfers or limit them.</string>
+    <string name="token_finding_upgradeable">Its code can be replaced, so all of this can change.</string>
+    <string name="token_finding_has_owner">It has an owner or admins with special powers.</string>
+    <string name="token_finding_source_not_published">Its code isn\'t published on Arcscan, so it\'s hard to review.</string>
+    <string name="token_finding_transfer_unchecked">Couldn\'t test a transfer right now.</string>
+    <string name="token_in_transaction">%1$s: %2$s</string>
+    <string name="token_details">Details</string>
 </resources>

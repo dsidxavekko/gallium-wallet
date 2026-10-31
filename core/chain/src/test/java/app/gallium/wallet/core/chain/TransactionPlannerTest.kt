@@ -26,6 +26,8 @@ class TransactionPlannerTest {
         override suspend fun nonce(address: EvmAddress): BigInteger = BigInteger.valueOf(4)
         override suspend fun sendRawTransaction(raw: ByteArray) = "0x" + "00".repeat(32)
         override suspend fun receiptStatus(hash: String): ReceiptStatus? = null
+        override suspend fun code(address: EvmAddress): ByteArray = error("unused")
+        override suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray = error("unused")
     }
 
     @Test

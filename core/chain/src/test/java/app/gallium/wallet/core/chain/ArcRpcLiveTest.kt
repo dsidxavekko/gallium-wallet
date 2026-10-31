@@ -26,6 +26,21 @@ class ArcRpcLiveTest {
         assertTrue(rpc.gasPrice() > BigInteger.ZERO)
     }
 
+    /** Token check on real contracts: Circle's EURC, a fake "USD Coin", and an upgradeable test token. */
+    @Test
+    fun liveTokenCheck() = runTest {
+        val inspector = TokenInspector(ArcNetwork.TESTNET, rpc, ArcscanApi(OkHttpClient(), ArcNetwork.TESTNET.explorerUrl))
+        val eurc = inspector.inspect(ArcNetwork.TESTNET.eurc)
+        val fake = inspector.inspect(EvmAddress("0x4F3b8005d6b3F4994a791D971bcD153E114D20c2"))
+        val moon = inspector.inspect(EvmAddress("0x6b64b4BE058d33Fc37f45a92Ff7A45DA41DbF12b"))
+        listOf(eurc, fake, moon).forEach { println("Live token check: ${it.symbol} ${it.verdict} ${it.findings}") }
+        assertEquals(TokenReport.Verdict.Official, eurc.verdict)
+        assertTrue(TokenFinding.Upgradeable in eurc.findings && TokenFinding.CanBlockAddresses in eurc.findings)
+        assertEquals(TokenReport.Verdict.Danger, fake.verdict)
+        assertEquals(TokenFinding.ImitatesCircle, fake.findings.first())
+        assertTrue(TokenFinding.Upgradeable in moon.findings && TokenFinding.CanMint in moon.findings)
+    }
+
     /** A real wallet on testnet with a known unlimited USDC approval to XyloRouter. */
     @Test
     fun liveAllowanceScan() = runTest {

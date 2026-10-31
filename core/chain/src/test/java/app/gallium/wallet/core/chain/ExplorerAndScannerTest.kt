@@ -85,6 +85,8 @@ class ExplorerAndScannerTest {
             override suspend fun contractName(address: EvmAddress) = if (address == spender) "XyloRouter" else null
             override suspend fun transactions(address: EvmAddress) = emptyList<ExplorerTx>()
             override suspend fun tokenTransfers(address: EvmAddress) = emptyList<ExplorerTokenTransfer>()
+            override suspend fun tokenHolders(token: EvmAddress): List<app.gallium.wallet.core.chain.TokenHolder> = error("unused")
+            override suspend fun isVerified(contract: EvmAddress): Boolean = error("unused")
         }
         val rpc = object : FakeChainRpc() {
             override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
@@ -137,4 +139,6 @@ internal open class FakeChainRpc : ChainRpc {
     override suspend fun nonce(address: EvmAddress): BigInteger = error("unused")
     override suspend fun sendRawTransaction(raw: ByteArray): String = error("unused")
     override suspend fun receiptStatus(hash: String): ReceiptStatus? = error("unused")
+    override suspend fun code(address: EvmAddress): ByteArray = error("unused")
+    override suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray = error("unused")
 }
