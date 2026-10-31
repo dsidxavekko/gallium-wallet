@@ -8,30 +8,6 @@ import org.junit.Test
 
 class SendInputTest {
 
-    private val address = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
-
-    @Test
-    fun scannedBareAddress() {
-        assertEquals(address, addressFromScan(address))
-        assertEquals(address, addressFromScan("  $address\n"))
-    }
-
-    @Test
-    fun scannedPaymentLinks() {
-        assertEquals(address, addressFromScan("ethereum:$address"))
-        assertEquals(address, addressFromScan("ethereum:$address@5042002"))
-        assertEquals(address, addressFromScan("ethereum:pay-$address@5042002?value=1e18"))
-        assertEquals(address, addressFromScan("ETHEREUM:$address"))
-    }
-
-    @Test
-    fun scannedJunk() {
-        assertNull(addressFromScan("https://example.com"))
-        assertNull(addressFromScan("ethereum:0x123"))
-        assertNull(addressFromScan(""))
-        assertNull(addressFromScan("bitcoin:1BoatSLRHtKNngkdXEeobR76b53LETtpyT"))
-    }
-
     @Test
     fun parsesDollarsIntoNativeUsdc() {
         assertEquals(BigInteger("12500000000000000000"), parseDollars("12.5")!!.units)

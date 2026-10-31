@@ -1,0 +1,89 @@
+package app.gallium.wallet.feature.send
+
+import java.math.BigInteger
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PaymentQrTest {
+
+    private val to = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+    private val usdc = "0x3600000000000000000000000000000000000000"
+    private fun units(p: ScannedPayment?) = p?.amount?.units
+
+    @Test
+    fun bareAddress() {
+        assertEquals(ScannedPayment(to), PaymentQr.parse(to))
+        assertEquals(ScannedPayment(to), PaymentQr.parse("  $to\n"))
+    }
+
+    @Test
+    fun eip681PlainPayment() {
+        val p = PaymentQr.parse("ethereum:$to@5042002?value=1.5e18")!!
+        assertEquals(to, p.address)
+        assertEquals(5_042_002L, p.chainId)
+        assertEquals(BigInteger("1500000000000000000"), units(p))
+        assertEquals(ScannedPayment(to), PaymentQr.parse("ethereum:$to"))
+        assertEquals(to, PaymentQr.parse("ethereum:pay-$to@5042002")!!.address)
+        assertEquals(to, PaymentQr.parse("ETHEREUM:$to")!!.address)
+    }
+
+    /** The bug this replaces: the first address of an ERC-20 transfer link is the TOKEN, not the recipient. */
+    @Test
+    fun eip681Erc20TransferUsesTheRecipientParameter() {
+        val p = PaymentQr.parse("ethereum:$usdc@5042002/transfer?address=$to&uint256=2500000")!!
+        assertEquals(to, p.address)
+        assertEquals(BigInteger("2500000000000000000"), units(p))
+        assertEquals(false, p.otherToken)
+    }
+
+    @Test
+    fun otherTokenOrChainIsFlagged() {
+        val mainnetUsdc = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+        val p = PaymentQr.parse("ethereum:$mainnetUsdc@1/transfer?address=$to&uint256=1000000")!!
+        assertEquals(to, p.address)
+        assertEquals(1L, p.chainId)
+        assertTrue(p.otherToken)
+        assertNull(p.amount)
+    }
+
+    @Test
+    fun trustWalletLinks() {
+        val p = PaymentQr.parse("https://link.trustwallet.com/send?asset=c60&address=$to&amount=1.25")!!
+        assertEquals(to, p.address)
+        assertEquals(BigInteger("1250000000000000000"), units(p))
+        assertEquals(to, PaymentQr.parse("trust://send?asset=c60&address=$to&amount=3")!!.address)
+    }
+
+    @Test
+    fun metamaskLink() {
+        val p = PaymentQr.parse("https://metamask.app.link/send/$to@5042002?value=1e18")!!
+        assertEquals(to, p.address)
+        assertEquals(BigInteger.TEN.pow(18), units(p))
+    }
+
+    @Test
+    fun caip10() = assertEquals(ScannedPayment(to, chainId = 5_042_002), PaymentQr.parse("eip155:5042002:$to"))
+
+    @Test
+    fun textWithOneAddress() = assertEquals(to, PaymentQr.parse("Please pay $to, thanks!")!!.address)
+
+    @Test
+    fun ambiguousOrMissing() {
+        assertNull(PaymentQr.parse("0x${"1".repeat(40)} or 0x${"2".repeat(40)}"))
+        assertNull(PaymentQr.parse("https://example.com"))
+        assertNull(PaymentQr.parse("bitcoin:1BoatSLRHtKNngkdXEeobR76b53LETtpyT"))
+        assertNull(PaymentQr.parse(""))
+        // A contract call that isn't a transfer is not a payment address.
+        assertNull(PaymentQr.parse("ethereum:$usdc@5042002/approve?address=$to&uint256=1"))
+    }
+
+    @Test
+    fun badAmountsAreDropped() {
+        assertNull(PaymentQr.parse("ethereum:$to?value=0.5")!!.amount) // not whole base units
+        assertNull(PaymentQr.parse("ethereum:$to?value=-1")!!.amount)
+        assertNull(PaymentQr.parse("ethereum:$to?value=abc")!!.amount)
+        assertNull(PaymentQr.parse("https://link.trustwallet.com/send?address=$to&amount=0.0000001")!!.amount)
+    }
+}

@@ -246,6 +246,17 @@ private fun RecipientStep(
             ),
             minLines = 2,
         )
+        step.scanNote?.let { note ->
+            Text(
+                when (note) {
+                    is ScanNote.OtherNetwork -> stringResource(R.string.send_scan_other_network, note.chainId)
+                    ScanNote.OtherToken -> stringResource(R.string.send_scan_other_token)
+                    ScanNote.NotAnAddress -> stringResource(R.string.send_scan_not_address)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { readClipboard(context)?.let(onChange) }, modifier = Modifier.weight(1f).height(48.dp)) {
                 Text(stringResource(R.string.send_paste))

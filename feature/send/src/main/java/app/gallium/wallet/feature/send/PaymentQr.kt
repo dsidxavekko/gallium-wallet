@@ -1,0 +1,110 @@
+package app.gallium.wallet.feature.send
+
+import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.chain.Usdc
+import java.math.BigDecimal
+import java.math.BigInteger
+import java.net.URLDecoder
+
+/**
+ * What a scanned QR code asks for. [address] is the recipient as written (still to be checked with EIP-55).
+ * [amount] is native USDC when the code names one we can trust; [chainId] when the code names a network.
+ */
+data class ScannedPayment(
+    val address: String,
+    val amount: TokenAmount? = null,
+    val chainId: Long? = null,
+    /** The code asks for a token other than USDC (e.g. an EIP-681 transfer of another ERC-20). */
+    val otherToken: Boolean = false,
+)
+
+/**
+ * Reads the QR formats wallets print:
+ * - a bare address;
+ * - EIP-681: `ethereum:[pay-]0x…[@chainId][?value=…]`, and the ERC-20 form
+ *   `ethereum:<token>@<chain>/transfer?address=<recipient>&uint256=<units>` — here the first address is the
+ *   TOKEN, the recipient is in `address=`;
+ * - CAIP-10: `eip155:<chainId>:0x…`;
+ * - wallet links: Trust Wallet (`https://link.trustwallet.com/send?address=…&amount=…`, `trust://send?…`),
+ *   MetaMask (`https://metamask.app.link/send/<EIP-681 body>`), and other `?address=` / `?to=` links;
+ * - otherwise, text with exactly one address in it.
+ * Returns null when no recipient can be found without guessing.
+ */
+object PaymentQr {
+
+    private val ADDRESS = Regex("0x[0-9a-fA-F]{40}")
+    private val EXACT_ADDRESS = Regex("^0x[0-9a-fA-F]{40}$")
+
+    fun parse(raw: String): ScannedPayment? {
+        val text = raw.trim()
+        if (EXACT_ADDRESS.matches(text)) return ScannedPayment(text)
+        val lower = text.lowercase()
+        return when {
+            lower.startsWith("ethereum:") -> eip681(text.substringAfter(':'))
+            lower.startsWith("eip155:") -> caip10(text)
+            lower.startsWith("https://metamask.app.link/send/") -> eip681(text.substringAfter("/send/"))
+            lower.contains("://") -> walletLink(text)
+            else -> null
+        } ?: singleAddressIn(text)
+    }
+
+    private fun eip681(body: String): ScannedPayment? {
+        val target = body.removePrefix("pay-")
+        val path = target.substringBefore('?')
+        val params = query(target)
+        val address = path.substringBefore('@').substringBefore('/')
+        if (!EXACT_ADDRESS.matches(address)) return null
+        val chainId = path.substringAfter('@', "").substringBefore('/').toLongOrNull()
+        val function = path.substringAfter('/', "")
+
+        if (function.equals("transfer", ignoreCase = true)) {
+            // ERC-20 transfer: `address` is the token, the recipient is a parameter.
+            val recipient = params["address"]?.takeIf(EXACT_ADDRESS::matches) ?: return null
+            val isUsdc = address.equals(Usdc.ERC20_ADDRESS.checksummed, ignoreCase = true) && (chainId == null || chainId == ARC_TESTNET)
+            val amount = if (isUsdc) params["uint256"]?.let(::integer)?.let { Usdc.erc20ToNative(TokenAmount(it, Usdc.ERC20_DECIMALS)) } else null
+            return ScannedPayment(recipient, amount, chainId, otherToken = !isUsdc)
+        }
+        if (function.isNotEmpty()) return null // Some other contract call: not a payment address.
+        // `value` is in the chain's smallest unit (18 decimals on Arc), often written as "1.5e18".
+        val amount = params["value"]?.let(::integer)?.let { TokenAmount(it, Usdc.NATIVE_DECIMALS) }
+        return ScannedPayment(address, amount, chainId)
+    }
+
+    private fun caip10(text: String): ScannedPayment? {
+        val parts = text.split(':')
+        if (parts.size != 3 || !EXACT_ADDRESS.matches(parts[2])) return null
+        return ScannedPayment(parts[2], chainId = parts[1].toLongOrNull())
+    }
+
+    /** Trust Wallet and similar links: the recipient is `address` (or `to`), the amount is in whole tokens. */
+    private fun walletLink(text: String): ScannedPayment? {
+        val params = query(text)
+        val address = (params["address"] ?: params["to"] ?: params["recipient"])?.takeIf(EXACT_ADDRESS::matches) ?: return null
+        val amount = params["amount"]?.let { TokenAmount.parse(it, Usdc.ERC20_DECIMALS) }?.let(Usdc::erc20ToNative)
+        return ScannedPayment(address, amount)
+    }
+
+    private fun singleAddressIn(text: String): ScannedPayment? {
+        val found = ADDRESS.findAll(text).map { it.value.lowercase() }.distinct().toList()
+        if (found.size != 1) return null
+        return ScannedPayment(ADDRESS.find(text)!!.value)
+    }
+
+    private fun query(text: String): Map<String, String> {
+        val query = text.substringAfter('?', "").substringBefore('#')
+        if (query.isEmpty()) return emptyMap()
+        return query.split('&').mapNotNull { pair ->
+            val key = pair.substringBefore('=').lowercase()
+            val value = pair.substringAfter('=', "")
+            if (key.isEmpty() || value.isEmpty()) null else key to runCatching { URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
+        }.toMap()
+    }
+
+    /** "1000000", "1e18", "1.5e18" → an exact non-negative integer, or null (fractions aren't valid base units). */
+    private fun integer(text: String): BigInteger? = runCatching {
+        val value = BigDecimal(text)
+        if (value.signum() < 0 || value.precision() - value.scale() > 80) null else value.toBigIntegerExact()
+    }.getOrNull()
+
+    private const val ARC_TESTNET = 5_042_002L
+}

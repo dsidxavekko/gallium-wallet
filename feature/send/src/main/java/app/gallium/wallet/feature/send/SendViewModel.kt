@@ -43,10 +43,22 @@ enum class RecipientCheck {
     Ok,
 }
 
+/** A warning about a scanned code, shown under the address. */
+sealed interface ScanNote {
+    /** The code names another network; the address works on Arc, but the recipient may expect funds elsewhere. */
+    data class OtherNetwork(val chainId: Long) : ScanNote
+
+    /** The code asks for a token the wallet can't send yet; only USDC will be sent. */
+    data object OtherToken : ScanNote
+
+    /** Nothing in the code looked like an address. */
+    data object NotAnAddress : ScanNote
+}
+
 enum class AmountError { NotANumber, Zero, MoreThanBalance, NotEnoughForFee, Network }
 
 sealed interface SendStep {
-    data class Recipient(val text: String, val check: RecipientCheck) : SendStep {
+    data class Recipient(val text: String, val check: RecipientCheck, val scanNote: ScanNote? = null) : SendStep {
         val canContinue: Boolean get() = check in setOf(RecipientCheck.Ok, RecipientCheck.Unverified, RecipientCheck.Own)
     }
 
@@ -101,21 +113,38 @@ class SendViewModel @Inject constructor(
     /** Exact amount chosen with "Max" (may have more than 6 decimals); cleared when the user edits the text. */
     private var maxAmount: TokenAmount? = null
 
+    /** Amount from a scanned payment code, filled in on the amount step. */
+    private var scannedAmount: TokenAmount? = null
+
     // --- Recipient ---
 
     fun onRecipientChanged(text: String) {
+        scannedAmount = null
         _step.update { if (it is SendStep.Recipient) SendStep.Recipient(text, checkRecipient(text)) else it }
     }
 
-    /** Text from a QR code; payment links are reduced to their address. */
-    fun onScanned(text: String) = onRecipientChanged(addressFromScan(text) ?: text.trim())
+    /** A scanned QR code: address, maybe an amount, and a warning if it was made for another network or token. */
+    fun onScanned(text: String) {
+        val payment = PaymentQr.parse(text)
+        if (payment == null) {
+            _step.update { if (it is SendStep.Recipient) it.copy(scanNote = ScanNote.NotAnAddress) else it }
+            return
+        }
+        val note = when {
+            payment.otherToken -> ScanNote.OtherToken
+            payment.chainId != null && payment.chainId != rpc.network.chainId -> ScanNote.OtherNetwork(payment.chainId)
+            else -> null
+        }
+        _step.update { if (it is SendStep.Recipient) SendStep.Recipient(payment.address, checkRecipient(payment.address), note) else it }
+        scannedAmount = payment.amount?.takeIf { note == null && !it.isZero }
+    }
 
     fun onRecipientContinue() {
         val current = _step.value as? SendStep.Recipient ?: return
         if (!current.canContinue) return
         val to = (Eip55.check(current.text) as Eip55.Result.Valid).address
         maxAmount = null
-        _step.update { SendStep.Amount(to = to, text = "", balance = null) }
+        _step.update { SendStep.Amount(to = to, text = scannedAmount?.let(::dollarsText).orEmpty(), balance = null) }
         loadBalance()
     }
 

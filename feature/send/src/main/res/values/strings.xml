@@ -10,6 +10,9 @@
     <string name="send_to_bad_checksum">This address has a typo. Check every character, or paste it again.</string>
     <string name="send_to_unverified">This address has no built-in typo check. Compare it with the original before sending.</string>
     <string name="send_to_own">This is your own address.</string>
+    <string name="send_scan_other_network">This code was made for another network (chain %1$d). The money will arrive on Arc — make sure the recipient uses Arc too.</string>
+    <string name="send_scan_other_token">This code asks for a different token. Gallium can only send USDC for now.</string>
+    <string name="send_scan_not_address">This QR code doesn\'t contain a wallet address.</string>
     <string name="send_continue">Continue</string>
 
     <string name="send_amount_title">How much?</string>
@@ -54,4 +57,5 @@
     <string name="scan_no_permission">To scan a QR code, allow camera access. You can also paste the address instead.</string>
     <string name="scan_allow">Allow camera</string>
     <string name="scan_cancel">Cancel</string>
+    <string name="scan_hint">Point the camera at a QR code</string>
 </resources>

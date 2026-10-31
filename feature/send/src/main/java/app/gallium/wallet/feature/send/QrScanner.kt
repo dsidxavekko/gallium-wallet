@@ -10,6 +10,7 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -33,6 +35,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -40,16 +53,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
+import com.google.zxing.MultiFormatReader
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.ReaderException
 import com.google.zxing.common.HybridBinarizer
-import com.google.zxing.qrcode.QRCodeReader
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Full-screen camera that reports the text of the first QR code it sees. Asks for the camera when shown. */
+/** Full-screen camera with a viewfinder frame; reports the text of the first QR code it reads. */
 @Composable
 internal fun QrScanner(onResult: (String) -> Unit, onCancel: () -> Unit) {
     val context = LocalContext.current
@@ -62,9 +76,20 @@ internal fun QrScanner(onResult: (String) -> Unit, onCancel: () -> Unit) {
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.scan_title), style = MaterialTheme.typography.headlineMedium)
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(24.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
                 if (granted) {
                     CameraPreview(onResult, Modifier.fillMaxSize())
+                    Viewfinder(Modifier.fillMaxSize())
+                    Text(
+                        stringResource(R.string.scan_hint),
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleSmall,
+                        textAlign = TextAlign.Center,
+                    )
                 } else {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(stringResource(R.string.scan_no_permission), textAlign = TextAlign.Center)
@@ -81,12 +106,55 @@ internal fun QrScanner(onResult: (String) -> Unit, onCancel: () -> Unit) {
     }
 }
 
+/** Dims everything outside a centred square and draws bright corner brackets around it. */
+@Composable
+private fun Viewfinder(modifier: Modifier) {
+    val accent = MaterialTheme.colorScheme.primary
+    Canvas(modifier) {
+        val side = size.minDimension * 0.7f
+        val topLeft = Offset((size.width - side) / 2, (size.height - side) / 2)
+        val radius = 24.dp.toPx()
+        val window = RoundRect(Rect(topLeft, Size(side, side)), CornerRadius(radius))
+
+        val dim = Path().apply {
+            fillType = PathFillType.EvenOdd
+            addRect(Rect(Offset.Zero, size))
+            addRoundRect(window)
+        }
+        drawPath(dim, Color.Black.copy(alpha = 0.55f))
+
+        val stroke = 4.dp.toPx()
+        val arm = side * 0.18f
+        val l = topLeft.x
+        val t = topLeft.y
+        val r = l + side
+        val b = t + side
+        val brackets = Path().apply {
+            // top-left
+            moveTo(l, t + arm); lineTo(l, t + radius); quadraticTo(l, t, l + radius, t); lineTo(l + arm, t)
+            // top-right
+            moveTo(r - arm, t); lineTo(r - radius, t); quadraticTo(r, t, r, t + radius); lineTo(r, t + arm)
+            // bottom-right
+            moveTo(r, b - arm); lineTo(r, b - radius); quadraticTo(r, b, r - radius, b); lineTo(r - arm, b)
+            // bottom-left
+            moveTo(l + arm, b); lineTo(l + radius, b); quadraticTo(l, b, l, b - radius); lineTo(l, b - arm)
+        }
+        drawPath(brackets, accent, style = Stroke(width = stroke, cap = StrokeCap.Round))
+    }
+}
+
 @Composable
 private fun CameraPreview(onResult: (String) -> Unit, modifier: Modifier) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestOnResult by rememberUpdatedState(onResult)
-    val previewView = remember { PreviewView(context) }
+    // TextureView-based preview: it respects Compose clipping (rounded corners) and overlays, SurfaceView doesn't.
+    val previewView = remember {
+        PreviewView(context).apply {
+            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+            scaleType = PreviewView.ScaleType.FILL_CENTER
+        }
+    }
 
     DisposableEffect(lifecycleOwner) {
         val analysisExecutor = Executors.newSingleThreadExecutor()
@@ -113,10 +181,21 @@ private fun CameraPreview(onResult: (String) -> Unit, modifier: Modifier) {
     AndroidView(factory = { previewView }, modifier = modifier)
 }
 
-/** Reads QR codes from the camera's brightness (Y) plane with ZXing; nothing leaves the device. */
-private class QrAnalyzer(private val onText: (String) -> Unit) : ImageAnalysis.Analyzer {
-    private val reader = QRCodeReader()
-    private val hints = mapOf(DecodeHintType.TRY_HARDER to true)
+/**
+ * Reads QR codes from the camera's brightness (Y) plane with ZXing; nothing leaves the device.
+ * Also reads inverted codes (light on dark, common in dark-mode wallets) and codes with a logo in the
+ * middle (Trust Wallet and others) thanks to TRY_HARDER and QR error correction.
+ */
+internal class QrAnalyzer(private val onText: (String) -> Unit) : ImageAnalysis.Analyzer {
+    private val reader = MultiFormatReader().apply {
+        setHints(
+            mapOf(
+                DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
+                DecodeHintType.TRY_HARDER to true,
+                DecodeHintType.ALSO_INVERTED to true,
+            ),
+        )
+    }
 
     override fun analyze(image: ImageProxy) {
         image.use {
@@ -125,14 +204,19 @@ private class QrAnalyzer(private val onText: (String) -> Unit) : ImageAnalysis.A
             // The last row may be shorter than rowStride, so the copy is padded to a full rectangle.
             val data = ByteArray(plane.rowStride * it.height)
             buffer.get(data, 0, minOf(buffer.remaining(), data.size))
-            val source = PlanarYUVLuminanceSource(data, plane.rowStride, it.height, 0, 0, it.width, it.height, false)
-            try {
-                onText(reader.decode(BinaryBitmap(HybridBinarizer(source)), hints).text)
-            } catch (_: ReaderException) {
-                // No code in this frame.
-            } finally {
-                reader.reset()
-            }
+            decode(data, plane.rowStride, it.width, it.height)?.let(onText)
+        }
+    }
+
+    /** Decodes a luminance frame; returns null when there is no readable code. */
+    fun decode(luminance: ByteArray, rowStride: Int, width: Int, height: Int): String? {
+        val source = PlanarYUVLuminanceSource(luminance, rowStride, height, 0, 0, width, height, false)
+        return try {
+            reader.decodeWithState(BinaryBitmap(HybridBinarizer(source))).text
+        } catch (_: ReaderException) {
+            null
+        } finally {
+            reader.reset()
         }
     }
 }
