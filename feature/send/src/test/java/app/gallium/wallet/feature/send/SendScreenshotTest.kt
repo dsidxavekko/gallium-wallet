@@ -10,6 +10,7 @@ import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.chain.TxEffect
 import app.gallium.wallet.core.chain.Usdc
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SendResult
 import app.gallium.wallet.core.screenshot.PHONE
@@ -39,6 +40,21 @@ class SendScreenshotTest {
             onScan = {},
             onContinue = {},
         )
+    }
+
+    private val contacts = listOf(
+        Contact("Anna", to),
+        Contact("Mom", EvmAddress("0x58A57ed9d8d624cBD12e2C467D34787555bB1b25")),
+    )
+
+    @Test
+    fun recipientWithContacts() = captureThemes("send_recipient_contacts") {
+        RecipientStep(step = SendStep.Recipient("", RecipientCheck.Empty), onChange = {}, onScan = {}, onContinue = {}, contacts = contacts)
+    }
+
+    @Test
+    fun doneToSomeoneNew() = captureThemes("send_done_new_recipient") {
+        DoneStep(SendStep.Done(usdc("25"), Asset.USDC, owner, SendResult.Done("0x34", explorer, confirmed = true)), onClose = {})
     }
 
     @Test
@@ -88,7 +104,7 @@ class SendScreenshotTest {
         )
         captureThemes("send_review") {
             ReviewStep(
-                step = SendStep.Review(quote, Asset.USDC, usdc("25"), to, preview),
+                step = SendStep.Review(quote, Asset.USDC, usdc("25"), to, recipientName = "Anna", preview = preview.copy(names = mapOf(to to "Anna"))),
                 networkName = "Arc Testnet",
                 owner = owner,
                 biometrics = true,
@@ -100,7 +116,7 @@ class SendScreenshotTest {
 
     @Test
     fun done() = captureThemes("send_done") {
-        DoneStep(SendStep.Done(Asset.EURC.parse("25")!!, Asset.EURC, to, SendResult.Done("0x34", explorer, confirmed = true)), onClose = {})
+        DoneStep(SendStep.Done(Asset.EURC.parse("25")!!, Asset.EURC, to, SendResult.Done("0x34", explorer, confirmed = true), recipientName = "Anna"), onClose = {})
     }
 
     @Test

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Contacts</string>
+    <string name="contacts_empty">No contacts yet. Add the people you send money to, and you\'ll see their names instead of long addresses.</string>
+    <string name="contacts_add">Add contact</string>
+    <string name="contacts_add_title">New contact</string>
+    <string name="contacts_address">Arc address (0x…)</string>
+    <string name="contacts_name">Name</string>
+    <string name="contacts_paste">Paste</string>
+    <string name="contacts_scan">Scan QR</string>
+    <string name="contacts_save">Save</string>
+    <string name="contacts_bad_format">That isn\'t an Arc address. It starts with 0x and has 42 characters.</string>
+    <string name="contacts_bad_checksum">This address has a typo (the capital letters don\'t match). Copy it again from the source.</string>
+    <string name="contacts_already_saved">This address is already in your contacts.</string>
+    <string name="contacts_no_address">This QR code doesn\'t contain a wallet address.</string>
+</resources>

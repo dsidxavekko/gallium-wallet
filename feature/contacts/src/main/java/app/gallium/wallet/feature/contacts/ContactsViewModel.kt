@@ -1,0 +1,106 @@
+package app.gallium.wallet.feature.contacts
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.gallium.wallet.core.crypto.Eip55
+import app.gallium.wallet.core.data.Contact
+import app.gallium.wallet.core.data.ContactBook
+import app.gallium.wallet.core.data.SaveContact
+import app.gallium.wallet.core.scan.PaymentQr
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class AddressProblem { BadFormat, BadChecksum, AlreadySaved, NoAddressInCode }
+
+/** The "Add contact" form. [nameProblem] is set after a save attempt. */
+data class AddContact(
+    val address: String = "",
+    val name: String = "",
+    val addressProblem: AddressProblem? = null,
+    val nameProblem: SaveContact? = null,
+)
+
+/** The contact being renamed (or deleted). */
+data class EditContact(val contact: Contact, val problem: SaveContact? = null)
+
+@HiltViewModel
+class ContactsViewModel @Inject constructor(private val book: ContactBook) : ViewModel() {
+
+    val contacts: StateFlow<List<Contact>> = book.contacts
+
+    private val _adding = MutableStateFlow<AddContact?>(null)
+    val adding: StateFlow<AddContact?> = _adding.asStateFlow()
+
+    private val _editing = MutableStateFlow<EditContact?>(null)
+    val editing: StateFlow<EditContact?> = _editing.asStateFlow()
+
+    // --- Add ---
+
+    fun startAdd() {
+        _adding.value = AddContact()
+    }
+
+    fun cancelAdd() {
+        _adding.value = null
+    }
+
+    fun onAddressChanged(text: String) = _adding.update { it?.copy(address = text, addressProblem = null) }
+
+    fun onNameChanged(text: String) = _adding.update { it?.copy(name = text, nameProblem = null) }
+
+    fun onScanned(text: String) {
+        val address = PaymentQr.parse(text)?.address
+        _adding.update {
+            if (address == null) it?.copy(addressProblem = AddressProblem.NoAddressInCode) else it?.copy(address = address, addressProblem = null)
+        }
+    }
+
+    fun saveNew() {
+        val form = _adding.value ?: return
+        val address = when (val check = Eip55.check(form.address.trim())) {
+            Eip55.Result.BadFormat -> return _adding.update { it?.copy(addressProblem = AddressProblem.BadFormat) }
+            Eip55.Result.BadChecksum -> return _adding.update { it?.copy(addressProblem = AddressProblem.BadChecksum) }
+            is Eip55.Result.Valid -> check.address
+        }
+        if (book.nameOf(address) != null) return _adding.update { it?.copy(addressProblem = AddressProblem.AlreadySaved) }
+        viewModelScope.launch {
+            when (val result = book.save(form.name, address)) {
+                SaveContact.Saved -> _adding.value = null
+                else -> _adding.update { it?.copy(nameProblem = result) }
+            }
+        }
+    }
+
+    // --- Edit ---
+
+    fun startEdit(contact: Contact) {
+        _editing.value = EditContact(contact)
+    }
+
+    fun cancelEdit() {
+        _editing.value = null
+    }
+
+    fun rename(name: String) {
+        val edit = _editing.value ?: return
+        viewModelScope.launch {
+            when (val result = book.save(name, edit.contact.address)) {
+                SaveContact.Saved -> _editing.value = null
+                else -> _editing.update { it?.copy(problem = result) }
+            }
+        }
+    }
+
+    fun delete() {
+        val edit = _editing.value ?: return
+        viewModelScope.launch {
+            book.remove(edit.contact.address)
+            _editing.value = null
+        }
+    }
+}

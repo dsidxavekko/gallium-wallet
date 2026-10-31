@@ -1,4 +1,4 @@
-package app.gallium.wallet.feature.send
+package app.gallium.wallet.core.scan
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -65,7 +65,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Full-screen camera with a viewfinder frame; reports the text of the first QR code it reads. */
 @Composable
-internal fun QrScanner(onResult: (String) -> Unit, onCancel: () -> Unit) {
+fun QrScanner(onResult: (String) -> Unit, onCancel: () -> Unit) {
     val context = LocalContext.current
     var granted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)

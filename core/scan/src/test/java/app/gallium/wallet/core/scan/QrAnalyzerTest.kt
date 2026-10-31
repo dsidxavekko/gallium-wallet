@@ -1,4 +1,4 @@
-package app.gallium.wallet.feature.send
+package app.gallium.wallet.core.scan
 
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType

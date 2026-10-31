@@ -2,6 +2,8 @@ package app.gallium.wallet.feature.send
 
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.Contact
 import java.math.BigInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -36,5 +38,16 @@ class SendInputTest {
         assertEquals(TokenAmount(BigInteger("12500000"), 6), parseAmount(Asset.EURC, "€12,50"))
         assertEquals(TokenAmount(BigInteger("3000000"), 6), parseAmount(Asset.USYC, "3 USYC"))
         assertNull(parseAmount(Asset.EURC, "0.0000001"))
+    }
+
+    @Test
+    fun filtersContactsByNameOrAddressPrefix() {
+        val anna = Contact("Anna", EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8"))
+        val mom = Contact("Mom", EvmAddress("0x58A57ed9d8d624cBD12e2C467D34787555bB1b25"))
+        val all = listOf(anna, mom)
+        assertEquals(all, filterContacts(all, " "))
+        assertEquals(listOf(anna), filterContacts(all, "an"))
+        assertEquals(listOf(mom), filterContacts(all, "0x58a5"))
+        assertEquals(emptyList<Contact>(), filterContacts(all, "Bob"))
     }
 }

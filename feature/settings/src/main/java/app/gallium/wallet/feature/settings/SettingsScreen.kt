@@ -32,13 +32,14 @@ import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.R as CoreUiR
 
 @Composable
-fun SettingsRoute(onBack: () -> Unit, onPermissions: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsRoute(onBack: () -> Unit, onPermissions: () -> Unit, onContacts: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     SettingsScreen(
         themeMode = themeMode,
         onThemeMode = viewModel::setThemeMode,
         onBack = onBack,
         onPermissions = onPermissions,
+        onContacts = onContacts,
     )
 }
 
@@ -50,6 +51,7 @@ fun SettingsScreen(
     onThemeMode: (ThemeMode) -> Unit,
     onBack: () -> Unit,
     onPermissions: () -> Unit,
+    onContacts: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -64,6 +66,11 @@ fun SettingsScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_contacts)) },
+                supportingContent = { Text(stringResource(R.string.settings_contacts_hint)) },
+                modifier = Modifier.clickable(onClick = onContacts),
+            )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_permissions)) },
                 supportingContent = { Text(stringResource(R.string.settings_permissions_hint)) },

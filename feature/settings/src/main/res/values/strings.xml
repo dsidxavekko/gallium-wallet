@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
+    <string name="settings_contacts">Contacts</string>
+    <string name="settings_contacts_hint">Names for the addresses you send to</string>
     <string name="settings_permissions">App permissions</string>
     <string name="settings_permissions_hint">See which apps can take your tokens and remove them</string>
     <string name="settings_theme">Theme</string>

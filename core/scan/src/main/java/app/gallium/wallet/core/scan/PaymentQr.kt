@@ -1,4 +1,4 @@
-package app.gallium.wallet.feature.send
+package app.gallium.wallet.core.scan
 
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.Usdc

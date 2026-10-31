@@ -1,4 +1,4 @@
-package app.gallium.wallet.feature.send
+package app.gallium.wallet.core.scan
 
 import java.math.BigInteger
 import org.junit.Assert.assertEquals

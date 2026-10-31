@@ -1,0 +1,77 @@
+package app.gallium.wallet.core.data
+
+import app.gallium.wallet.core.crypto.EvmAddress
+import java.io.File
+import java.nio.file.Files
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ContactBookTest {
+
+    private val anna = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
+    private val mom = EvmAddress("0x58A57ed9d8d624cBD12e2C467D34787555bB1b25")
+    private val dir: File = Files.createTempDirectory("contacts").toFile()
+    private val file = File(dir, "contacts.enc")
+    private var clock = 1_000L
+
+    /** Reversible, and makes sure nothing is stored as plain text. */
+    private object XorSealer : Sealer {
+        override fun seal(plain: ByteArray) = ByteArray(plain.size) { (plain[it].toInt() xor 0x5A).toByte() }
+        override fun open(sealed: ByteArray) = seal(sealed)
+    }
+
+    private fun TestScope.book() = FileContactBook(file, XorSealer, { clock }, StandardTestDispatcher(testScheduler)).also { advanceUntilIdle() }
+
+    @Test
+    fun savesRenamesAndRemoves() = runTest {
+        val book = book()
+        assertEquals(SaveContact.Saved, book.save("  Anna   K ", anna))
+        assertEquals("Anna K", book.nameOf(anna))
+        assertEquals(SaveContact.Saved, book.save("Anna", anna))
+        assertEquals(listOf(Contact("Anna", anna)), book.contacts.value)
+        book.remove(anna)
+        assertNull(book.nameOf(anna))
+    }
+
+    @Test
+    fun refusesBadAndDuplicateNames() = runTest {
+        val book = book()
+        assertEquals(SaveContact.BadName, book.save("   ", anna))
+        assertEquals(SaveContact.BadName, book.save("x".repeat(ContactRules.MAX_NAME + 1), anna))
+        assertEquals(SaveContact.Saved, book.save("Anna", anna))
+        assertEquals(SaveContact.NameTaken(anna), book.save("anna", mom))
+    }
+
+    @Test
+    fun recentRecipientsComeFirst() = runTest {
+        val book = book()
+        book.save("Zed", mom)
+        book.save("Anna", anna)
+        assertEquals(listOf("Anna", "Zed"), book.contacts.value.map { it.name })
+        clock = 5_000
+        book.markUsed(mom)
+        assertEquals(listOf("Zed", "Anna"), book.contacts.value.map { it.name })
+    }
+
+    @Test
+    fun survivesARestartAndIsNotPlainText() = runTest {
+        book().save("Mom ❤", mom)
+        assertFalse(file.readBytes().decodeToString().contains(mom.checksummed))
+        assertEquals("Mom ❤", book().nameOf(mom))
+    }
+
+    @Test
+    fun codecSkipsBrokenLines() {
+        val good = ContactCodec.encode(listOf(Contact("Anna", anna, 7)))
+        val bytes = good + "\nbroken line\n".encodeToByteArray()
+        assertEquals(listOf(Contact("Anna", anna, 7)), ContactCodec.decode(bytes))
+    }
+}

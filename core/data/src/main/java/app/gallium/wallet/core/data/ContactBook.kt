@@ -1,0 +1,193 @@
+package app.gallium.wallet.core.data
+
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import androidx.core.util.AtomicFile
+import app.gallium.wallet.core.crypto.EvmAddress
+import java.io.File
+import java.security.KeyStore
+import java.util.Base64
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/** A name the user gave an address. [lastUsedAt] (ms) puts recent recipients first. */
+data class Contact(val name: String, val address: EvmAddress, val lastUsedAt: Long = 0)
+
+sealed interface SaveContact {
+    data object Saved : SaveContact
+
+    /** Empty, or longer than [ContactRules.MAX_NAME]. */
+    data object BadName : SaveContact
+
+    /** Another address already has this name. Two "Anna"s would let a look-alike hide behind a familiar name. */
+    data class NameTaken(val other: EvmAddress) : SaveContact
+}
+
+/** Local address book. Names never leave the device. */
+interface ContactBook {
+    /** Recent recipients first, then by name. Empty until the file is read (a few ms after start). */
+    val contacts: StateFlow<List<Contact>>
+
+    fun nameOf(address: EvmAddress): String? = contacts.value.firstOrNull { it.address == address }?.name
+
+    /** Adds [address], or renames it if it is already saved. */
+    suspend fun save(name: String, address: EvmAddress): SaveContact
+
+    suspend fun remove(address: EvmAddress)
+
+    /** Called after a successful send, so frequent recipients float to the top. No-op for unknown addresses. */
+    suspend fun markUsed(address: EvmAddress)
+}
+
+object ContactRules {
+    const val MAX_NAME = 32
+
+    /** Trims and collapses spaces; null if nothing (or too much) is left, or it has control characters. */
+    fun clean(name: String): String? {
+        val cleaned = name.trim().replace(Regex("\\s+"), " ")
+        if (cleaned.isEmpty() || cleaned.length > MAX_NAME || cleaned.any { it.isISOControl() }) return null
+        return cleaned
+    }
+}
+
+/** Encrypts small blobs at rest. Swapped for a fake in JVM tests (the Keystore only exists on a device). */
+interface Sealer {
+    fun seal(plain: ByteArray): ByteArray
+
+    fun open(sealed: ByteArray): ByteArray
+}
+
+/** One contact per line: base64(name) address lastUsedAt. Base64 keeps any name (spaces, emoji) on one line. */
+internal object ContactCodec {
+    fun encode(contacts: List<Contact>): ByteArray =
+        contacts.joinToString("\n") { c ->
+            Base64.getUrlEncoder().withoutPadding().encodeToString(c.name.encodeToByteArray()) + " " + c.address.checksummed + " " + c.lastUsedAt
+        }.encodeToByteArray()
+
+    /** Skips lines it can't read rather than losing the whole book. */
+    fun decode(bytes: ByteArray): List<Contact> =
+        bytes.decodeToString().lineSequence().mapNotNull { line ->
+            val parts = line.split(' ')
+            if (parts.size != 3) return@mapNotNull null
+            runCatching {
+                Contact(
+                    name = Base64.getUrlDecoder().decode(parts[0]).decodeToString(),
+                    address = EvmAddress.fromAnyCase(parts[1]),
+                    lastUsedAt = parts[2].toLong(),
+                )
+            }.getOrNull()
+        }.toList()
+}
+
+/** [ContactBook] in one encrypted file, rewritten atomically on every change. */
+class FileContactBook(
+    file: File,
+    private val sealer: Sealer,
+    private val now: () -> Long,
+    private val io: CoroutineDispatcher,
+) : ContactBook {
+
+    private val file = AtomicFile(file)
+    private val mutex = Mutex()
+    private val _contacts = MutableStateFlow<List<Contact>>(emptyList())
+    override val contacts: StateFlow<List<Contact>> = _contacts.asStateFlow()
+
+    init {
+        CoroutineScope(SupervisorJob() + io).launch { mutex.withLock { _contacts.value = sorted(read()) } }
+    }
+
+    override suspend fun save(name: String, address: EvmAddress): SaveContact {
+        val clean = ContactRules.clean(name) ?: return SaveContact.BadName
+        return mutex.withLock {
+            val list = _contacts.value
+            list.firstOrNull { it.address != address && it.name.equals(clean, ignoreCase = true) }?.let { return@withLock SaveContact.NameTaken(it.address) }
+            val existing = list.firstOrNull { it.address == address }
+            val updated = list.filter { it.address != address } + Contact(clean, address, existing?.lastUsedAt ?: 0)
+            write(updated)
+            SaveContact.Saved
+        }
+    }
+
+    override suspend fun remove(address: EvmAddress) = mutex.withLock {
+        write(_contacts.value.filter { it.address != address })
+    }
+
+    override suspend fun markUsed(address: EvmAddress) = mutex.withLock {
+        val list = _contacts.value
+        if (list.none { it.address == address }) return@withLock
+        write(list.map { if (it.address == address) it.copy(lastUsedAt = now()) else it })
+    }
+
+    private suspend fun read(): List<Contact> = withContext(io) {
+        if (!file.baseFile.exists()) return@withContext emptyList()
+        runCatching { ContactCodec.decode(sealer.open(file.readFully())) }.getOrDefault(emptyList())
+    }
+
+    private suspend fun write(list: List<Contact>) {
+        withContext(io) {
+            val out = file.startWrite()
+            try {
+                out.write(sealer.seal(ContactCodec.encode(list)))
+                file.finishWrite(out)
+            } catch (e: Exception) {
+                file.failWrite(out)
+                throw e
+            }
+        }
+        _contacts.value = sorted(list)
+    }
+
+    private fun sorted(list: List<Contact>) =
+        list.sortedWith(compareByDescending<Contact> { it.lastUsedAt }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+}
+
+/** AES-256-GCM with a Keystore key that needs no PIN: keeps the file unreadable off the device. */
+class KeystoreSealer(private val alias: String) : Sealer {
+
+    override fun seal(plain: ByteArray): ByteArray {
+        val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, key()) }
+        return byteArrayOf(VERSION) + cipher.iv + cipher.doFinal(plain)
+    }
+
+    override fun open(sealed: ByteArray): ByteArray {
+        require(sealed.isNotEmpty() && sealed[0] == VERSION) { "Unknown format" }
+        val iv = sealed.copyOfRange(1, 1 + IV_BYTES)
+        val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, iv)) }
+        return cipher.doFinal(sealed, 1 + IV_BYTES, sealed.size - 1 - IV_BYTES)
+    }
+
+    private fun key(): SecretKey {
+        val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
+        (store.getKey(alias, null) as? SecretKey)?.let { return it }
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
+        generator.init(
+            KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(KEY_BITS)
+                .build(),
+        )
+        return generator.generateKey()
+    }
+
+    private companion object {
+        const val KEYSTORE = "AndroidKeyStore"
+        const val TRANSFORMATION = "AES/GCM/NoPadding"
+        const val VERSION: Byte = 1
+        const val IV_BYTES = 12
+        const val TAG_BITS = 128
+        const val KEY_BITS = 256
+    }
+}

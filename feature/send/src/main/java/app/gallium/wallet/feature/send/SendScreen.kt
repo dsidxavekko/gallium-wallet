@@ -69,6 +69,17 @@ import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.data.PinRules
+import app.gallium.wallet.core.scan.QrScanner
+import app.gallium.wallet.core.data.Contact
+import app.gallium.wallet.core.data.SaveContact
+import app.gallium.wallet.core.crypto.Eip55
+import app.gallium.wallet.core.ui.ContactAvatar
+import app.gallium.wallet.core.ui.ContactNameDialog
+import app.gallium.wallet.core.ui.groupedAddress
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import app.gallium.wallet.core.ui.TransactionPreviewCard
 import app.gallium.wallet.core.ui.shortAddress
 import app.gallium.wallet.core.ui.pin.PinApproval
@@ -80,6 +91,7 @@ import app.gallium.wallet.core.ui.R as CoreUiR
 @Composable
 fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) {
     val step by viewModel.step.collectAsStateWithLifecycle()
+    val contacts by viewModel.contacts.collectAsStateWithLifecycle()
     val approvalState by viewModel.approval.state.collectAsStateWithLifecycle()
     var scanning by rememberSaveable { mutableStateOf(false) }
     val back = {
@@ -151,6 +163,8 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
             when (val s = step) {
                 is SendStep.Recipient -> RecipientStep(
                     step = s,
+                    contacts = contacts,
+                    onContact = viewModel::onContactPicked,
                     onChange = viewModel::onRecipientChanged,
                     onScan = { scanning = true },
                     onContinue = viewModel::onRecipientContinue,
@@ -174,7 +188,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                     CircularProgressIndicator()
                     Text(stringResource(R.string.send_sending), style = MaterialTheme.typography.bodyLarge)
                 }
-                is SendStep.Done -> DoneStep(step = s, onClose = onClose)
+                is SendStep.Done -> DoneStep(step = s, onClose = onClose, onSaveContact = viewModel::onSaveContact)
                 is SendStep.Failed -> FailedStep(step = s, onClose = onClose)
             }
         }
@@ -222,7 +236,11 @@ internal fun RecipientStep(
     onChange: (String) -> Unit,
     onScan: () -> Unit,
     onContinue: () -> Unit,
+    contacts: List<Contact> = emptyList(),
+    onContact: (Contact) -> Unit = {},
 ) {
+    val typed = (Eip55.check(step.text.trim()) as? Eip55.Result.Valid)?.address
+    val savedAs = typed?.let { address -> contacts.firstOrNull { it.address == address }?.name }
     val context = LocalContext.current
     StepColumn(bottom = { BigButton(stringResource(R.string.send_continue), onContinue, enabled = step.canContinue) }) {
         Text(stringResource(R.string.send_to_title), style = MaterialTheme.typography.headlineSmall)
@@ -242,9 +260,11 @@ internal fun RecipientStep(
             label = { Text(stringResource(R.string.send_to_label)) },
             textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
             isError = isError,
-            supportingText = note?.let { res ->
-                // A half-typed address isn't an error yet; say so only once it's full length.
-                if (step.check == RecipientCheck.BadFormat && step.text.length < ADDRESS_LENGTH) null else { { Text(stringResource(res)) } }
+            supportingText = when {
+                savedAs != null && step.check != RecipientCheck.BadChecksum -> { { Text(stringResource(R.string.send_to_saved_as, savedAs)) } }
+                // A half-typed address (or a name being searched) isn't an error yet; say so only once it's full length.
+                note == null || (step.check == RecipientCheck.BadFormat && step.text.length < ADDRESS_LENGTH) -> null
+                else -> { { Text(stringResource(note)) } }
             },
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
@@ -273,6 +293,32 @@ internal fun RecipientStep(
                 Text(stringResource(R.string.send_scan))
             }
         }
+        val matches = if (typed != null) emptyList() else filterContacts(contacts, step.text)
+        if (matches.isNotEmpty()) {
+            Text(stringResource(R.string.send_contacts), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column {
+                matches.forEach { contact ->
+                    ListItem(
+                        leadingContent = { ContactAvatar(contact.name) },
+                        headlineContent = { Text(contact.name) },
+                        supportingContent = { Text(shortAddress(contact.address), fontFamily = FontFamily.Monospace) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable { onContact(contact) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Contacts matching what's typed: by name, or by address prefix ("0x58a5"). All of them when nothing is typed. */
+internal fun filterContacts(contacts: List<Contact>, text: String): List<Contact> {
+    val query = text.trim()
+    if (query.isEmpty()) return contacts
+    return if (query.startsWith("0x", ignoreCase = true)) {
+        contacts.filter { it.address.checksummed.startsWith(query, ignoreCase = true) }
+    } else {
+        contacts.filter { it.name.contains(query, ignoreCase = true) }
     }
 }
 
@@ -410,7 +456,8 @@ internal fun ReviewStep(
         OutlinedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // The recipient, not quote.to: for EURC / USYC the transaction goes to the token contract.
-                ReviewRow(stringResource(R.string.send_review_to), groupedAddress(step.recipient), monospace = true)
+                step.recipientName?.let { ReviewRow(stringResource(R.string.send_review_to), it) }
+                ReviewRow(if (step.recipientName == null) stringResource(R.string.send_review_to) else stringResource(R.string.send_review_address), groupedAddress(step.recipient), monospace = true)
                 HorizontalDivider()
                 ReviewRow(stringResource(R.string.send_review_amount), amount)
                 ReviewRow(stringResource(R.string.send_review_fee), DollarFormat.fee(step.quote.expectedFee))
@@ -449,8 +496,21 @@ private fun ReviewRow(label: String, value: String, monospace: Boolean = false) 
 // --- Result ---
 
 @Composable
-internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit) {
+internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit, onSaveContact: (String) -> Unit = {}) {
     val context = LocalContext.current
+    var naming by rememberSaveable { mutableStateOf(false) }
+    if (naming && step.recipientName == null) {
+        ContactNameDialog(
+            address = step.to,
+            error = when (val problem = step.saveProblem) {
+                null, SaveContact.Saved -> null
+                SaveContact.BadName -> stringResource(CoreUiR.string.contact_bad_name)
+                is SaveContact.NameTaken -> stringResource(CoreUiR.string.contact_name_taken)
+            },
+            onSave = onSaveContact,
+            onDismiss = { naming = false },
+        )
+    }
     Centered {
         ResultIcon(CoreUiR.drawable.ic_check_circle, GalliumTheme.colors.success)
         Text(
@@ -459,9 +519,9 @@ internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Text(
-            stringResource(R.string.send_done_to, shortAddress(step.to)),
+            stringResource(R.string.send_done_to, step.recipientName ?: shortAddress(step.to)),
             style = MaterialTheme.typography.bodyLarge,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = if (step.recipientName == null) FontFamily.Monospace else null,
         )
         if (!step.result.confirmed) {
             Text(
@@ -473,6 +533,11 @@ internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
         BigButton(stringResource(R.string.send_close), onClose)
+        if (step.recipientName == null) {
+            OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                Text(stringResource(R.string.send_save_contact))
+            }
+        }
         TextButton(onClick = { openUrl(context, step.result.explorerUrl) }) { Text(stringResource(R.string.send_view_explorer)) }
     }
 }
@@ -516,9 +581,6 @@ private fun openUrl(context: Context, url: String) {
     }
 }
 
-/** Full address in groups of 4, to compare piece by piece. */
-private fun groupedAddress(address: EvmAddress): String =
-    "0x" + address.checksummed.removePrefix("0x").chunked(4).joinToString(" ")
 
 @Preview(showBackground = true)
 @Composable

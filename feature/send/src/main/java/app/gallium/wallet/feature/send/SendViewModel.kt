@@ -14,7 +14,11 @@ import app.gallium.wallet.core.chain.TransactionPreviewer
 import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.crypto.Eip55
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.Contact
+import app.gallium.wallet.core.data.ContactBook
+import app.gallium.wallet.core.data.SaveContact
 import app.gallium.wallet.core.data.SeedVault
+import app.gallium.wallet.core.scan.PaymentQr
 import app.gallium.wallet.core.data.SendResult
 import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.data.TransactionSender
@@ -102,12 +106,21 @@ sealed interface SendStep {
         val asset: Asset,
         val amount: TokenAmount,
         val recipient: EvmAddress,
+        val recipientName: String? = null,
         val preview: TransactionPreview? = null,
     ) : SendStep
 
     data object Sending : SendStep
 
-    data class Done(val amount: TokenAmount, val asset: Asset, val to: EvmAddress, val result: SendResult.Done) : SendStep
+    /** [recipientName] is the contact name, if saved; [saveProblem] is why the last "Save as contact" didn't work. */
+    data class Done(
+        val amount: TokenAmount,
+        val asset: Asset,
+        val to: EvmAddress,
+        val result: SendResult.Done,
+        val recipientName: String? = null,
+        val saveProblem: SaveContact? = null,
+    ) : SendStep
 
     data class Failed(val result: SendResult.Failed) : SendStep
 }
@@ -125,7 +138,11 @@ class SendViewModel @Inject constructor(
     private val planner: TransactionPlanner,
     private val previewer: TransactionPreviewer,
     private val sender: TransactionSender,
+    private val contactBook: ContactBook,
 ) : ViewModel() {
+
+    /** Saved contacts, recent first; the recipient step lists them under the address field. */
+    val contacts: StateFlow<List<Contact>> = contactBook.contacts
 
     /** The asset Send was opened with (tapped on Home), or USDC. */
     private var asset: Asset = savedState.get<String>(ASSET_ARG)?.let { name -> Asset.entries.firstOrNull { it.name == name } } ?: Asset.USDC
@@ -142,7 +159,10 @@ class SendViewModel @Inject constructor(
         val review = _step.value as? SendStep.Review ?: return@SigningApproval
         _step.value = SendStep.Sending
         _step.value = when (val result = sender.send(phrase, review.quote)) {
-            is SendResult.Done -> SendStep.Done(review.amount, review.asset, review.recipient, result)
+            is SendResult.Done -> {
+                contactBook.markUsed(review.recipient)
+                SendStep.Done(review.amount, review.asset, review.recipient, result, review.recipientName)
+            }
             is SendResult.Failed -> SendStep.Failed(result)
         }
     }
@@ -169,8 +189,9 @@ class SendViewModel @Inject constructor(
         }
         // EURC / USYC codes name the token contract; only Circle's own contracts count, look-alikes don't.
         val scannedAsset = if (payment.otherToken) payment.token?.let(::tokenAsset) else Asset.USDC
+        val chainId = payment.chainId
         val note = when {
-            payment.chainId != null && payment.chainId != rpc.network.chainId -> ScanNote.OtherNetwork(payment.chainId)
+            chainId != null && chainId != rpc.network.chainId -> ScanNote.OtherNetwork(chainId)
             scannedAsset == null -> ScanNote.OtherToken
             else -> null
         }
@@ -182,6 +203,13 @@ class SendViewModel @Inject constructor(
             else -> payment.tokenUnits?.let { TokenAmount(it, scannedAsset.decimals) }
         }
         scannedAmount = amount?.takeIf { !it.isZero }
+    }
+
+    /** A contact tapped under the address field: that address, straight to the amount. */
+    fun onContactPicked(contact: Contact) {
+        scannedAmount = null
+        _step.update { if (it is SendStep.Recipient) SendStep.Recipient(contact.address.checksummed, checkRecipient(contact.address.checksummed)) else it }
+        onRecipientContinue()
     }
 
     fun onRecipientContinue() {
@@ -273,7 +301,7 @@ class SendViewModel @Inject constructor(
                     val error = if (current.asset == Asset.USDC) AmountError.NotEnoughForFee else AmountError.NoUsdcForFee
                     updateAmount { it.copy(quoting = false, error = error) }
                 } else {
-                    showReview(SendStep.Review(quote, current.asset, amount, current.to))
+                    showReview(SendStep.Review(quote, current.asset, amount, current.to, contactBook.nameOf(current.to)))
                 }
             } catch (_: ChainException) {
                 updateAmount { it.copy(quoting = false, error = AmountError.Network) }
@@ -284,7 +312,9 @@ class SendViewModel @Inject constructor(
     private fun showReview(review: SendStep.Review) {
         _step.value = review
         viewModelScope.launch {
-            val preview = previewer.preview(review.quote)
+            // The user's own names win over explorer names: "You send €25 to Anna".
+            val names = contactBook.contacts.value.associate { it.address to it.name }
+            val preview = previewer.preview(review.quote).let { it.copy(names = it.names + names) }
             _step.update { if (it is SendStep.Review && it.quote === review.quote) it.copy(preview = preview) else it }
         }
     }
@@ -302,6 +332,19 @@ class SendViewModel @Inject constructor(
 
     private fun updateAmount(change: (SendStep.Amount) -> SendStep.Amount) {
         _step.update { if (it is SendStep.Amount) change(it) else it }
+    }
+
+    // --- Done ---
+
+    fun onSaveContact(name: String) {
+        val done = _step.value as? SendStep.Done ?: return
+        viewModelScope.launch {
+            val result = contactBook.save(name, done.to)
+            _step.update {
+                if (it !is SendStep.Done) return@update it
+                if (result == SaveContact.Saved) it.copy(recipientName = contactBook.nameOf(done.to), saveProblem = null) else it.copy(saveProblem = result)
+            }
+        }
     }
 
     // --- Navigation ---
