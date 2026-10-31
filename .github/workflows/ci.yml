@@ -16,18 +16,18 @@ jobs:
       GPR_USER: ${{ github.actor }}
       GPR_KEY: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5 # v6 puts caching under Gradle terms of use (closed source); v5 stays open
       # Lint, unit tests and screenshot checks only; APKs are built manually.
       # verifyRoborazziDebug compares key screens with the reference images in src/test/screenshots.
       - run: ./gradlew lintDebug testDebugUnitTest verifyRoborazziDebug --console=plain
       - name: Screenshot diffs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: screenshot-diffs
           path: '**/build/outputs/roborazzi/'
