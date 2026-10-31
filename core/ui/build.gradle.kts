@@ -24,6 +24,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.biometric)
+    // MaterialColors.harmonize: tints the success green towards the wallpaper palette.
+    implementation(libs.material)
 
     testImplementation(libs.junit)
 }

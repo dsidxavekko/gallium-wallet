@@ -22,5 +22,13 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      # Lint and unit tests only; APKs are built manually.
-      - run: ./gradlew lintDebug testDebugUnitTest --console=plain
+      # Lint, unit tests and screenshot checks only; APKs are built manually.
+      # verifyRoborazziDebug compares key screens with the reference images in src/test/screenshots.
+      - run: ./gradlew lintDebug testDebugUnitTest verifyRoborazziDebug --console=plain
+      - name: Screenshot diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-diffs
+          path: '**/build/outputs/roborazzi/'
+          if-no-files-found: ignore

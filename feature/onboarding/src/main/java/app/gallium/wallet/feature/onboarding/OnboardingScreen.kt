@@ -167,7 +167,7 @@ private fun PrimaryButton(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun WelcomeStep(onCreate: () -> Unit, onImport: () -> Unit) = StepLayout(
+internal fun WelcomeStep(onCreate: () -> Unit, onImport: () -> Unit) = StepLayout(
     title = stringResource(R.string.onboarding_welcome_title),
     body = stringResource(R.string.onboarding_welcome_body),
     bottom = {
@@ -197,7 +197,7 @@ private fun WarningStep(onAccept: () -> Unit) = StepLayout(
 }
 
 @Composable
-private fun PhraseStep(words: List<String>, retry: Boolean, onDone: () -> Unit) = StepLayout(
+internal fun PhraseStep(words: List<String>, retry: Boolean, onDone: () -> Unit) = StepLayout(
     title = stringResource(R.string.onboarding_phrase_title),
     body = stringResource(R.string.onboarding_phrase_body),
     bottom = { PrimaryButton(stringResource(R.string.onboarding_phrase_done), onDone) },
@@ -249,7 +249,7 @@ private fun VerifyStep(step: OnboardingStep.Verify, onAnswer: (String) -> Unit) 
 }
 
 @Composable
-private fun PinStep(
+internal fun PinStep(
     title: String,
     body: String?,
     entered: Int,

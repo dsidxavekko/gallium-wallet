@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -209,7 +211,7 @@ private fun BigButton(text: String, onClick: () -> Unit, enabled: Boolean = true
 // --- Recipient ---
 
 @Composable
-private fun RecipientStep(
+internal fun RecipientStep(
     step: SendStep.Recipient,
     onChange: (String) -> Unit,
     onScan: () -> Unit,
@@ -278,7 +280,7 @@ private fun readClipboard(context: Context): String? {
 // --- Amount ---
 
 @Composable
-private fun AmountStep(
+internal fun AmountStep(
     step: SendStep.Amount,
     onChange: (String) -> Unit,
     onMax: () -> Unit,
@@ -338,7 +340,7 @@ private fun AmountError.message(): Int = when (this) {
 // --- Review ---
 
 @Composable
-private fun ReviewStep(
+internal fun ReviewStep(
     step: SendStep.Review,
     networkName: String,
     owner: EvmAddress,
@@ -400,10 +402,10 @@ private fun ReviewRow(label: String, value: String, monospace: Boolean = false) 
 // --- Result ---
 
 @Composable
-private fun DoneStep(step: SendStep.Done, onClose: () -> Unit) {
+internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit) {
     val context = LocalContext.current
     Centered {
-        Text("✓", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
+        ResultIcon(CoreUiR.drawable.ic_check_circle, GalliumTheme.colors.success)
         Text(
             stringResource(R.string.send_done_title, DollarFormat.amount(step.amount)),
             style = MaterialTheme.typography.headlineMedium,
@@ -429,10 +431,10 @@ private fun DoneStep(step: SendStep.Done, onClose: () -> Unit) {
 }
 
 @Composable
-private fun FailedStep(step: SendStep.Failed, onClose: () -> Unit) {
+internal fun FailedStep(step: SendStep.Failed, onClose: () -> Unit) {
     val context = LocalContext.current
     Centered {
-        Text("!", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.error)
+        ResultIcon(CoreUiR.drawable.ic_error, MaterialTheme.colorScheme.error)
         Text(stringResource(R.string.send_failed_title), style = MaterialTheme.typography.headlineMedium)
         Text(
             stringResource(
@@ -451,6 +453,12 @@ private fun FailedStep(step: SendStep.Failed, onClose: () -> Unit) {
             TextButton(onClick = { openUrl(context, url) }) { Text(stringResource(R.string.send_view_explorer)) }
         }
     }
+}
+
+/** Big status icon on the result screens; decorative, the title says the same. */
+@Composable
+private fun ResultIcon(@DrawableRes icon: Int, tint: Color) {
+    Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(72.dp))
 }
 
 private fun openUrl(context: Context, url: String) {

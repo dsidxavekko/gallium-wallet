@@ -9,7 +9,7 @@ import app.gallium.wallet.feature.onboarding.OnboardingScreen
 import app.gallium.wallet.feature.receive.ReceiveScreen
 import app.gallium.wallet.feature.permissions.PermissionsScreen
 import app.gallium.wallet.feature.send.SendScreen
-import app.gallium.wallet.feature.settings.SettingsScreen
+import app.gallium.wallet.feature.settings.SettingsRoute
 
 private object Routes {
     const val ONBOARDING = "onboarding"
@@ -45,7 +45,7 @@ fun GalliumNavHost(hasWallet: Boolean) {
             )
         }
         composable(Routes.SETTINGS) {
-            SettingsScreen(
+            SettingsRoute(
                 onBack = { navController.popBackStack() },
                 onPermissions = { navController.navigate(Routes.PERMISSIONS) { launchSingleTop = true } },
             )

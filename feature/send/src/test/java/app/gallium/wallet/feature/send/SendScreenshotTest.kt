@@ -1,0 +1,92 @@
+package app.gallium.wallet.feature.send
+
+import app.gallium.wallet.core.chain.DryRun
+import app.gallium.wallet.core.chain.FeeSuggestion
+import app.gallium.wallet.core.chain.Simulation
+import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.chain.TransactionPreview
+import app.gallium.wallet.core.chain.TransactionQuote
+import app.gallium.wallet.core.chain.TxEffect
+import app.gallium.wallet.core.chain.Usdc
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.SendFailure
+import app.gallium.wallet.core.data.SendResult
+import app.gallium.wallet.core.screenshot.PHONE
+import app.gallium.wallet.core.screenshot.captureThemes
+import java.math.BigInteger
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = PHONE)
+class SendScreenshotTest {
+
+    private val owner = EvmAddress("0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
+    private val to = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79c8")
+    private fun usdc(text: String) = TokenAmount.parse(text, Usdc.NATIVE_DECIMALS)!!
+    private val explorer = "https://testnet.arcscan.app/tx/0x34"
+
+    @Test
+    fun recipientWithBadChecksum() = captureThemes("send_recipient_bad_checksum") {
+        RecipientStep(
+            step = SendStep.Recipient("0x70997970C51812dc3A010C7d01b50e0d17dc79C8", RecipientCheck.BadChecksum),
+            onChange = {},
+            onScan = {},
+            onContinue = {},
+        )
+    }
+
+    @Test
+    fun amount() = captureThemes("send_amount") {
+        AmountStep(
+            step = SendStep.Amount(to = to, text = "25", balance = usdc("1284.5")),
+            onChange = {},
+            onMax = {},
+            onContinue = {},
+        )
+    }
+
+    @Test
+    fun review() {
+        val quote = TransactionQuote(
+            chainId = 5042002,
+            from = owner,
+            to = to,
+            value = usdc("25"),
+            data = ByteArray(0),
+            nonce = BigInteger.ONE,
+            gasLimit = BigInteger.valueOf(21_000),
+            fees = FeeSuggestion(BigInteger.valueOf(20_000_000_000), BigInteger.ONE),
+        )
+        val preview = TransactionPreview(
+            simulation = Simulation(listOf(TxEffect.SendsUsdc(usdc("25"), to)), DryRun.Succeeds),
+            fee = quote.expectedFee,
+            tokens = emptyMap(),
+            names = emptyMap(),
+        )
+        captureThemes("send_review") {
+            ReviewStep(
+                step = SendStep.Review(quote, preview),
+                networkName = "Arc Testnet",
+                owner = owner,
+                biometrics = true,
+                onSend = {},
+                onUsePin = {},
+            )
+        }
+    }
+
+    @Test
+    fun done() = captureThemes("send_done") {
+        DoneStep(SendStep.Done(usdc("25"), to, SendResult.Done("0x34", explorer, confirmed = true)), onClose = {})
+    }
+
+    @Test
+    fun failed() = captureThemes("send_failed") {
+        FailedStep(SendStep.Failed(SendResult.Failed(SendFailure.Reverted, explorer)), onClose = {})
+    }
+}

@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window theme only; all UI colors come from the Compose GalliumTheme. -->
-    <style name="Theme.Gallium" parent="android:Theme.Material.Light.NoActionBar" />
+    <!--
+      Window theme only; all UI colors come from the Compose GalliumTheme.
+      The window and splash backgrounds use the wallpaper's neutral tones (API 31+), so the launch
+      screen already matches the dynamic palette and there's no white flash in the dark theme.
+    -->
+    <style name="Theme.Gallium" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/system_neutral1_10</item>
+        <item name="android:windowSplashScreenBackground">@android:color/system_neutral1_10</item>
+    </style>
 </resources>

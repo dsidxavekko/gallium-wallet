@@ -21,6 +21,7 @@ import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.TransactionPreview
 import app.gallium.wallet.core.chain.TxEffect
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.ui.theme.GalliumTheme
 import java.math.BigInteger
 
 /**
@@ -63,7 +64,7 @@ fun TransactionPreviewCard(preview: TransactionPreview, owner: EvmAddress, modif
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = when (dryRun) {
-                    DryRun.Succeeds -> MaterialTheme.colorScheme.primary
+                    DryRun.Succeeds -> GalliumTheme.colors.success
                     is DryRun.Fails -> MaterialTheme.colorScheme.error
                     DryRun.Unchecked -> MaterialTheme.colorScheme.onSurfaceVariant
                 },

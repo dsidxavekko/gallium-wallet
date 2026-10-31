@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -33,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.gallium.wallet.core.ui.NetworkLabel
 import app.gallium.wallet.core.ui.theme.GalliumTheme
+import app.gallium.wallet.core.ui.R as CoreUiR
 
 /** Home with live data: refreshes the balance every time the screen comes back into view. */
 @Composable
@@ -75,11 +76,12 @@ fun HomeScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { AssistChip(onClick = {}, label = { Text(state.networkName) }) },
+                // A label, not a button: the network can't be changed here.
+                title = { NetworkLabel(state.networkName) },
                 actions = {
                     IconButton(onClick = onSettings) {
                         Icon(
-                            painter = painterResource(android.R.drawable.ic_menu_preferences),
+                            painter = painterResource(CoreUiR.drawable.ic_settings),
                             contentDescription = stringResource(R.string.home_settings),
                         )
                     }

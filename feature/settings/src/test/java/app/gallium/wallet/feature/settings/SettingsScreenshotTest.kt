@@ -1,0 +1,21 @@
+package app.gallium.wallet.feature.settings
+
+import app.gallium.wallet.core.data.ThemeMode
+import app.gallium.wallet.core.screenshot.PHONE
+import app.gallium.wallet.core.screenshot.captureThemes
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = PHONE)
+class SettingsScreenshotTest {
+
+    @Test
+    fun settings() = captureThemes("settings") {
+        SettingsScreen(themeMode = ThemeMode.BLACK, onThemeMode = {}, onBack = {}, onPermissions = {})
+    }
+}

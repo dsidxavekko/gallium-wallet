@@ -50,6 +50,7 @@ import app.gallium.wallet.core.ui.pin.PinApproval
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 import app.gallium.wallet.core.ui.shortAddress
 import app.gallium.wallet.core.ui.tokenAmount
+import app.gallium.wallet.core.ui.theme.GalliumTheme
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -119,7 +120,7 @@ fun PermissionsScreen(onClose: () -> Unit, viewModel: PermissionsViewModel = hil
 }
 
 @Composable
-private fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllowance) -> Unit) {
+internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllowance) -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
@@ -147,7 +148,7 @@ private fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllow
                 Text(
                     text,
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    color = if (error) MaterialTheme.colorScheme.error else GalliumTheme.colors.success,
                 )
             }
         }
@@ -196,7 +197,7 @@ private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> U
 }
 
 @Composable
-private fun ConfirmRemoval(state: PermissionsState.Confirm, owner: app.gallium.wallet.core.crypto.EvmAddress, onConfirm: () -> Unit) {
+internal fun ConfirmRemoval(state: PermissionsState.Confirm, owner: app.gallium.wallet.core.crypto.EvmAddress, onConfirm: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.permissions_confirm_title), style = MaterialTheme.typography.headlineSmall)

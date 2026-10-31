@@ -21,6 +21,7 @@ dependencies {
     api(project(":core:crypto"))
     api(project(":core:chain"))
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.datastore.preferences)
     api(libs.kotlinx.coroutines.core)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

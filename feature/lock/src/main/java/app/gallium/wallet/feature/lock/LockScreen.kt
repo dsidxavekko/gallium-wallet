@@ -76,7 +76,7 @@ fun LockScreen(viewModel: LockViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun LockContent(
+internal fun LockContent(
     state: LockUiState,
     onDigit: (Char) -> Unit,
     onBackspace: () -> Unit,

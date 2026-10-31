@@ -10,4 +10,7 @@ import dagger.hilt.components.SingletonComponent
 internal abstract class DataModule {
     @Binds
     abstract fun seedVault(impl: KeystoreSeedVault): SeedVault
+
+    @Binds
+    abstract fun appSettings(impl: DataStoreAppSettings): AppSettings
 }
