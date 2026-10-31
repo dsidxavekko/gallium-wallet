@@ -9,7 +9,7 @@ import app.gallium.wallet.core.crypto.SeedPhrase
 import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.ui.canUseStrongBiometrics
-import app.gallium.wallet.core.ui.pin.PinBuffer
+import app.gallium.wallet.core.data.PinBuffer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.crypto.Cipher

@@ -10,4 +10,6 @@ class ChainException(
     message: String,
     cause: Throwable? = null,
     val rejectedByNode: Boolean = false,
+    /** Revert bytes the node returned with the error (for `eth_call` / `eth_estimateGas`), if any. */
+    val revertData: ByteArray? = null,
 ) : IOException(message, cause)

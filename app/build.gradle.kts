@@ -44,6 +44,8 @@ dependencies {
     implementation(project(":feature:lock"))
     implementation(project(":feature:receive"))
     implementation(project(":feature:send"))
+    implementation(project(":feature:permissions"))
+    implementation(project(":feature:settings"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

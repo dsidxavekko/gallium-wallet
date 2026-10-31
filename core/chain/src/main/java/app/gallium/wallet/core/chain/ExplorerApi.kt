@@ -1,0 +1,118 @@
+package app.gallium.wallet.core.chain
+
+import app.gallium.wallet.core.crypto.EvmAddress
+import java.math.BigInteger
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Request
+
+/** An `Approval(owner, spender, value)` event of an ERC-20 token. */
+data class ApprovalEvent(
+    val token: EvmAddress,
+    val spender: EvmAddress,
+    val blockNumber: Long,
+    /** Unix seconds, if the explorer reported it. */
+    val timestamp: Long?,
+)
+
+/** Indexed history the RPC node can't answer quickly. An interface so it can later be the user's own server. */
+interface ExplorerApi {
+    /** Every ERC-20 Approval event ever emitted for [owner], across all tokens (approve() and permit() both emit it). */
+    suspend fun approvalEvents(owner: EvmAddress): List<ApprovalEvent>
+
+    /** Human name of a verified contract (for a proxy, the name of its implementation), or null. */
+    suspend fun contractName(address: EvmAddress): String?
+}
+
+/** [ExplorerApi] over Arcscan (Blockscout): the Etherscan-style `getLogs` and the v2 address endpoint. No API key. */
+class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : ExplorerApi {
+
+    override suspend fun approvalEvents(owner: EvmAddress): List<ApprovalEvent> {
+        val ownerTopic = Hex.encode(Abi.word(owner))
+        val seen = HashSet<String>()
+        val events = ArrayList<ApprovalEvent>()
+        var fromBlock = 0L
+        // The explorer returns at most PAGE_SIZE logs per request; continue from the last block seen.
+        repeat(MAX_PAGES) {
+            val url = "$baseUrl/api".toHttpUrl().newBuilder()
+                .addQueryParameter("module", "logs")
+                .addQueryParameter("action", "getLogs")
+                .addQueryParameter("fromBlock", fromBlock.toString())
+                .addQueryParameter("toBlock", "latest")
+                .addQueryParameter("topic0", Erc20.APPROVAL_TOPIC)
+                .addQueryParameter("topic1", ownerTopic)
+                .addQueryParameter("topic0_1_opr", "and")
+                .build()
+            val page = (getJson(url.toString()) as? JsonObject)?.get("result") as? JsonArray ?: return events
+            var lastBlock = fromBlock
+            for (item in page) {
+                val log = item as? JsonObject ?: continue
+                val key = "${log.text("transactionHash")}:${log.text("logIndex")}"
+                if (!seen.add(key)) continue
+                lastBlock = maxOf(lastBlock, log.quantity("blockNumber")?.toLong() ?: lastBlock)
+                parseApproval(log)?.let(events::add)
+            }
+            if (page.size < PAGE_SIZE || lastBlock == fromBlock) return events
+            fromBlock = lastBlock
+        }
+        return events
+    }
+
+    override suspend fun contractName(address: EvmAddress): String? {
+        val info = runCatching { getJson("$baseUrl/api/v2/addresses/${address.checksummed}") }.getOrNull() as? JsonObject
+            ?: return null
+        if (info["is_contract"]?.jsonPrimitive?.booleanOrNull != true) return null
+        val implementation = (info["implementations"] as? JsonArray)?.firstOrNull()?.let { it as? JsonObject }?.text("name")
+        return implementation ?: info.text("name")
+    }
+
+    /** ERC-20 approvals have 3 topics and a 32-byte value; ERC-721's same-named event has 4 topics and is skipped. */
+    private fun parseApproval(log: JsonObject): ApprovalEvent? {
+        val topics = (log["topics"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: return null
+        if (topics.size != 3 || topics[0] != Erc20.APPROVAL_TOPIC) return null
+        val data = log.text("data")?.let { runCatching { Hex.decode(it) }.getOrNull() } ?: return null
+        if (data.size != Abi.WORD) return null
+        return runCatching {
+            ApprovalEvent(
+                token = EvmAddress.fromAnyCase(log.text("address")!!),
+                spender = Abi.address(Hex.decode(topics[2])),
+                blockNumber = log.quantity("blockNumber")?.toLong() ?: 0,
+                timestamp = log.quantity("timeStamp")?.toLong(),
+            )
+        }.getOrNull()
+    }
+
+    private suspend fun getJson(url: String): JsonElement {
+        val request = Request.Builder().url(url).get().build()
+        val text = http.newCall(request).await().use { response ->
+            if (!response.isSuccessful) throw ChainException("Explorer HTTP ${response.code}")
+            response.body.string()
+        }
+        return try {
+            Json.parseToJsonElement(text)
+        } catch (e: SerializationException) {
+            throw ChainException("Malformed explorer reply", e)
+        }
+    }
+
+    private fun JsonObject.text(key: String): String? = this[key]?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
+
+    /** Blockscout's Etherscan-style API gives numbers as hex strings ("0x42"); decimal is accepted too. */
+    private fun JsonObject.quantity(key: String): BigInteger? {
+        val value = text(key) ?: return null
+        return runCatching { if (value.startsWith("0x")) HexQuantity.parse(value) else BigInteger(value) }.getOrNull()
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 1000
+        const val MAX_PAGES = 20
+    }
+}

@@ -44,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
@@ -58,11 +57,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.DollarFormat
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.chain.DryRun
 import app.gallium.wallet.core.data.PinCheck
+import app.gallium.wallet.core.data.SendFailure
+import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.data.PinRules
-import app.gallium.wallet.core.ui.SecureWindow
-import app.gallium.wallet.core.ui.pin.PinDots
-import app.gallium.wallet.core.ui.pin.PinPad
+import app.gallium.wallet.core.ui.TransactionPreviewCard
+import app.gallium.wallet.core.ui.shortAddress
+import app.gallium.wallet.core.ui.pin.PinApproval
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.R as CoreUiR
@@ -71,6 +73,7 @@ import app.gallium.wallet.core.ui.R as CoreUiR
 @Composable
 fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) {
     val step by viewModel.step.collectAsStateWithLifecycle()
+    val approvalState by viewModel.approval.state.collectAsStateWithLifecycle()
     var scanning by rememberSaveable { mutableStateOf(false) }
     val back = {
         when {
@@ -95,9 +98,14 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
         title = stringResource(R.string.send_biometrics_title),
         cancelLabel = stringResource(R.string.send_biometrics_cancel),
     )
-    val approve = {
-        viewModel.biometricCipher()?.let { cipher ->
-            authenticator.authenticate(cipher, viewModel::onBiometricAuthenticated, onCancel = {})
+    val approval = viewModel.approval
+    val approve: () -> Unit = {
+        if (approval.biometricsEnabled) {
+            approval.biometricCipher()?.let { cipher ->
+                authenticator.authenticate(cipher, approval::onBiometricAuthenticated, onCancel = {})
+            }
+        } else {
+            approval.startPin()
         }
     }
 
@@ -120,6 +128,19 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
     ) { padding ->
         // Lift the bottom button above the keyboard while typing an address or amount.
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
+            val pin = approvalState as? SigningApproval.State.Pin
+            if (pin != null) {
+                PinApproval(
+                    title = stringResource(R.string.send_pin_title),
+                    entered = pin.entered,
+                    length = PinRules.LENGTH,
+                    wrongTriesLeft = (pin.message as? PinCheck.Wrong)?.freeAttemptsLeft,
+                    lockedOut = pin.message is PinCheck.LockedOut,
+                    onDigit = approval::onDigit,
+                    onBackspace = approval::onBackspace,
+                )
+                return@Box
+            }
             when (val s = step) {
                 is SendStep.Recipient -> RecipientStep(
                     step = s,
@@ -136,12 +157,11 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                 is SendStep.Review -> ReviewStep(
                     step = s,
                     networkName = viewModel.networkName,
-                    onSend = { if (s.biometrics) approve() else viewModel.usePin() },
-                    onUsePin = viewModel::usePin,
+                    owner = viewModel.owner,
+                    biometrics = approval.biometricsEnabled,
+                    onSend = approve,
+                    onUsePin = approval::startPin,
                 )
-                is SendStep.Pin -> SecureWindow {
-                    PinStep(step = s, onDigit = viewModel::onPinDigit, onBackspace = viewModel::onPinBackspace)
-                }
                 SendStep.Sending -> Centered {
                     CircularProgressIndicator()
                     Text(stringResource(R.string.send_sending), style = MaterialTheme.typography.bodyLarge)
@@ -307,12 +327,20 @@ private fun AmountError.message(): Int = when (this) {
 // --- Review ---
 
 @Composable
-private fun ReviewStep(step: SendStep.Review, networkName: String, onSend: () -> Unit, onUsePin: () -> Unit) {
-    val amount = DollarFormat.amount(step.quote.amount)
+private fun ReviewStep(
+    step: SendStep.Review,
+    networkName: String,
+    owner: EvmAddress,
+    biometrics: Boolean,
+    onSend: () -> Unit,
+    onUsePin: () -> Unit,
+) {
+    val amount = DollarFormat.amount(step.quote.value)
+    val failing = step.preview?.simulation?.dryRun is DryRun.Fails
     StepColumn(
         bottom = {
-            BigButton(stringResource(R.string.send_confirm, amount), onSend)
-            if (step.biometrics) {
+            BigButton(stringResource(R.string.send_confirm, amount), onSend, enabled = !failing)
+            if (biometrics && !failing) {
                 TextButton(onClick = onUsePin, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.send_use_pin))
                 }
@@ -328,6 +356,15 @@ private fun ReviewStep(step: SendStep.Review, networkName: String, onSend: () ->
                 ReviewRow(stringResource(R.string.send_review_fee), DollarFormat.fee(step.quote.expectedFee))
                 ReviewRow(stringResource(R.string.send_review_network), networkName)
             }
+        }
+        val preview = step.preview
+        if (preview == null) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                Text(stringResource(R.string.send_checking), style = MaterialTheme.typography.bodyMedium)
+            }
+        } else {
+            TransactionPreviewCard(preview, owner)
         }
         Text(
             stringResource(R.string.send_review_fee_note),
@@ -349,32 +386,6 @@ private fun ReviewRow(label: String, value: String, monospace: Boolean = false) 
     }
 }
 
-// --- PIN ---
-
-@Composable
-private fun PinStep(step: SendStep.Pin, onDigit: (Char) -> Unit, onBackspace: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            Modifier.weight(1f).fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        ) {
-            Text(stringResource(R.string.send_pin_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-            val message = when (val m = step.message) {
-                is PinCheck.Wrong -> pluralStringResource(R.plurals.send_pin_wrong, m.freeAttemptsLeft, m.freeAttemptsLeft)
-                is PinCheck.LockedOut -> stringResource(R.string.send_pin_locked)
-                else -> ""
-            }
-            Text(message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-            PinDots(entered = step.entered, length = PinRules.LENGTH, error = step.message != null)
-        }
-        PinPad(onDigit = onDigit, onBackspace = onBackspace, enabled = step.message !is PinCheck.LockedOut)
-    }
-}
-
 // --- Result ---
 
 @Composable
@@ -392,7 +403,7 @@ private fun DoneStep(step: SendStep.Done, onClose: () -> Unit) {
             style = MaterialTheme.typography.bodyLarge,
             fontFamily = FontFamily.Monospace,
         )
-        if (!step.confirmed) {
+        if (!step.result.confirmed) {
             Text(
                 stringResource(R.string.send_done_pending),
                 style = MaterialTheme.typography.bodyMedium,
@@ -402,7 +413,7 @@ private fun DoneStep(step: SendStep.Done, onClose: () -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
         BigButton(stringResource(R.string.send_close), onClose)
-        TextButton(onClick = { openUrl(context, step.explorerUrl) }) { Text(stringResource(R.string.send_view_explorer)) }
+        TextButton(onClick = { openUrl(context, step.result.explorerUrl) }) { Text(stringResource(R.string.send_view_explorer)) }
     }
 }
 
@@ -414,7 +425,7 @@ private fun FailedStep(step: SendStep.Failed, onClose: () -> Unit) {
         Text(stringResource(R.string.send_failed_title), style = MaterialTheme.typography.headlineMedium)
         Text(
             stringResource(
-                when (step.reason) {
+                when (step.result.reason) {
                     SendFailure.NotSent -> R.string.send_failed_not_sent
                     SendFailure.Reverted -> R.string.send_failed_reverted
                     SendFailure.Unknown -> R.string.send_failed_unknown
@@ -425,7 +436,7 @@ private fun FailedStep(step: SendStep.Failed, onClose: () -> Unit) {
         )
         Spacer(Modifier.height(16.dp))
         BigButton(stringResource(R.string.send_try_again), onClose)
-        step.explorerUrl?.let { url ->
+        step.result.explorerUrl?.let { url ->
             TextButton(onClick = { openUrl(context, url) }) { Text(stringResource(R.string.send_view_explorer)) }
         }
     }
@@ -442,10 +453,6 @@ private fun openUrl(context: Context, url: String) {
 /** Full address in groups of 4, to compare piece by piece. */
 private fun groupedAddress(address: EvmAddress): String =
     "0x" + address.checksummed.removePrefix("0x").chunked(4).joinToString(" ")
-
-/** "0x7099…79C8" for secondary lines. */
-private fun shortAddress(address: EvmAddress): String =
-    address.checksummed.take(6) + "…" + address.checksummed.takeLast(4)
 
 @Preview(showBackground = true)
 @Composable

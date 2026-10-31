@@ -1,12 +1,9 @@
 package app.gallium.wallet.core.crypto
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.junit.runner.RunWith
 
 /** Vectors from the EIP-55 specification, cross-checked with ethers.js `getAddress`. */
-@RunWith(AndroidJUnit4::class)
 class Eip55Test {
 
     private val specVectors = listOf(
@@ -74,5 +71,11 @@ class Eip55Test {
             "0X5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
             "vitalik.eth",
         ).forEach { assertEquals(it, Eip55.Result.BadFormat, Eip55.check(it)) }
+    }
+
+    @Test
+    fun fromAnyCaseNormalizes() {
+        assertEquals(EvmAddress(specVectors[3]), EvmAddress.fromAnyCase(specVectors[3].lowercase()))
+        assertEquals(EvmAddress(specVectors[3]), EvmAddress.fromAnyCase(specVectors[3]))
     }
 }

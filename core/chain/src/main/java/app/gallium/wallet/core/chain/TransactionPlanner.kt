@@ -5,27 +5,31 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import java.math.BigInteger
 import javax.inject.Inject
 
-/** A native USDC transfer, priced and ready to sign. All amounts are native USDC (18 decimals). */
-class UsdcTransferQuote(
+/**
+ * A transaction priced and ready to sign: a native USDC [value] (18 decimals) and optional call [data].
+ * A plain USDC transfer has empty data; revoking an approval sends no value and an `approve(spender, 0)` call.
+ */
+class TransactionQuote(
     val chainId: Long,
     val from: EvmAddress,
     val to: EvmAddress,
-    val amount: TokenAmount,
+    val value: TokenAmount,
+    val data: ByteArray,
     val nonce: BigInteger,
     val gasLimit: BigInteger,
     val fees: FeeSuggestion,
 ) {
     init {
-        require(amount.decimals == Usdc.NATIVE_DECIMALS) { "Transfer amount must be native USDC" }
+        require(value.decimals == Usdc.NATIVE_DECIMALS) { "Transaction value must be native USDC" }
     }
 
     /** What the fee will most likely be — shown to the user. */
     val expectedFee: TokenAmount get() = Fees.of(gasLimit, fees.expectedFeePerGas)
 
-    /** The most the fee can be; the balance must cover it on top of [amount]. */
+    /** The most the fee can be; the balance must cover it on top of [value]. */
     val maxFee: TokenAmount get() = Fees.of(gasLimit, fees.maxFeePerGas)
 
-    val maxTotal: TokenAmount get() = amount + maxFee
+    val maxTotal: TokenAmount get() = value + maxFee
 
     fun isAffordable(balance: TokenAmount): Boolean = balance >= maxTotal
 
@@ -36,30 +40,37 @@ class UsdcTransferQuote(
         maxFeePerGas = fees.maxFeePerGas,
         gasLimit = gasLimit,
         to = to,
-        value = amount.units,
+        value = value.units,
+        data = data,
     )
 }
 
 /**
- * Plans native USDC transfers on Arc. Native (not the ERC-20 `transfer`) because it is the cheapest
- * call — 21,000 gas — and moves the exact same balance.
+ * Prices transactions on Arc. USDC is sent natively (not through the ERC-20 `transfer`) because it is
+ * the cheapest call — 21,000 gas — and moves the exact same balance.
  */
-class UsdcTransfers @Inject constructor(private val rpc: ChainRpc) {
+class TransactionPlanner @Inject constructor(private val rpc: ChainRpc) {
 
-    suspend fun quote(from: EvmAddress, to: EvmAddress, amount: TokenAmount): UsdcTransferQuote {
-        val estimate = rpc.estimateGas(from, to, amount)
-        return UsdcTransferQuote(
+    suspend fun quote(
+        from: EvmAddress,
+        to: EvmAddress,
+        value: TokenAmount,
+        data: ByteArray = ByteArray(0),
+    ): TransactionQuote {
+        val estimate = rpc.estimateGas(from, to, value, data)
+        return TransactionQuote(
             chainId = rpc.network.chainId,
             from = from,
             to = to,
-            amount = amount,
+            value = value,
+            data = data,
             nonce = rpc.nonce(from),
             gasLimit = gasLimitFor(estimate),
             fees = rpc.feeSuggestion(),
         )
     }
 
-    /** The whole balance minus the most the fee can cost; zero if the fee alone doesn't fit. */
+    /** For a plain USDC transfer: the whole balance minus the most the fee can cost; zero if the fee alone doesn't fit. */
     suspend fun maxSendable(from: EvmAddress, to: EvmAddress, balance: TokenAmount): TokenAmount {
         val probe = quote(from, to, TokenAmount.zero(Usdc.NATIVE_DECIMALS))
         val rest = balance.units - probe.maxFee.units

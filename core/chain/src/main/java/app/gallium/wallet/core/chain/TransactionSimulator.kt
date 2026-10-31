@@ -1,0 +1,93 @@
+package app.gallium.wallet.core.chain
+
+import app.gallium.wallet.core.crypto.EvmAddress
+import java.math.BigInteger
+import javax.inject.Inject
+
+/** One thing a transaction will do, in terms a person cares about. */
+sealed interface TxEffect {
+    /** Native USDC leaves the wallet. */
+    data class SendsUsdc(val amount: TokenAmount, val to: EvmAddress) : TxEffect
+
+    /** An ERC-20 `transfer` from this wallet. [amount] is in raw token units. */
+    data class SendsToken(val token: EvmAddress, val to: EvmAddress, val amount: BigInteger) : TxEffect
+
+    /** `transferFrom`: moves tokens out of [from] (possibly this wallet) using a permission. */
+    data class MovesTokenFrom(val token: EvmAddress, val from: EvmAddress, val to: EvmAddress, val amount: BigInteger) : TxEffect
+
+    /** Gives [spender] the right to take up to [amount] of the token (approve, increaseAllowance, permit). */
+    data class GrantsAllowance(val token: EvmAddress, val spender: EvmAddress, val amount: BigInteger) : TxEffect {
+        val unlimited: Boolean get() = Erc20.isUnlimited(amount)
+    }
+
+    /** `approve(spender, 0)`: removes a permission. */
+    data class RevokesAllowance(val token: EvmAddress, val spender: EvmAddress) : TxEffect
+
+    /** `setApprovalForAll`: [operator] gets (or loses) control over every item of an NFT collection. */
+    data class GrantsAllItems(val contract: EvmAddress, val operator: EvmAddress, val approved: Boolean) : TxEffect
+
+    /** A contract call the wallet can't explain. */
+    data class CallsUnknownFunction(val contract: EvmAddress, val selector: String) : TxEffect
+}
+
+/** What a dry run against the latest block said. */
+sealed interface DryRun {
+    data object Succeeds : DryRun
+
+    /** The transaction would fail; [reason] is the contract's own message, if it gave one. */
+    data class Fails(val reason: String?) : DryRun
+
+    /** Couldn't ask the network; the effects are still decoded. */
+    data object Unchecked : DryRun
+}
+
+data class Simulation(val effects: List<TxEffect>, val dryRun: DryRun)
+
+/** Reads call data into [TxEffect]s. Pure: no network. */
+object CallDecoder {
+
+    fun decode(to: EvmAddress, value: TokenAmount, data: ByteArray): List<TxEffect> {
+        val effects = ArrayList<TxEffect>()
+        if (!value.isZero) effects += TxEffect.SendsUsdc(value, to)
+        val selector = Abi.selector(data) ?: return effects
+        val effect = runCatching { decodeCall(to, selector, data) }.getOrNull()
+        effects += effect ?: TxEffect.CallsUnknownFunction(to, selector)
+        return effects
+    }
+
+    private fun decodeCall(to: EvmAddress, selector: String, data: ByteArray): TxEffect? {
+        fun address(i: Int) = Abi.address(Abi.argument(data, i))
+        fun uint(i: Int) = Abi.uint(Abi.argument(data, i))
+        return when (selector) {
+            Erc20.TRANSFER -> TxEffect.SendsToken(to, address(0), uint(1))
+            Erc20.TRANSFER_FROM -> TxEffect.MovesTokenFrom(to, address(0), address(1), uint(2))
+            Erc20.APPROVE -> {
+                val amount = uint(1)
+                if (amount.signum() == 0) TxEffect.RevokesAllowance(to, address(0)) else TxEffect.GrantsAllowance(to, address(0), amount)
+            }
+            Erc20.INCREASE_ALLOWANCE -> TxEffect.GrantsAllowance(to, address(0), uint(1))
+            // permit(owner, spender, value, deadline, v, r, s)
+            Erc20.PERMIT -> TxEffect.GrantsAllowance(to, address(1), uint(2))
+            Erc20.SET_APPROVAL_FOR_ALL -> TxEffect.GrantsAllItems(to, address(0), uint(1).signum() != 0)
+            else -> null
+        }
+    }
+}
+
+/**
+ * "Simulation" before signing. Arc's RPC has no tracing (`eth_simulateV1` / `debug_traceCall` are not
+ * supported), so this decodes what the call asks for and dry-runs it with `eth_call` to see if it would fail.
+ */
+class TransactionSimulator @Inject constructor(private val rpc: ChainRpc) {
+
+    suspend fun simulate(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): Simulation {
+        val effects = CallDecoder.decode(to, value, data)
+        val dryRun = try {
+            rpc.call(to, data, from = from, value = value)
+            DryRun.Succeeds
+        } catch (e: ChainException) {
+            if (e.rejectedByNode) DryRun.Fails(e.revertData?.let(Abi::revertReason)) else DryRun.Unchecked
+        }
+        return Simulation(effects, dryRun)
+    }
+}

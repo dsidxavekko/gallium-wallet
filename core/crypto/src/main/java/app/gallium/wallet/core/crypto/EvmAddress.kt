@@ -9,7 +9,16 @@ value class EvmAddress(val checksummed: String) {
 
     override fun toString(): String = checksummed
 
-    private companion object {
-        val FORMAT = Regex("^0x[0-9a-fA-F]{40}$")
+    companion object {
+        private val FORMAT = Regex("^0x[0-9a-fA-F]{40}$")
+
+        /**
+         * For addresses the app reads from the chain or the explorer (any letter case): returns the
+         * checksummed form, so two spellings of one address compare equal. Not for user input — use [Eip55.check].
+         */
+        fun fromAnyCase(hex: String): EvmAddress {
+            require(FORMAT.matches(hex)) { "Not an EVM address" }
+            return EvmAddress(Eip55.checksum(hex.substring(2).lowercase()))
+        }
     }
 }

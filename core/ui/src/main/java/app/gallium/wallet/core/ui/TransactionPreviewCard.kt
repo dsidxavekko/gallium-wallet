@@ -1,0 +1,116 @@
+package app.gallium.wallet.core.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import app.gallium.wallet.core.chain.DollarFormat
+import app.gallium.wallet.core.chain.DryRun
+import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.chain.TransactionPreview
+import app.gallium.wallet.core.chain.TxEffect
+import app.gallium.wallet.core.crypto.EvmAddress
+import java.math.BigInteger
+
+/**
+ * "What will happen" before signing: every effect in plain words, the fee, and the dry-run verdict.
+ * Dangerous effects (unlimited permissions, control over all items) are shown in the error colour.
+ */
+@Composable
+fun TransactionPreviewCard(preview: TransactionPreview, owner: EvmAddress, modifier: Modifier = Modifier) {
+    val failing = preview.simulation.dryRun is DryRun.Fails
+    OutlinedCard(
+        modifier = modifier.fillMaxWidth(),
+        border = if (failing) BorderStroke(1.dp, MaterialTheme.colorScheme.error) else CardDefaults.outlinedCardBorder(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.preview_title), style = MaterialTheme.typography.titleMedium)
+            preview.simulation.effects.forEach { effect ->
+                val danger = (effect is TxEffect.GrantsAllowance && effect.unlimited) || (effect is TxEffect.GrantsAllItems && effect.approved)
+                Row {
+                    Text("•  ", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        effectText(effect, preview, owner),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                        fontWeight = if (danger) FontWeight.SemiBold else null,
+                    )
+                }
+            }
+            Text(
+                stringResource(R.string.preview_fee, DollarFormat.fee(preview.fee)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val dryRun = preview.simulation.dryRun
+            Text(
+                text = when (dryRun) {
+                    DryRun.Succeeds -> stringResource(R.string.preview_ok)
+                    is DryRun.Fails -> dryRun.reason?.let { stringResource(R.string.preview_fails_reason, it.take(MAX_REASON)) }
+                        ?: stringResource(R.string.preview_fails)
+                    DryRun.Unchecked -> stringResource(R.string.preview_unchecked)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = when (dryRun) {
+                    DryRun.Succeeds -> MaterialTheme.colorScheme.primary
+                    is DryRun.Fails -> MaterialTheme.colorScheme.error
+                    DryRun.Unchecked -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        }
+    }
+}
+
+private const val MAX_REASON = 120
+
+@Composable
+private fun effectText(effect: TxEffect, preview: TransactionPreview, owner: EvmAddress): String {
+    @Composable
+    fun who(address: EvmAddress) =
+        if (address == owner) stringResource(R.string.preview_your_wallet) else preview.names[address] ?: shortAddress(address)
+
+    @Composable
+    fun symbol(token: EvmAddress) = preview.tokens[token]?.symbol ?: stringResource(R.string.preview_unknown_token)
+
+    @Composable
+    fun amount(token: EvmAddress, units: BigInteger) = tokenAmount(units, preview.tokens[token]?.decimals, symbol(token))
+
+    return when (effect) {
+        is TxEffect.SendsUsdc -> stringResource(R.string.preview_sends_usdc, DollarFormat.amount(effect.amount), who(effect.to))
+        is TxEffect.SendsToken -> stringResource(R.string.preview_sends_token, amount(effect.token, effect.amount), who(effect.to))
+        is TxEffect.MovesTokenFrom -> stringResource(R.string.preview_moves_token, amount(effect.token, effect.amount), who(effect.from), who(effect.to))
+        is TxEffect.GrantsAllowance -> if (effect.unlimited) {
+            stringResource(R.string.preview_grants_unlimited, who(effect.spender), symbol(effect.token))
+        } else {
+            stringResource(R.string.preview_grants, who(effect.spender), amount(effect.token, effect.amount))
+        }
+        is TxEffect.RevokesAllowance -> stringResource(R.string.preview_revokes, who(effect.spender), symbol(effect.token))
+        is TxEffect.GrantsAllItems -> stringResource(
+            if (effect.approved) R.string.preview_grants_all_items else R.string.preview_removes_all_items,
+            who(effect.operator),
+            who(effect.contract),
+        )
+        is TxEffect.CallsUnknownFunction -> stringResource(R.string.preview_unknown_call, who(effect.contract))
+    }
+}
+
+/** "12.5 USDC"; with unknown decimals the raw integer is shown rather than a guess. */
+fun tokenAmount(units: BigInteger, decimals: Int?, symbol: String): String {
+    if (decimals == null) return "$units $symbol"
+    val value = TokenAmount(units, decimals).toBigDecimal().stripTrailingZeros().toPlainString()
+    return "$value $symbol"
+}
+
+/** "0x7099…79C8". */
+fun shortAddress(address: EvmAddress): String = address.checksummed.take(6) + "…" + address.checksummed.takeLast(4)

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">App permissions</string>
+    <string name="permissions_intro">When you use an app (an exchange, a bridge), you may let it take your tokens later. Remove permissions you no longer need — an old permission is how wallets get drained.</string>
+    <string name="permissions_loading">Looking for permissions…</string>
+    <string name="permissions_empty">No app can take your tokens. You\'re all set.</string>
+    <string name="permissions_error">Couldn\'t load permissions. Check your connection.</string>
+    <string name="permissions_retry">Try again</string>
+    <string name="permissions_unknown_app">Unknown app</string>
+    <string name="permissions_unlimited">Can take ALL your %1$s</string>
+    <string name="permissions_limited">Can take up to %1$s</string>
+    <string name="permissions_given">Given %1$s</string>
+    <string name="permissions_revoke">Remove</string>
+    <string name="permissions_confirm_title">Remove this permission?</string>
+    <string name="permissions_confirm_button">Remove permission</string>
+    <string name="permissions_checking">Checking what this transaction will do…</string>
+    <string name="permissions_pin_title">Enter your PIN to remove the permission</string>
+    <string name="permissions_biometrics_title">Approve removal</string>
+    <string name="permissions_biometrics_cancel">Use PIN</string>
+    <string name="permissions_working">Removing…</string>
+    <string name="permissions_done">Permission removed</string>
+    <string name="permissions_not_enough">Not enough USDC for the network fee.</string>
+    <string name="permissions_failed_not_sent">The network refused this. Nothing changed.</string>
+    <string name="permissions_failed_reverted">It failed on the network. Only the small fee was spent.</string>
+    <string name="permissions_failed_unknown">The connection dropped. Pull to refresh to see if it went through.</string>
+    <string name="permissions_back">Back to the list</string>
+</resources>

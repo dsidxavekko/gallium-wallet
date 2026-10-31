@@ -6,7 +6,7 @@ import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SeedVault
-import app.gallium.wallet.core.ui.pin.PinBuffer
+import app.gallium.wallet.core.data.PinBuffer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.crypto.Cipher
 import javax.inject.Inject

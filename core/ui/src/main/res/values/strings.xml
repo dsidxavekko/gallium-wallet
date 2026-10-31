@@ -3,4 +3,30 @@
     <string name="pin_delete">Delete digit</string>
     <string name="navigate_back">Back</string>
     <string name="pin_progress">Entered: %1$d of %2$d</string>
+
+    <!-- Transaction preview ("simulation") -->
+    <string name="preview_title">What will happen</string>
+    <string name="preview_sends_usdc">You send %1$s to %2$s</string>
+    <string name="preview_sends_token">You send %1$s to %2$s</string>
+    <string name="preview_moves_token">%1$s moves from %2$s to %3$s</string>
+    <string name="preview_grants_unlimited">%1$s can take ALL your %2$s at any time</string>
+    <string name="preview_grants">%1$s can take up to %2$s</string>
+    <string name="preview_revokes">%1$s can no longer take your %2$s</string>
+    <string name="preview_grants_all_items">%1$s gets control of ALL your items in %2$s</string>
+    <string name="preview_removes_all_items">%1$s loses control of your items in %2$s</string>
+    <string name="preview_unknown_call">Runs an unknown function on %1$s</string>
+    <string name="preview_fee">Network fee: %1$s</string>
+    <string name="preview_ok">Checked: this will go through.</string>
+    <string name="preview_fails">This would fail, so nothing will be sent.</string>
+    <string name="preview_fails_reason">This would fail (“%1$s”), so nothing will be sent.</string>
+    <string name="preview_unchecked">Couldn\'t check it with the network. You can still continue.</string>
+    <string name="preview_your_wallet">your wallet</string>
+    <string name="preview_unknown_token">an unknown token</string>
+
+    <!-- PIN approval for signing -->
+    <plurals name="approve_pin_wrong">
+        <item quantity="one">Wrong PIN. %1$d try left before a short pause.</item>
+        <item quantity="other">Wrong PIN. %1$d tries left before a short pause.</item>
+    </plurals>
+    <string name="approve_pin_locked">Too many wrong tries. Please wait a moment.</string>
 </resources>

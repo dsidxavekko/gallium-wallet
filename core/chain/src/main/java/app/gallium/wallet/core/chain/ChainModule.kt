@@ -27,4 +27,8 @@ internal object ChainModule {
     @Provides
     @Singleton
     fun chainRpc(network: ArcNetwork, http: OkHttpClient): ChainRpc = ArcRpc(network, JsonRpcClient(http, network.rpcUrl))
+
+    @Provides
+    @Singleton
+    fun explorerApi(network: ArcNetwork, http: OkHttpClient): ExplorerApi = ArcscanApi(http, network.explorerUrl)
 }

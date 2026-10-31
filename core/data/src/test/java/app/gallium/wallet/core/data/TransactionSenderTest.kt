@@ -1,0 +1,95 @@
+package app.gallium.wallet.core.data
+
+import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.ChainException
+import app.gallium.wallet.core.chain.ChainRpc
+import app.gallium.wallet.core.chain.FeeSuggestion
+import app.gallium.wallet.core.chain.ReceiptStatus
+import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.chain.TransactionQuote
+import app.gallium.wallet.core.crypto.Eip1559Transaction
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.SeedPhrase
+import app.gallium.wallet.core.crypto.SignedTransaction
+import app.gallium.wallet.core.crypto.TransactionSigner
+import java.math.BigInteger
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class TransactionSenderTest {
+
+    private val from = EvmAddress("0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266")
+    private val to = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
+    private val phrase = SeedPhrase.parse("test test test test test test test test test test test junk")!!
+    private val hash = "0x" + "ab".repeat(32)
+    private val explorer = "https://explorer.testnet.arc.io/tx/$hash"
+    private val quote = TransactionQuote(
+        5_042_002, from, to, TokenAmount(BigInteger.TEN.pow(18), 18), ByteArray(0),
+        BigInteger.ZERO, BigInteger.valueOf(21_000), FeeSuggestion(BigInteger.ONE, BigInteger.ONE),
+    )
+
+    private class Signer(val fail: Boolean = false) : TransactionSigner {
+        var signedFrom: EvmAddress? = null
+        override fun sign(phrase: SeedPhrase, expectedFrom: EvmAddress, tx: Eip1559Transaction): SignedTransaction {
+            if (fail) error("boom")
+            signedFrom = expectedFrom
+            return SignedTransaction(byteArrayOf(0x02), "0x" + "ab".repeat(32))
+        }
+    }
+
+    private class Rpc(
+        val send: () -> String = { "0x" + "ab".repeat(32) },
+        val receipts: MutableList<ReceiptStatus?> = mutableListOf(ReceiptStatus.Success),
+    ) : ChainRpc {
+        override val network = ArcNetwork.TESTNET
+        override suspend fun sendRawTransaction(raw: ByteArray) = send()
+        override suspend fun receiptStatus(hash: String) = if (receipts.size > 1) receipts.removeAt(0) else receipts.firstOrNull()
+        override suspend fun nativeBalance(address: EvmAddress): TokenAmount = error("unused")
+        override suspend fun gasPrice(): BigInteger = error("unused")
+        override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): BigInteger = error("unused")
+        override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray = error("unused")
+        override suspend fun feeSuggestion(): FeeSuggestion = error("unused")
+        override suspend fun nonce(address: EvmAddress): BigInteger = error("unused")
+    }
+
+    @Test
+    fun confirmedSend() = runTest {
+        val signer = Signer()
+        val result = TransactionSender(signer, Rpc(receipts = mutableListOf(null, null, ReceiptStatus.Success))).send(phrase, quote)
+        assertEquals(SendResult.Done(hash, explorer, confirmed = true), result)
+        assertEquals(from, signer.signedFrom)
+    }
+
+    @Test
+    fun acceptedButNotYetInABlock() = runTest {
+        val result = TransactionSender(Signer(), Rpc(receipts = mutableListOf(null))).send(phrase, quote)
+        assertEquals(SendResult.Done(hash, explorer, confirmed = false), result)
+    }
+
+    @Test
+    fun revertedOnChain() = runTest {
+        val result = TransactionSender(Signer(), Rpc(receipts = mutableListOf(ReceiptStatus.Failed))).send(phrase, quote)
+        assertEquals(SendResult.Failed(SendFailure.Reverted, explorer), result)
+    }
+
+    @Test
+    fun nodeRefusalMeansNothingWasSent() = runTest {
+        val rpc = Rpc(send = { throw ChainException("RPC error", rejectedByNode = true) })
+        val result = TransactionSender(Signer(), rpc).send(phrase, quote) as SendResult.Failed
+        assertEquals(SendFailure.NotSent, result.reason)
+        assertNull(result.explorerUrl)
+    }
+
+    @Test
+    fun droppedConnectionIsUnknown() = runTest {
+        val rpc = Rpc(send = { throw ChainException("Network error") })
+        assertEquals(SendResult.Failed(SendFailure.Unknown, explorer), TransactionSender(Signer(), rpc).send(phrase, quote))
+    }
+
+    @Test
+    fun signingFailureMeansNothingWasSent() = runTest {
+        assertEquals(SendResult.Failed(SendFailure.NotSent, null), TransactionSender(Signer(fail = true), Rpc()).send(phrase, quote))
+    }
+}

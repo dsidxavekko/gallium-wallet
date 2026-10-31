@@ -1,0 +1,147 @@
+package app.gallium.wallet.feature.permissions
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.gallium.wallet.core.chain.AllowanceScanner
+import app.gallium.wallet.core.chain.ChainException
+import app.gallium.wallet.core.chain.ChainRpc
+import app.gallium.wallet.core.chain.Erc20
+import app.gallium.wallet.core.chain.TokenAllowance
+import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.chain.TransactionPlanner
+import app.gallium.wallet.core.chain.TransactionPreview
+import app.gallium.wallet.core.chain.TransactionPreviewer
+import app.gallium.wallet.core.chain.TransactionQuote
+import app.gallium.wallet.core.chain.Usdc
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.SeedVault
+import app.gallium.wallet.core.data.SendFailure
+import app.gallium.wallet.core.data.SendResult
+import app.gallium.wallet.core.data.SigningApproval
+import app.gallium.wallet.core.data.TransactionSender
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.math.BigInteger
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** A one-line message shown above the list after an action. */
+sealed interface Notice {
+    data object Removed : Notice
+
+    data class Failed(val reason: SendFailure) : Notice
+}
+
+enum class ConfirmProblem { NotEnoughForFee, Network }
+
+sealed interface PermissionsState {
+    data object Loading : PermissionsState
+
+    data object Error : PermissionsState
+
+    data class Loaded(val items: List<TokenAllowance>, val refreshing: Boolean = false, val notice: Notice? = null) : PermissionsState
+
+    /** Confirming one removal. [quote] and [preview] arrive while this is shown. */
+    data class Confirm(
+        val item: TokenAllowance,
+        val quote: TransactionQuote? = null,
+        val preview: TransactionPreview? = null,
+        val problem: ConfirmProblem? = null,
+    ) : PermissionsState
+
+    data object Working : PermissionsState
+}
+
+/**
+ * Lists every live ERC-20 permission of the wallet and removes them one tap at a time
+ * with `approve(spender, 0)` — previewed, approved by PIN or biometrics, and sent like any payment.
+ */
+@HiltViewModel
+class PermissionsViewModel @Inject constructor(
+    seedVault: SeedVault,
+    private val rpc: ChainRpc,
+    private val scanner: AllowanceScanner,
+    private val planner: TransactionPlanner,
+    private val previewer: TransactionPreviewer,
+    private val sender: TransactionSender,
+) : ViewModel() {
+
+    val owner: EvmAddress = checkNotNull(seedVault.address()) { "No wallet" }
+
+    private val _state = MutableStateFlow<PermissionsState>(PermissionsState.Loading)
+    val state: StateFlow<PermissionsState> = _state.asStateFlow()
+
+    private var items: List<TokenAllowance> = emptyList()
+
+    val approval = SigningApproval(seedVault, viewModelScope) { phrase ->
+        val confirm = _state.value as? PermissionsState.Confirm ?: return@SigningApproval
+        val quote = confirm.quote ?: return@SigningApproval
+        _state.value = PermissionsState.Working
+        val notice = when (val result = sender.send(phrase, quote)) {
+            is SendResult.Done -> Notice.Removed
+            is SendResult.Failed -> Notice.Failed(result.reason)
+        }
+        load(notice)
+    }
+
+    init {
+        load(notice = null)
+    }
+
+    fun refresh() = load(notice = null)
+
+    fun onRemove(item: TokenAllowance) {
+        _state.value = PermissionsState.Confirm(item)
+        viewModelScope.launch {
+            try {
+                val quote = planner.quote(owner, item.token, TokenAmount.zero(Usdc.NATIVE_DECIMALS), Erc20.approve(item.spender, BigInteger.ZERO))
+                if (!quote.isAffordable(rpc.nativeBalance(owner))) {
+                    updateConfirm(item) { it.copy(quote = quote, problem = ConfirmProblem.NotEnoughForFee) }
+                    return@launch
+                }
+                updateConfirm(item) { it.copy(quote = quote) }
+                val preview = previewer.preview(quote)
+                updateConfirm(item) { it.copy(preview = preview) }
+            } catch (_: ChainException) {
+                updateConfirm(item) { it.copy(problem = ConfirmProblem.Network) }
+            }
+        }
+    }
+
+    /** Back from the confirmation (or from the PIN pad) to the list. Returns false when the screen should close. */
+    fun onBack(): Boolean {
+        if (approval.state.value is SigningApproval.State.Pin) {
+            approval.cancel()
+            return true
+        }
+        return when (_state.value) {
+            is PermissionsState.Confirm -> {
+                _state.value = PermissionsState.Loaded(items)
+                true
+            }
+            PermissionsState.Working -> true
+            else -> false
+        }
+    }
+
+    private fun updateConfirm(item: TokenAllowance, change: (PermissionsState.Confirm) -> PermissionsState.Confirm) {
+        _state.update { if (it is PermissionsState.Confirm && it.item == item) change(it) else it }
+    }
+
+    private fun load(notice: Notice?) {
+        _state.update { if (it is PermissionsState.Loaded) it.copy(refreshing = true, notice = notice) else PermissionsState.Loading }
+        viewModelScope.launch {
+            _state.value = try {
+                items = scanner.scan(owner)
+                PermissionsState.Loaded(items, notice = notice)
+            } catch (_: ChainException) {
+                if (items.isEmpty()) PermissionsState.Error else PermissionsState.Loaded(items, notice = notice)
+            }
+        }
+    }
+
+    override fun onCleared() = approval.clear()
+}

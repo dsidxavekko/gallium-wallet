@@ -1,4 +1,4 @@
-package app.gallium.wallet.core.ui.pin
+package app.gallium.wallet.core.data
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

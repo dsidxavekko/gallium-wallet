@@ -7,13 +7,17 @@ import androidx.navigation.compose.rememberNavController
 import app.gallium.wallet.feature.home.HomeRoute
 import app.gallium.wallet.feature.onboarding.OnboardingScreen
 import app.gallium.wallet.feature.receive.ReceiveScreen
+import app.gallium.wallet.feature.permissions.PermissionsScreen
 import app.gallium.wallet.feature.send.SendScreen
+import app.gallium.wallet.feature.settings.SettingsScreen
 
 private object Routes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
     const val RECEIVE = "receive"
     const val SEND = "send"
+    const val SETTINGS = "settings"
+    const val PERMISSIONS = "permissions"
 }
 
 /** App navigation graph. Send, Receive, Settings etc. are added here as nested screens. */
@@ -37,8 +41,17 @@ fun GalliumNavHost(hasWallet: Boolean) {
             HomeRoute(
                 onSend = { navController.navigate(Routes.SEND) { launchSingleTop = true } },
                 onReceive = { navController.navigate(Routes.RECEIVE) { launchSingleTop = true } },
-                onSettings = {},
+                onSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
             )
+        }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+                onPermissions = { navController.navigate(Routes.PERMISSIONS) { launchSingleTop = true } },
+            )
+        }
+        composable(Routes.PERMISSIONS) {
+            PermissionsScreen(onClose = { navController.popBackStack() })
         }
         composable(Routes.SEND) {
             SendScreen(onClose = { navController.popBackStack() })

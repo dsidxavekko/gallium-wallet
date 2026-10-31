@@ -1,4 +1,4 @@
-package app.gallium.wallet.core.ui.pin
+package app.gallium.wallet.core.data
 
 /**
  * Digits typed so far, kept in a char array that is wiped on [clear] — never in a String,

@@ -8,7 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class UsdcTransferTest {
+class TransactionPlannerTest {
 
     private val from = EvmAddress("0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266")
     private val to = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
@@ -20,6 +20,7 @@ class UsdcTransferTest {
         override suspend fun nativeBalance(address: EvmAddress) = TokenAmount.zero(18)
         override suspend fun gasPrice(): BigInteger = BigInteger.ZERO
         override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray) = gas
+        override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?) = ByteArray(0)
         override suspend fun feeSuggestion() =
             FeeSuggestion(BigInteger.valueOf(20).multiply(BigInteger.TEN.pow(9)), BigInteger.valueOf(5).multiply(BigInteger.TEN.pow(9)))
         override suspend fun nonce(address: EvmAddress): BigInteger = BigInteger.valueOf(4)
@@ -29,7 +30,7 @@ class UsdcTransferTest {
 
     @Test
     fun quoteForOneDollar() = runTest {
-        val quote = UsdcTransfers(FakeRpc()).quote(from, to, usdc("1"))
+        val quote = TransactionPlanner(FakeRpc()).quote(from, to, usdc("1"))
         assertEquals(BigInteger.valueOf(21_000), quote.gasLimit)
         // Expected: 21000 × 25 gwei; max: 21000 × (2 × 20 + 5) gwei.
         assertEquals(BigInteger.valueOf(21_000).multiply(gwei).multiply(BigInteger.valueOf(25)), quote.expectedFee.units)
@@ -46,7 +47,7 @@ class UsdcTransferTest {
 
     @Test
     fun affordabilityIncludesTheMaximumFee() = runTest {
-        val quote = UsdcTransfers(FakeRpc()).quote(from, to, usdc("1"))
+        val quote = TransactionPlanner(FakeRpc()).quote(from, to, usdc("1"))
         assertTrue(quote.isAffordable(quote.maxTotal))
         assertFalse(quote.isAffordable(TokenAmount(quote.maxTotal.units - BigInteger.ONE, 18)))
         assertFalse(quote.isAffordable(usdc("1")))
@@ -54,7 +55,7 @@ class UsdcTransferTest {
 
     @Test
     fun maxSendableLeavesRoomForTheFee() = runTest {
-        val transfers = UsdcTransfers(FakeRpc())
+        val transfers = TransactionPlanner(FakeRpc())
         val balance = usdc("10")
         val max = transfers.maxSendable(from, to, balance)
         val quote = transfers.quote(from, to, max)
@@ -64,19 +65,28 @@ class UsdcTransferTest {
 
     @Test
     fun maxSendableIsZeroWhenTheFeeDoesntFit() = runTest {
-        val max = UsdcTransfers(FakeRpc()).maxSendable(from, to, TokenAmount(BigInteger.ONE, 18))
+        val max = TransactionPlanner(FakeRpc()).maxSendable(from, to, TokenAmount(BigInteger.ONE, 18))
         assertTrue(max.isZero)
     }
 
     @Test
     fun contractRecipientsGetGasHeadroom() {
-        assertEquals(BigInteger.valueOf(21_000), UsdcTransfers.gasLimitFor(BigInteger.valueOf(21_000)))
-        assertEquals(BigInteger.valueOf(36_000), UsdcTransfers.gasLimitFor(BigInteger.valueOf(30_000)))
+        assertEquals(BigInteger.valueOf(21_000), TransactionPlanner.gasLimitFor(BigInteger.valueOf(21_000)))
+        assertEquals(BigInteger.valueOf(36_000), TransactionPlanner.gasLimitFor(BigInteger.valueOf(30_000)))
+    }
+
+    @Test
+    fun callDataGoesIntoTheTransaction() = runTest {
+        val data = Erc20.approve(to, BigInteger.ZERO)
+        val quote = TransactionPlanner(FakeRpc(gas = BigInteger.valueOf(30_000))).quote(from, Usdc.ERC20_ADDRESS, TokenAmount.zero(18), data)
+        assertEquals(BigInteger.valueOf(36_000), quote.gasLimit)
+        assertEquals(Hex.encode(data), Hex.encode(quote.transaction().data))
+        assertEquals(BigInteger.ZERO, quote.transaction().value)
     }
 
     @Test(expected = IllegalArgumentException::class)
     fun erc20UnitsAreRejected() {
-        UsdcTransferQuote(5_042_002, from, to, TokenAmount.parse("1", 6)!!, BigInteger.ZERO, BigInteger.ONE,
+        TransactionQuote(5_042_002, from, to, TokenAmount.parse("1", 6)!!, ByteArray(0), BigInteger.ZERO, BigInteger.ONE,
             FeeSuggestion(BigInteger.ONE, BigInteger.ONE))
     }
 }

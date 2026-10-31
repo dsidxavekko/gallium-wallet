@@ -4,29 +4,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
-import app.gallium.wallet.core.chain.ReceiptStatus
 import app.gallium.wallet.core.chain.TokenAmount
-import app.gallium.wallet.core.chain.UsdcTransferQuote
-import app.gallium.wallet.core.chain.UsdcTransfers
+import app.gallium.wallet.core.chain.TransactionPlanner
+import app.gallium.wallet.core.chain.TransactionPreview
+import app.gallium.wallet.core.chain.TransactionPreviewer
+import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.crypto.Eip55
 import app.gallium.wallet.core.crypto.EvmAddress
-import app.gallium.wallet.core.crypto.SeedPhrase
-import app.gallium.wallet.core.crypto.TransactionSigner
-import app.gallium.wallet.core.data.PinCheck
-import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SeedVault
-import app.gallium.wallet.core.ui.pin.PinBuffer
+import app.gallium.wallet.core.data.SendResult
+import app.gallium.wallet.core.data.SigningApproval
+import app.gallium.wallet.core.data.TransactionSender
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.crypto.Cipher
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** What the address field currently says about its text. */
 enum class RecipientCheck {
@@ -50,17 +45,6 @@ enum class RecipientCheck {
 
 enum class AmountError { NotANumber, Zero, MoreThanBalance, NotEnoughForFee, Network }
 
-enum class SendFailure {
-    /** The network rejected or couldn't be reached before the transaction left — nothing was sent. */
-    NotSent,
-
-    /** The transaction got into a block but failed; only the fee was spent. */
-    Reverted,
-
-    /** The send call broke midway: it may or may not have gone out. */
-    Unknown,
-}
-
 sealed interface SendStep {
     data class Recipient(val text: String, val check: RecipientCheck) : SendStep {
         val canContinue: Boolean get() = check in setOf(RecipientCheck.Ok, RecipientCheck.Unverified, RecipientCheck.Own)
@@ -74,27 +58,27 @@ sealed interface SendStep {
         val quoting: Boolean = false,
     ) : SendStep
 
-    data class Review(val quote: UsdcTransferQuote, val biometrics: Boolean) : SendStep
-
-    data class Pin(val quote: UsdcTransferQuote, val entered: Int, val message: PinCheck<Nothing>? = null) : SendStep
+    /** [preview] arrives a moment after the quote (the dry run talks to the network). */
+    data class Review(val quote: TransactionQuote, val preview: TransactionPreview? = null) : SendStep
 
     data object Sending : SendStep
 
-    data class Done(val amount: TokenAmount, val to: EvmAddress, val explorerUrl: String, val confirmed: Boolean) : SendStep
+    data class Done(val amount: TokenAmount, val to: EvmAddress, val result: SendResult.Done) : SendStep
 
-    data class Failed(val reason: SendFailure, val explorerUrl: String?) : SendStep
+    data class Failed(val result: SendResult.Failed) : SendStep
 }
 
 /**
- * Send USDC: recipient → amount → review → PIN or biometrics → sign → send → done.
+ * Send USDC: recipient → amount → review (with a simulation) → PIN or biometrics → sign → send → done.
  * The phrase is decrypted only for signing and dropped right after.
  */
 @HiltViewModel
 class SendViewModel @Inject constructor(
     private val seedVault: SeedVault,
     private val rpc: ChainRpc,
-    private val transfers: UsdcTransfers,
-    private val signer: TransactionSigner,
+    private val planner: TransactionPlanner,
+    private val previewer: TransactionPreviewer,
+    private val sender: TransactionSender,
 ) : ViewModel() {
 
     private val _step = MutableStateFlow<SendStep>(SendStep.Recipient("", RecipientCheck.Empty))
@@ -102,8 +86,17 @@ class SendViewModel @Inject constructor(
 
     val networkName: String get() = rpc.network.name
 
-    private val from: EvmAddress by lazy { checkNotNull(seedVault.address()) { "No wallet" } }
-    private val pin = PinBuffer(PinRules.LENGTH)
+    val owner: EvmAddress by lazy { checkNotNull(seedVault.address()) { "No wallet" } }
+
+    /** PIN / biometric approval; on success the transaction under review is signed and sent. */
+    val approval = SigningApproval(seedVault, viewModelScope) { phrase ->
+        val review = _step.value as? SendStep.Review ?: return@SigningApproval
+        _step.value = SendStep.Sending
+        _step.value = when (val result = sender.send(phrase, review.quote)) {
+            is SendResult.Done -> SendStep.Done(review.quote.value, review.quote.to, result)
+            is SendResult.Failed -> SendStep.Failed(result)
+        }
+    }
 
     /** Exact amount chosen with "Max" (may have more than 6 decimals); cleared when the user edits the text. */
     private var maxAmount: TokenAmount? = null
@@ -132,7 +125,7 @@ class SendViewModel @Inject constructor(
             Eip55.Result.BadFormat -> RecipientCheck.BadFormat
             Eip55.Result.BadChecksum -> RecipientCheck.BadChecksum
             is Eip55.Result.Valid -> when {
-                result.address == from -> RecipientCheck.Own
+                result.address == owner -> RecipientCheck.Own
                 !result.checksumVerified -> RecipientCheck.Unverified
                 else -> RecipientCheck.Ok
             }
@@ -152,7 +145,7 @@ class SendViewModel @Inject constructor(
         updateAmount { it.copy(quoting = true, error = null) }
         viewModelScope.launch {
             try {
-                val max = transfers.maxSendable(from, current.to, balance)
+                val max = planner.maxSendable(owner, current.to, balance)
                 maxAmount = max
                 updateAmount { it.copy(text = dollarsText(max), quoting = false, error = if (max.isZero) AmountError.NotEnoughForFee else null) }
             } catch (_: ChainException) {
@@ -179,11 +172,11 @@ class SendViewModel @Inject constructor(
         updateAmount { it.copy(quoting = true, error = null) }
         viewModelScope.launch {
             try {
-                val quote = transfers.quote(from, current.to, amount)
+                val quote = planner.quote(owner, current.to, amount)
                 if (!quote.isAffordable(balance)) {
                     updateAmount { it.copy(quoting = false, error = AmountError.NotEnoughForFee) }
                 } else {
-                    _step.update { SendStep.Review(quote, biometrics = seedVault.isBiometricsEnabled()) }
+                    showReview(quote)
                 }
             } catch (_: ChainException) {
                 updateAmount { it.copy(quoting = false, error = AmountError.Network) }
@@ -191,10 +184,18 @@ class SendViewModel @Inject constructor(
         }
     }
 
+    private fun showReview(quote: TransactionQuote) {
+        _step.value = SendStep.Review(quote)
+        viewModelScope.launch {
+            val preview = previewer.preview(quote)
+            _step.update { if (it is SendStep.Review && it.quote === quote) it.copy(preview = preview) else it }
+        }
+    }
+
     private fun loadBalance() {
         viewModelScope.launch {
             try {
-                val balance = rpc.nativeBalance(from)
+                val balance = rpc.nativeBalance(owner)
                 updateAmount { it.copy(balance = balance) }
             } catch (_: ChainException) {
                 updateAmount { it.copy(error = AmountError.Network) }
@@ -206,123 +207,21 @@ class SendViewModel @Inject constructor(
         _step.update { if (it is SendStep.Amount) change(it) else it }
     }
 
-    // --- Approve ---
-
-    /** Cipher for the biometric sheet, or null when biometrics are off or were reset (then the PIN is used). */
-    fun biometricCipher(): Cipher? {
-        val cipher = runCatching { seedVault.biometricCipherForUnlock() }.getOrNull()
-        if (cipher == null) usePin()
-        return cipher
-    }
-
-    fun onBiometricAuthenticated(cipher: Cipher) {
-        val review = _step.value as? SendStep.Review ?: return
-        viewModelScope.launch {
-            val phrase = withContext(Dispatchers.IO) { runCatching { seedVault.readPhraseWithBiometrics(cipher) }.getOrNull() }
-            if (phrase == null) usePin() else send(review.quote, phrase)
-        }
-    }
-
-    fun usePin() {
-        val quote = when (val current = _step.value) {
-            is SendStep.Review -> current.quote
-            is SendStep.Pin -> current.quote
-            else -> return
-        }
-        pin.clear()
-        _step.update { SendStep.Pin(quote, entered = 0) }
-    }
-
-    fun onPinDigit(digit: Char) {
-        val current = _step.value as? SendStep.Pin ?: return
-        if (current.message is PinCheck.LockedOut) return
-        pin.append(digit)
-        _step.update { current.copy(entered = pin.size, message = if (pin.size == 1) null else current.message) }
-        if (!pin.isFull) return
-        val typed = pin.copy()
-        pin.clear()
-        viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                try {
-                    seedVault.readPhrase(typed)
-                } finally {
-                    typed.fill('0')
-                }
-            }
-            when (result) {
-                is PinCheck.Ok -> send(current.quote, result.value)
-                is PinCheck.Wrong -> _step.update { current.copy(entered = 0, message = result) }
-                is PinCheck.LockedOut -> {
-                    _step.update { current.copy(entered = 0, message = result) }
-                    delay(result.retryInMillis)
-                    _step.update { if (it is SendStep.Pin) it.copy(message = null) else it }
-                }
-            }
-        }
-    }
-
-    fun onPinBackspace() {
-        val current = _step.value as? SendStep.Pin ?: return
-        pin.backspace()
-        _step.update { current.copy(entered = pin.size) }
-    }
-
-    // --- Send ---
-
-    private suspend fun send(quote: UsdcTransferQuote, phrase: SeedPhrase) {
-        _step.update { SendStep.Sending }
-        val signed = try {
-            withContext(Dispatchers.Default) { signer.sign(phrase, from, quote.transaction()) }
-        } catch (_: Exception) {
-            _step.update { SendStep.Failed(SendFailure.NotSent, explorerUrl = null) }
-            return
-        }
-        val explorerUrl = "${rpc.network.explorerUrl}/tx/${signed.hash}"
-        try {
-            rpc.sendRawTransaction(signed.raw)
-        } catch (e: ChainException) {
-            // A JSON-RPC error means the node refused it; a dropped connection leaves it unknown.
-            val reason = if (e.rejectedByNode) SendFailure.NotSent else SendFailure.Unknown
-            _step.update { SendStep.Failed(reason, explorerUrl.takeIf { reason == SendFailure.Unknown }) }
-            return
-        }
-        // Arc finalizes in under a second: wait briefly for the receipt so "Done" really means done.
-        val status = waitForReceipt(signed.hash)
-        _step.update {
-            if (status == ReceiptStatus.Failed) {
-                SendStep.Failed(SendFailure.Reverted, explorerUrl)
-            } else {
-                SendStep.Done(quote.amount, quote.to, explorerUrl, confirmed = status == ReceiptStatus.Success)
-            }
-        }
-    }
-
-    private suspend fun waitForReceipt(hash: String): ReceiptStatus? {
-        repeat(RECEIPT_POLLS) {
-            val status = runCatching { rpc.receiptStatus(hash) }.getOrNull()
-            if (status != null) return status
-            delay(RECEIPT_POLL_MILLIS)
-        }
-        return null
-    }
-
     // --- Navigation ---
 
     /** System back. Returns false when the screen should close. */
     fun onBack(): Boolean {
+        if (approval.state.value is SigningApproval.State.Pin) {
+            approval.cancel()
+            return true
+        }
         when (val current = _step.value) {
             is SendStep.Recipient -> return false
             is SendStep.Amount -> _step.update { SendStep.Recipient(current.to.checksummed, checkRecipient(current.to.checksummed)) }
             is SendStep.Review -> {
                 maxAmount = null
-                _step.update {
-                    SendStep.Amount(current.quote.to, dollarsText(current.quote.amount), balance = null)
-                }
+                _step.update { SendStep.Amount(current.quote.to, dollarsText(current.quote.value), balance = null) }
                 loadBalance()
-            }
-            is SendStep.Pin -> {
-                pin.clear()
-                _step.update { SendStep.Review(current.quote, biometrics = seedVault.isBiometricsEnabled()) }
             }
             SendStep.Sending -> Unit
             is SendStep.Done, is SendStep.Failed -> return false
@@ -330,10 +229,5 @@ class SendViewModel @Inject constructor(
         return true
     }
 
-    override fun onCleared() = pin.clear()
-
-    private companion object {
-        const val RECEIPT_POLLS = 10
-        const val RECEIPT_POLL_MILLIS = 500L
-    }
+    override fun onCleared() = approval.clear()
 }

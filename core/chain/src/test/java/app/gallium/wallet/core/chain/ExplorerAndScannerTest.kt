@@ -1,0 +1,138 @@
+package app.gallium.wallet.core.chain
+
+import app.gallium.wallet.core.crypto.EvmAddress
+import java.math.BigInteger
+import kotlinx.coroutines.test.runTest
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import okhttp3.OkHttpClient
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+class ExplorerAndScannerTest {
+
+    private val server = MockWebServer()
+    private lateinit var api: ArcscanApi
+    private val owner = EvmAddress("0xE8DF59a37373608a64E77b94B1979dacb8ff8A33")
+    private val spender = EvmAddress("0x73742278c31a76dBb0D2587d03ef92E6E2141023")
+    private val other = EvmAddress("0xC5567a5E3370d4DBfB0540025078e283e36A363d")
+
+    @Before
+    fun start() {
+        server.start()
+        api = ArcscanApi(OkHttpClient(), server.url("/").toString().trimEnd('/'))
+    }
+
+    @After
+    fun stop() = server.close()
+
+    private fun reply(body: String, code: Int = 200) = server.enqueue(MockResponse.Builder().code(code).body(body).build())
+
+    private fun topic(address: EvmAddress) = Hex.encode(Abi.word(address))
+
+    private fun log(spender: EvmAddress, tx: String, block: String, extraTopic: Boolean = false) = """
+        {"address":"0x3600000000000000000000000000000000000000","blockNumber":"$block","logIndex":"0x1",
+         "transactionHash":"$tx","timeStamp":"0x6720a000","data":"0x${"00".repeat(31)}05",
+         "topics":["${Erc20.APPROVAL_TOPIC}","${topic(owner)}","${topic(spender)}"${if (extraTopic) ",\"0x01\"" else ""}]}
+    """.trimIndent()
+
+    @Test
+    fun readsApprovalEventsAndSkipsNftApprovals() = runTest {
+        reply("""{"status":"1","message":"OK","result":[${log(spender, "0xaa", "0x10")},${log(other, "0xbb", "0x11", extraTopic = true)}]}""")
+        val events = api.approvalEvents(owner)
+        assertEquals(1, events.size)
+        assertEquals(spender, events[0].spender)
+        assertEquals(Usdc.ERC20_ADDRESS, events[0].token)
+        assertEquals(16L, events[0].blockNumber)
+        assertEquals(0x6720a000L, events[0].timestamp)
+
+        val url = server.takeRequest().url
+        assertEquals("getLogs", url.queryParameter("action"))
+        assertEquals(topic(owner), url.queryParameter("topic1"))
+    }
+
+    @Test
+    fun noLogs() = runTest {
+        reply("""{"status":"0","message":"No logs found","result":[]}""")
+        assertTrue(api.approvalEvents(owner).isEmpty())
+    }
+
+    @Test
+    fun proxyNameComesFromItsImplementation() = runTest {
+        reply("""{"is_contract":true,"name":"TransparentUpgradeableProxy","implementations":[{"address_hash":"0x1","name":"BridgingKitContract"}]}""")
+        reply("""{"is_contract":true,"name":"XyloRouter","implementations":[]}""")
+        reply("""{"is_contract":false,"name":null}""")
+        reply("""not found""", code = 404)
+        assertEquals("BridgingKitContract", api.contractName(other))
+        assertEquals("XyloRouter", api.contractName(spender))
+        assertNull(api.contractName(owner))
+        assertNull(api.contractName(owner))
+    }
+
+    /** Explorer says two permissions existed; the token says only one is still live. */
+    @Test
+    fun scannerKeepsOnlyLivePermissions() = runTest {
+        val explorer = object : ExplorerApi {
+            override suspend fun approvalEvents(owner: EvmAddress) = listOf(
+                ApprovalEvent(Usdc.ERC20_ADDRESS, spender, 1, 100),
+                ApprovalEvent(Usdc.ERC20_ADDRESS, spender, 2, 200),
+                ApprovalEvent(Usdc.ERC20_ADDRESS, other, 3, 300),
+            )
+            override suspend fun contractName(address: EvmAddress) = if (address == spender) "XyloRouter" else null
+        }
+        val rpc = object : FakeChainRpc() {
+            override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+                when (Abi.selector(data)) {
+                    Erc20.ALLOWANCE -> if (Abi.address(Abi.argument(data, 1)) == spender) Abi.word(Abi.MAX_UINT256) else Abi.word(BigInteger.ZERO)
+                    Erc20.SYMBOL -> Hex.decode("0x" + "00".repeat(31) + "20" + "00".repeat(31) + "04" + "55534443" + "00".repeat(28))
+                    Erc20.DECIMALS -> Abi.word(BigInteger.valueOf(6))
+                    else -> ByteArray(0)
+                }
+        }
+        val found = AllowanceScanner(explorer, rpc, TokenReader(rpc)).scan(owner)
+        assertEquals(1, found.size)
+        val allowance = found.single()
+        assertEquals(spender, allowance.spender)
+        assertEquals("XyloRouter", allowance.spenderName)
+        assertEquals(TokenInfo("USDC", 6), allowance.tokenInfo)
+        assertEquals(200L, allowance.lastApprovedAt)
+        assertTrue(allowance.unlimited)
+    }
+
+    @Test
+    fun simulatorReportsRevertReason() = runTest {
+        val rpc = object : FakeChainRpc() {
+            override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+                throw ChainException("RPC error", rejectedByNode = true, revertData = Hex.decode("0x08c379a0" + "00".repeat(31) + "20" + "00".repeat(31) + "04" + "6e6f706500000000000000000000000000000000000000000000000000000000"))
+        }
+        val result = TransactionSimulator(rpc).simulate(owner, Usdc.ERC20_ADDRESS, TokenAmount.zero(18), Erc20.approve(spender, BigInteger.ZERO))
+        assertEquals(DryRun.Fails("nope"), result.dryRun)
+        assertEquals(listOf(TxEffect.RevokesAllowance(Usdc.ERC20_ADDRESS, spender)), result.effects)
+    }
+
+    @Test
+    fun simulatorWithoutNetworkIsUnchecked() = runTest {
+        val rpc = object : FakeChainRpc() {
+            override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+                throw ChainException("Network error")
+        }
+        assertEquals(DryRun.Unchecked, TransactionSimulator(rpc).simulate(owner, spender, TokenAmount.zero(18), ByteArray(0)).dryRun)
+    }
+}
+
+/** A ChainRpc where every method fails unless a test overrides it. */
+internal open class FakeChainRpc : ChainRpc {
+    override val network = ArcNetwork.TESTNET
+    override suspend fun nativeBalance(address: EvmAddress): TokenAmount = error("unused")
+    override suspend fun gasPrice(): BigInteger = error("unused")
+    override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): BigInteger = error("unused")
+    override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray = error("unused")
+    override suspend fun feeSuggestion(): FeeSuggestion = error("unused")
+    override suspend fun nonce(address: EvmAddress): BigInteger = error("unused")
+    override suspend fun sendRawTransaction(raw: ByteArray): String = error("unused")
+    override suspend fun receiptStatus(hash: String): ReceiptStatus? = error("unused")
+}

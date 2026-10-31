@@ -26,6 +26,36 @@ class ArcRpcLiveTest {
         assertTrue(rpc.gasPrice() > BigInteger.ZERO)
     }
 
+    /** A real wallet on testnet with a known unlimited USDC approval to XyloRouter. */
+    @Test
+    fun liveAllowanceScan() = runTest {
+        val http = OkHttpClient()
+        val scanner = AllowanceScanner(ArcscanApi(http, ArcNetwork.TESTNET.explorerUrl), rpc, TokenReader(rpc))
+        val found = scanner.scan(EvmAddress("0xE8DF59a37373608a64E77b94B1979dacb8ff8A33"))
+        found.forEach { println("Live allowance: ${it.tokenInfo.symbol} → ${it.spenderName ?: it.spender} unlimited=${it.unlimited}") }
+        assertTrue(found.any { it.spender == EvmAddress("0x73742278c31a76dBb0D2587d03ef92E6E2141023") && it.tokenInfo.symbol == "USDC" })
+    }
+
+    /** Dry run of revoking that approval as its owner: decoded as a revoke, and the chain says it would succeed. */
+    @Test
+    fun liveRevokeSimulation() = runTest {
+        val owner = EvmAddress("0xE8DF59a37373608a64E77b94B1979dacb8ff8A33")
+        val spender = EvmAddress("0x73742278c31a76dBb0D2587d03ef92E6E2141023")
+        val result = TransactionSimulator(rpc).simulate(owner, Usdc.ERC20_ADDRESS, TokenAmount.zero(18), Erc20.approve(spender, BigInteger.ZERO))
+        assertEquals(listOf(TxEffect.RevokesAllowance(Usdc.ERC20_ADDRESS, spender)), result.effects)
+        assertEquals(DryRun.Succeeds, result.dryRun)
+    }
+
+    /** Sending more USDC than the wallet has: the dry run must say it fails. */
+    @Test
+    fun liveDryRunCatchesAnOverspend() = runTest {
+        val poor = EvmAddress("0x000000000000000000000000000000000000dEaD")
+        val tooMuch = Erc20.transfer(EvmAddress("0xE8DF59a37373608a64E77b94B1979dacb8ff8A33"), BigInteger.TEN.pow(30))
+        val result = TransactionSimulator(rpc).simulate(poor, Usdc.ERC20_ADDRESS, TokenAmount.zero(18), tooMuch)
+        println("Live overspend dry run: ${result.dryRun}")
+        assertTrue(result.dryRun is DryRun.Fails)
+    }
+
     @Test
     fun liveFeeSuggestionAndNonce() = runTest {
         val fees = rpc.feeSuggestion()

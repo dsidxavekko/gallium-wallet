@@ -1,7 +1,5 @@
 package app.gallium.wallet.core.crypto
 
-import wallet.core.jni.Hash
-
 /** Checks addresses that people type, paste or scan (EIP-55 mixed-case checksum). */
 object Eip55 {
 
@@ -35,9 +33,8 @@ object Eip55 {
     }
 
     /** "0x" + [lowerHex] with letters uppercased where the keccak256 of the lowercase hex has a nibble ≥ 8. */
-    private fun checksum(lowerHex: String): String {
-        NativeLibrary.ensureLoaded()
-        val hash = Hash.keccak256(lowerHex.encodeToByteArray())
+    internal fun checksum(lowerHex: String): String {
+        val hash = Keccak256.hash(lowerHex.encodeToByteArray())
         val out = StringBuilder("0x")
         lowerHex.forEachIndexed { i, c ->
             val byte = hash[i / 2].toInt() and 0xFF

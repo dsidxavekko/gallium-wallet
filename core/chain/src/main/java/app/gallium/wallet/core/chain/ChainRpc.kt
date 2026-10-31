@@ -19,6 +19,12 @@ interface ChainRpc {
     /** Gas a call would use. [value] is native USDC. */
     suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray = ByteArray(0)): BigInteger
 
+    /**
+     * Runs a call against the latest block without sending anything and returns its result bytes.
+     * A revert throws [ChainException] with [ChainException.revertData].
+     */
+    suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress? = null, value: TokenAmount? = null): ByteArray
+
     /** EIP-1559 prices right now: base fee of the latest block and the suggested tip. */
     suspend fun feeSuggestion(): FeeSuggestion
 

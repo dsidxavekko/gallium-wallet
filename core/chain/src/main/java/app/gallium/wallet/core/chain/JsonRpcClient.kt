@@ -1,10 +1,6 @@
 package app.gallium.wallet.core.chain
 
-import java.io.IOException
 import java.util.concurrent.atomic.AtomicLong
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -16,13 +12,10 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import okhttp3.Response
 
 /** Minimal JSON-RPC 2.0 over HTTPS. Nothing is logged: requests contain the user's address. */
 class JsonRpcClient(private val http: OkHttpClient, private val url: String) {
@@ -56,20 +49,12 @@ class JsonRpcClient(private val http: OkHttpClient, private val url: String) {
             throw ChainException("Malformed reply to $method", e)
         }
         reply["error"]?.takeIf { it != JsonNull }?.let { error ->
-            val message = runCatching { error.jsonObject["message"]?.jsonPrimitive?.contentOrNull }.getOrNull()
-            throw ChainException("RPC error in $method: ${message ?: "unknown"}", rejectedByNode = true)
+            val fields = runCatching { error.jsonObject }.getOrNull()
+            val message = runCatching { fields?.get("message")?.jsonPrimitive?.contentOrNull }.getOrNull()
+            val data = runCatching { fields?.get("data")?.jsonPrimitive?.contentOrNull?.let(Hex::decode) }.getOrNull()
+            throw ChainException("RPC error in $method: ${message ?: "unknown"}", rejectedByNode = true, revertData = data)
         }
         return reply["result"] ?: throw ChainException("No result in reply to $method")
-    }
-
-    private suspend fun Call.await(): Response = suspendCancellableCoroutine { continuation ->
-        continuation.invokeOnCancellation { cancel() }
-        enqueue(object : Callback {
-            override fun onResponse(call: Call, response: Response) = continuation.resume(response) { _, r, _ -> r.close() }
-            override fun onFailure(call: Call, e: IOException) {
-                continuation.resumeWithException(ChainException("Network error", e))
-            }
-        })
     }
 
     private companion object {

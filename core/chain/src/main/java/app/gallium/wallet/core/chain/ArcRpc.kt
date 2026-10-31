@@ -42,9 +42,28 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
             put("from", from.checksummed)
             put("to", to.checksummed)
             put("value", HexQuantity.format(value.units))
-            if (data.isNotEmpty()) put("data", "0x" + data.toHex())
+            if (data.isNotEmpty()) put("data", Hex.encode(data))
         }
         return quantity(rpc.call("eth_estimateGas", buildJsonArray { add(call) }))
+    }
+
+    override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray {
+        require(value == null || value.decimals == Usdc.NATIVE_DECIMALS) { "Call value must be native USDC" }
+        verifyChain()
+        val call = buildJsonObject {
+            if (from != null) put("from", from.checksummed)
+            put("to", to.checksummed)
+            if (value != null) put("value", HexQuantity.format(value.units))
+            put("data", Hex.encode(data))
+        }
+        val result = rpc.call("eth_call", buildJsonArray { add(call); add("latest") })
+        val text = (result as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+            ?: throw ChainException("Expected call result bytes")
+        return try {
+            Hex.decode(text)
+        } catch (e: IllegalArgumentException) {
+            throw ChainException("Expected call result bytes", e)
+        }
     }
 
     override suspend fun feeSuggestion(): FeeSuggestion {
@@ -62,7 +81,7 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
 
     override suspend fun sendRawTransaction(raw: ByteArray): String {
         verifyChain()
-        val result = rpc.call("eth_sendRawTransaction", buildJsonArray { add("0x" + raw.toHex()) })
+        val result = rpc.call("eth_sendRawTransaction", buildJsonArray { add(Hex.encode(raw)) })
         return hash(result)
     }
 
@@ -102,4 +121,3 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
 
 private val HASH = Regex("^0x[0-9a-fA-F]{64}$")
 
-private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }

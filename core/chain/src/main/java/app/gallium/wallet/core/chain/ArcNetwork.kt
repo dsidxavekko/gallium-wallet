@@ -12,7 +12,8 @@ data class ArcNetwork(
             name = "Arc Testnet",
             chainId = 5_042_002,
             rpcUrl = "https://rpc.testnet.arc.network",
-            explorerUrl = "https://testnet.arcscan.app",
+            // testnet.arcscan.app redirects here; the API is called directly to skip the redirect.
+            explorerUrl = "https://explorer.testnet.arc.io",
         )
     }
 }
