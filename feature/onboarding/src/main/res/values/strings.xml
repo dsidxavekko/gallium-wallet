@@ -2,6 +2,9 @@
 <resources>
     <string name="onboarding_welcome_title">Dollars in your pocket</string>
     <string name="onboarding_welcome_body">Send and receive USDC on Arc in seconds. Fees are paid in dollars too.</string>
+    <string name="onboarding_welcome_point_dollars">Your balance is in dollars, and so are the fees</string>
+    <string name="onboarding_welcome_point_fast">Payments arrive in about a second</string>
+    <string name="onboarding_welcome_point_keys">Your keys stay on this phone</string>
     <string name="onboarding_create_wallet">Create a new wallet</string>
     <string name="onboarding_import_wallet">I already have a wallet</string>
 

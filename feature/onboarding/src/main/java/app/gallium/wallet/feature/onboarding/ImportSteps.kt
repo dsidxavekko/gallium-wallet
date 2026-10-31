@@ -20,7 +20,12 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -42,6 +47,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.ui.theme.GalliumTheme
+import app.gallium.wallet.core.ui.R as CoreUiR
 
 /** Callbacks of the import screen, grouped to keep the composable signature short. */
 internal class ImportActions(
@@ -98,10 +104,14 @@ internal fun ImportStep(step: OnboardingStep.Import, actions: ImportActions) {
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
+            FilledTonalButton(
                 onClick = { readAndClearClipboard(context)?.let(actions.onPaste) },
                 modifier = Modifier.weight(1f),
-            ) { Text(stringResource(R.string.onboarding_import_paste)) }
+            ) {
+                Icon(painterResource(CoreUiR.drawable.ic_content_paste), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text(stringResource(R.string.onboarding_import_paste))
+            }
             Button(
                 onClick = actions.onContinue,
                 enabled = step.canContinue,

@@ -1,7 +1,9 @@
 package app.gallium.wallet.feature.onboarding
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -11,14 +13,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,11 +39,16 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.data.PinRules
+import app.gallium.wallet.core.ui.BadgeIcon
+import app.gallium.wallet.core.ui.BigButton
+import app.gallium.wallet.core.ui.GroupedItem
+import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.SecureWindow
 import app.gallium.wallet.core.ui.pin.PinDots
 import app.gallium.wallet.core.ui.pin.PinPad
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 import app.gallium.wallet.core.ui.theme.GalliumTheme
+import app.gallium.wallet.core.ui.R as CoreUiR
 
 @Composable
 fun OnboardingScreen(
@@ -133,6 +144,7 @@ fun OnboardingScreen(
 private fun StepLayout(
     title: String,
     body: String? = null,
+    header: (@Composable () -> Unit)? = null,
     bottom: @Composable ColumnScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -149,34 +161,45 @@ private fun StepLayout(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Spacer(Modifier.height(32.dp))
+            header?.invoke()
             Text(title, style = MaterialTheme.typography.headlineMedium)
             if (body != null) {
                 Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             content()
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = bottom)
+        Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = bottom)
     }
 }
 
 @Composable
-private fun PrimaryButton(text: String, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-        Text(text, style = MaterialTheme.typography.titleMedium)
-    }
-}
+private fun PrimaryButton(text: String, onClick: () -> Unit) = BigButton(text, onClick)
 
 @Composable
 internal fun WelcomeStep(onCreate: () -> Unit, onImport: () -> Unit) = StepLayout(
     title = stringResource(R.string.onboarding_welcome_title),
     body = stringResource(R.string.onboarding_welcome_body),
+    header = {
+        BadgeIcon(
+            CoreUiR.drawable.ic_logo,
+            container = MaterialTheme.colorScheme.primaryContainer,
+            content = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    },
     bottom = {
         PrimaryButton(stringResource(R.string.onboarding_create_wallet), onCreate)
         OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth().height(56.dp)) {
             Text(stringResource(R.string.onboarding_import_wallet), style = MaterialTheme.typography.titleMedium)
         }
     },
-)
+) {
+    Spacer(Modifier.height(8.dp))
+    ListGroup {
+        PointTile(CoreUiR.drawable.ic_attach_money, R.string.onboarding_welcome_point_dollars)
+        PointTile(CoreUiR.drawable.ic_bolt, R.string.onboarding_welcome_point_fast)
+        PointTile(CoreUiR.drawable.ic_lock, R.string.onboarding_welcome_point_keys)
+    }
+}
 
 @Composable
 private fun WarningStep(onAccept: () -> Unit) = StepLayout(
@@ -184,16 +207,32 @@ private fun WarningStep(onAccept: () -> Unit) = StepLayout(
     body = stringResource(R.string.onboarding_warning_body),
     bottom = { PrimaryButton(stringResource(R.string.onboarding_warning_accept), onAccept) },
 ) {
-    listOf(
-        R.string.onboarding_warning_point_paper,
-        R.string.onboarding_warning_point_never_share,
-        R.string.onboarding_warning_point_no_recovery,
-    ).forEach { res ->
-        Row {
-            Text("•  ", style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(res), style = MaterialTheme.typography.bodyLarge)
-        }
+    ListGroup {
+        PointTile(CoreUiR.drawable.ic_info, R.string.onboarding_warning_point_paper)
+        PointTile(CoreUiR.drawable.ic_shield, R.string.onboarding_warning_point_never_share, danger = true)
+        PointTile(CoreUiR.drawable.ic_error, R.string.onboarding_warning_point_no_recovery, danger = true)
     }
+}
+
+/** One short point on a tile with a tinted icon; [danger] uses the error tint. */
+@Composable
+private fun PointTile(@DrawableRes icon: Int, text: Int, danger: Boolean = false) {
+    val scheme = MaterialTheme.colorScheme
+    GroupedItem(
+        leading = {
+            Surface(
+                modifier = Modifier.size(40.dp),
+                shape = CircleShape,
+                color = if (danger) scheme.errorContainer else scheme.secondaryContainer,
+                contentColor = if (danger) scheme.onErrorContainer else scheme.onSecondaryContainer,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
+                }
+            }
+        },
+        headline = { Text(stringResource(text), style = MaterialTheme.typography.bodyLarge) },
+    )
 }
 
 @Composable
@@ -209,18 +248,23 @@ internal fun PhraseStep(words: List<String>, retry: Boolean, onDone: () -> Unit)
             color = MaterialTheme.colorScheme.error,
         )
     }
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            words.chunked(2).forEachIndexed { row, pair ->
-                Row(Modifier.fillMaxWidth()) {
-                    pair.forEachIndexed { col, word ->
-                        val number = row * 2 + col + 1
-                        Row(Modifier.weight(1f)) {
+    // Each word on its own tonal cell, numbered: easy to copy to paper in order.
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        words.chunked(2).forEachIndexed { row, pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEachIndexed { col, word ->
+                    val number = row * 2 + col + 1
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
                             Text(
-                                "$number.",
-                                modifier = Modifier.width(32.dp),
+                                "$number",
+                                modifier = Modifier.width(28.dp),
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaterialTheme.colorScheme.primary,
                             )
                             Text(word, style = MaterialTheme.typography.bodyLarge, fontFamily = FontFamily.Monospace)
                         }
@@ -242,7 +286,7 @@ private fun VerifyStep(step: OnboardingStep.Verify, onAnswer: (String) -> Unit) 
         style = MaterialTheme.typography.titleLarge,
     )
     step.question.options.forEach { option ->
-        OutlinedButton(onClick = { onAnswer(option) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        FilledTonalButton(onClick = { onAnswer(option) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
             Text(option, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
         }
     }
@@ -313,6 +357,13 @@ private fun SavingStep() {
 @Composable
 private fun DoneStep(imported: Boolean, onContinue: () -> Unit) = StepLayout(
     title = stringResource(if (imported) R.string.onboarding_done_imported_title else R.string.onboarding_done_title),
+    header = {
+        BadgeIcon(
+            CoreUiR.drawable.ic_check,
+            container = GalliumTheme.colors.successContainer,
+            content = GalliumTheme.colors.onSuccessContainer,
+        )
+    },
     bottom = { PrimaryButton(stringResource(R.string.onboarding_done_continue), onContinue) },
 )
 
