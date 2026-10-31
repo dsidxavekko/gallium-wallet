@@ -11,18 +11,22 @@
     <string name="send_to_unverified">This address has no built-in typo check. Compare it with the original before sending.</string>
     <string name="send_to_own">This is your own address.</string>
     <string name="send_scan_other_network">This code was made for another network (chain %1$d). The money will arrive on Arc — make sure the recipient uses Arc too.</string>
-    <string name="send_scan_other_token">This code asks for a different token. Gallium can only send USDC for now.</string>
+    <string name="send_scan_other_token">This code asks for a token Gallium doesn\'t send. Only USDC, EURC and USYC can be sent.</string>
     <string name="send_scan_not_address">This QR code doesn\'t contain a wallet address.</string>
     <string name="send_continue">Continue</string>
 
     <string name="send_amount_title">How much?</string>
-    <string name="send_amount_label">Amount in dollars</string>
+    <string name="send_amount_label_usdc">Amount in dollars</string>
+    <string name="send_amount_label_eurc">Amount in euros</string>
+    <string name="send_amount_label_usyc">Amount in USYC</string>
     <string name="send_available">Available: %1$s</string>
     <string name="send_max">Max</string>
     <string name="send_amount_not_a_number">Enter an amount like 12.50 (up to 6 decimals).</string>
     <string name="send_amount_zero">Enter an amount above zero.</string>
     <string name="send_amount_too_much">That\'s more than you have.</string>
     <string name="send_amount_fee">Not enough left for the fee. Try a slightly smaller amount or tap Max.</string>
+    <string name="send_amount_no_usdc">The network fee is paid in USDC, and you don\'t have enough. Add a little USDC first.</string>
+    <string name="send_usyc_note">USYC can only be sent to addresses Circle has approved. If the recipient isn\'t approved, the check below will say it can\'t go through.</string>
     <string name="send_amount_network">Couldn\'t reach the network. Check your connection and try again.</string>
 
     <string name="send_review_title">Check and send</string>

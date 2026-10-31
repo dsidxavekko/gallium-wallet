@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,6 +27,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -32,14 +37,16 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.ui.NetworkLabel
+import app.gallium.wallet.core.ui.displayName
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.R as CoreUiR
 
 /** Home with live data: refreshes the balance every time the screen comes back into view. */
 @Composable
 fun HomeRoute(
-    onSend: () -> Unit,
+    onSend: (Asset?) -> Unit,
     onReceive: () -> Unit,
     onSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -52,7 +59,8 @@ fun HomeRoute(
     HomeScreen(
         state = state,
         onRefresh = { viewModel.refresh(manual = true) },
-        onSend = onSend,
+        onSend = { onSend(null) },
+        onAsset = onSend,
         onReceive = onReceive,
         onSettings = onSettings,
     )
@@ -71,6 +79,7 @@ fun HomeScreen(
     onReceive: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onAsset: (Asset) -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -103,7 +112,8 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    text = stringResource(R.string.home_total_balance),
+                    // With euros or USYC next to it, the big number is only the dollars.
+                    text = stringResource(if (state.assets.isEmpty()) R.string.home_total_balance else R.string.home_dollars),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -130,7 +140,27 @@ fun HomeScreen(
                         Text(stringResource(R.string.home_receive), style = MaterialTheme.typography.titleMedium)
                     }
                 }
+                if (state.assets.isNotEmpty()) {
+                    Spacer(Modifier.height(32.dp))
+                    AssetList(state.assets, onAsset)
+                }
             }
+        }
+    }
+}
+
+/** Every asset the wallet holds; tapping one starts sending it. */
+@Composable
+private fun AssetList(assets: List<AssetLine>, onAsset: (Asset) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        assets.forEach { line ->
+            ListItem(
+                headlineContent = { Text(line.asset.symbol, style = MaterialTheme.typography.titleMedium) },
+                supportingContent = { Text(line.asset.displayName()) },
+                trailingContent = { Text(line.text, style = MaterialTheme.typography.titleMedium) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable { onAsset(line.asset) },
+            )
         }
     }
 }

@@ -1,21 +1,27 @@
 package app.gallium.wallet
 
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.feature.home.HomeRoute
 import app.gallium.wallet.feature.onboarding.OnboardingScreen
 import app.gallium.wallet.feature.receive.ReceiveScreen
 import app.gallium.wallet.feature.permissions.PermissionsScreen
 import app.gallium.wallet.feature.send.SendScreen
+import app.gallium.wallet.feature.send.SendViewModel
 import app.gallium.wallet.feature.settings.SettingsRoute
 
 private object Routes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
     const val RECEIVE = "receive"
-    const val SEND = "send"
+    const val SEND = "send?${SendViewModel.ASSET_ARG}={${SendViewModel.ASSET_ARG}}"
+
+    fun send(asset: Asset?) = if (asset == null) "send" else "send?${SendViewModel.ASSET_ARG}=${asset.name}"
     const val SETTINGS = "settings"
     const val PERMISSIONS = "permissions"
 }
@@ -39,7 +45,7 @@ fun GalliumNavHost(hasWallet: Boolean) {
         }
         composable(Routes.HOME) {
             HomeRoute(
-                onSend = { navController.navigate(Routes.SEND) { launchSingleTop = true } },
+                onSend = { asset -> navController.navigate(Routes.send(asset)) { launchSingleTop = true } },
                 onReceive = { navController.navigate(Routes.RECEIVE) { launchSingleTop = true } },
                 onSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
             )
@@ -53,7 +59,10 @@ fun GalliumNavHost(hasWallet: Boolean) {
         composable(Routes.PERMISSIONS) {
             PermissionsScreen(onClose = { navController.popBackStack() })
         }
-        composable(Routes.SEND) {
+        composable(
+            Routes.SEND,
+            arguments = listOf(navArgument(SendViewModel.ASSET_ARG) { type = NavType.StringType; nullable = true; defaultValue = null }),
+        ) {
             SendScreen(onClose = { navController.popBackStack() })
         }
         composable(Routes.RECEIVE) {

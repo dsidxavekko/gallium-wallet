@@ -61,6 +61,19 @@ class ArcRpcLiveTest {
         assertTrue(scanner.scan(owner).none { it.spender == spender })
     }
 
+    /** The token contracts in [ArcNetwork] are the real EURC and USYC: symbol and decimals match [Asset]. */
+    @Test
+    fun liveAssetContracts() = runTest {
+        val reader = TokenReader(rpc)
+        for (asset in listOf(Asset.EURC, Asset.USYC)) {
+            val info = reader.info(ArcNetwork.TESTNET.tokenOf(asset))
+            assertEquals(asset.symbol, info.symbol)
+            assertEquals(asset.decimals, info.decimals)
+        }
+        val balances = AssetBalances(rpc).of(EvmAddress("0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc"))
+        println("Live balances of the test wallet: " + balances.map { (a, v) -> AssetFormat.balance(a, v) })
+    }
+
     /** Sending more USDC than the wallet has: the dry run must say it fails. */
     @Test
     fun liveDryRunCatchesAnOverspend() = runTest {

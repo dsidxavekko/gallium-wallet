@@ -70,6 +70,18 @@ class TransactionPlanner @Inject constructor(private val rpc: ChainRpc) {
         )
     }
 
+    /**
+     * Sending [amount] of [asset] to [to]. USDC goes natively; EURC and USYC through their contract's
+     * `transfer`, so the transaction itself carries no USDC and the fee is the only USDC it costs.
+     */
+    suspend fun quoteTransfer(from: EvmAddress, to: EvmAddress, asset: Asset, amount: TokenAmount): TransactionQuote {
+        require(amount.decimals == asset.decimals) { "Amount must be in ${asset.symbol} units" }
+        return when (asset) {
+            Asset.USDC -> quote(from, to, amount)
+            else -> quote(from, rpc.network.tokenOf(asset), TokenAmount.zero(Usdc.NATIVE_DECIMALS), Erc20.transfer(to, amount.units))
+        }
+    }
+
     /** For a plain USDC transfer: the whole balance minus the most the fee can cost; zero if the fee alone doesn't fit. */
     suspend fun maxSendable(from: EvmAddress, to: EvmAddress, balance: TokenAmount): TokenAmount {
         val probe = quote(from, to, TokenAmount.zero(Usdc.NATIVE_DECIMALS))

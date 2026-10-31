@@ -29,4 +29,7 @@
         <item quantity="other">Wrong PIN. %1$d tries left before a short pause.</item>
     </plurals>
     <string name="approve_pin_locked">Too many wrong tries. Please wait a moment.</string>
+    <string name="asset_usdc">US Dollar</string>
+    <string name="asset_eurc">Euro</string>
+    <string name="asset_usyc">US Yield Coin</string>
 </resources>

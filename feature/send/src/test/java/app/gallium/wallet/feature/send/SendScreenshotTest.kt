@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.send
 
+import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.DryRun
 import app.gallium.wallet.core.chain.FeeSuggestion
 import app.gallium.wallet.core.chain.Simulation
@@ -43,7 +44,24 @@ class SendScreenshotTest {
     @Test
     fun amount() = captureThemes("send_amount") {
         AmountStep(
-            step = SendStep.Amount(to = to, text = "25", balance = usdc("1284.5")),
+            step = SendStep.Amount(to = to, text = "25", balances = mapOf(Asset.USDC to usdc("1284.5"), Asset.EURC to Asset.EURC.zero())),
+            onAsset = {},
+            onChange = {},
+            onMax = {},
+            onContinue = {},
+        )
+    }
+
+    @Test
+    fun amountInEuros() = captureThemes("send_amount_eurc") {
+        AmountStep(
+            step = SendStep.Amount(
+                to = to,
+                text = "25",
+                asset = Asset.EURC,
+                balances = mapOf(Asset.USDC to usdc("1284.5"), Asset.EURC to Asset.EURC.parse("250")!!),
+            ),
+            onAsset = {},
             onChange = {},
             onMax = {},
             onContinue = {},
@@ -70,7 +88,7 @@ class SendScreenshotTest {
         )
         captureThemes("send_review") {
             ReviewStep(
-                step = SendStep.Review(quote, preview),
+                step = SendStep.Review(quote, Asset.USDC, usdc("25"), to, preview),
                 networkName = "Arc Testnet",
                 owner = owner,
                 biometrics = true,
@@ -82,7 +100,7 @@ class SendScreenshotTest {
 
     @Test
     fun done() = captureThemes("send_done") {
-        DoneStep(SendStep.Done(usdc("25"), to, SendResult.Done("0x34", explorer, confirmed = true)), onClose = {})
+        DoneStep(SendStep.Done(Asset.EURC.parse("25")!!, Asset.EURC, to, SendResult.Done("0x34", explorer, confirmed = true)), onClose = {})
     }
 
     @Test

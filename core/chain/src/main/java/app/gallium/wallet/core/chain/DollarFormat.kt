@@ -28,17 +28,27 @@ object DollarFormat {
      * A transfer amount as the user chose it: "$12.50", "$0.000001". At least 2 and at most 6 decimals
      * (USDC precision); anything finer, such as dust in a native "Max" amount, is cut off, never rounded up.
      */
-    fun amount(amount: TokenAmount): String {
-        val value = amount.toBigDecimal().setScale(MAX_SHOWN_DECIMALS, RoundingMode.DOWN).stripTrailingZeros()
-        return format(value.setScale(maxOf(2, value.scale()), RoundingMode.UNNECESSARY), maxDecimals = MAX_SHOWN_DECIMALS)
-    }
+    fun amount(amount: TokenAmount): String =
+        format(Money.exact(amount.toBigDecimal(), MAX_SHOWN_DECIMALS), maxDecimals = MAX_SHOWN_DECIMALS)
 
     private const val MAX_SHOWN_DECIMALS = 6
 
-    private fun format(value: BigDecimal, maxDecimals: Int = 2): String {
-        // A new instance per call: DecimalFormat isn't thread-safe. UI is English-only in v1.
-        val pattern = DecimalFormat("$#,##0.00" + "#".repeat(maxDecimals - 2), DecimalFormatSymbols(Locale.US))
+    private fun format(value: BigDecimal, maxDecimals: Int = 2): String = Money.format(value, prefix = "$", maxDecimals = maxDecimals)
+}
+
+/** Shared number formatting for money: "€1,234.56", "12.5 USYC". English-only in v1. */
+internal object Money {
+    /** [value] must already have the scale to show (between 2 and [maxDecimals]); nothing is rounded here. */
+    fun format(value: BigDecimal, prefix: String = "", suffix: String = "", maxDecimals: Int = 2): String {
+        // A new instance per call: DecimalFormat isn't thread-safe.
+        val pattern = DecimalFormat("#,##0.00" + "#".repeat(maxDecimals - 2), DecimalFormatSymbols(Locale.US))
         pattern.roundingMode = RoundingMode.UNNECESSARY
-        return pattern.format(value)
+        return prefix + pattern.format(value) + suffix
+    }
+
+    /** At least 2 and at most [maxDecimals] decimals; finer digits are cut off, never rounded up. */
+    fun exact(value: BigDecimal, maxDecimals: Int): BigDecimal {
+        val cut = value.setScale(maxDecimals, RoundingMode.DOWN).stripTrailingZeros()
+        return cut.setScale(maxOf(2, cut.scale()), RoundingMode.UNNECESSARY)
     }
 }

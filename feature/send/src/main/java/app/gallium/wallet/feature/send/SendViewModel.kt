@@ -1,7 +1,10 @@
 package app.gallium.wallet.feature.send
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.TokenAmount
@@ -48,50 +51,84 @@ sealed interface ScanNote {
     /** The code names another network; the address works on Arc, but the recipient may expect funds elsewhere. */
     data class OtherNetwork(val chainId: Long) : ScanNote
 
-    /** The code asks for a token the wallet can't send yet; only USDC will be sent. */
+    /** The code asks for a token that isn't USDC, EURC or USYC. The address is filled in; no amount. */
     data object OtherToken : ScanNote
 
     /** Nothing in the code looked like an address. */
     data object NotAnAddress : ScanNote
 }
 
-enum class AmountError { NotANumber, Zero, MoreThanBalance, NotEnoughForFee, Network }
+enum class AmountError {
+    NotANumber,
+    Zero,
+    MoreThanBalance,
+
+    /** USDC: the amount plus the fee is more than the balance. */
+    NotEnoughForFee,
+
+    /** EURC / USYC: the fee is paid in USDC, and there isn't enough of it. */
+    NoUsdcForFee,
+    Network,
+}
 
 sealed interface SendStep {
     data class Recipient(val text: String, val check: RecipientCheck, val scanNote: ScanNote? = null) : SendStep {
         val canContinue: Boolean get() = check in setOf(RecipientCheck.Ok, RecipientCheck.Unverified, RecipientCheck.Own)
     }
 
+    /**
+     * [balances] is null while loading. [choices] are the assets to pick from: USDC, plus EURC / USYC when
+     * the wallet holds some (or when [asset] is one of them).
+     */
     data class Amount(
         val to: EvmAddress,
         val text: String,
-        val balance: TokenAmount?,
+        val asset: Asset = Asset.USDC,
+        val balances: Map<Asset, TokenAmount>? = null,
         val error: AmountError? = null,
         val quoting: Boolean = false,
-    ) : SendStep
+    ) : SendStep {
+        val balance: TokenAmount? get() = balances?.get(asset)
+        val choices: List<Asset>
+            get() = Asset.entries.filter { it == Asset.USDC || it == asset || balances?.get(it)?.isZero == false }
+    }
 
-    /** [preview] arrives a moment after the quote (the dry run talks to the network). */
-    data class Review(val quote: TransactionQuote, val preview: TransactionPreview? = null) : SendStep
+    /**
+     * [amount] is what the recipient gets, in [asset]; for EURC / USYC the quote itself carries no USDC.
+     * [preview] arrives a moment after the quote (the dry run talks to the network).
+     */
+    data class Review(
+        val quote: TransactionQuote,
+        val asset: Asset,
+        val amount: TokenAmount,
+        val recipient: EvmAddress,
+        val preview: TransactionPreview? = null,
+    ) : SendStep
 
     data object Sending : SendStep
 
-    data class Done(val amount: TokenAmount, val to: EvmAddress, val result: SendResult.Done) : SendStep
+    data class Done(val amount: TokenAmount, val asset: Asset, val to: EvmAddress, val result: SendResult.Done) : SendStep
 
     data class Failed(val result: SendResult.Failed) : SendStep
 }
 
 /**
- * Send USDC: recipient → amount → review (with a simulation) → PIN or biometrics → sign → send → done.
- * The phrase is decrypted only for signing and dropped right after.
+ * Send USDC, EURC or USYC: recipient → amount (and asset) → review (with a simulation) → PIN or biometrics →
+ * sign → send → done. The phrase is decrypted only for signing and dropped right after.
  */
 @HiltViewModel
 class SendViewModel @Inject constructor(
+    savedState: SavedStateHandle,
     private val seedVault: SeedVault,
     private val rpc: ChainRpc,
+    private val balances: AssetBalances,
     private val planner: TransactionPlanner,
     private val previewer: TransactionPreviewer,
     private val sender: TransactionSender,
 ) : ViewModel() {
+
+    /** The asset Send was opened with (tapped on Home), or USDC. */
+    private var asset: Asset = savedState.get<String>(ASSET_ARG)?.let { name -> Asset.entries.firstOrNull { it.name == name } } ?: Asset.USDC
 
     private val _step = MutableStateFlow<SendStep>(SendStep.Recipient("", RecipientCheck.Empty))
     val step: StateFlow<SendStep> = _step.asStateFlow()
@@ -105,7 +142,7 @@ class SendViewModel @Inject constructor(
         val review = _step.value as? SendStep.Review ?: return@SigningApproval
         _step.value = SendStep.Sending
         _step.value = when (val result = sender.send(phrase, review.quote)) {
-            is SendResult.Done -> SendStep.Done(review.quote.value, review.quote.to, result)
+            is SendResult.Done -> SendStep.Done(review.amount, review.asset, review.recipient, result)
             is SendResult.Failed -> SendStep.Failed(result)
         }
     }
@@ -113,7 +150,7 @@ class SendViewModel @Inject constructor(
     /** Exact amount chosen with "Max" (may have more than 6 decimals); cleared when the user edits the text. */
     private var maxAmount: TokenAmount? = null
 
-    /** Amount from a scanned payment code, filled in on the amount step. */
+    /** Amount from a scanned payment code (in [asset] units), filled in on the amount step. */
     private var scannedAmount: TokenAmount? = null
 
     // --- Recipient ---
@@ -130,13 +167,21 @@ class SendViewModel @Inject constructor(
             _step.update { if (it is SendStep.Recipient) it.copy(scanNote = ScanNote.NotAnAddress) else it }
             return
         }
+        // EURC / USYC codes name the token contract; only Circle's own contracts count, look-alikes don't.
+        val scannedAsset = if (payment.otherToken) payment.token?.let(::tokenAsset) else Asset.USDC
         val note = when {
-            payment.otherToken -> ScanNote.OtherToken
             payment.chainId != null && payment.chainId != rpc.network.chainId -> ScanNote.OtherNetwork(payment.chainId)
+            scannedAsset == null -> ScanNote.OtherToken
             else -> null
         }
         _step.update { if (it is SendStep.Recipient) SendStep.Recipient(payment.address, checkRecipient(payment.address), note) else it }
-        scannedAmount = payment.amount?.takeIf { note == null && !it.isZero }
+        if (note == null && scannedAsset != null) asset = scannedAsset
+        val amount = when {
+            note != null || scannedAsset == null -> null
+            scannedAsset == Asset.USDC -> payment.amount
+            else -> payment.tokenUnits?.let { TokenAmount(it, scannedAsset.decimals) }
+        }
+        scannedAmount = amount?.takeIf { !it.isZero }
     }
 
     fun onRecipientContinue() {
@@ -144,8 +189,13 @@ class SendViewModel @Inject constructor(
         if (!current.canContinue) return
         val to = (Eip55.check(current.text) as Eip55.Result.Valid).address
         maxAmount = null
-        _step.update { SendStep.Amount(to = to, text = scannedAmount?.let(::dollarsText).orEmpty(), balance = null) }
-        loadBalance()
+        _step.update { SendStep.Amount(to = to, text = scannedAmount?.let(asset::plainText).orEmpty(), asset = asset) }
+        loadBalances()
+    }
+
+    private fun tokenAsset(token: String): Asset? {
+        val address = (Eip55.check(token) as? Eip55.Result.Valid)?.address ?: return null
+        return rpc.network.assetOf(address)?.takeIf { it != Asset.USDC }
     }
 
     private fun checkRecipient(text: String): RecipientCheck {
@@ -168,15 +218,30 @@ class SendViewModel @Inject constructor(
         updateAmount { it.copy(text = text, error = null) }
     }
 
+    fun onAssetSelected(choice: Asset) {
+        val current = _step.value as? SendStep.Amount ?: return
+        if (current.quoting || choice == current.asset) return
+        asset = choice
+        maxAmount = null
+        scannedAmount = null
+        updateAmount { it.copy(asset = choice, text = "", error = null) }
+    }
+
     fun onMax() {
         val current = _step.value as? SendStep.Amount ?: return
         val balance = current.balance ?: return
+        if (current.asset != Asset.USDC) {
+            // The fee is paid in USDC, so the whole EURC / USYC balance can go.
+            maxAmount = balance
+            updateAmount { it.copy(text = current.asset.plainText(balance), error = null) }
+            return
+        }
         updateAmount { it.copy(quoting = true, error = null) }
         viewModelScope.launch {
             try {
                 val max = planner.maxSendable(owner, current.to, balance)
                 maxAmount = max
-                updateAmount { it.copy(text = dollarsText(max), quoting = false, error = if (max.isZero) AmountError.NotEnoughForFee else null) }
+                updateAmount { it.copy(text = Asset.USDC.plainText(max), quoting = false, error = if (max.isZero) AmountError.NotEnoughForFee else null) }
             } catch (_: ChainException) {
                 updateAmount { it.copy(quoting = false, error = AmountError.Network) }
             }
@@ -187,7 +252,8 @@ class SendViewModel @Inject constructor(
         val current = _step.value as? SendStep.Amount ?: return
         if (current.quoting) return
         val balance = current.balance ?: return
-        val amount = maxAmount ?: parseDollars(current.text)
+        val usdc = current.balances?.get(Asset.USDC) ?: return
+        val amount = maxAmount ?: parseAmount(current.asset, current.text)
         val error = when {
             amount == null -> AmountError.NotANumber
             amount.isZero -> AmountError.Zero
@@ -201,11 +267,13 @@ class SendViewModel @Inject constructor(
         updateAmount { it.copy(quoting = true, error = null) }
         viewModelScope.launch {
             try {
-                val quote = planner.quote(owner, current.to, amount)
-                if (!quote.isAffordable(balance)) {
-                    updateAmount { it.copy(quoting = false, error = AmountError.NotEnoughForFee) }
+                val quote = planner.quoteTransfer(owner, current.to, current.asset, amount)
+                // For USDC the balance covers amount + fee; for EURC / USYC the USDC balance covers the fee.
+                if (!quote.isAffordable(usdc)) {
+                    val error = if (current.asset == Asset.USDC) AmountError.NotEnoughForFee else AmountError.NoUsdcForFee
+                    updateAmount { it.copy(quoting = false, error = error) }
                 } else {
-                    showReview(quote)
+                    showReview(SendStep.Review(quote, current.asset, amount, current.to))
                 }
             } catch (_: ChainException) {
                 updateAmount { it.copy(quoting = false, error = AmountError.Network) }
@@ -213,19 +281,19 @@ class SendViewModel @Inject constructor(
         }
     }
 
-    private fun showReview(quote: TransactionQuote) {
-        _step.value = SendStep.Review(quote)
+    private fun showReview(review: SendStep.Review) {
+        _step.value = review
         viewModelScope.launch {
-            val preview = previewer.preview(quote)
-            _step.update { if (it is SendStep.Review && it.quote === quote) it.copy(preview = preview) else it }
+            val preview = previewer.preview(review.quote)
+            _step.update { if (it is SendStep.Review && it.quote === review.quote) it.copy(preview = preview) else it }
         }
     }
 
-    private fun loadBalance() {
+    private fun loadBalances() {
         viewModelScope.launch {
             try {
-                val balance = rpc.nativeBalance(owner)
-                updateAmount { it.copy(balance = balance) }
+                val all = balances.of(owner)
+                updateAmount { it.copy(balances = all) }
             } catch (_: ChainException) {
                 updateAmount { it.copy(error = AmountError.Network) }
             }
@@ -249,8 +317,8 @@ class SendViewModel @Inject constructor(
             is SendStep.Amount -> _step.update { SendStep.Recipient(current.to.checksummed, checkRecipient(current.to.checksummed)) }
             is SendStep.Review -> {
                 maxAmount = null
-                _step.update { SendStep.Amount(current.quote.to, dollarsText(current.quote.value), balance = null) }
-                loadBalance()
+                _step.update { SendStep.Amount(current.recipient, current.asset.plainText(current.amount), current.asset) }
+                loadBalances()
             }
             SendStep.Sending -> Unit
             is SendStep.Done, is SendStep.Failed -> return false
@@ -259,4 +327,9 @@ class SendViewModel @Inject constructor(
     }
 
     override fun onCleared() = approval.clear()
+
+    companion object {
+        /** Navigation argument: the [Asset] name to start with. */
+        const val ASSET_ARG = "asset"
+    }
 }

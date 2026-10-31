@@ -33,6 +33,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -57,6 +60,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.DollarFormat
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.chain.DryRun
@@ -152,6 +157,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                 )
                 is SendStep.Amount -> AmountStep(
                     step = s,
+                    onAsset = viewModel::onAssetSelected,
                     onChange = viewModel::onAmountChanged,
                     onMax = viewModel::onMax,
                     onContinue = viewModel::onAmountContinue,
@@ -282,6 +288,7 @@ private fun readClipboard(context: Context): String? {
 @Composable
 internal fun AmountStep(
     step: SendStep.Amount,
+    onAsset: (Asset) -> Unit,
     onChange: (String) -> Unit,
     onMax: () -> Unit,
     onContinue: () -> Unit,
@@ -297,12 +304,26 @@ internal fun AmountStep(
         },
     ) {
         Text(stringResource(R.string.send_amount_title), style = MaterialTheme.typography.headlineSmall)
+        // Only when there's something to choose: most people hold just dollars.
+        if (step.choices.size > 1) AssetChoice(step.choices, step.asset, enabled = !step.quoting, onAsset)
+        val prefix = AssetFormat.prefix(step.asset)
         OutlinedTextField(
             value = step.text,
             onValueChange = onChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.send_amount_label)) },
-            prefix = { Text("$") },
+            label = {
+                Text(
+                    stringResource(
+                        when (step.asset) {
+                            Asset.USDC -> R.string.send_amount_label_usdc
+                            Asset.EURC -> R.string.send_amount_label_eurc
+                            Asset.USYC -> R.string.send_amount_label_usyc
+                        },
+                    ),
+                )
+            },
+            prefix = prefix?.let { { Text(it) } },
+            suffix = if (prefix == null) { { Text(step.asset.symbol) } } else null,
             textStyle = MaterialTheme.typography.headlineMedium,
             singleLine = true,
             isError = step.error != null,
@@ -311,7 +332,7 @@ internal fun AmountStep(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = step.balance?.let { stringResource(R.string.send_available, DollarFormat.balance(it)) } ?: "…",
+                text = step.balance?.let { stringResource(R.string.send_available, AssetFormat.balance(step.asset, it)) } ?: "…",
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -319,6 +340,13 @@ internal fun AmountStep(
             TextButton(onClick = onMax, enabled = step.balance != null && !step.quoting) {
                 Text(stringResource(R.string.send_max))
             }
+        }
+        if (step.asset == Asset.USYC) {
+            Text(
+                stringResource(R.string.send_usyc_note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Text(
             shortAddress(step.to),
@@ -329,11 +357,29 @@ internal fun AmountStep(
     }
 }
 
+@Composable
+private fun AssetChoice(choices: List<Asset>, selected: Asset, enabled: Boolean, onAsset: (Asset) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        choices.forEachIndexed { index, asset ->
+            SegmentedButton(
+                selected = asset == selected,
+                onClick = { onAsset(asset) },
+                enabled = enabled,
+                shape = SegmentedButtonDefaults.itemShape(index, choices.size),
+                icon = {},
+            ) {
+                Text(asset.symbol)
+            }
+        }
+    }
+}
+
 private fun AmountError.message(): Int = when (this) {
     AmountError.NotANumber -> R.string.send_amount_not_a_number
     AmountError.Zero -> R.string.send_amount_zero
     AmountError.MoreThanBalance -> R.string.send_amount_too_much
     AmountError.NotEnoughForFee -> R.string.send_amount_fee
+    AmountError.NoUsdcForFee -> R.string.send_amount_no_usdc
     AmountError.Network -> R.string.send_amount_network
 }
 
@@ -348,7 +394,7 @@ internal fun ReviewStep(
     onSend: () -> Unit,
     onUsePin: () -> Unit,
 ) {
-    val amount = DollarFormat.amount(step.quote.value)
+    val amount = AssetFormat.amount(step.asset, step.amount)
     val failing = step.preview?.simulation?.dryRun is DryRun.Fails
     StepColumn(
         bottom = {
@@ -363,7 +409,8 @@ internal fun ReviewStep(
         Text(stringResource(R.string.send_review_title), style = MaterialTheme.typography.headlineSmall)
         OutlinedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ReviewRow(stringResource(R.string.send_review_to), groupedAddress(step.quote.to), monospace = true)
+                // The recipient, not quote.to: for EURC / USYC the transaction goes to the token contract.
+                ReviewRow(stringResource(R.string.send_review_to), groupedAddress(step.recipient), monospace = true)
                 HorizontalDivider()
                 ReviewRow(stringResource(R.string.send_review_amount), amount)
                 ReviewRow(stringResource(R.string.send_review_fee), DollarFormat.fee(step.quote.expectedFee))
@@ -407,7 +454,7 @@ internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit) {
     Centered {
         ResultIcon(CoreUiR.drawable.ic_check_circle, GalliumTheme.colors.success)
         Text(
-            stringResource(R.string.send_done_title, DollarFormat.amount(step.amount)),
+            stringResource(R.string.send_done_title, AssetFormat.amount(step.asset, step.amount)),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
         )

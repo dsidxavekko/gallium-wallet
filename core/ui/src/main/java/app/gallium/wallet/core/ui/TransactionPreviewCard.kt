@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.DollarFormat
 import app.gallium.wallet.core.chain.DryRun
 import app.gallium.wallet.core.chain.TokenAmount
@@ -85,7 +86,12 @@ private fun effectText(effect: TxEffect, preview: TransactionPreview, owner: Evm
     fun symbol(token: EvmAddress) = preview.tokens[token]?.symbol ?: stringResource(R.string.preview_unknown_token)
 
     @Composable
-    fun amount(token: EvmAddress, units: BigInteger) = tokenAmount(units, preview.tokens[token]?.decimals, symbol(token))
+    fun amount(token: EvmAddress, units: BigInteger): String {
+        val decimals = preview.tokens[token]?.decimals
+        // Circle's own tokens in their money ("€25.00"); anything else as "12.5 SYMBOL".
+        val asset = preview.assets[token]
+        return if (asset != null && decimals != null) AssetFormat.amount(asset, TokenAmount(units, decimals)) else tokenAmount(units, decimals, symbol(token))
+    }
 
     return when (effect) {
         is TxEffect.SendsUsdc -> stringResource(R.string.preview_sends_usdc, DollarFormat.amount(effect.amount), who(effect.to))

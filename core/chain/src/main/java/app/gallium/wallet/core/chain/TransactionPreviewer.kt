@@ -3,15 +3,20 @@ package app.gallium.wallet.core.chain
 import app.gallium.wallet.core.crypto.EvmAddress
 import javax.inject.Inject
 
-/** A [Simulation] plus what's needed to say it in words: token symbols/decimals and contract names. */
+/**
+ * A [Simulation] plus what's needed to say it in words: token symbols/decimals, contract names, and which
+ * tokens are Circle's own [assets] (shown as "€25.00" rather than "25 EURC"; look-alike tokens never match).
+ */
 data class TransactionPreview(
     val simulation: Simulation,
     val fee: TokenAmount,
     val tokens: Map<EvmAddress, TokenInfo>,
     val names: Map<EvmAddress, String>,
+    val assets: Map<EvmAddress, Asset> = emptyMap(),
 )
 
 class TransactionPreviewer @Inject constructor(
+    private val network: ArcNetwork,
     private val simulator: TransactionSimulator,
     private val tokenReader: TokenReader,
     private val explorer: ExplorerApi,
@@ -40,6 +45,7 @@ class TransactionPreviewer @Inject constructor(
         val names = contracts.mapNotNull { address ->
             runCatching { explorer.contractName(address) }.getOrNull()?.let { address to it }
         }.toMap()
-        return TransactionPreview(simulation, quote.expectedFee, tokens, names)
+        val assets = tokens.keys.mapNotNull { token -> network.assetOf(token)?.let { token to it } }.toMap()
+        return TransactionPreview(simulation, quote.expectedFee, tokens, names, assets)
     }
 }

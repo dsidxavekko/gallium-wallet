@@ -16,6 +16,9 @@ data class ScannedPayment(
     val chainId: Long? = null,
     /** The code asks for a token other than USDC (e.g. an EIP-681 transfer of another ERC-20). */
     val otherToken: Boolean = false,
+    /** For [otherToken]: the token contract as written, and the amount in its smallest units (decimals unknown here). */
+    val token: String? = null,
+    val tokenUnits: BigInteger? = null,
 )
 
 /**
@@ -62,7 +65,8 @@ object PaymentQr {
             val recipient = params["address"]?.takeIf(EXACT_ADDRESS::matches) ?: return null
             val isUsdc = address.equals(Usdc.ERC20_ADDRESS.checksummed, ignoreCase = true) && (chainId == null || chainId == ARC_TESTNET)
             val amount = if (isUsdc) params["uint256"]?.let(::integer)?.let { Usdc.erc20ToNative(TokenAmount(it, Usdc.ERC20_DECIMALS)) } else null
-            return ScannedPayment(recipient, amount, chainId, otherToken = !isUsdc)
+            if (isUsdc) return ScannedPayment(recipient, amount, chainId)
+            return ScannedPayment(recipient, null, chainId, otherToken = true, token = address, tokenUnits = params["uint256"]?.let(::integer))
         }
         if (function.isNotEmpty()) return null // Some other contract call: not a payment address.
         // `value` is in the chain's smallest unit (18 decimals on Arc), often written as "1.5e18".

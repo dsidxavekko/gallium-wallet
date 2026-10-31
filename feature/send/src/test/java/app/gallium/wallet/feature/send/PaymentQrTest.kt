@@ -46,6 +46,18 @@ class PaymentQrTest {
         assertEquals(1L, p.chainId)
         assertTrue(p.otherToken)
         assertNull(p.amount)
+        assertEquals(mainnetUsdc, p.token)
+        assertEquals(BigInteger("1000000"), p.tokenUnits)
+    }
+
+    @Test
+    fun eurcTransferKeepsTheTokenAndItsUnits() {
+        val eurc = "0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a"
+        val p = PaymentQr.parse("ethereum:$eurc@5042002/transfer?address=$to&uint256=25000000")!!
+        assertEquals(to, p.address)
+        assertTrue(p.otherToken)
+        assertEquals(eurc, p.token)
+        assertEquals(BigInteger("25000000"), p.tokenUnits)
     }
 
     @Test

@@ -77,6 +77,7 @@ object Erc20 {
     const val PERMIT = "0xd505accf"
     const val SYMBOL = "0x95d89b41"
     const val DECIMALS = "0x313ce567"
+    const val BALANCE_OF = "0x70a08231"
 
     /** ERC-721/1155 "operator for all my items". */
     const val SET_APPROVAL_FOR_ALL = "0xa22cb465"
@@ -89,6 +90,8 @@ object Erc20 {
     fun allowance(owner: EvmAddress, spender: EvmAddress) = Abi.call(ALLOWANCE, Abi.word(owner), Abi.word(spender))
 
     fun transfer(to: EvmAddress, amount: BigInteger) = Abi.call(TRANSFER, Abi.word(to), Abi.word(amount))
+
+    fun balanceOf(owner: EvmAddress) = Abi.call(BALANCE_OF, Abi.word(owner))
 
     /** Approvals this large are "unlimited" in practice (many dApps use MAX_UINT256 or 2^255+). */
     fun isUnlimited(amount: BigInteger): Boolean = amount.bitLength() >= 255

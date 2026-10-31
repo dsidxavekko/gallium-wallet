@@ -1,6 +1,9 @@
 package app.gallium.wallet.feature.home
 
+import app.gallium.wallet.core.chain.Abi
 import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.FeeSuggestion
@@ -40,7 +43,7 @@ class HomeViewModelTest {
     @After fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.viewModel(rpc: ChainRpc, vaultAddress: EvmAddress? = address) =
-        HomeViewModel(Vault(vaultAddress), rpc, dispatcher)
+        HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), dispatcher)
 
     @Test
     fun automaticRefreshIsSilent() = runTest(dispatcher) {
@@ -100,14 +103,36 @@ class HomeViewModelTest {
         assertFalse(vm.state.value.refreshing)
     }
 
+    @Test
+    fun onlyDollarsMeansNoAssetList() = runTest(dispatcher) {
+        val vm = viewModel(Rpc { usdc("3") })
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(emptyList<AssetLine>(), vm.state.value.assets)
+    }
+
+    @Test
+    fun eurcShowsTheListWithDollarsFirst() = runTest(dispatcher) {
+        val eurc = ArcNetwork.TESTNET.eurc
+        val vm = viewModel(Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("3") })
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(listOf(AssetLine(Asset.USDC, "$3.00"), AssetLine(Asset.EURC, "€250.00")), vm.state.value.assets)
+        assertEquals("$3.00", vm.state.value.balanceText)
+    }
+
     private fun usdc(text: String) = TokenAmount.parse(text, Usdc.NATIVE_DECIMALS)!!
 
-    private class Rpc(private val balance: suspend () -> TokenAmount) : ChainRpc {
+    private class Rpc(
+        private val tokens: Map<EvmAddress, BigInteger> = emptyMap(),
+        private val balance: suspend () -> TokenAmount,
+    ) : ChainRpc {
         override val network = ArcNetwork.TESTNET
         override suspend fun nativeBalance(address: EvmAddress): TokenAmount = balance()
         override suspend fun gasPrice(): BigInteger = error("unused")
         override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): BigInteger = error("unused")
-        override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray = error("unused")
+        override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+            Abi.word(tokens[to] ?: BigInteger.ZERO)
         override suspend fun feeSuggestion(): FeeSuggestion = error("unused")
         override suspend fun nonce(address: EvmAddress): BigInteger = error("unused")
         override suspend fun sendRawTransaction(raw: ByteArray): String = error("unused")

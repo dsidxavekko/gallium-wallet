@@ -2,6 +2,9 @@ package app.gallium.wallet.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.AssetBalances
+import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.DollarFormat
@@ -18,13 +21,18 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** One row of the asset list: "EURC  Euro  €250.00". */
+data class AssetLine(val asset: Asset, val text: String)
+
 /**
- * [balanceText] is null until the first balance arrives; on errors the last known balance stays.
+ * [balanceText] is the dollar (USDC) balance, null until it first arrives; on errors the last known values stay.
+ * [assets] lists every asset the wallet holds, USDC first, and is empty when it holds only dollars.
  * [refreshing] is true only while a pull-to-refresh the user started is running.
  */
 data class HomeUiState(
     val networkName: String,
     val balanceText: String? = null,
+    val assets: List<AssetLine> = emptyList(),
     val refreshing: Boolean = false,
     val error: Boolean = false,
 )
@@ -32,11 +40,12 @@ data class HomeUiState(
 @HiltViewModel
 class HomeViewModel internal constructor(
     private val seedVault: SeedVault,
-    private val rpc: ChainRpc,
+    rpc: ChainRpc,
+    private val balances: AssetBalances,
     private val io: CoroutineDispatcher,
 ) : ViewModel() {
 
-    @Inject constructor(seedVault: SeedVault, rpc: ChainRpc) : this(seedVault, rpc, Dispatchers.IO)
+    @Inject constructor(seedVault: SeedVault, rpc: ChainRpc, balances: AssetBalances) : this(seedVault, rpc, balances, Dispatchers.IO)
 
     private val _state = MutableStateFlow(HomeUiState(networkName = rpc.network.name))
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
@@ -50,16 +59,18 @@ class HomeViewModel internal constructor(
         if (manual) _state.update { it.copy(refreshing = true) }
         if (loading?.isActive == true) return
         loading = viewModelScope.launch {
-            val text = try {
-                withContext(io) { seedVault.address() }
-                    // Native balance (18 decimals) is the full USDC balance, including what goes to fees.
-                    ?.let { DollarFormat.balance(rpc.nativeBalance(it)) }
+            val all = try {
+                withContext(io) { seedVault.address() }?.let { balances.of(it) }
             } catch (_: ChainException) {
                 null
             }
             _state.update {
-                if (text != null) {
-                    it.copy(balanceText = text, refreshing = false, error = false)
+                if (all != null) {
+                    // Native USDC (18 decimals) is the full dollar balance, including what goes to fees.
+                    val usdc = all.getValue(Asset.USDC)
+                    val held = all.filter { (asset, amount) -> asset == Asset.USDC || !amount.isZero }
+                    val lines = if (held.size > 1) held.map { (asset, amount) -> AssetLine(asset, AssetFormat.balance(asset, amount)) } else emptyList()
+                    it.copy(balanceText = DollarFormat.balance(usdc), assets = lines, refreshing = false, error = false)
                 } else {
                     it.copy(refreshing = false, error = true)
                 }

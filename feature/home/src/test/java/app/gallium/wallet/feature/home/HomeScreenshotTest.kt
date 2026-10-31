@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.home
 
+import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.screenshot.PHONE
 import app.gallium.wallet.core.screenshot.captureThemes
 import org.junit.Test
@@ -24,6 +25,21 @@ class HomeScreenshotTest {
     }
 
     @Test fun balance() = home(HomeUiState(networkName = "Arc Testnet", balanceText = "$1,284.50"))
+
+    @Test
+    fun withEuros() = captureThemes("home_assets") {
+        HomeScreen(
+            state = HomeUiState(
+                networkName = "Arc Testnet",
+                balanceText = "$1,284.50",
+                assets = listOf(AssetLine(Asset.USDC, "$1,284.50"), AssetLine(Asset.EURC, "€250.00")),
+            ),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
 
     @Test fun loading() = home(HomeUiState(networkName = "Arc Testnet", balanceText = null))
 
