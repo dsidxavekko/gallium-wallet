@@ -7,6 +7,9 @@ import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
+import app.gallium.wallet.core.chain.KnownAddress
+import app.gallium.wallet.core.chain.LookAlike
+import app.gallium.wallet.core.chain.LookAlikes
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.TransactionPlanner
 import app.gallium.wallet.core.chain.TransactionPreview
@@ -28,6 +31,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -77,8 +81,19 @@ enum class AmountError {
 }
 
 sealed interface SendStep {
-    data class Recipient(val text: String, val check: RecipientCheck, val scanNote: ScanNote? = null) : SendStep {
-        val canContinue: Boolean get() = check in setOf(RecipientCheck.Ok, RecipientCheck.Unverified, RecipientCheck.Own)
+    /**
+     * [lookAlike]: the address only looks like one the user knows (address poisoning). Continuing then needs
+     * [lookAlikeChecked]: the user ticked "I checked every character".
+     */
+    data class Recipient(
+        val text: String,
+        val check: RecipientCheck,
+        val scanNote: ScanNote? = null,
+        val lookAlike: LookAlike? = null,
+        val lookAlikeChecked: Boolean = false,
+    ) : SendStep {
+        val canContinue: Boolean
+            get() = check in setOf(RecipientCheck.Ok, RecipientCheck.Unverified, RecipientCheck.Own) && (lookAlike == null || lookAlikeChecked)
     }
 
     /**
@@ -109,6 +124,8 @@ sealed interface SendStep {
         val recipient: EvmAddress,
         val recipientName: String? = null,
         val preview: TransactionPreview? = null,
+        /** Shown again here: the last look before signing. */
+        val lookAlike: LookAlike? = null,
     ) : SendStep
 
     data object Sending : SendStep
@@ -180,7 +197,11 @@ class SendViewModel @Inject constructor(
 
     fun onRecipientChanged(text: String) {
         scannedAmount = null
-        _step.update { if (it is SendStep.Recipient) SendStep.Recipient(text, checkRecipient(text)) else it }
+        _step.update { if (it is SendStep.Recipient) recipientStep(text) else it }
+    }
+
+    fun onLookAlikeChecked(checked: Boolean) {
+        _step.update { if (it is SendStep.Recipient && it.lookAlike != null) it.copy(lookAlikeChecked = checked) else it }
     }
 
     /** A scanned QR code: address, maybe an amount, and a warning if it was made for another network or token. */
@@ -198,7 +219,7 @@ class SendViewModel @Inject constructor(
             scannedAsset == null -> ScanNote.OtherToken
             else -> null
         }
-        _step.update { if (it is SendStep.Recipient) SendStep.Recipient(payment.address, checkRecipient(payment.address), note) else it }
+        _step.update { if (it is SendStep.Recipient) recipientStep(payment.address, note) else it }
         if (note == null && scannedAsset != null) asset = scannedAsset
         val amount = when {
             note != null || scannedAsset == null -> null
@@ -211,7 +232,8 @@ class SendViewModel @Inject constructor(
     /** A contact tapped under the address field: that address, straight to the amount. */
     fun onContactPicked(contact: Contact) {
         scannedAmount = null
-        _step.update { if (it is SendStep.Recipient) SendStep.Recipient(contact.address.checksummed, checkRecipient(contact.address.checksummed)) else it }
+        _step.update { if (it is SendStep.Recipient) recipientStep(contact.address.checksummed) else it }
+        // A saved contact can be a look-alike of another one: then stay here and show the warning.
         onRecipientContinue()
     }
 
@@ -219,6 +241,12 @@ class SendViewModel @Inject constructor(
         val current = _step.value as? SendStep.Recipient ?: return
         if (!current.canContinue) return
         val to = (Eip55.check(current.text) as Eip55.Result.Valid).address
+        // History may have loaded since the text was checked.
+        val lookAlike = findLookAlike(to)
+        if (lookAlike != null && current.lookAlike == null) {
+            _step.value = current.copy(lookAlike = lookAlike)
+            return
+        }
         maxAmount = null
         _step.update { SendStep.Amount(to = to, text = scannedAmount?.let(asset::plainText).orEmpty(), asset = asset) }
         loadBalances()
@@ -227,6 +255,21 @@ class SendViewModel @Inject constructor(
     private fun tokenAsset(token: String): Asset? {
         val address = (Eip55.check(token) as? Eip55.Result.Valid)?.address ?: return null
         return rpc.network.assetOf(address)?.takeIf { it != Asset.USDC }
+    }
+
+    private fun recipientStep(text: String, scanNote: ScanNote? = null): SendStep.Recipient {
+        val check = checkRecipient(text)
+        val address = (Eip55.check(text) as? Eip55.Result.Valid)?.address
+        val lookAlike = if (address == null || check == RecipientCheck.Own) null else findLookAlike(address)
+        return SendStep.Recipient(text, check, scanNote, lookAlike)
+    }
+
+    /** Contacts, the own address and history: everything a poisoned address could be imitating. */
+    private fun findLookAlike(address: EvmAddress): LookAlike? {
+        val known = contactBook.contacts.value.map { KnownAddress(it.address, KnownAddress.Source.Contact(it.name)) } +
+            KnownAddress(owner, KnownAddress.Source.Own) +
+            LookAlikes.fromHistory(history.state.value.items.orEmpty())
+        return LookAlikes.find(address, known)
     }
 
     private fun checkRecipient(text: String): RecipientCheck {
@@ -304,7 +347,7 @@ class SendViewModel @Inject constructor(
                     val error = if (current.asset == Asset.USDC) AmountError.NotEnoughForFee else AmountError.NoUsdcForFee
                     updateAmount { it.copy(quoting = false, error = error) }
                 } else {
-                    showReview(SendStep.Review(quote, current.asset, amount, current.to, contactBook.nameOf(current.to)))
+                    showReview(SendStep.Review(quote, current.asset, amount, current.to, contactBook.nameOf(current.to), lookAlike = findLookAlike(current.to)))
                 }
             } catch (_: ChainException) {
                 updateAmount { it.copy(quoting = false, error = AmountError.Network) }
@@ -360,7 +403,7 @@ class SendViewModel @Inject constructor(
         }
         when (val current = _step.value) {
             is SendStep.Recipient -> return false
-            is SendStep.Amount -> _step.update { SendStep.Recipient(current.to.checksummed, checkRecipient(current.to.checksummed)) }
+            is SendStep.Amount -> _step.update { recipientStep(current.to.checksummed) }
             is SendStep.Review -> {
                 maxAmount = null
                 _step.update { SendStep.Amount(current.recipient, current.asset.plainText(current.amount), current.asset) }
@@ -376,6 +419,18 @@ class SendViewModel @Inject constructor(
     init {
         // "Send again" from history: the recipient is filled in, still checked like a typed address.
         savedState.get<String>(TO_ARG)?.let(::onRecipientChanged)
+        // History is the main source of look-alikes; contacts load a few ms after start. Re-check as they arrive,
+        // keeping the tick only if the warning is about the same known address.
+        viewModelScope.launch { history.refresh() }
+        viewModelScope.launch {
+            combine(contactBook.contacts, history.state) { _, _ -> }.collect {
+                _step.update { current ->
+                    if (current !is SendStep.Recipient) return@update current
+                    val fresh = recipientStep(current.text, current.scanNote)
+                    fresh.copy(lookAlikeChecked = current.lookAlikeChecked && fresh.lookAlike?.known == current.lookAlike?.known)
+                }
+            }
+        }
     }
 
     override fun onCleared() = approval.clear()

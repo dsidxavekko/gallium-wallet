@@ -52,4 +52,12 @@
     <string name="date_yesterday">Yesterday</string>
     <string name="date_and_time">%1$s, %2$s</string>
     <string name="section_see_all">See all</string>
+    <string name="look_alike_title">This address only looks familiar</string>
+    <string name="look_alike_body">Scammers create addresses with the same start and end as one you know, then send you a tiny amount so the fake shows up in your history. The underlined characters are different.</string>
+    <string name="look_alike_this">This address</string>
+    <string name="look_alike_contact">%1$s\'s address</string>
+    <string name="look_alike_own">Your own address</string>
+    <string name="look_alike_sent_to">An address you sent to before</string>
+    <string name="look_alike_received_from">An address that sent you money</string>
+    <string name="look_alike_checked">I checked every character. This is the right address.</string>
 </resources>

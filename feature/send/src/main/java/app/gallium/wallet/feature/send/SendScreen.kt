@@ -89,6 +89,7 @@ import app.gallium.wallet.core.ui.ResultHeader
 import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.StepLayout
 import app.gallium.wallet.core.ui.groupTileColor
+import app.gallium.wallet.core.ui.LookAlikeCard
 import app.gallium.wallet.core.ui.TransactionPreviewCard
 import app.gallium.wallet.core.ui.shortAddress
 import app.gallium.wallet.core.ui.pin.PinApproval
@@ -178,6 +179,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                     onChange = viewModel::onRecipientChanged,
                     onScan = { scanning = true },
                     onContinue = viewModel::onRecipientContinue,
+                    onLookAlikeChecked = viewModel::onLookAlikeChecked,
                 )
                 is SendStep.Amount -> AmountStep(
                     step = s,
@@ -236,6 +238,7 @@ internal fun RecipientStep(
     onContinue: () -> Unit,
     contacts: List<Contact> = emptyList(),
     onContact: (Contact) -> Unit = {},
+    onLookAlikeChecked: (Boolean) -> Unit = {},
 ) {
     val typed = (Eip55.check(step.text.trim()) as? Eip55.Result.Valid)?.address
     val savedAs = typed?.let { address -> contacts.firstOrNull { it.address == address }?.name }
@@ -272,6 +275,7 @@ internal fun RecipientStep(
             ),
             minLines = 2,
         )
+        step.lookAlike?.let { LookAlikeCard(it, checked = step.lookAlikeChecked, onCheckedChange = onLookAlikeChecked) }
         step.scanNote?.let { note ->
             Text(
                 when (note) {
@@ -515,6 +519,7 @@ internal fun ReviewStep(
         },
     ) {
         Text(stringResource(R.string.send_review_title), style = MaterialTheme.typography.headlineSmall)
+        step.lookAlike?.let { LookAlikeCard(it) }
         // The amount and the person first: the two things to get right.
         Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
             Column(

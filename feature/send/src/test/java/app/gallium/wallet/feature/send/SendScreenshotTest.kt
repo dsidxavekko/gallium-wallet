@@ -3,6 +3,8 @@ package app.gallium.wallet.feature.send
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.DryRun
 import app.gallium.wallet.core.chain.FeeSuggestion
+import app.gallium.wallet.core.chain.KnownAddress
+import app.gallium.wallet.core.chain.LookAlikes
 import app.gallium.wallet.core.chain.Simulation
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.TransactionPreview
@@ -50,6 +52,21 @@ class SendScreenshotTest {
     @Test
     fun recipientWithContacts() = captureThemes("send_recipient_contacts") {
         RecipientStep(step = SendStep.Recipient("", RecipientCheck.Empty), onChange = {}, onScan = {}, onContinue = {}, contacts = contacts)
+    }
+
+    // Same first and last 4 characters as Anna's address.
+    private val fakeAnna = EvmAddress.fromAnyCase("0x7099aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa79c8")
+    private val lookAlike = LookAlikes.compare(fakeAnna, KnownAddress(to, KnownAddress.Source.Contact("Anna")))!!
+
+    @Test
+    fun recipientLookAlike() = captureThemes("send_recipient_look_alike") {
+        RecipientStep(
+            step = SendStep.Recipient(fakeAnna.checksummed, RecipientCheck.Ok, lookAlike = lookAlike),
+            onChange = {},
+            onScan = {},
+            onContinue = {},
+            contacts = contacts,
+        )
     }
 
     @Test
