@@ -15,6 +15,8 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        // arm64 only for now: smaller APK, matches real phones and the gallium_test emulator.
+        ndk { abiFilters += "arm64-v8a" }
     }
 
     buildTypes {
