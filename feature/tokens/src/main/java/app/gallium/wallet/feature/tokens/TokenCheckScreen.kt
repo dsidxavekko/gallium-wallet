@@ -26,6 +26,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -63,6 +64,7 @@ import app.gallium.wallet.core.ui.groupedAddress
 import app.gallium.wallet.core.ui.motion.StepMotion
 import app.gallium.wallet.core.ui.motion.StepTransition
 import app.gallium.wallet.core.ui.text
+import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.verdictStyle
 import app.gallium.wallet.core.ui.verdictTitle
 import app.gallium.wallet.core.ui.R as CoreUiR
@@ -70,6 +72,7 @@ import app.gallium.wallet.core.ui.R as CoreUiR
 @Composable
 fun TokenCheckRoute(onBack: () -> Unit, viewModel: TokenCheckViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val hidden by viewModel.hidden.collectAsStateWithLifecycle()
     var scanning by rememberSaveable { mutableStateOf(false) }
 
     BackHandler(enabled = scanning || !viewModel.openedForToken && state !is TokenCheckState.Entry) {
@@ -89,6 +92,8 @@ fun TokenCheckRoute(onBack: () -> Unit, viewModel: TokenCheckViewModel = hiltVie
         onSubmit = viewModel::submit,
         onRetry = viewModel::retry,
         onExplorer = { token -> openUrl(context, viewModel.explorerUrl(token)) },
+        hidden = hidden,
+        onToggleHidden = viewModel::toggleHidden,
     )
 }
 
@@ -103,6 +108,8 @@ internal fun TokenCheckScreen(
     onSubmit: () -> Unit = {},
     onRetry: () -> Unit = {},
     onExplorer: (app.gallium.wallet.core.crypto.EvmAddress) -> Unit = {},
+    hidden: Boolean? = null,
+    onToggleHidden: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -130,7 +137,7 @@ internal fun TokenCheckScreen(
                 is TokenCheckState.Failed -> StepLayout(centered = true, bottom = { BigButton(stringResource(R.string.tokens_try_again), onClick = onRetry) }) {
                     Text(stringResource(R.string.tokens_failed), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
                 }
-                is TokenCheckState.Done -> ReportStep(shown.report, onExplorer)
+                is TokenCheckState.Done -> ReportStep(shown.report, onExplorer, hidden.takeIf { shown.report.official == null }, onToggleHidden)
             }
         }
     }
@@ -168,11 +175,27 @@ private fun EntryStep(entry: TokenCheckState.Entry, onText: (String) -> Unit, on
 }
 
 @Composable
-private fun ReportStep(report: TokenReport, onExplorer: (app.gallium.wallet.core.crypto.EvmAddress) -> Unit) {
+private fun ReportStep(
+    report: TokenReport,
+    onExplorer: (app.gallium.wallet.core.crypto.EvmAddress) -> Unit,
+    hidden: Boolean?,
+    onToggleHidden: () -> Unit,
+) {
     val style = verdictStyle(report.verdict)
     val official = report.official != null
     StepLayout(
         bottom = {
+            hidden?.let { now ->
+                OutlinedButton(onClick = onToggleHidden, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    Icon(
+                        painterResource(if (now) CoreUiR.drawable.ic_visibility else CoreUiR.drawable.ic_visibility_off),
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(if (now) R.string.tokens_show else R.string.tokens_hide))
+                }
+            }
             TextButton(onClick = { onExplorer(report.token) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.tokens_view_explorer))
             }
@@ -200,7 +223,7 @@ private fun ReportStep(report: TokenReport, onExplorer: (app.gallium.wallet.core
         ListGroup {
             if (report.findings.isEmpty()) {
                 GroupedItem(
-                    leading = { Icon(painterResource(CoreUiR.drawable.ic_check_circle), contentDescription = null, tint = style.content) },
+                    leading = { Icon(painterResource(CoreUiR.drawable.ic_check_circle), contentDescription = null, tint = GalliumTheme.colors.success) },
                     headline = { Text(stringResource(R.string.tokens_nothing_found)) },
                 )
             }

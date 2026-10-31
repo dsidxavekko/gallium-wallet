@@ -8,6 +8,10 @@ import app.gallium.wallet.core.data.ExchangeRates
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.ThemeMode
 import app.gallium.wallet.core.chain.Fiat
+import app.gallium.wallet.core.chain.ExplorerApi
+import app.gallium.wallet.core.chain.ExplorerTokenBalance
+import app.gallium.wallet.core.data.TokenChoices
+import app.gallium.wallet.core.data.TokenVisibility
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -56,7 +60,56 @@ class HomeViewModelTest {
         vaultAddress: EvmAddress? = address,
         rates: ExchangeRates? = null,
         settings: AppSettings? = null,
-    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, rates, settings, dispatcher)
+        explorer: ExplorerApi? = null,
+        visibility: TokenVisibility? = null,
+    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, rates, settings, dispatcher, explorer, visibility)
+
+    private val moon = EvmAddress("0x6b64b4BE058d33Fc37f45a92Ff7A45DA41DbF12b")
+    private val fake = EvmAddress("0x4F3b8005d6b3F4994a791D971bcD153E114D20c2")
+    private val held = listOf(
+        ExplorerTokenBalance(moon, "Moon Token", "MOON", 18, BigInteger.TEN.pow(19)),
+        ExplorerTokenBalance(fake, "USD Coin", "USDC", 6, BigInteger.valueOf(5_000_000)),
+        // Circle's own EURC from the explorer is ignored: it's read from the chain as an asset.
+        ExplorerTokenBalance(ArcNetwork.TESTNET.eurc, "EURC", "EURC", 6, BigInteger.ONE),
+    )
+
+    @Test
+    fun otherTokensAreListedAndJunkIsHidden() = runTest(dispatcher) {
+        val vm = viewModel(Rpc { usdc("3") }, explorer = Explorer(held))
+        vm.refresh()
+        advanceUntilIdle()
+        val state = vm.state.value
+        assertEquals(listOf(OtherTokenLine(moon, "Moon Token", "MOON", "10.00 MOON")), state.otherTokens)
+        assertEquals(listOf(fake), state.hiddenTokens.map { it.token })
+        // Other tokens open the list even with only dollars of Circle's money.
+        assertEquals(listOf(AssetLine(Asset.USDC, "$3.00")), state.assets)
+    }
+
+    @Test
+    fun userChoicesMoveTokensBetweenLists() = runTest(dispatcher) {
+        val visibility = Visibility()
+        val vm = viewModel(Rpc { usdc("3") }, explorer = Explorer(held), visibility = visibility)
+        vm.refresh()
+        advanceUntilIdle()
+        visibility.setHidden(moon, true)
+        visibility.setHidden(fake, false)
+        advanceUntilIdle()
+        assertEquals(listOf(fake), vm.state.value.otherTokens.map { it.token })
+        assertEquals(listOf(moon), vm.state.value.hiddenTokens.map { it.token })
+    }
+
+    @Test
+    fun busyExplorerKeepsTheAssetsAndTheLastList() = runTest(dispatcher) {
+        val explorer = Explorer(held)
+        val vm = viewModel(Rpc { usdc("3") }, explorer = explorer)
+        vm.refresh()
+        advanceUntilIdle()
+        explorer.down = true
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("$3.00", vm.state.value.balanceText)
+        assertEquals(1, vm.state.value.otherTokens.size)
+    }
 
     @Test
     fun automaticRefreshIsSilent() = runTest(dispatcher) {
@@ -245,6 +298,27 @@ class HomeViewModelTest {
         advanceUntilIdle()
         assertEquals("€250.00", vm.state.value.balanceText)
         assertEquals(BalanceLabel.TOTAL, vm.state.value.balanceLabel)
+    }
+
+    private class Explorer(private val balances: List<ExplorerTokenBalance>) : ExplorerApi {
+        var down = false
+        override suspend fun tokenBalances(owner: EvmAddress) =
+            if (down) throw ChainException("Explorer is busy (HTTP 429)", rateLimited = true) else balances
+        override suspend fun approvalEvents(owner: EvmAddress) = error("unused")
+        override suspend fun contractName(address: EvmAddress) = error("unused")
+        override suspend fun transactions(address: EvmAddress) = error("unused")
+        override suspend fun tokenTransfers(address: EvmAddress) = error("unused")
+        override suspend fun tokenHolders(token: EvmAddress) = error("unused")
+        override suspend fun isVerified(contract: EvmAddress) = error("unused")
+    }
+
+    private class Visibility : TokenVisibility {
+        override val choices = MutableStateFlow(TokenChoices())
+        override suspend fun setHidden(token: EvmAddress, hidden: Boolean) {
+            choices.value = choices.value.let {
+                if (hidden) TokenChoices(it.hidden + token, it.shown - token) else TokenChoices(it.hidden - token, it.shown + token)
+            }
+        }
     }
 
     private fun usdc(text: String) = TokenAmount.parse(text, Usdc.NATIVE_DECIMALS)!!

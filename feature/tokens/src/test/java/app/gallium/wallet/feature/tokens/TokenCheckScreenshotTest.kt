@@ -47,7 +47,11 @@ class TokenCheckScreenshotTest {
 
     @Test
     fun noRedFlags() = captureThemes("token_check_no_red_flags") {
-        TokenCheckScreen(TokenCheckState.Done(TokenReport(fake, null, "Moon Token", "MOON", TokenReport.Verdict.NoRedFlags, emptyList())), onBack = {})
+        TokenCheckScreen(
+            TokenCheckState.Done(TokenReport(fake, null, "Moon Token", "MOON", TokenReport.Verdict.NoRedFlags, emptyList())),
+            onBack = {},
+            hidden = false,
+        )
     }
 
     @Test

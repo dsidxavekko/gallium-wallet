@@ -189,6 +189,7 @@ class TokenCheckTest {
         override suspend fun tokenTransfers(address: EvmAddress) = error("unused")
         override suspend fun tokenHolders(token: EvmAddress) = if (down) throw ChainException("Explorer is busy (HTTP 429)", rateLimited = true) else holders
         override suspend fun isVerified(contract: EvmAddress) = if (down) throw ChainException("Explorer is busy (HTTP 429)", rateLimited = true) else verified
+        override suspend fun tokenBalances(owner: EvmAddress): List<app.gallium.wallet.core.chain.ExplorerTokenBalance> = error("unused")
     }
 
     private fun inspector(chain: Chain, explorer: ExplorerApi = Explorer()) = TokenInspector(ArcNetwork.TESTNET, chain, explorer)

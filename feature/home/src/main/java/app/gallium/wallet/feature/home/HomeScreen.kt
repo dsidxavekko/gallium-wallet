@@ -38,7 +38,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +68,7 @@ import app.gallium.wallet.core.ui.ActivityRow
 import app.gallium.wallet.core.ui.AssetIcon
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.GroupedTile
+import app.gallium.wallet.core.ui.LetterBadge
 import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.NetworkLabel
@@ -80,6 +88,7 @@ fun HomeRoute(
     onHistory: () -> Unit = {},
     onActivity: (String) -> Unit = {},
     onTutorial: () -> Unit = {},
+    onToken: (EvmAddress, hidden: Boolean) -> Unit = { _, _ -> },
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -92,6 +101,7 @@ fun HomeRoute(
         onRefresh = { viewModel.refresh(manual = true) },
         onSend = { onSend(null) },
         onAsset = onSend,
+        onToken = { token -> onToken(token, state.hiddenTokens.any { it.token == token }) },
         onReceive = onReceive,
         onSettings = onSettings,
         onHistory = onHistory,
@@ -115,6 +125,7 @@ fun HomeScreen(
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onAsset: (Asset) -> Unit = {},
+    onToken: (EvmAddress) -> Unit = {},
     onHistory: () -> Unit = {},
     onActivity: (String) -> Unit = {},
     onTutorial: () -> Unit = {},
@@ -164,6 +175,8 @@ fun HomeScreen(
                         Spacer(Modifier.height(8.dp))
                         SectionHeader(stringResource(R.string.home_assets))
                         AssetList(state.assets, onAsset)
+                        if (state.otherTokens.isNotEmpty()) OtherTokenList(state.otherTokens, dimmed = false, onToken)
+                        if (state.hiddenTokens.isNotEmpty()) HiddenTokens(state.hiddenTokens, onToken)
                     }
                 }
                 AnimatedVisibility(state.recent != null, enter = sectionEnter, exit = sectionExit) {
@@ -375,6 +388,49 @@ private fun AssetList(assets: List<AssetLine>, onAsset: (Asset) -> Unit) {
         }
     }
 }
+
+/** Tokens that aren't Circle's: their own symbol, no dollar value (Arc has no prices for them). Tapping one checks it. */
+@Composable
+private fun OtherTokenList(tokens: List<OtherTokenLine>, dimmed: Boolean, onToken: (EvmAddress) -> Unit) {
+    ListGroup(Modifier.alpha(if (dimmed) DIMMED else 1f)) {
+        tokens.forEach { line ->
+            GroupedItem(
+                leading = {
+                    LetterBadge(
+                        text = line.symbol?.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?",
+                        container = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        content = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                headline = { Text(line.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                supporting = line.symbol?.let { { Text(it, maxLines = 1) } },
+                trailing = line.balance?.let { { Text(it, style = MaterialTheme.typography.titleMedium) } },
+                onClick = { onToken(line.token) },
+            )
+        }
+    }
+}
+
+/** Junk is tucked away, not deleted: one row that opens the list. */
+@Composable
+private fun HiddenTokens(tokens: List<OtherTokenLine>, onToken: (EvmAddress) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val turn by animateFloatAsState(if (open) 90f else 0f, label = "chevron")
+    ListGroup {
+        GroupedItem(
+            leading = { Icon(painterResource(CoreUiR.drawable.ic_visibility_off), contentDescription = null) },
+            headline = { Text(pluralStringResource(R.plurals.home_hidden_tokens, tokens.size, tokens.size)) },
+            supporting = { Text(stringResource(R.string.home_hidden_tokens_hint)) },
+            trailing = { Icon(painterResource(CoreUiR.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.rotate(turn)) },
+            onClick = { open = !open },
+        )
+    }
+    AnimatedVisibility(open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+        OtherTokenList(tokens, dimmed = true, onToken)
+    }
+}
+
+private const val DIMMED = 0.6f
 
 @Preview(showBackground = true)
 @Composable

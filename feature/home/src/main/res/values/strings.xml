@@ -11,6 +11,11 @@
     <string name="home_dollars">Dollars</string>
     <string name="home_euros">Euros</string>
     <string name="home_assets">Assets</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d hidden token</item>
+        <item quantity="other">%1$d hidden tokens</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Junk, look-alikes and ones you hid</string>
     <string name="home_recent">Recent</string>
     <string name="home_see_all">See all</string>
     <string name="home_no_activity">No activity yet. When money comes in or goes out, you\'ll see it here.</string>

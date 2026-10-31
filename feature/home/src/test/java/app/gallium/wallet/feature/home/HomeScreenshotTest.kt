@@ -51,6 +51,27 @@ class HomeScreenshotTest {
     }
 
     @Test
+    fun withOtherTokens() = captureThemes("home_other_tokens") {
+        HomeScreen(
+            state = HomeUiState(
+                networkName = "Arc Testnet",
+                balanceText = "$3.00",
+                assets = listOf(AssetLine(Asset.USDC, "$3.00")),
+                otherTokens = listOf(OtherTokenLine(EvmAddress("0x6b64b4BE058d33Fc37f45a92Ff7A45DA41DbF12b"), "Moon Token", "MOON", "10.00 MOON")),
+                hiddenTokens = listOf(
+                    OtherTokenLine(EvmAddress("0x4F3b8005d6b3F4994a791D971bcD153E114D20c2"), "USD Coin", "USDC", "5.00 USDC"),
+                    OtherTokenLine(EvmAddress("0xC5124C846c6e6307986988dFb7e743327aA05F19"), "Claim at x.xyz", "CLAIM", "< 0.0001 CLAIM"),
+                ),
+                recent = emptyList(),
+            ),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
+
+    @Test
     fun withEuros() = captureThemes("home_assets") {
         HomeScreen(
             state = HomeUiState(

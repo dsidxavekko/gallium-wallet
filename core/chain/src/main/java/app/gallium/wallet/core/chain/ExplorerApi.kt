@@ -26,6 +26,19 @@ data class ApprovalEvent(
 /** One holder of a token, as the explorer indexed it. */
 data class TokenHolder(val address: EvmAddress, val isContract: Boolean, val units: BigInteger)
 
+/**
+ * An ERC-20 balance as the explorer indexed it. [name], [symbol] and [decimals] are what the token says about itself;
+ * [flaggedAsScam] is the explorer's own reputation mark.
+ */
+data class ExplorerTokenBalance(
+    val token: EvmAddress,
+    val name: String?,
+    val symbol: String?,
+    val decimals: Int?,
+    val units: BigInteger,
+    val flaggedAsScam: Boolean = false,
+)
+
 /** Indexed history the RPC node can't answer quickly. An interface so it can later be the user's own server. */
 interface ExplorerApi {
     /** Every ERC-20 Approval event ever emitted for [owner], across all tokens (approve() and permit() both emit it). */
@@ -42,6 +55,9 @@ interface ExplorerApi {
 
     /** The largest holders of [token] (one page, biggest first). */
     suspend fun tokenHolders(token: EvmAddress): List<TokenHolder>
+
+    /** Every ERC-20 token [owner] holds, as indexed (may lag a few seconds behind the chain). */
+    suspend fun tokenBalances(owner: EvmAddress): List<ExplorerTokenBalance>
 
     /** Whether the contract's source code is published and verified on the explorer. */
     suspend fun isVerified(contract: EvmAddress): Boolean
@@ -143,6 +159,26 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
                     address = EvmAddress.fromAnyCase(address.text("hash")!!),
                     isContract = address["is_contract"]?.jsonPrimitive?.booleanOrNull == true,
                     units = BigInteger(h.text("value")!!),
+                )
+            }.getOrNull()
+        }
+    }
+
+    override suspend fun tokenBalances(owner: EvmAddress): List<ExplorerTokenBalance> {
+        val list = getJson("$baseUrl/api/v2/addresses/${owner.checksummed}/token-balances") as? JsonArray
+            ?: throw ChainException("Malformed explorer reply")
+        return list.mapNotNull { item ->
+            val b = item as? JsonObject ?: return@mapNotNull null
+            runCatching {
+                val token = b["token"] as JsonObject
+                if (token.text("type") != "ERC-20") return@mapNotNull null
+                ExplorerTokenBalance(
+                    token = EvmAddress.fromAnyCase(token.text("address_hash") ?: token.text("address")!!),
+                    name = token.text("name"),
+                    symbol = token.text("symbol"),
+                    decimals = token.text("decimals")?.toIntOrNull()?.takeIf { it in 0..TokenAmount.MAX_DECIMALS },
+                    units = BigInteger(b.text("value")!!),
+                    flaggedAsScam = token.text("reputation") == "scam",
                 )
             }.getOrNull()
         }

@@ -87,6 +87,7 @@ class ExplorerAndScannerTest {
             override suspend fun tokenTransfers(address: EvmAddress) = emptyList<ExplorerTokenTransfer>()
             override suspend fun tokenHolders(token: EvmAddress): List<app.gallium.wallet.core.chain.TokenHolder> = error("unused")
             override suspend fun isVerified(contract: EvmAddress): Boolean = error("unused")
+            override suspend fun tokenBalances(owner: EvmAddress): List<app.gallium.wallet.core.chain.ExplorerTokenBalance> = error("unused")
         }
         val rpc = object : FakeChainRpc() {
             override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =

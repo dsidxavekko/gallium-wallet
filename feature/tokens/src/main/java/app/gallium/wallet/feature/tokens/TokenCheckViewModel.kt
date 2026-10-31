@@ -10,6 +10,7 @@ import app.gallium.wallet.core.chain.TokenReport
 import app.gallium.wallet.core.crypto.Eip55
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.SeedVault
+import app.gallium.wallet.core.data.TokenVisibility
 import app.gallium.wallet.core.scan.PaymentQr
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -43,6 +44,7 @@ class TokenCheckViewModel @Inject constructor(
     private val inspector: TokenInspector,
     private val seedVault: SeedVault,
     network: ArcNetwork,
+    private val visibility: TokenVisibility,
 ) : ViewModel() {
 
     private val given: EvmAddress? = savedState.get<String>(TOKEN_ARG)?.let { runCatching { EvmAddress.fromAnyCase(it) }.getOrNull() }
@@ -56,6 +58,20 @@ class TokenCheckViewModel @Inject constructor(
     val state: StateFlow<TokenCheckState> = _state.asStateFlow()
 
     private var job: Job? = null
+
+    /**
+     * Opened from the asset list: whether the token is now hidden there (null otherwise — no Hide/Show button).
+     * Hiding a token only tidies the list; it stays in the wallet.
+     */
+    private val _hidden = MutableStateFlow(savedState.get<String>(HIDDEN_ARG)?.toBooleanStrictOrNull()?.takeIf { given != null })
+    val hidden: StateFlow<Boolean?> = _hidden.asStateFlow()
+
+    fun toggleHidden() {
+        val token = given ?: return
+        val now = _hidden.value ?: return
+        _hidden.value = !now
+        viewModelScope.launch { visibility.setHidden(token, !now) }
+    }
 
     init {
         given?.let(::check)
@@ -117,5 +133,6 @@ class TokenCheckViewModel @Inject constructor(
 
     companion object {
         const val TOKEN_ARG = "token"
+        const val HIDDEN_ARG = "hidden"
     }
 }

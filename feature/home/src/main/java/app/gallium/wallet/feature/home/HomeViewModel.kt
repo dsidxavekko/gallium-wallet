@@ -12,6 +12,9 @@ import app.gallium.wallet.core.chain.FiatFormat
 import app.gallium.wallet.core.chain.PortfolioValue
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.Activity
+import app.gallium.wallet.core.chain.ExplorerApi
+import app.gallium.wallet.core.chain.OtherToken
+import app.gallium.wallet.core.chain.OtherTokens
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.ActivityState
@@ -19,6 +22,8 @@ import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.ContactBook
 import app.gallium.wallet.core.data.ExchangeRates
 import app.gallium.wallet.core.data.SeedVault
+import app.gallium.wallet.core.data.TokenChoices
+import app.gallium.wallet.core.data.TokenVisibility
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -37,6 +42,9 @@ import kotlinx.coroutines.withContext
 
 /** One row of the asset list: "EURC  Euro  €250.00", with "≈ $279.30" when it was converted. */
 data class AssetLine(val asset: Asset, val text: String, val usdText: String? = null)
+
+/** A held token that isn't Circle's: "Moon Token  MOON  12.5 MOON". [balance] is null when it has no decimals. */
+data class OtherTokenLine(val token: EvmAddress, val title: String, val symbol: String?, val balance: String?)
 
 /**
  * What the big number is: the total of everything that could be priced, or — while a needed euro rate isn't
@@ -58,11 +66,16 @@ data class HomeUiState(
     val balanceLabel: BalanceLabel = BalanceLabel.TOTAL,
     val leftOut: Set<Asset> = emptySet(),
     val assets: List<AssetLine> = emptyList(),
+    /** The dollars row alone, for when the list shows only because of other tokens. */
+    val dollarsLine: AssetLine? = null,
     val refreshing: Boolean = false,
     val error: Boolean = false,
     /** The latest few activities (null until history first loads); [names] are contacts over explorer names. */
     val recent: List<Activity>? = null,
     val names: Map<EvmAddress, String> = emptyMap(),
+    /** Other tokens the wallet holds, and the ones tucked away as junk (or hidden by hand). */
+    val otherTokens: List<OtherTokenLine> = emptyList(),
+    val hiddenTokens: List<OtherTokenLine> = emptyList(),
     /** Offer the first-transfer tutorial: test networks only, until it's finished or dismissed. */
     val showTutorial: Boolean = false,
 )
@@ -77,6 +90,8 @@ class HomeViewModel internal constructor(
     private val rates: ExchangeRates?,
     private val settings: AppSettings?,
     private val io: CoroutineDispatcher,
+    private val explorer: ExplorerApi? = null,
+    visibility: TokenVisibility? = null,
 ) : ViewModel() {
 
     @Inject constructor(
@@ -87,16 +102,28 @@ class HomeViewModel internal constructor(
         contactBook: ContactBook,
         rates: ExchangeRates,
         settings: AppSettings,
-    ) : this(seedVault, rpc, balances, history, contactBook, rates, settings, Dispatchers.IO)
+        explorer: ExplorerApi,
+        visibility: TokenVisibility,
+    ) : this(seedVault, rpc, balances, history, contactBook, rates, settings, Dispatchers.IO, explorer, visibility)
 
+    /** Held tokens that aren't Circle's, null until the explorer first answers. */
+    private val others = MutableStateFlow<List<OtherToken>?>(null)
+
+    private val rpcNetwork = rpc.network
     private val _state = MutableStateFlow(HomeUiState(networkName = rpc.network.name))
     val state: StateFlow<HomeUiState> = combine(
         _state,
         history?.state ?: flowOf(ActivityState()),
         contactBook?.contacts ?: flowOf(emptyList()),
         settings?.tutorialDone ?: flowOf(true),
-    ) { home, activity, contacts, tutorialDone ->
+        combine(others, visibility?.choices ?: flowOf(TokenChoices()), ::Pair),
+    ) { home, activity, contacts, tutorialDone, (held, choices) ->
+        val (hidden, shown) = held.orEmpty().partition { OtherTokens.isHidden(it, choices.hidden, choices.shown) }
         home.copy(
+            // Other tokens open the asset list even when Circle's money is just dollars.
+            assets = if (home.assets.isEmpty() && held.orEmpty().isNotEmpty()) listOfNotNull(home.dollarsLine) else home.assets,
+            otherTokens = shown.map(::otherLine),
+            hiddenTokens = hidden.map(::otherLine),
             recent = activity.items?.take(RECENT),
             names = activity.names + contacts.associate { it.address to it.name },
             showTutorial = rpc.network.faucetUrl != null && !tutorialDone,
@@ -132,6 +159,7 @@ class HomeViewModel internal constructor(
     fun refresh(manual: Boolean = false) {
         if (manual) _state.update { it.copy(refreshing = true) }
         history?.let { repository -> viewModelScope.launch { repository.refresh(force = manual) } }
+        loadOtherTokens()
         if (loading?.isActive == true) return
         loading = viewModelScope.launch {
             try {
@@ -152,6 +180,23 @@ class HomeViewModel internal constructor(
                 // Also covers a pull that started while this refresh was already running.
                 _state.update { it.copy(refreshing = false) }
             }
+        }
+    }
+
+    private var loadingOthers: Job? = null
+
+    /** Other tokens come from the explorer; if it's busy or down, the last list stays and Circle's assets still show. */
+    private fun loadOtherTokens() {
+        val api = explorer ?: return
+        if (loadingOthers?.isActive == true) return
+        loadingOthers = viewModelScope.launch {
+            val owner = withContext(io) { seedVault.address() } ?: return@launch
+            val balances = try {
+                api.tokenBalances(owner)
+            } catch (_: ChainException) {
+                return@launch
+            }
+            others.value = OtherTokens.from(balances, rpcNetwork)
         }
     }
 
@@ -176,18 +221,23 @@ class HomeViewModel internal constructor(
     }
 }
 
+internal fun otherLine(token: OtherToken) = OtherTokenLine(
+    token = token.token,
+    title = token.name ?: token.symbol ?: token.token.checksummed.let { it.take(6) + "…" + it.takeLast(4) },
+    symbol = token.symbol,
+    balance = OtherTokens.balanceText(token),
+)
+
 /** The balance card and asset rows for [all] balances in [currency], given the euro rate if known. */
 internal fun homeBalance(state: HomeUiState, all: Map<Asset, TokenAmount>, eurUsd: BigDecimal?, currency: Fiat = Fiat.USD): HomeUiState {
     val held = all.filter { (asset, amount) -> asset == Asset.USDC || !amount.isZero }
-    val lines = if (held.size > 1) {
-        held.map { (asset, amount) ->
-            // Each other-currency row also shows its value in the chosen currency ("≈ $279.30").
-            val converted = if (asset == currency.native) null else PortfolioValue.value(asset, amount, eurUsd, currency)
-            AssetLine(asset, AssetFormat.balance(asset, amount), converted?.let { FiatFormat.approx(currency, it) })
-        }
-    } else {
-        emptyList()
+    fun line(asset: Asset, amount: TokenAmount): AssetLine {
+        // Each other-currency row also shows its value in the chosen currency ("≈ $279.30").
+        val converted = if (asset == currency.native) null else PortfolioValue.value(asset, amount, eurUsd, currency)
+        return AssetLine(asset, AssetFormat.balance(asset, amount), converted?.let { FiatFormat.approx(currency, it) })
     }
+    val dollars = line(Asset.USDC, all[Asset.USDC] ?: Asset.USDC.zero())
+    val lines = if (held.size > 1) held.map { (asset, amount) -> line(asset, amount) } else emptyList()
     if (eurUsd == null && PortfolioValue.needsRate(all, currency)) {
         // No rate yet: show what is certain, in its own money, and say so. The chosen currency's own token
         // if there is any, otherwise the dollars.
@@ -198,6 +248,7 @@ internal fun homeBalance(state: HomeUiState, all: Map<Asset, TokenAmount>, eurUs
             balanceLabel = if (shown == Fiat.USD) BalanceLabel.DOLLARS else BalanceLabel.EUROS,
             leftOut = emptySet(),
             assets = lines,
+            dollarsLine = dollars,
         )
     }
     val total = PortfolioValue.total(all, eurUsd, currency)
@@ -207,5 +258,6 @@ internal fun homeBalance(state: HomeUiState, all: Map<Asset, TokenAmount>, eurUs
         balanceLabel = BalanceLabel.TOTAL,
         leftOut = total.left,
         assets = lines,
+        dollarsLine = dollars,
     )
 }

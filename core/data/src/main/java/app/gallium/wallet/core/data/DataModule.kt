@@ -23,6 +23,9 @@ internal abstract class DataModule {
     @Binds
     abstract fun appSettings(impl: DataStoreAppSettings): AppSettings
 
+    @Binds
+    abstract fun tokenVisibility(impl: DataStoreTokenVisibility): TokenVisibility
+
     companion object {
         /** Euro rate for the dollar total on Home: once a day from the network, cached in preferences. */
         @Provides

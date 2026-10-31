@@ -13,5 +13,7 @@
     <string name="tokens_token">Token</string>
     <string name="tokens_found">What we found</string>
     <string name="tokens_nothing_found">Nothing suspicious in its code.</string>
+    <string name="tokens_hide">Hide from my assets</string>
+    <string name="tokens_show">Show in my assets</string>
     <string name="tokens_view_explorer">View on Arcscan</string>
 </resources>

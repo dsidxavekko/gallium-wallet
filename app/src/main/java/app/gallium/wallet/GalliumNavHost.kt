@@ -53,10 +53,17 @@ private object Routes {
     const val PERMISSIONS = "permissions"
     const val CONTACTS = "contacts"
     const val TUTORIAL = "tutorial"
-    const val TOKEN_CHECK = "token-check?${TokenCheckViewModel.TOKEN_ARG}={${TokenCheckViewModel.TOKEN_ARG}}"
+    const val TOKEN_CHECK = "token-check?${TokenCheckViewModel.TOKEN_ARG}={${TokenCheckViewModel.TOKEN_ARG}}" +
+        "&${TokenCheckViewModel.HIDDEN_ARG}={${TokenCheckViewModel.HIDDEN_ARG}}"
 
-    fun tokenCheck(token: EvmAddress? = null) =
-        if (token == null) "token-check" else "token-check?${TokenCheckViewModel.TOKEN_ARG}=${token.checksummed}"
+    /** [hidden] only from the asset list: the screen then offers Hide / Show. */
+    fun tokenCheck(token: EvmAddress? = null, hidden: Boolean? = null): String {
+        val args = listOfNotNull(
+            token?.let { "${TokenCheckViewModel.TOKEN_ARG}=${it.checksummed}" },
+            hidden?.let { "${TokenCheckViewModel.HIDDEN_ARG}=$it" },
+        )
+        return if (args.isEmpty()) "token-check" else "token-check?" + args.joinToString("&")
+    }
 }
 
 /** App navigation graph. Send, Receive, Settings etc. are added here as nested screens. */
@@ -99,6 +106,7 @@ fun GalliumNavHost(hasWallet: Boolean) {
                 onHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } },
                 onActivity = { hash -> navController.navigate(Routes.activity(hash)) { launchSingleTop = true } },
                 onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
+                onToken = { token, hidden -> navController.navigate(Routes.tokenCheck(token, hidden)) { launchSingleTop = true } },
             )
         }
         composable(Routes.TUTORIAL) {
@@ -118,7 +126,10 @@ fun GalliumNavHost(hasWallet: Boolean) {
         }
         composable(
             Routes.TOKEN_CHECK,
-            arguments = listOf(navArgument(TokenCheckViewModel.TOKEN_ARG) { type = NavType.StringType; nullable = true; defaultValue = null }),
+            arguments = listOf(
+                navArgument(TokenCheckViewModel.TOKEN_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument(TokenCheckViewModel.HIDDEN_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
+            ),
         ) {
             TokenCheckRoute(onBack = { navController.popBackStack() })
         }
