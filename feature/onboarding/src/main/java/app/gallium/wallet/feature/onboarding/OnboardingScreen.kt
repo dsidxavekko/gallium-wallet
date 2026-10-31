@@ -1,8 +1,6 @@
 package app.gallium.wallet.feature.onboarding
 
-import android.view.WindowManager
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -23,8 +21,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +32,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.gallium.wallet.core.data.PinRules
+import app.gallium.wallet.core.ui.SecureWindow
+import app.gallium.wallet.core.ui.pin.PinDots
+import app.gallium.wallet.core.ui.pin.PinPad
+import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 
 @Composable
@@ -80,22 +83,50 @@ fun OnboardingScreen(
                 onImport = viewModel::onImportConfirmed,
                 onEdit = { viewModel.onBack() },
             )
+            is OnboardingStep.CreatePin -> SecureWindow {
+                PinStep(
+                    title = stringResource(R.string.onboarding_pin_create_title),
+                    body = stringResource(R.string.onboarding_pin_create_body),
+                    entered = s.entered,
+                    error = when (s.error) {
+                        PinError.Weak -> stringResource(R.string.onboarding_pin_weak)
+                        PinError.Mismatch -> stringResource(R.string.onboarding_pin_mismatch)
+                        null -> null
+                    },
+                    onDigit = viewModel::onPinDigit,
+                    onBackspace = viewModel::onPinBackspace,
+                )
+            }
+            is OnboardingStep.ConfirmPin -> SecureWindow {
+                PinStep(
+                    title = stringResource(R.string.onboarding_pin_confirm_title),
+                    body = null,
+                    entered = s.entered,
+                    error = null,
+                    onDigit = viewModel::onPinDigit,
+                    onBackspace = viewModel::onPinBackspace,
+                )
+            }
             OnboardingStep.Saving -> SavingStep()
+            is OnboardingStep.EnableBiometrics -> {
+                val authenticator = rememberBiometricAuthenticator(
+                    title = stringResource(R.string.onboarding_biometrics_prompt_title),
+                    cancelLabel = stringResource(R.string.onboarding_biometrics_prompt_cancel),
+                )
+                BiometricsStep(
+                    busy = s.busy,
+                    onEnable = {
+                        viewModel.biometricCipher()?.let { cipher ->
+                            authenticator.authenticate(cipher, viewModel::onBiometricAuthenticated, onCancel = {})
+                        }
+                    },
+                    onSkip = viewModel::onSkipBiometrics,
+                )
+            }
             is OnboardingStep.Done -> DoneStep(imported = s.imported, onContinue = onWalletReady)
             OnboardingStep.Error -> ErrorStep(onRetry = { viewModel.onBack() })
         }
     }
-}
-
-/** Blocks screenshots and screen recording (FLAG_SECURE) while [content] is shown. */
-@Composable
-private fun SecureWindow(content: @Composable () -> Unit) {
-    val window = LocalActivity.current?.window
-    DisposableEffect(window) {
-        window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
-    }
-    content()
 }
 
 @Composable
@@ -218,6 +249,55 @@ private fun VerifyStep(step: OnboardingStep.Verify, onAnswer: (String) -> Unit) 
 }
 
 @Composable
+private fun PinStep(
+    title: String,
+    body: String?,
+    entered: Int,
+    error: String?,
+    onDigit: (Char) -> Unit,
+    onBackspace: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Spacer(Modifier.height(32.dp))
+            Text(title, style = MaterialTheme.typography.headlineMedium)
+            if (body != null) {
+                Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (error != null) {
+                Text(error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            }
+        }
+        PinDots(entered = entered, length = PinRules.LENGTH, error = error != null && entered == 0)
+        Spacer(Modifier.height(32.dp))
+        PinPad(onDigit = onDigit, onBackspace = onBackspace)
+    }
+}
+
+@Composable
+private fun BiometricsStep(busy: Boolean, onEnable: () -> Unit, onSkip: () -> Unit) = StepLayout(
+    title = stringResource(R.string.onboarding_biometrics_title),
+    body = stringResource(R.string.onboarding_biometrics_body),
+    bottom = {
+        Button(onClick = onEnable, enabled = !busy, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            Text(stringResource(R.string.onboarding_biometrics_enable), style = MaterialTheme.typography.titleMedium)
+        }
+        TextButton(onClick = onSkip, enabled = !busy, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            Text(stringResource(R.string.onboarding_biometrics_skip), style = MaterialTheme.typography.titleMedium)
+        }
+    },
+)
+
+@Composable
 private fun SavingStep() {
     Column(
         Modifier.fillMaxSize(),
@@ -242,6 +322,23 @@ private fun ErrorStep(onRetry: () -> Unit) = StepLayout(
     body = stringResource(R.string.onboarding_error_body),
     bottom = { PrimaryButton(stringResource(R.string.onboarding_error_retry), onRetry) },
 )
+
+@Preview(showBackground = true)
+@Composable
+private fun PinStepPreview() {
+    GalliumTheme {
+        Surface {
+            PinStep(
+                title = "Create a PIN",
+                body = "You'll use it to open the wallet and approve payments.",
+                entered = 3,
+                error = null,
+                onDigit = {},
+                onBackspace = {},
+            )
+        }
+    }
+}
 
 @Preview(showBackground = true)
 @Composable

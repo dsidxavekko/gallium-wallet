@@ -20,8 +20,11 @@ android {
 dependencies {
     api(project(":core:crypto"))
     implementation(libs.androidx.core.ktx)
+    api(libs.kotlinx.coroutines.core)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+
+    testImplementation(libs.junit)
 
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)

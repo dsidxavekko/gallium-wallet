@@ -1,7 +1,10 @@
 package app.gallium.wallet.core.data
 
 import android.content.Context
+import android.os.SystemClock
+import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
 import android.util.AtomicFile
@@ -11,69 +14,211 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
+import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.SecureRandom
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Encrypts the seed phrase with an AES-256-GCM key that never leaves Android Keystore
- * (StrongBox when the device has it). Files live in noBackupFilesDir, and app backup is disabled.
+ * Encrypts the seed phrase with a random wallet key, and keeps that wallet key in two "slots":
  *
- * TODO(Біометрія і PIN): bind the key to user authentication (setUserAuthenticationRequired)
- *  and read the seed only through BiometricPrompt. Until then the key is device-bound but not auth-bound.
+ * - **PIN slot** (always): wallet key → AES-GCM with a PBKDF2 key from the PIN → AES-GCM again with a
+ *   Keystore key. The Keystore key never leaves the device (StrongBox when available), so PIN guesses
+ *   only work here, where [PinAttemptPolicy] slows them down.
+ * - **Biometric slot** (optional): wallet key → AES-GCM with a Keystore key that only works right after
+ *   a strong biometric check, and is destroyed by the system when a new fingerprint or face is enrolled.
+ *
+ * Files live in noBackupFilesDir, and app backup is disabled.
  */
 @Singleton
-class KeystoreSeedVault @Inject constructor(
-    @ApplicationContext context: Context,
+class KeystoreSeedVault internal constructor(
+    context: Context,
+    private val now: () -> DeviceTime,
 ) : SeedVault {
+
+    @Inject constructor(@ApplicationContext context: Context) : this(context, { deviceTime(context) })
 
     private val dir = File(context.noBackupFilesDir, "wallet").apply { mkdirs() }
     private val seedFile = AtomicFile(File(dir, "seed.enc"))
+    private val pinFile = AtomicFile(File(dir, "pin.slot"))
+    private val bioFile = AtomicFile(File(dir, "bio.slot"))
+    private val attemptsFile = AtomicFile(File(dir, "attempts"))
     private val addressFile = AtomicFile(File(dir, "address"))
+    private val random = SecureRandom()
 
-    override fun hasWallet(): Boolean = seedFile.baseFile.exists() && addressFile.baseFile.exists()
+    override fun hasWallet(): Boolean =
+        seedFile.baseFile.exists() && pinFile.baseFile.exists() && addressFile.baseFile.exists()
 
     override fun address(): EvmAddress? =
-        if (addressFile.baseFile.exists()) EvmAddress(addressFile.readFully().decodeToString()) else null
+        if (hasWallet()) EvmAddress(addressFile.readFully().decodeToString()) else null
 
     @Synchronized
-    override fun save(phrase: SeedPhrase, address: EvmAddress) {
+    override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) {
         check(!hasWallet()) { "A wallet already exists" }
+        require(PinRules.isWellFormed(pin)) { "PIN must be ${PinRules.LENGTH} digits" }
+        clearLeftovers()
 
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, createKey())
+        val walletKey = ByteArray(WALLET_KEY_BYTES).also(random::nextBytes)
         val plain = phrase.reveal().encodeToByteArray()
-        val encrypted = try {
-            cipher.doFinal(plain)
+        try {
+            val seed = gcmEncrypt(walletKey, plain)
+            val pinSlot = sealWithPin(walletKey, pin)
+            write(seedFile) { out ->
+                out.writeByte(FORMAT_VERSION)
+                out.writeBlob(seed)
+            }
+            write(pinFile) { out -> pinSlot.writeTo(out) }
+            // Written last: hasWallet() becomes true only when everything else is in place.
+            write(addressFile) { it.write(address.checksummed.encodeToByteArray()) }
         } finally {
             plain.fill(0)
+            walletKey.fill(0)
         }
-
-        write(seedFile) { out ->
-            out.writeByte(FORMAT_VERSION)
-            out.writeInt(cipher.iv.size)
-            out.write(cipher.iv)
-            out.writeInt(encrypted.size)
-            out.write(encrypted)
-        }
-        write(addressFile) { it.write(address.checksummed.encodeToByteArray()) }
     }
 
-    /** Decrypts the phrase. Internal until the biometric unlock flow exists. */
-    internal fun readPhrase(): SeedPhrase {
-        val (iv, encrypted) = DataInputStream(seedFile.openRead()).use { input ->
-            require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown seed file format" }
-            val iv = ByteArray(input.readInt()).also { input.readFully(it) }
-            val data = ByteArray(input.readInt()).also { input.readFully(it) }
-            iv to data
+    override fun verifyPin(pin: CharArray): PinCheck<Unit> = withPin(pin) { }
+
+    override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = withPin(pin, ::decryptSeed)
+
+    @Synchronized
+    override fun pinLockoutRemaining(): Long = PinAttemptPolicy.remainingLockout(readAttempts(), now())
+
+    override fun isBiometricsEnabled(): Boolean = bioFile.baseFile.exists()
+
+    override fun biometricCipherForEnroll(): Cipher =
+        Cipher.getInstance(TRANSFORMATION).apply {
+            init(Cipher.ENCRYPT_MODE, createKey(BIO_KEY_ALIAS, biometricBound = true))
         }
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.DECRYPT_MODE, existingKey(), GCMParameterSpec(GCM_TAG_BITS, iv))
-        val plain = cipher.doFinal(encrypted)
+
+    override fun enableBiometrics(cipher: Cipher, pin: CharArray): PinCheck<Unit> = withPin(pin) { walletKey ->
+        val encrypted = cipher.doFinal(walletKey)
+        write(bioFile) { out ->
+            out.writeByte(FORMAT_VERSION)
+            out.writeBlob(cipher.iv + encrypted)
+        }
+    }
+
+    @Synchronized
+    override fun biometricCipherForUnlock(): Cipher? {
+        if (!isBiometricsEnabled()) return null
+        val key = existingKey(BIO_KEY_ALIAS)
+        if (key == null) {
+            disableBiometrics()
+            return null
+        }
+        val blob = readBioBlob()
+        return try {
+            Cipher.getInstance(TRANSFORMATION).apply {
+                init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(GCM_TAG_BITS, blob, 0, GCM_IV_BYTES))
+            }
+        } catch (_: KeyPermanentlyInvalidatedException) {
+            // A new fingerprint or face was added: whoever added it must not get in. PIN still works.
+            disableBiometrics()
+            null
+        }
+    }
+
+    @Synchronized
+    override fun unlockWithBiometrics(cipher: Cipher): Boolean {
+        if (!isBiometricsEnabled()) return false
+        val blob = readBioBlob()
+        return try {
+            cipher.doFinal(blob, GCM_IV_BYTES, blob.size - GCM_IV_BYTES).fill(0)
+            clearAttempts()
+            true
+        } catch (_: GeneralSecurityException) {
+            false
+        }
+    }
+
+    // --- PIN slot ---
+
+    private class PinSlot(val salt: ByteArray, val iterations: Int, val wrapped: ByteArray) {
+        fun writeTo(out: DataOutputStream) {
+            out.writeByte(FORMAT_VERSION)
+            out.writeBlob(salt)
+            out.writeInt(iterations)
+            out.writeBlob(wrapped)
+        }
+    }
+
+    private fun sealWithPin(walletKey: ByteArray, pin: CharArray): PinSlot {
+        val salt = ByteArray(PinKdf.SALT_BYTES).also(random::nextBytes)
+        val pinKey = PinKdf.derive(pin, salt)
+        try {
+            val inner = gcmEncrypt(pinKey, walletKey)
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.ENCRYPT_MODE, createKey(PIN_WRAP_KEY_ALIAS, biometricBound = false))
+            return PinSlot(salt, PinKdf.ITERATIONS, cipher.iv + cipher.doFinal(inner))
+        } finally {
+            pinKey.fill(0)
+        }
+    }
+
+    /** The wallet key, or null if [pin] is wrong. */
+    private fun openWithPin(pin: CharArray): ByteArray? {
+        val slot = DataInputStream(pinFile.openRead()).use { input ->
+            require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown PIN slot format" }
+            PinSlot(salt = input.readBlob(), iterations = input.readInt(), wrapped = input.readBlob())
+        }
+        val wrapKey = checkNotNull(existingKey(PIN_WRAP_KEY_ALIAS)) { "PIN key is missing" }
+        val unwrap = Cipher.getInstance(TRANSFORMATION)
+        unwrap.init(Cipher.DECRYPT_MODE, wrapKey, GCMParameterSpec(GCM_TAG_BITS, slot.wrapped, 0, GCM_IV_BYTES))
+        val inner = unwrap.doFinal(slot.wrapped, GCM_IV_BYTES, slot.wrapped.size - GCM_IV_BYTES)
+
+        val pinKey = PinKdf.derive(pin, slot.salt, slot.iterations)
+        return try {
+            gcmDecrypt(pinKey, inner)
+        } catch (_: AEADBadTagException) {
+            null
+        } finally {
+            pinKey.fill(0)
+        }
+    }
+
+    /** Runs [block] with the wallet key if [pin] is right, applying the wrong-PIN pauses. */
+    @Synchronized
+    private fun <T> withPin(pin: CharArray, block: (walletKey: ByteArray) -> T): PinCheck<T> {
+        val attempts = readAttempts()
+        val time = now()
+        val wait = PinAttemptPolicy.remainingLockout(attempts, time)
+        if (wait > 0) return PinCheck.LockedOut(wait)
+
+        val walletKey = if (PinRules.isWellFormed(pin)) openWithPin(pin) else null
+        if (walletKey == null) {
+            val next = PinAttemptPolicy.afterFailure(attempts, time)
+            writeAttempts(next)
+            val nextWait = PinAttemptPolicy.remainingLockout(next, time)
+            return if (nextWait > 0) {
+                PinCheck.LockedOut(nextWait)
+            } else {
+                PinCheck.Wrong(PinAttemptPolicy.freeAttemptsLeft(next))
+            }
+        }
+        try {
+            val result = block(walletKey)
+            clearAttempts()
+            return PinCheck.Ok(result)
+        } finally {
+            walletKey.fill(0)
+        }
+    }
+
+    // --- Seed ---
+
+    private fun decryptSeed(walletKey: ByteArray): SeedPhrase {
+        val blob = DataInputStream(seedFile.openRead()).use { input ->
+            require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown seed file format" }
+            input.readBlob()
+        }
+        val plain = gcmDecrypt(walletKey, blob)
         try {
             return checkNotNull(SeedPhrase.parse(plain.decodeToString())) { "Stored phrase is corrupted" }
         } finally {
@@ -81,35 +226,98 @@ class KeystoreSeedVault @Inject constructor(
         }
     }
 
-    private fun createKey(): SecretKey {
-        val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        // A leftover key from an earlier, unfinished setup is replaced.
-        if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS)
-        return try {
-            generateKey(strongBox = true)
-        } catch (_: StrongBoxUnavailableException) {
-            generateKey(strongBox = false)
+    // --- Wrong-PIN counter ---
+    // Kept outside the Keystore: deleting it needs root, and root access defeats app-level limits anyway.
+
+    private fun readAttempts(): PinAttempts {
+        if (!attemptsFile.baseFile.exists()) return PinAttempts()
+        return DataInputStream(attemptsFile.openRead()).use { input ->
+            require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown attempts format" }
+            val failures = input.readInt()
+            val last = DeviceTime(input.readLong(), input.readLong(), input.readInt())
+            PinAttempts(failures, last)
         }
     }
 
-    private fun generateKey(strongBox: Boolean): SecretKey {
-        val spec = KeyGenParameterSpec.Builder(
-            KEY_ALIAS,
-            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-        )
+    private fun writeAttempts(attempts: PinAttempts) {
+        val last = checkNotNull(attempts.lastFailure)
+        write(attemptsFile) { out ->
+            out.writeByte(FORMAT_VERSION)
+            out.writeInt(attempts.failures)
+            out.writeLong(last.wallMillis)
+            out.writeLong(last.elapsedMillis)
+            out.writeInt(last.bootCount)
+        }
+    }
+
+    private fun clearAttempts() = attemptsFile.delete()
+
+    // --- Helpers ---
+
+    private fun readBioBlob(): ByteArray = DataInputStream(bioFile.openRead()).use { input ->
+        require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown biometric slot format" }
+        input.readBlob()
+    }
+
+    private fun disableBiometrics() {
+        bioFile.delete()
+        deleteKey(BIO_KEY_ALIAS)
+    }
+
+    /** Removes files and keys left by an unfinished setup or an older format. */
+    private fun clearLeftovers() {
+        listOf(seedFile, pinFile, bioFile, attemptsFile, addressFile).forEach { it.delete() }
+        listOf(BIO_KEY_ALIAS, PIN_WRAP_KEY_ALIAS, LEGACY_KEY_ALIAS).forEach(::deleteKey)
+    }
+
+    private fun gcmEncrypt(key: ByteArray, plain: ByteArray): ByteArray {
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"))
+        return cipher.iv + cipher.doFinal(plain)
+    }
+
+    private fun gcmDecrypt(key: ByteArray, blob: ByteArray): ByteArray {
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(GCM_TAG_BITS, blob, 0, GCM_IV_BYTES))
+        return cipher.doFinal(blob, GCM_IV_BYTES, blob.size - GCM_IV_BYTES)
+    }
+
+    private fun keyStore(): KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+
+    private fun existingKey(alias: String): SecretKey? = keyStore().getKey(alias, null) as SecretKey?
+
+    private fun deleteKey(alias: String) {
+        val keyStore = keyStore()
+        if (keyStore.containsAlias(alias)) keyStore.deleteEntry(alias)
+    }
+
+    private fun createKey(alias: String, biometricBound: Boolean): SecretKey {
+        deleteKey(alias)
+        return try {
+            generateKey(alias, biometricBound, strongBox = true)
+        } catch (_: StrongBoxUnavailableException) {
+            generateKey(alias, biometricBound, strongBox = false)
+        }
+    }
+
+    private fun generateKey(alias: String, biometricBound: Boolean, strongBox: Boolean): SecretKey {
+        val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setKeySize(256)
             .setIsStrongBoxBacked(strongBox)
+            .apply {
+                if (biometricBound) {
+                    setUserAuthenticationRequired(true)
+                    // 0 = every use needs its own biometric check via BiometricPrompt.CryptoObject.
+                    setUserAuthenticationParameters(0, KeyProperties.AUTH_BIOMETRIC_STRONG)
+                    setInvalidatedByBiometricEnrollment(true)
+                }
+            }
             .build()
         return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
             .apply { init(spec) }
             .generateKey()
-    }
-
-    private fun existingKey(): SecretKey {
-        val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        return keyStore.getKey(KEY_ALIAS, null) as SecretKey
     }
 
     private fun write(file: AtomicFile, block: (DataOutputStream) -> Unit) {
@@ -127,9 +335,33 @@ class KeystoreSeedVault @Inject constructor(
 
     private companion object {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        const val KEY_ALIAS = "gallium_seed_key"
+        const val PIN_WRAP_KEY_ALIAS = "gallium_pin_wrap"
+        const val BIO_KEY_ALIAS = "gallium_bio_key"
+        /** Key of format 1 (seed encrypted directly, no PIN). Deleted on the next save. */
+        const val LEGACY_KEY_ALIAS = "gallium_seed_key"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_TAG_BITS = 128
-        const val FORMAT_VERSION = 1
+        const val GCM_IV_BYTES = 12
+        const val WALLET_KEY_BYTES = 32
+        const val FORMAT_VERSION = 2
+
+        fun deviceTime(context: Context) = DeviceTime(
+            wallMillis = System.currentTimeMillis(),
+            elapsedMillis = SystemClock.elapsedRealtime(),
+            bootCount = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0),
+        )
     }
 }
+
+private fun DataOutputStream.writeBlob(bytes: ByteArray) {
+    writeInt(bytes.size)
+    write(bytes)
+}
+
+private fun DataInputStream.readBlob(): ByteArray {
+    val size = readInt()
+    require(size in 0..MAX_BLOB_BYTES) { "Corrupted wallet file" }
+    return ByteArray(size).also { readFully(it) }
+}
+
+private const val MAX_BLOB_BYTES = 4096

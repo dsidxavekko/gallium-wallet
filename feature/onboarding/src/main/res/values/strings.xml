@@ -33,6 +33,19 @@
     <string name="onboarding_verify_question">Which is word #%1$d?</string>
     <string name="onboarding_verify_progress">Question %1$d of %2$d</string>
 
+    <string name="onboarding_pin_create_title">Create a PIN</string>
+    <string name="onboarding_pin_create_body">6 digits. You\'ll use it to open your wallet and approve payments.</string>
+    <string name="onboarding_pin_confirm_title">Enter the PIN again</string>
+    <string name="onboarding_pin_weak">This PIN is too easy to guess. Try one without repeats or runs like 123456.</string>
+    <string name="onboarding_pin_mismatch">The PINs didn\'t match. Create your PIN again.</string>
+
+    <string name="onboarding_biometrics_title">Unlock with your fingerprint?</string>
+    <string name="onboarding_biometrics_body">Open the wallet and approve payments with your fingerprint or face. Your PIN still works too.</string>
+    <string name="onboarding_biometrics_enable">Turn on</string>
+    <string name="onboarding_biometrics_skip">Not now</string>
+    <string name="onboarding_biometrics_prompt_title">Turn on fingerprint unlock</string>
+    <string name="onboarding_biometrics_prompt_cancel">Cancel</string>
+
     <string name="onboarding_saving">Securing your wallet…</string>
     <string name="onboarding_done_title">Your wallet is ready</string>
     <string name="onboarding_done_continue">Go to wallet</string>

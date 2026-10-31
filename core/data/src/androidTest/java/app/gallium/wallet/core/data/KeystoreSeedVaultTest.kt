@@ -5,10 +5,14 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.SeedPhrase
 import java.io.File
+import java.security.GeneralSecurityException
+import java.security.InvalidAlgorithmParameterException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Assume.assumeNoException
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,6 +25,13 @@ class KeystoreSeedVaultTest {
         "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
     )!!
     private val address = EvmAddress("0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
+    private val pin = "482915"
+
+    private var time = DeviceTime(wallMillis = 1_000_000, elapsedMillis = 1_000, bootCount = 1)
+    private fun vault() = KeystoreSeedVault(context) { time }
+    private fun advance(millis: Long) {
+        time = time.copy(wallMillis = time.wallMillis + millis, elapsedMillis = time.elapsedMillis + millis)
+    }
 
     @Before
     fun clean() {
@@ -29,32 +40,94 @@ class KeystoreSeedVaultTest {
 
     @Test
     fun emptyVaultHasNoWallet() {
-        val vault = KeystoreSeedVault(context)
+        val vault = vault()
         assertFalse(vault.hasWallet())
         assertNull(vault.address())
+        assertFalse(vault.isBiometricsEnabled())
     }
 
     @Test
-    fun savedPhraseDecryptsToTheSameWords() {
-        KeystoreSeedVault(context).save(phrase, address)
+    fun savedPhraseDecryptsWithTheRightPin() {
+        vault().save(phrase, address, pin.toCharArray())
 
-        val reopened = KeystoreSeedVault(context)
+        val reopened = vault()
         assertTrue(reopened.hasWallet())
         assertEquals(address, reopened.address())
-        assertEquals(phrase, reopened.readPhrase())
+        assertEquals(PinCheck.Ok(phrase), reopened.readPhrase(pin.toCharArray()))
+        assertEquals(PinCheck.Ok(Unit), reopened.verifyPin(pin.toCharArray()))
     }
 
     @Test
-    fun storedFileDoesNotContainPlainWords() {
-        KeystoreSeedVault(context).save(phrase, address)
-        val bytes = File(context.noBackupFilesDir, "wallet/seed.enc").readBytes().decodeToString()
-        assertFalse(bytes.contains("abandon"))
+    fun storedFilesDoNotContainPlainWordsOrPin() {
+        vault().save(phrase, address, pin.toCharArray())
+        File(context.noBackupFilesDir, "wallet").listFiles()!!.forEach { file ->
+            val text = file.readBytes().decodeToString()
+            assertFalse(file.name, text.contains("abandon"))
+            assertFalse(file.name, text.contains(pin))
+        }
+    }
+
+    @Test
+    fun wrongPinIsRejectedAndCounted() {
+        val vault = vault().apply { save(phrase, address, pin.toCharArray()) }
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), vault.readPhrase("000001".toCharArray()))
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 3), vault.verifyPin("000002".toCharArray()))
+        // A correct PIN resets the counter.
+        assertEquals(PinCheck.Ok(Unit), vault.verifyPin(pin.toCharArray()))
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), vault.verifyPin("000003".toCharArray()))
+    }
+
+    @Test
+    fun fiveWrongPinsPauseEvenTheRightOne() {
+        val vault = vault().apply { save(phrase, address, pin.toCharArray()) }
+        repeat(4) { vault.verifyPin("000001".toCharArray()) }
+        assertEquals(PinCheck.LockedOut(30_000), vault.verifyPin("000001".toCharArray()))
+        assertEquals(PinCheck.LockedOut(30_000), vault.verifyPin(pin.toCharArray()))
+
+        // The pause survives restarting the app.
+        advance(10_000)
+        assertEquals(20_000L, vault().pinLockoutRemaining())
+
+        advance(20_000)
+        assertEquals(0L, vault().pinLockoutRemaining())
+        assertEquals(PinCheck.Ok(Unit), vault().verifyPin(pin.toCharArray()))
+    }
+
+    @Test
+    fun malformedPinCountsAsWrong() {
+        val vault = vault().apply { save(phrase, address, pin.toCharArray()) }
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), vault.verifyPin("12".toCharArray()))
     }
 
     @Test(expected = IllegalStateException::class)
     fun secondWalletIsRejected() {
-        val vault = KeystoreSeedVault(context)
-        vault.save(phrase, address)
-        vault.save(phrase, address)
+        val vault = vault()
+        vault.save(phrase, address, pin.toCharArray())
+        vault.save(phrase, address, pin.toCharArray())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun shortPinIsRejectedOnSave() {
+        vault().save(phrase, address, "1234".toCharArray())
+    }
+
+    /** The biometric key must refuse to work without a fresh biometric check. */
+    @Test
+    fun biometricKeyNeedsAuthentication() {
+        val vault = vault().apply { save(phrase, address, pin.toCharArray()) }
+        val cipher = try {
+            vault.biometricCipherForEnroll()
+        } catch (e: InvalidAlgorithmParameterException) {
+            // No fingerprint enrolled on this emulator: the system refuses to create the key at all.
+            assumeNoException(e)
+            return
+        }
+        try {
+            vault.enableBiometrics(cipher, pin.toCharArray())
+            fail("Biometric key worked without authentication")
+        } catch (_: GeneralSecurityException) {
+            // Expected: "key user not authenticated".
+        }
+        assertFalse(vault.isBiometricsEnabled())
     }
 }

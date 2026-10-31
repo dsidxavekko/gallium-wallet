@@ -1,7 +1,24 @@
 package app.gallium.wallet
 
 import android.app.Application
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import app.gallium.wallet.core.data.AppLock
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
 @HiltAndroidApp
-class GalliumApp : Application()
+class GalliumApp : Application() {
+
+    @Inject lateinit var appLock: AppLock
+
+    override fun onCreate() {
+        super.onCreate()
+        // Whole-app foreground/background, not per screen: rotating or opening the biometric sheet doesn't count.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) = appLock.onForeground()
+            override fun onStop(owner: LifecycleOwner) = appLock.onBackground()
+        })
+    }
+}
