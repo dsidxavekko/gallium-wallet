@@ -19,6 +19,7 @@ android {
 dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:data"))
+    implementation(project(":core:chain"))
 
     implementation(libs.zxing.core)
     implementation(libs.androidx.lifecycle.runtime.compose)

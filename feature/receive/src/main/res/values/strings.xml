@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="receive_title">Receive</string>
-    <string name="receive_network">Network: Arc Testnet</string>
+    <string name="receive_network">Network: %1$s</string>
     <string name="receive_qr_description">QR code of your wallet address</string>
     <string name="receive_address_label">Your address</string>
     <string name="receive_copy">Copy address</string>

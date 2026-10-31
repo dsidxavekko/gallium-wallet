@@ -121,7 +121,7 @@ private fun ReceiveContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AssistChip(onClick = {}, label = { Text(stringResource(R.string.receive_network)) })
+            AssistChip(onClick = {}, label = { Text(stringResource(R.string.receive_network, state.networkName)) })
             QrCode(qr, Modifier.widthIn(max = 280.dp).fillMaxWidth())
             Text(
                 stringResource(R.string.receive_address_label),
@@ -191,7 +191,7 @@ private fun ReceivePreview() {
     val address = EvmAddress("0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
     GalliumTheme {
         ReceiveContent(
-            state = ReceiveUiState(address, QrMatrix.encode(address.checksummed)),
+            state = ReceiveUiState("Arc Testnet", address, QrMatrix.encode(address.checksummed)),
             snackbar = SnackbarHostState(),
             onBack = {},
             onCopy = {},

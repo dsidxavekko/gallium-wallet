@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import app.gallium.wallet.feature.home.HomeScreen
+import app.gallium.wallet.feature.home.HomeRoute
 import app.gallium.wallet.feature.onboarding.OnboardingScreen
 import app.gallium.wallet.feature.receive.ReceiveScreen
 
@@ -32,9 +32,7 @@ fun GalliumNavHost(hasWallet: Boolean) {
             )
         }
         composable(Routes.HOME) {
-            // Balance is a placeholder until the RPC module exists.
-            HomeScreen(
-                balanceText = "$0.00",
+            HomeRoute(
                 onSend = {},
                 onReceive = { navController.navigate(Routes.RECEIVE) { launchSingleTop = true } },
                 onSettings = {},

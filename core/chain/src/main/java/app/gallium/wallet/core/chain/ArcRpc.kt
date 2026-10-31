@@ -1,0 +1,66 @@
+package app.gallium.wallet.core.chain
+
+import app.gallium.wallet.core.crypto.EvmAddress
+import java.math.BigInteger
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.put
+
+/**
+ * [ChainRpc] over a standard Ethereum JSON-RPC endpoint (Circle's Arc RPC).
+ * Before the first real request it checks the endpoint's chain ID, so a wrong or swapped URL
+ * can never show balances or take transactions for another chain.
+ */
+class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) : ChainRpc {
+
+    private val chainCheck = Mutex()
+    private var chainVerified = false
+
+    override suspend fun nativeBalance(address: EvmAddress): TokenAmount {
+        verifyChain()
+        val result = rpc.call("eth_getBalance", buildJsonArray { add(address.checksummed); add("latest") })
+        return TokenAmount(quantity(result), Usdc.NATIVE_DECIMALS)
+    }
+
+    override suspend fun gasPrice(): BigInteger {
+        verifyChain()
+        return quantity(rpc.call("eth_gasPrice", buildJsonArray { }))
+    }
+
+    override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): BigInteger {
+        require(value.decimals == Usdc.NATIVE_DECIMALS) { "Transaction value must be native USDC" }
+        verifyChain()
+        val call = buildJsonObject {
+            put("from", from.checksummed)
+            put("to", to.checksummed)
+            put("value", HexQuantity.format(value.units))
+            if (data.isNotEmpty()) put("data", "0x" + data.joinToString("") { "%02x".format(it) })
+        }
+        return quantity(rpc.call("eth_estimateGas", buildJsonArray { add(call) }))
+    }
+
+    private suspend fun verifyChain() = chainCheck.withLock {
+        if (chainVerified) return@withLock
+        val chainId = quantity(rpc.call("eth_chainId", buildJsonArray { }))
+        if (chainId != BigInteger.valueOf(network.chainId)) {
+            throw ChainException("Endpoint is on chain $chainId, expected ${network.chainId}")
+        }
+        chainVerified = true
+    }
+
+    private fun quantity(result: JsonElement): BigInteger {
+        val text = (result as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+            ?: throw ChainException("Expected a hex quantity")
+        return try {
+            HexQuantity.parse(text)
+        } catch (e: IllegalArgumentException) {
+            throw ChainException("Expected a hex quantity", e)
+        }
+    }
+}
