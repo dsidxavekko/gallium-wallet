@@ -98,6 +98,7 @@ import app.gallium.wallet.core.ui.StepLayout
 import app.gallium.wallet.core.ui.groupTileColor
 import app.gallium.wallet.core.ui.LookAlikeCard
 import app.gallium.wallet.core.ui.TransactionPreviewCard
+import app.gallium.wallet.core.ui.TutorialHint
 import app.gallium.wallet.core.ui.shortAddress
 import app.gallium.wallet.core.ui.pin.PinApproval
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
@@ -184,9 +185,11 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                     )
                     return@StepTransition
                 }
+                val tutorial = viewModel.tutorial
                 when (val s = current as SendStep) {
                     is SendStep.Recipient -> RecipientStep(
                         step = s,
+                        hint = if (tutorial) stringResource(R.string.send_tutorial_recipient) else null,
                         contacts = contacts,
                         onContact = viewModel::onContactPicked,
                         onChange = viewModel::onRecipientChanged,
@@ -196,6 +199,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                     )
                     is SendStep.Amount -> AmountStep(
                         step = s,
+                        hint = if (tutorial) stringResource(R.string.send_tutorial_amount) else null,
                         recipientName = contacts.firstOrNull { it.address == s.to }?.name,
                         onAsset = viewModel::onAssetSelected,
                         onChange = viewModel::onAmountChanged,
@@ -204,6 +208,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                     )
                     is SendStep.Review -> ReviewStep(
                         step = s,
+                        hint = if (tutorial) stringResource(R.string.send_tutorial_review) else null,
                         networkName = viewModel.networkName,
                         owner = viewModel.owner,
                         biometrics = approval.biometricsEnabled,
@@ -214,7 +219,12 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         CircularProgressIndicator()
                         Text(stringResource(R.string.send_sending), style = MaterialTheme.typography.bodyLarge)
                     }
-                    is SendStep.Done -> DoneStep(step = s, onClose = onClose, onSaveContact = viewModel::onSaveContact)
+                    is SendStep.Done -> DoneStep(
+                        step = s,
+                        onClose = onClose,
+                        onSaveContact = viewModel::onSaveContact,
+                        hint = if (tutorial) stringResource(R.string.send_tutorial_done) else null,
+                    )
                     is SendStep.Failed -> FailedStep(step = s, onClose = onClose)
                 }
             }
@@ -268,11 +278,13 @@ internal fun RecipientStep(
     contacts: List<Contact> = emptyList(),
     onContact: (Contact) -> Unit = {},
     onLookAlikeChecked: (Boolean) -> Unit = {},
+    hint: String? = null,
 ) {
     val typed = (Eip55.check(step.text.trim()) as? Eip55.Result.Valid)?.address
     val savedAs = typed?.let { address -> contacts.firstOrNull { it.address == address }?.name }
     val context = LocalContext.current
     StepLayout(bottom = { BigButton(stringResource(R.string.send_continue), onContinue, enabled = step.canContinue) }) {
+        hint?.let { TutorialHint(it) }
         Text(stringResource(R.string.send_to_title), style = MaterialTheme.typography.headlineSmall)
         val note = when (step.check) {
             RecipientCheck.BadFormat -> R.string.send_to_bad_format
@@ -379,6 +391,7 @@ internal fun AmountStep(
     onMax: () -> Unit,
     onContinue: () -> Unit,
     recipientName: String? = null,
+    hint: String? = null,
 ) {
     StepLayout(
         bottom = {
@@ -390,6 +403,7 @@ internal fun AmountStep(
             )
         },
     ) {
+        hint?.let { TutorialHint(it) }
         RecipientChip(step.to, recipientName)
         Text(stringResource(R.string.send_amount_title), style = MaterialTheme.typography.headlineSmall)
         // Only when there's something to choose: most people hold just dollars.
@@ -541,6 +555,7 @@ internal fun ReviewStep(
     biometrics: Boolean,
     onSend: () -> Unit,
     onUsePin: () -> Unit,
+    hint: String? = null,
 ) {
     val amount = AssetFormat.amount(step.asset, step.amount)
     val failing = step.preview?.simulation?.dryRun is DryRun.Fails
@@ -554,6 +569,7 @@ internal fun ReviewStep(
             }
         },
     ) {
+        hint?.let { TutorialHint(it) }
         Text(stringResource(R.string.send_review_title), style = MaterialTheme.typography.headlineSmall)
         step.lookAlike?.let { LookAlikeCard(it) }
         // The amount and the person first: the two things to get right.
@@ -605,7 +621,7 @@ internal fun ReviewStep(
 // --- Result ---
 
 @Composable
-internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit, onSaveContact: (String) -> Unit = {}) {
+internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit, onSaveContact: (String) -> Unit = {}, hint: String? = null) {
     val context = LocalContext.current
     var naming by rememberSaveable { mutableStateOf(false) }
     if (naming && step.recipientName == null) {
@@ -624,7 +640,8 @@ internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit, onSaveContact: (
         centered = true,
         bottom = {
             BigButton(stringResource(R.string.send_close), onClose)
-            if (step.recipientName == null) {
+            // In the tutorial the money went to the user's own address: nothing to save.
+            if (step.recipientName == null && hint == null) {
                 OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                     Text(stringResource(R.string.send_save_contact))
                 }
@@ -647,6 +664,7 @@ internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit, onSaveContact: (
                 )
             }
         }
+        hint?.let { TutorialHint(it) }
         if (!step.result.confirmed) {
             Text(
                 stringResource(R.string.send_done_pending),

@@ -25,17 +25,24 @@ import app.gallium.wallet.feature.permissions.PermissionsScreen
 import app.gallium.wallet.feature.send.SendScreen
 import app.gallium.wallet.feature.send.SendViewModel
 import app.gallium.wallet.feature.settings.SettingsRoute
+import app.gallium.wallet.feature.tutorial.TutorialRoute
 
 private object Routes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
     const val RECEIVE = "receive"
-    const val SEND = "send?${SendViewModel.ASSET_ARG}={${SendViewModel.ASSET_ARG}}&${SendViewModel.TO_ARG}={${SendViewModel.TO_ARG}}"
+    const val SEND = "send?${SendViewModel.ASSET_ARG}={${SendViewModel.ASSET_ARG}}&${SendViewModel.TO_ARG}={${SendViewModel.TO_ARG}}" +
+        "&${SendViewModel.AMOUNT_ARG}={${SendViewModel.AMOUNT_ARG}}&${SendViewModel.TUTORIAL_ARG}={${SendViewModel.TUTORIAL_ARG}}"
     const val HISTORY = "history"
     const val ACTIVITY = "activity/{${ActivityDetailsViewModel.HASH_ARG}}"
 
-    fun send(asset: Asset?, to: EvmAddress? = null): String {
-        val args = listOfNotNull(asset?.let { "${SendViewModel.ASSET_ARG}=${it.name}" }, to?.let { "${SendViewModel.TO_ARG}=${it.checksummed}" })
+    fun send(asset: Asset?, to: EvmAddress? = null, amount: String? = null, tutorial: Boolean = false): String {
+        val args = listOfNotNull(
+            asset?.let { "${SendViewModel.ASSET_ARG}=${it.name}" },
+            to?.let { "${SendViewModel.TO_ARG}=${it.checksummed}" },
+            amount?.let { "${SendViewModel.AMOUNT_ARG}=$it" },
+            "${SendViewModel.TUTORIAL_ARG}=true".takeIf { tutorial },
+        )
         return if (args.isEmpty()) "send" else "send?" + args.joinToString("&")
     }
 
@@ -43,6 +50,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val PERMISSIONS = "permissions"
     const val CONTACTS = "contacts"
+    const val TUTORIAL = "tutorial"
 }
 
 /** App navigation graph. Send, Receive, Settings etc. are added here as nested screens. */
@@ -84,6 +92,13 @@ fun GalliumNavHost(hasWallet: Boolean) {
                 onSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
                 onHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } },
                 onActivity = { hash -> navController.navigate(Routes.activity(hash)) { launchSingleTop = true } },
+                onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
+            )
+        }
+        composable(Routes.TUTORIAL) {
+            TutorialRoute(
+                onClose = { navController.popBackStack() },
+                onSend = { to, amount -> navController.navigate(Routes.send(Asset.USDC, to, amount, tutorial = true)) { launchSingleTop = true } },
             )
         }
         composable(Routes.SETTINGS) {
@@ -91,6 +106,7 @@ fun GalliumNavHost(hasWallet: Boolean) {
                 onBack = { navController.popBackStack() },
                 onPermissions = { navController.navigate(Routes.PERMISSIONS) { launchSingleTop = true } },
                 onContacts = { navController.navigate(Routes.CONTACTS) { launchSingleTop = true } },
+                onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
             )
         }
         composable(Routes.HISTORY) {
@@ -116,6 +132,8 @@ fun GalliumNavHost(hasWallet: Boolean) {
             arguments = listOf(
                 navArgument(SendViewModel.ASSET_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument(SendViewModel.TO_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument(SendViewModel.AMOUNT_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument(SendViewModel.TUTORIAL_ARG) { type = NavType.BoolType; defaultValue = false },
             ),
         ) {
             SendScreen(onClose = { navController.popBackStack() })

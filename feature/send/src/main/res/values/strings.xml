@@ -61,4 +61,8 @@
     <string name="send_contacts">Contacts</string>
     <string name="send_review_address">Address</string>
     <string name="send_save_contact">Save as contact</string>
+    <string name="send_tutorial_recipient">Your own address is filled in, so the dollar comes straight back to you. Next time, paste or scan the address of the person you pay. Tap Continue.</string>
+    <string name="send_tutorial_amount">$1 is filled in. The fee comes out of the same dollars, so you don\'t need any other coin. Tap Continue.</string>
+    <string name="send_tutorial_review">Last check before sending: the amount, the address and the fee. Nothing leaves your wallet until you confirm with your fingerprint or PIN.</string>
+    <string name="send_tutorial_done">Sent in under a second: there\'s no waiting on Arc. Tap Done to finish the tutorial.</string>
 </resources>

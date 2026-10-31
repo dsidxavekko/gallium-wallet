@@ -3,6 +3,7 @@ package app.gallium.wallet.core.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -27,6 +28,11 @@ interface AppSettings {
     val totalCurrency: Flow<Fiat>
 
     suspend fun setTotalCurrency(currency: Fiat)
+
+    /** The first-transfer tutorial was finished or dismissed: Home stops offering it (Settings still can). */
+    val tutorialDone: Flow<Boolean>
+
+    suspend fun setTutorialDone(done: Boolean)
 }
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -52,7 +58,14 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
         store.edit { it[CURRENCY] = currency.name }
     }
 
+    override val tutorialDone: Flow<Boolean> = store.data.map { it[TUTORIAL_DONE] ?: false }.distinctUntilChanged()
+
+    override suspend fun setTutorialDone(done: Boolean) {
+        store.edit { it[TUTORIAL_DONE] = done }
+    }
+
     private companion object {
+        val TUTORIAL_DONE = booleanPreferencesKey("tutorial_done")
         val THEME = stringPreferencesKey("theme")
         val CURRENCY = stringPreferencesKey("total_currency")
     }

@@ -14,4 +14,8 @@
     <string name="home_recent">Recent</string>
     <string name="home_see_all">See all</string>
     <string name="home_no_activity">No activity yet. When money comes in or goes out, you\'ll see it here.</string>
+    <string name="home_tutorial_title">Try your first transfer</string>
+    <string name="home_tutorial_body">Get free test dollars and send $1. It takes about a minute.</string>
+    <string name="home_tutorial_start">Start</string>
+    <string name="home_tutorial_dismiss">Not now</string>
 </resources>

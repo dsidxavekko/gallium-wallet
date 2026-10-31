@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">First transfer</string>
+    <string name="tutorial_clip_label">Wallet address</string>
+
+    <string name="tutorial_intro_title">Try it with test dollars</string>
+    <string name="tutorial_intro_body">Test dollars are free and aren\'t real money, so nothing can go wrong. It takes about a minute.</string>
+    <string name="tutorial_intro_step_receive">Get test dollars</string>
+    <string name="tutorial_intro_step_receive_hint">Free, from Circle, the company behind USDC</string>
+    <string name="tutorial_intro_step_send">Send $1</string>
+    <string name="tutorial_intro_step_send_hint">To yourself, so it comes straight back</string>
+    <string name="tutorial_start">Start</string>
+    <string name="tutorial_not_now">Not now</string>
+
+    <string name="tutorial_receive_title">Get free test dollars</string>
+    <string name="tutorial_receive_hint">To get money, people need your address. It\'s safe to share: it can only receive. Circle\'s faucet sends test dollars to any address.</string>
+    <string name="tutorial_receive_step_open">Tap Open faucet. Your address is copied for you.</string>
+    <string name="tutorial_receive_step_network">On the page, choose Arc Testnet and USDC.</string>
+    <string name="tutorial_receive_step_paste">Paste your address, send, then come back here.</string>
+    <string name="tutorial_your_address">Your address</string>
+    <string name="tutorial_open_faucet">Open faucet</string>
+    <string name="tutorial_waiting">Waiting for your dollars…</string>
+    <string name="tutorial_offline">No connection. Still trying…</string>
+    <string name="tutorial_already_have">You already have %1$s, enough to go on.</string>
+    <string name="tutorial_skip_receive">I already have test dollars</string>
+
+    <string name="tutorial_received_title">You got %1$s</string>
+    <string name="tutorial_received_body">It arrived in under a second. On Arc there\'s no waiting for confirmations.</string>
+    <string name="tutorial_received_hint">Next time, tap Receive on the home screen: it shows your address and a QR code to share.</string>
+    <string name="tutorial_next_send">Next: send $1</string>
+
+    <string name="tutorial_send_title">Now send $1</string>
+    <string name="tutorial_send_body">It goes to your own address, so it comes straight back. Only the fee leaves your wallet: less than a cent.</string>
+    <string name="tutorial_send_step_address">Check who the money goes to</string>
+    <string name="tutorial_send_step_amount">Check the amount and the fee</string>
+    <string name="tutorial_send_step_confirm">Confirm with your fingerprint or PIN</string>
+    <string name="tutorial_send_button">Send $1</string>
+    <string name="tutorial_not_enough">You need at least %1$s, you have %2$s.</string>
+    <string name="tutorial_more_dollars">Get more test dollars</string>
+
+    <string name="tutorial_finished_title">You did it!</string>
+    <string name="tutorial_finished_body">You received money and sent it. Every transfer works the same way: Send, check, confirm.</string>
+    <string name="tutorial_finished_hint">Test dollars are only for practice. Real dollars work exactly the same once Arc\'s main network opens.</string>
+    <string name="tutorial_finish">Done</string>
+</resources>

@@ -255,6 +255,8 @@ class HomeViewModelTest {
         override suspend fun setThemeMode(mode: ThemeMode) = Unit
         override val totalCurrency: Flow<Fiat> = chosen
         override suspend fun setTotalCurrency(currency: Fiat) { chosen.value = currency }
+        override val tutorialDone: Flow<Boolean> = flowOf(true)
+        override suspend fun setTutorialDone(done: Boolean) = Unit
     }
 
     private class Rpc(

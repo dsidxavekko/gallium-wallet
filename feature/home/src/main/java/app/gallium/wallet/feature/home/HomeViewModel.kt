@@ -63,6 +63,8 @@ data class HomeUiState(
     /** The latest few activities (null until history first loads); [names] are contacts over explorer names. */
     val recent: List<Activity>? = null,
     val names: Map<EvmAddress, String> = emptyMap(),
+    /** Offer the first-transfer tutorial: test networks only, until it's finished or dismissed. */
+    val showTutorial: Boolean = false,
 )
 
 @HiltViewModel
@@ -73,7 +75,7 @@ class HomeViewModel internal constructor(
     private val history: ActivityRepository?,
     contactBook: ContactBook?,
     private val rates: ExchangeRates?,
-    settings: AppSettings?,
+    private val settings: AppSettings?,
     private val io: CoroutineDispatcher,
 ) : ViewModel() {
 
@@ -92,10 +94,12 @@ class HomeViewModel internal constructor(
         _state,
         history?.state ?: flowOf(ActivityState()),
         contactBook?.contacts ?: flowOf(emptyList()),
-    ) { home, activity, contacts ->
+        settings?.tutorialDone ?: flowOf(true),
+    ) { home, activity, contacts, tutorialDone ->
         home.copy(
             recent = activity.items?.take(RECENT),
             names = activity.names + contacts.associate { it.address to it.name },
+            showTutorial = rpc.network.faucetUrl != null && !tutorialDone,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, _state.value)
     private var loading: Job? = null
@@ -149,6 +153,11 @@ class HomeViewModel internal constructor(
                 _state.update { it.copy(refreshing = false) }
             }
         }
+    }
+
+    /** "Not now" on the tutorial card: it stays available in Settings. */
+    fun dismissTutorial() {
+        settings?.let { prefs -> viewModelScope.launch { prefs.setTutorialDone(true) } }
     }
 
     private fun show(all: Map<Asset, TokenAmount>) = _state.update { homeBalance(it, all, eurUsd, currency) }

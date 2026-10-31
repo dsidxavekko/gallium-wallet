@@ -70,6 +70,18 @@ class SendScreenshotTest {
     }
 
     @Test
+    fun tutorialAmount() = captureThemes("send_tutorial_amount") {
+        AmountStep(
+            step = SendStep.Amount(to = owner, text = "1", balances = mapOf(Asset.USDC to usdc("10"))),
+            onAsset = {},
+            onChange = {},
+            onMax = {},
+            onContinue = {},
+            hint = "\$1 is filled in. The fee comes out of the same dollars, so you don't need any other coin. Tap Continue.",
+        )
+    }
+
+    @Test
     fun doneToSomeoneNew() = captureThemes("send_done_new_recipient") {
         DoneStep(SendStep.Done(usdc("25"), Asset.USDC, owner, SendResult.Done("0x34", explorer, confirmed = true)), onClose = {})
     }

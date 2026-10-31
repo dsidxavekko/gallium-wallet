@@ -171,6 +171,9 @@ class SendViewModel @Inject constructor(
 
     val networkName: String get() = rpc.network.name
 
+    /** Opened from the first-transfer tutorial: each step shows a tip. */
+    val tutorial: Boolean = savedState.get<Boolean>(TUTORIAL_ARG) ?: false
+
     val owner: EvmAddress by lazy { checkNotNull(seedVault.address()) { "No wallet" } }
 
     /** PIN / biometric approval; on success the transaction under review is signed and sent. */
@@ -190,7 +193,7 @@ class SendViewModel @Inject constructor(
     /** Exact amount chosen with "Max" (may have more than 6 decimals); cleared when the user edits the text. */
     private var maxAmount: TokenAmount? = null
 
-    /** Amount from a scanned payment code (in [asset] units), filled in on the amount step. */
+    /** Amount from a scanned payment code or the tutorial (in [asset] units), filled in on the amount step. */
     private var scannedAmount: TokenAmount? = null
 
     // --- Recipient ---
@@ -419,6 +422,8 @@ class SendViewModel @Inject constructor(
     init {
         // "Send again" from history: the recipient is filled in, still checked like a typed address.
         savedState.get<String>(TO_ARG)?.let(::onRecipientChanged)
+        // After the recipient: typing an address clears a preset amount.
+        savedState.get<String>(AMOUNT_ARG)?.let { scannedAmount = parseAmount(asset, it)?.takeIf { amount -> !amount.isZero } }
         // History is the main source of look-alikes; contacts load a few ms after start. Re-check as they arrive,
         // keeping the tick only if the warning is about the same known address.
         viewModelScope.launch { history.refresh() }
@@ -441,5 +446,11 @@ class SendViewModel @Inject constructor(
 
         /** Navigation argument: a recipient address to start with. */
         const val TO_ARG = "to"
+
+        /** Navigation argument: an amount to start with, as a person would type it ("1"). */
+        const val AMOUNT_ARG = "amount"
+
+        /** Navigation argument: true when opened from the first-transfer tutorial. */
+        const val TUTORIAL_ARG = "tutorial"
     }
 }

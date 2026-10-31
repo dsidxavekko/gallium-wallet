@@ -35,6 +35,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -78,6 +79,7 @@ fun HomeRoute(
     onSettings: () -> Unit,
     onHistory: () -> Unit = {},
     onActivity: (String) -> Unit = {},
+    onTutorial: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -94,6 +96,8 @@ fun HomeRoute(
         onSettings = onSettings,
         onHistory = onHistory,
         onActivity = onActivity,
+        onTutorial = onTutorial,
+        onDismissTutorial = viewModel::dismissTutorial,
     )
 }
 
@@ -113,6 +117,8 @@ fun HomeScreen(
     onAsset: (Asset) -> Unit = {},
     onHistory: () -> Unit = {},
     onActivity: (String) -> Unit = {},
+    onTutorial: () -> Unit = {},
+    onDismissTutorial: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -146,6 +152,12 @@ fun HomeScreen(
             ) {
                 BalanceCard(state)
                 SendReceiveButtons(onSend, onReceive)
+                AnimatedVisibility(state.showTutorial, enter = sectionEnter, exit = sectionExit) {
+                    Column {
+                        Spacer(Modifier.height(8.dp))
+                        TutorialCard(onTutorial, onDismissTutorial)
+                    }
+                }
                 // Sections fade and grow in once their data arrives, instead of popping into place.
                 AnimatedVisibility(state.assets.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -249,6 +261,38 @@ private fun SendReceiveButtons(onSend: () -> Unit, onReceive: () -> Unit) {
             interactionSource = receive,
         ) {
             ButtonLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive))
+        }
+    }
+}
+
+/** An invitation to the first-transfer tutorial, for newcomers on testnet. */
+@Composable
+private fun TutorialCard(onStart: () -> Unit, onDismiss: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(painterResource(CoreUiR.drawable.ic_lightbulb), contentDescription = null)
+                Text(stringResource(R.string.home_tutorial_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                stringResource(R.string.home_tutorial_body),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.home_tutorial_dismiss)) }
+                Button(onClick = onStart) { Text(stringResource(R.string.home_tutorial_start)) }
+            }
         }
     }
 }

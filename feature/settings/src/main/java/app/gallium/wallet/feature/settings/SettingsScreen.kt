@@ -46,7 +46,13 @@ import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.R as CoreUiR
 
 @Composable
-fun SettingsRoute(onBack: () -> Unit, onPermissions: () -> Unit, onContacts: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsRoute(
+    onBack: () -> Unit,
+    onPermissions: () -> Unit,
+    onContacts: () -> Unit,
+    onTutorial: () -> Unit = {},
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val totalCurrency by viewModel.totalCurrency.collectAsStateWithLifecycle()
     SettingsScreen(
@@ -57,6 +63,7 @@ fun SettingsRoute(onBack: () -> Unit, onPermissions: () -> Unit, onContacts: () 
         onBack = onBack,
         onPermissions = onPermissions,
         onContacts = onContacts,
+        onTutorial = if (viewModel.tutorialAvailable) onTutorial else null,
     )
 }
 
@@ -71,6 +78,7 @@ fun SettingsScreen(
     onContacts: () -> Unit = {},
     totalCurrency: Fiat? = Fiat.USD,
     onTotalCurrency: (Fiat) -> Unit = {},
+    onTutorial: (() -> Unit)? = null,
 ) {
     Scaffold(
         topBar = {
@@ -97,6 +105,7 @@ fun SettingsScreen(
             ListGroup {
                 SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts)
                 SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions)
+                onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it) }
             }
             Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_appearance))
