@@ -46,6 +46,21 @@ class ArcRpcLiveTest {
         assertEquals(DryRun.Succeeds, result.dryRun)
     }
 
+    /**
+     * A test wallet that gave XyloRouter unlimited USDC and then removed it in the app
+     * (approve, then revoke in the app): the allowance is zero and the scan no longer lists it.
+     */
+    @Test
+    fun liveRevokedAllowanceIsGone() = runTest {
+        val owner = EvmAddress("0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc")
+        val spender = EvmAddress("0x73742278c31a76dBb0D2587d03ef92E6E2141023")
+        val allowance = Abi.uint(rpc.call(Usdc.ERC20_ADDRESS, Erc20.allowance(owner, spender)).copyOf(Abi.WORD))
+        assertEquals(BigInteger.ZERO, allowance)
+
+        val scanner = AllowanceScanner(ArcscanApi(OkHttpClient(), ArcNetwork.TESTNET.explorerUrl), rpc, TokenReader(rpc))
+        assertTrue(scanner.scan(owner).none { it.spender == spender })
+    }
+
     /** Sending more USDC than the wallet has: the dry run must say it fails. */
     @Test
     fun liveDryRunCatchesAnOverspend() = runTest {

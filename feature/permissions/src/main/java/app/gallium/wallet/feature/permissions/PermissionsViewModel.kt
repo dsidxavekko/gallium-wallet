@@ -80,11 +80,11 @@ class PermissionsViewModel @Inject constructor(
         val confirm = _state.value as? PermissionsState.Confirm ?: return@SigningApproval
         val quote = confirm.quote ?: return@SigningApproval
         _state.value = PermissionsState.Working
-        val notice = when (val result = sender.send(phrase, quote)) {
-            is SendResult.Done -> Notice.Removed
-            is SendResult.Failed -> Notice.Failed(result.reason)
+        when (val result = sender.send(phrase, quote)) {
+            // The node may still report the old allowance for a moment, so hide the removed one from this reload.
+            is SendResult.Done -> load(Notice.Removed, removed = confirm.item)
+            is SendResult.Failed -> load(Notice.Failed(result.reason))
         }
-        load(notice)
     }
 
     init {
@@ -131,14 +131,19 @@ class PermissionsViewModel @Inject constructor(
         _state.update { if (it is PermissionsState.Confirm && it.item == item) change(it) else it }
     }
 
-    private fun load(notice: Notice?) {
+    /** [removed] was just revoked: it is left out even if the node still reports the old allowance. */
+    private fun load(notice: Notice?, removed: TokenAllowance? = null) {
+        fun List<TokenAllowance>.withoutRemoved() =
+            if (removed == null) this else filterNot { it.token == removed.token && it.spender == removed.spender }
+
         _state.update { if (it is PermissionsState.Loaded) it.copy(refreshing = true, notice = notice) else PermissionsState.Loading }
         viewModelScope.launch {
             _state.value = try {
-                items = scanner.scan(owner)
+                items = scanner.scan(owner).withoutRemoved()
                 PermissionsState.Loaded(items, notice = notice)
             } catch (_: ChainException) {
-                if (items.isEmpty()) PermissionsState.Error else PermissionsState.Loaded(items, notice = notice)
+                items = items.withoutRemoved()
+                if (items.isEmpty() && removed == null) PermissionsState.Error else PermissionsState.Loaded(items, notice = notice)
             }
         }
     }
