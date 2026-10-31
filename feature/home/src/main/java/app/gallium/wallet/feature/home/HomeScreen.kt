@@ -1,6 +1,6 @@
 package app.gallium.wallet.feature.home
 
-import androidx.compose.foundation.clickable
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,27 +9,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -42,6 +42,11 @@ import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.ui.ActivityRow
+import app.gallium.wallet.core.ui.AssetIcon
+import app.gallium.wallet.core.ui.GroupedItem
+import app.gallium.wallet.core.ui.GroupedTile
+import app.gallium.wallet.core.ui.ListGroup
+import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.NetworkLabel
 import app.gallium.wallet.core.ui.displayName
 import app.gallium.wallet.core.ui.theme.GalliumTheme
@@ -117,45 +122,18 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 48.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    // With euros or USYC next to it, the big number is only the dollars.
-                    text = stringResource(if (state.assets.isEmpty()) R.string.home_total_balance else R.string.home_dollars),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = state.balanceText ?: stringResource(R.string.home_balance_loading),
-                    style = MaterialTheme.typography.displayLarge,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(if (state.error) R.string.home_balance_error else R.string.home_fees_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (state.error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(48.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Button(onClick = onSend, modifier = Modifier.weight(1f).height(64.dp)) {
-                        Text(stringResource(R.string.home_send), style = MaterialTheme.typography.titleMedium)
-                    }
-                    FilledTonalButton(onClick = onReceive, modifier = Modifier.weight(1f).height(64.dp)) {
-                        Text(stringResource(R.string.home_receive), style = MaterialTheme.typography.titleMedium)
-                    }
-                }
+                BalanceCard(state, onSend, onReceive)
                 if (state.assets.isNotEmpty()) {
-                    Spacer(Modifier.height(32.dp))
+                    Spacer(Modifier.height(8.dp))
+                    SectionHeader(stringResource(R.string.home_assets))
                     AssetList(state.assets, onAsset)
                 }
                 state.recent?.let { recent ->
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(8.dp))
                     Recent(recent, state.names, onHistory, onActivity)
                 }
             }
@@ -163,37 +141,105 @@ fun HomeScreen(
     }
 }
 
+/** The dollar balance on a tinted card, with Send and Receive right under it: the heart of the app. */
+@Composable
+private fun BalanceCard(state: HomeUiState, onSend: () -> Unit, onReceive: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                // With euros or USYC next to it, the big number is only the dollars.
+                text = stringResource(if (state.assets.isEmpty()) R.string.home_total_balance else R.string.home_dollars),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = state.balanceText ?: stringResource(R.string.home_balance_loading),
+                style = MaterialTheme.typography.displayLarge,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(if (state.error) R.string.home_balance_error else R.string.home_fees_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (state.error) MaterialTheme.colorScheme.error else LocalContentColor.current.copy(alpha = 0.8f),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(24.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Button(onClick = onSend, modifier = Modifier.weight(1f).height(56.dp)) {
+                    ButtonLabel(CoreUiR.drawable.ic_send, stringResource(R.string.home_send))
+                }
+                // A surface-coloured button reads clearly on the tinted card in every wallpaper palette.
+                Button(
+                    onClick = onReceive,
+                    modifier = Modifier.weight(1f).height(56.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                ) {
+                    ButtonLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ButtonLabel(@DrawableRes icon: Int, text: String) {
+    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+    Text(text, style = MaterialTheme.typography.titleMedium)
+}
+
 /** The latest few activities and "See all". */
 @Composable
 private fun Recent(recent: List<Activity>, names: Map<EvmAddress, String>, onHistory: () -> Unit, onActivity: (String) -> Unit) {
-    Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            if (recent.isNotEmpty()) TextButton(onClick = onHistory) { Text(stringResource(R.string.home_see_all)) }
+    SectionHeader(
+        stringResource(R.string.home_recent),
+        action = if (recent.isNotEmpty()) stringResource(R.string.home_see_all) else null,
+        onAction = onHistory,
+    )
+    if (recent.isEmpty()) {
+        ListGroup {
+            GroupedTile {
+                Text(
+                    stringResource(R.string.home_no_activity),
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-        if (recent.isEmpty()) {
-            Text(
-                stringResource(R.string.home_no_activity),
-                modifier = Modifier.padding(16.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    } else {
+        ListGroup {
+            recent.forEach { activity -> ActivityRow(activity, names, onClick = { onActivity(activity.hash) }) }
         }
-        recent.forEach { activity -> ActivityRow(activity, names, onClick = { onActivity(activity.hash) }) }
     }
 }
 
 /** Every asset the wallet holds; tapping one starts sending it. */
 @Composable
 private fun AssetList(assets: List<AssetLine>, onAsset: (Asset) -> Unit) {
-    Column(Modifier.fillMaxWidth()) {
+    ListGroup {
         assets.forEach { line ->
-            ListItem(
-                headlineContent = { Text(line.asset.symbol, style = MaterialTheme.typography.titleMedium) },
-                supportingContent = { Text(line.asset.displayName()) },
-                trailingContent = { Text(line.text, style = MaterialTheme.typography.titleMedium) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable { onAsset(line.asset) },
+            GroupedItem(
+                leading = { AssetIcon(line.asset) },
+                headline = { Text(line.asset.displayName(), style = MaterialTheme.typography.titleMedium) },
+                supporting = { Text(line.asset.symbol) },
+                trailing = { Text(line.text, style = MaterialTheme.typography.titleMedium) },
+                onClick = { onAsset(line.asset) },
             )
         }
     }

@@ -1,17 +1,21 @@
 package app.gallium.wallet.core.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,13 +32,21 @@ import java.math.BigInteger
 /**
  * "What will happen" before signing: every effect in plain words, the fee, and the dry-run verdict.
  * Dangerous effects (unlimited permissions, control over all items) are shown in the error colour.
+ * A tinted card (error-tinted when the dry run fails) so it stands apart from the details above it.
+ * [showFee] is off where the screen already shows the fee.
  */
 @Composable
-fun TransactionPreviewCard(preview: TransactionPreview, owner: EvmAddress, modifier: Modifier = Modifier) {
-    val failing = preview.simulation.dryRun is DryRun.Fails
-    OutlinedCard(
+fun TransactionPreviewCard(preview: TransactionPreview, owner: EvmAddress, modifier: Modifier = Modifier, showFee: Boolean = true) {
+    val dryRun = preview.simulation.dryRun
+    val failing = dryRun is DryRun.Fails
+    val scheme = MaterialTheme.colorScheme
+    Card(
         modifier = modifier.fillMaxWidth(),
-        border = if (failing) BorderStroke(1.dp, MaterialTheme.colorScheme.error) else CardDefaults.outlinedCardBorder(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = if (failing) scheme.errorContainer else scheme.surfaceContainerHigh,
+            contentColor = if (failing) scheme.onErrorContainer else scheme.onSurface,
+        ),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.preview_title), style = MaterialTheme.typography.titleMedium)
@@ -45,31 +57,36 @@ fun TransactionPreviewCard(preview: TransactionPreview, owner: EvmAddress, modif
                     Text(
                         effectText(effect, preview, owner),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                        color = if (danger) scheme.error else Color.Unspecified,
                         fontWeight = if (danger) FontWeight.SemiBold else null,
                     )
                 }
             }
-            Text(
-                stringResource(R.string.preview_fee, DollarFormat.fee(preview.fee)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            val dryRun = preview.simulation.dryRun
-            Text(
-                text = when (dryRun) {
-                    DryRun.Succeeds -> stringResource(R.string.preview_ok)
-                    is DryRun.Fails -> dryRun.reason?.let { stringResource(R.string.preview_fails_reason, it.take(MAX_REASON)) }
-                        ?: stringResource(R.string.preview_fails)
-                    DryRun.Unchecked -> stringResource(R.string.preview_unchecked)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = when (dryRun) {
-                    DryRun.Succeeds -> GalliumTheme.colors.success
-                    is DryRun.Fails -> MaterialTheme.colorScheme.error
-                    DryRun.Unchecked -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
+            if (showFee) {
+                Text(
+                    stringResource(R.string.preview_fee, DollarFormat.fee(preview.fee)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (failing) Color.Unspecified else scheme.onSurfaceVariant,
+                )
+            }
+            val (icon, tint) = when (dryRun) {
+                DryRun.Succeeds -> R.drawable.ic_check_circle to GalliumTheme.colors.success
+                is DryRun.Fails -> R.drawable.ic_error to scheme.error
+                DryRun.Unchecked -> R.drawable.ic_info to scheme.onSurfaceVariant
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                Text(
+                    text = when (dryRun) {
+                        DryRun.Succeeds -> stringResource(R.string.preview_ok)
+                        is DryRun.Fails -> dryRun.reason?.let { stringResource(R.string.preview_fails_reason, it.take(MAX_REASON)) }
+                            ?: stringResource(R.string.preview_fails)
+                        DryRun.Unchecked -> stringResource(R.string.preview_unchecked)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (failing) Color.Unspecified else tint,
+                )
+            }
         }
     }
 }

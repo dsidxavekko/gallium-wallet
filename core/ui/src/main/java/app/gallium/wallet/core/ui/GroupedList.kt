@@ -1,0 +1,96 @@
+package app.gallium.wallet.core.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/**
+ * A group of rows on tinted tiles, like Android's own settings: big corners on the outside of the group,
+ * small ones between tiles, a thin gap showing the background. Separates content without lines or borders.
+ */
+@Composable
+fun ListGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = modifier.fillMaxWidth().clip(MaterialTheme.shapes.large),
+        verticalArrangement = Arrangement.spacedBy(GroupGap),
+        content = content,
+    )
+}
+
+/** One tile of a [ListGroup] with free-form content. */
+@Composable
+fun GroupedTile(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(TileShape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        color = groupTileColor(),
+        content = content,
+    )
+}
+
+/** One row of a [ListGroup]: a standard list item on a tile. */
+@Composable
+fun GroupedItem(
+    headline: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    overline: (@Composable () -> Unit)? = null,
+    supporting: (@Composable () -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    GroupedTile(modifier = modifier, onClick = onClick) {
+        ListItem(
+            headlineContent = headline,
+            overlineContent = overline,
+            supportingContent = supporting,
+            leadingContent = leading,
+            trailingContent = trailing,
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+    }
+}
+
+/** A small coloured title over a group ("Assets", "Today"), with an optional action on the right ("See all"). */
+@Composable
+fun SectionHeader(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
+    Row(
+        modifier = modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f),
+        )
+        if (action != null) TextButton(onClick = onAction) { Text(action) }
+    }
+}
+
+/** Tile colour: a step above the background in every theme (Black keeps tinted tiles on true black). */
+@Composable
+fun groupTileColor(): Color = MaterialTheme.colorScheme.surfaceContainer
+
+private val GroupGap = 2.dp
+private val TileShape = RoundedCornerShape(4.dp)

@@ -19,18 +19,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -47,8 +51,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
@@ -76,10 +82,13 @@ import app.gallium.wallet.core.crypto.Eip55
 import app.gallium.wallet.core.ui.ContactAvatar
 import app.gallium.wallet.core.ui.ContactNameDialog
 import app.gallium.wallet.core.ui.groupedAddress
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.clickable
+import app.gallium.wallet.core.ui.BigButton
+import app.gallium.wallet.core.ui.GroupedItem
+import app.gallium.wallet.core.ui.ListGroup
+import app.gallium.wallet.core.ui.ResultHeader
+import app.gallium.wallet.core.ui.SectionHeader
+import app.gallium.wallet.core.ui.StepLayout
+import app.gallium.wallet.core.ui.groupTileColor
 import app.gallium.wallet.core.ui.TransactionPreviewCard
 import app.gallium.wallet.core.ui.shortAddress
 import app.gallium.wallet.core.ui.pin.PinApproval
@@ -131,7 +140,8 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.send_title)) },
+                // No title: each step's own heading says where you are.
+                title = {},
                 navigationIcon = {
                     if (step != SendStep.Sending && step !is SendStep.Done) {
                         IconButton(onClick = back) {
@@ -171,6 +181,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                 )
                 is SendStep.Amount -> AmountStep(
                     step = s,
+                    recipientName = contacts.firstOrNull { it.address == s.to }?.name,
                     onAsset = viewModel::onAssetSelected,
                     onChange = viewModel::onAmountChanged,
                     onMax = viewModel::onMax,
@@ -196,18 +207,6 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
 }
 
 @Composable
-private fun StepColumn(bottom: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            content = content,
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = bottom)
-    }
-}
-
-@Composable
 private fun Centered(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(24.dp),
@@ -217,14 +216,13 @@ private fun Centered(content: @Composable ColumnScope.() -> Unit) {
     )
 }
 
+/** A tonal button with a leading icon (Paste, Scan QR). */
 @Composable
-private fun BigButton(text: String, onClick: () -> Unit, enabled: Boolean = true, busy: Boolean = false) {
-    Button(onClick = onClick, enabled = enabled && !busy, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-        if (busy) {
-            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-        } else {
-            Text(text, style = MaterialTheme.typography.titleMedium)
-        }
+private fun IconTonalButton(@DrawableRes icon: Int, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalButton(onClick = onClick, modifier = modifier.height(48.dp)) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Text(text)
     }
 }
 
@@ -242,7 +240,7 @@ internal fun RecipientStep(
     val typed = (Eip55.check(step.text.trim()) as? Eip55.Result.Valid)?.address
     val savedAs = typed?.let { address -> contacts.firstOrNull { it.address == address }?.name }
     val context = LocalContext.current
-    StepColumn(bottom = { BigButton(stringResource(R.string.send_continue), onContinue, enabled = step.canContinue) }) {
+    StepLayout(bottom = { BigButton(stringResource(R.string.send_continue), onContinue, enabled = step.canContinue) }) {
         Text(stringResource(R.string.send_to_title), style = MaterialTheme.typography.headlineSmall)
         val note = when (step.check) {
             RecipientCheck.BadFormat -> R.string.send_to_bad_format
@@ -286,25 +284,27 @@ internal fun RecipientStep(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { readClipboard(context)?.let(onChange) }, modifier = Modifier.weight(1f).height(48.dp)) {
-                Text(stringResource(R.string.send_paste))
-            }
-            OutlinedButton(onClick = onScan, modifier = Modifier.weight(1f).height(48.dp)) {
-                Text(stringResource(R.string.send_scan))
-            }
+            IconTonalButton(
+                CoreUiR.drawable.ic_content_paste,
+                stringResource(R.string.send_paste),
+                onClick = { readClipboard(context)?.let(onChange) },
+                modifier = Modifier.weight(1f),
+            )
+            IconTonalButton(CoreUiR.drawable.ic_qr_code_scanner, stringResource(R.string.send_scan), onClick = onScan, modifier = Modifier.weight(1f))
         }
         val matches = if (typed != null) emptyList() else filterContacts(contacts, step.text)
         if (matches.isNotEmpty()) {
-            Text(stringResource(R.string.send_contacts), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Column {
-                matches.forEach { contact ->
-                    ListItem(
-                        leadingContent = { ContactAvatar(contact.name) },
-                        headlineContent = { Text(contact.name) },
-                        supportingContent = { Text(shortAddress(contact.address), fontFamily = FontFamily.Monospace) },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable { onContact(contact) },
-                    )
+                SectionHeader(stringResource(R.string.send_contacts))
+                ListGroup {
+                    matches.forEach { contact ->
+                        GroupedItem(
+                            leading = { ContactAvatar(contact.name) },
+                            headline = { Text(contact.name) },
+                            supporting = { Text(shortAddress(contact.address), fontFamily = FontFamily.Monospace) },
+                            onClick = { onContact(contact) },
+                        )
+                    }
                 }
             }
         }
@@ -338,8 +338,9 @@ internal fun AmountStep(
     onChange: (String) -> Unit,
     onMax: () -> Unit,
     onContinue: () -> Unit,
+    recipientName: String? = null,
 ) {
-    StepColumn(
+    StepLayout(
         bottom = {
             BigButton(
                 stringResource(R.string.send_continue),
@@ -349,42 +350,41 @@ internal fun AmountStep(
             )
         },
     ) {
+        RecipientChip(step.to, recipientName)
         Text(stringResource(R.string.send_amount_title), style = MaterialTheme.typography.headlineSmall)
         // Only when there's something to choose: most people hold just dollars.
         if (step.choices.size > 1) AssetChoice(step.choices, step.asset, enabled = !step.quoting, onAsset)
-        val prefix = AssetFormat.prefix(step.asset)
-        OutlinedTextField(
-            value = step.text,
-            onValueChange = onChange,
+        Surface(
             modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text(
-                    stringResource(
-                        when (step.asset) {
-                            Asset.USDC -> R.string.send_amount_label_usdc
-                            Asset.EURC -> R.string.send_amount_label_eurc
-                            Asset.USYC -> R.string.send_amount_label_usyc
-                        },
-                    ),
-                )
-            },
-            prefix = prefix?.let { { Text(it) } },
-            suffix = if (prefix == null) { { Text(step.asset.symbol) } } else null,
-            textStyle = MaterialTheme.typography.headlineMedium,
-            singleLine = true,
-            isError = step.error != null,
-            supportingText = step.error?.let { error -> { Text(stringResource(error.message())) } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = step.balance?.let { stringResource(R.string.send_available, AssetFormat.balance(step.asset, it)) } ?: "…",
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            TextButton(onClick = onMax, enabled = step.balance != null && !step.quoting) {
-                Text(stringResource(R.string.send_max))
+            shape = MaterialTheme.shapes.extraLarge,
+            color = groupTileColor(),
+        ) {
+            Column(
+                Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AmountField(step, onChange)
+                step.error?.let { error ->
+                    Text(
+                        stringResource(error.message()),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = step.balance?.let { stringResource(R.string.send_available, AssetFormat.balance(step.asset, it)) } ?: "…",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    AssistChip(
+                        onClick = onMax,
+                        enabled = step.balance != null && !step.quoting,
+                        label = { Text(stringResource(R.string.send_max)) },
+                    )
+                }
             }
         }
         if (step.asset == Asset.USYC) {
@@ -394,12 +394,74 @@ internal fun AmountStep(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(
-            shortAddress(step.to),
-            style = MaterialTheme.typography.bodyMedium,
-            fontFamily = FontFamily.Monospace,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+    }
+}
+
+/** The amount as big centred digits with the currency sign, like a price tag rather than a form field. */
+@Composable
+private fun AmountField(step: SendStep.Amount, onChange: (String) -> Unit) {
+    val prefix = AssetFormat.prefix(step.asset)
+    val label = stringResource(
+        when (step.asset) {
+            Asset.USDC -> R.string.send_amount_label_usdc
+            Asset.EURC -> R.string.send_amount_label_eurc
+            Asset.USYC -> R.string.send_amount_label_usyc
+        },
+    )
+    val color = if (step.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    val faded = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+    val style = MaterialTheme.typography.displayMedium
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        prefix?.let { Text(it, style = style, color = if (step.text.isEmpty()) faded else color) }
+        BasicTextField(
+            value = step.text,
+            onValueChange = onChange,
+            modifier = Modifier
+                .width(IntrinsicSize.Min)
+                .widthIn(min = 2.dp)
+                .semantics { contentDescription = label },
+            textStyle = style.copy(color = color),
+            singleLine = true,
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+            decorationBox = { field ->
+                Box {
+                    if (step.text.isEmpty()) Text("0", style = style, color = faded)
+                    field()
+                }
+            },
         )
+        if (prefix == null) {
+            Spacer(Modifier.width(8.dp))
+            Text(step.asset.symbol, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** "To Anna" (or "To 0x7099…79c8") with the avatar: who the money goes to stays in sight while typing. */
+@Composable
+private fun RecipientChip(to: EvmAddress, name: String?) {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
+        Row(
+            Modifier.padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (name != null) {
+                ContactAvatar(name, Modifier.size(32.dp), onTinted = true)
+            } else {
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(
+                stringResource(R.string.send_to_chip, name ?: shortAddress(to)),
+                style = MaterialTheme.typography.labelLarge,
+                fontFamily = if (name == null) FontFamily.Monospace else null,
+            )
+        }
     }
 }
 
@@ -442,7 +504,7 @@ internal fun ReviewStep(
 ) {
     val amount = AssetFormat.amount(step.asset, step.amount)
     val failing = step.preview?.simulation?.dryRun is DryRun.Fails
-    StepColumn(
+    StepLayout(
         bottom = {
             BigButton(stringResource(R.string.send_confirm, amount), onSend, enabled = !failing)
             if (biometrics && !failing) {
@@ -453,16 +515,39 @@ internal fun ReviewStep(
         },
     ) {
         Text(stringResource(R.string.send_review_title), style = MaterialTheme.typography.headlineSmall)
-        OutlinedCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // The recipient, not quote.to: for EURC / USYC the transaction goes to the token contract.
-                step.recipientName?.let { ReviewRow(stringResource(R.string.send_review_to), it) }
-                ReviewRow(if (step.recipientName == null) stringResource(R.string.send_review_to) else stringResource(R.string.send_review_address), groupedAddress(step.recipient), monospace = true)
-                HorizontalDivider()
-                ReviewRow(stringResource(R.string.send_review_amount), amount)
-                ReviewRow(stringResource(R.string.send_review_fee), DollarFormat.fee(step.quote.expectedFee))
-                ReviewRow(stringResource(R.string.send_review_network), networkName)
+        // The amount and the person first: the two things to get right.
+        Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
+            Column(
+                Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(amount, style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    step.recipientName?.let { ContactAvatar(it, Modifier.size(32.dp), onTinted = true) }
+                    Text(
+                        stringResource(R.string.send_done_to, step.recipientName ?: shortAddress(step.recipient)),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = if (step.recipientName == null) FontFamily.Monospace else null,
+                    )
+                }
             }
+        }
+        ListGroup {
+            // The recipient, not quote.to: for EURC / USYC the transaction goes to the token contract.
+            GroupedItem(
+                overline = { Text(stringResource(R.string.send_review_address)) },
+                headline = { Text(groupedAddress(step.recipient), fontFamily = FontFamily.Monospace) },
+            )
+            GroupedItem(
+                overline = { Text(stringResource(R.string.send_review_fee)) },
+                headline = { Text(DollarFormat.fee(step.quote.expectedFee)) },
+                supporting = { Text(stringResource(R.string.send_review_fee_paid)) },
+            )
+            GroupedItem(
+                overline = { Text(stringResource(R.string.send_review_network)) },
+                headline = { Text(networkName) },
+            )
         }
         val preview = step.preview
         if (preview == null) {
@@ -471,25 +556,8 @@ internal fun ReviewStep(
                 Text(stringResource(R.string.send_checking), style = MaterialTheme.typography.bodyMedium)
             }
         } else {
-            TransactionPreviewCard(preview, owner)
+            TransactionPreviewCard(preview, owner, showFee = false)
         }
-        Text(
-            stringResource(R.string.send_review_fee_note),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun ReviewRow(label: String, value: String, monospace: Boolean = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            value,
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = if (monospace) FontFamily.Monospace else null,
-        )
     }
 }
 
@@ -511,18 +579,33 @@ internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit, onSaveContact: (
             onDismiss = { naming = false },
         )
     }
-    Centered {
-        ResultIcon(CoreUiR.drawable.ic_check_circle, GalliumTheme.colors.success)
-        Text(
-            stringResource(R.string.send_done_title, AssetFormat.amount(step.asset, step.amount)),
-            style = MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            stringResource(R.string.send_done_to, step.recipientName ?: shortAddress(step.to)),
-            style = MaterialTheme.typography.bodyLarge,
-            fontFamily = if (step.recipientName == null) FontFamily.Monospace else null,
-        )
+    StepLayout(
+        centered = true,
+        bottom = {
+            BigButton(stringResource(R.string.send_close), onClose)
+            if (step.recipientName == null) {
+                OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    Text(stringResource(R.string.send_save_contact))
+                }
+            }
+            TextButton(onClick = { openUrl(context, step.result.explorerUrl) }) { Text(stringResource(R.string.send_view_explorer)) }
+        },
+    ) {
+        ResultHeader(
+            icon = CoreUiR.drawable.ic_check,
+            container = GalliumTheme.colors.successContainer,
+            content = GalliumTheme.colors.onSuccessContainer,
+            title = stringResource(R.string.send_done_title, AssetFormat.amount(step.asset, step.amount)),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                step.recipientName?.let { ContactAvatar(it, Modifier.size(32.dp)) }
+                Text(
+                    stringResource(R.string.send_done_to, step.recipientName ?: shortAddress(step.to)),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = if (step.recipientName == null) FontFamily.Monospace else null,
+                )
+            }
+        }
         if (!step.result.confirmed) {
             Text(
                 stringResource(R.string.send_done_pending),
@@ -531,46 +614,40 @@ internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit, onSaveContact: (
                 textAlign = TextAlign.Center,
             )
         }
-        Spacer(Modifier.height(16.dp))
-        BigButton(stringResource(R.string.send_close), onClose)
-        if (step.recipientName == null) {
-            OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                Text(stringResource(R.string.send_save_contact))
-            }
-        }
-        TextButton(onClick = { openUrl(context, step.result.explorerUrl) }) { Text(stringResource(R.string.send_view_explorer)) }
     }
 }
 
 @Composable
 internal fun FailedStep(step: SendStep.Failed, onClose: () -> Unit) {
     val context = LocalContext.current
-    Centered {
-        ResultIcon(CoreUiR.drawable.ic_error, MaterialTheme.colorScheme.error)
-        Text(stringResource(R.string.send_failed_title), style = MaterialTheme.typography.headlineMedium)
-        Text(
-            stringResource(
-                when (step.result.reason) {
-                    SendFailure.NotSent -> R.string.send_failed_not_sent
-                    SendFailure.Reverted -> R.string.send_failed_reverted
-                    SendFailure.Unknown -> R.string.send_failed_unknown
-                },
-            ),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(16.dp))
-        BigButton(stringResource(R.string.send_try_again), onClose)
-        step.result.explorerUrl?.let { url ->
-            TextButton(onClick = { openUrl(context, url) }) { Text(stringResource(R.string.send_view_explorer)) }
+    StepLayout(
+        centered = true,
+        bottom = {
+            BigButton(stringResource(R.string.send_try_again), onClose)
+            step.result.explorerUrl?.let { url ->
+                TextButton(onClick = { openUrl(context, url) }) { Text(stringResource(R.string.send_view_explorer)) }
+            }
+        },
+    ) {
+        ResultHeader(
+            icon = CoreUiR.drawable.ic_error,
+            container = MaterialTheme.colorScheme.errorContainer,
+            content = MaterialTheme.colorScheme.onErrorContainer,
+            title = stringResource(R.string.send_failed_title),
+        ) {
+            Text(
+                stringResource(
+                    when (step.result.reason) {
+                        SendFailure.NotSent -> R.string.send_failed_not_sent
+                        SendFailure.Reverted -> R.string.send_failed_reverted
+                        SendFailure.Unknown -> R.string.send_failed_unknown
+                    },
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
         }
     }
-}
-
-/** Big status icon on the result screens; decorative, the title says the same. */
-@Composable
-private fun ResultIcon(@DrawableRes icon: Int, tint: Color) {
-    Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(72.dp))
 }
 
 private fun openUrl(context: Context, url: String) {

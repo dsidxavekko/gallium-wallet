@@ -61,6 +61,7 @@ class SendScreenshotTest {
     fun amount() = captureThemes("send_amount") {
         AmountStep(
             step = SendStep.Amount(to = to, text = "25", balances = mapOf(Asset.USDC to usdc("1284.5"), Asset.EURC to Asset.EURC.zero())),
+            recipientName = "Anna",
             onAsset = {},
             onChange = {},
             onMax = {},

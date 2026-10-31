@@ -48,4 +48,8 @@
     <string name="activity_failed">Failed</string>
     <string name="activity_all">ALL %1$s</string>
     <string name="activity_unknown_token">Unknown token — not from Circle</string>
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+    <string name="date_and_time">%1$s, %2$s</string>
+    <string name="section_see_all">See all</string>
 </resources>

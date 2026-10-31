@@ -1,20 +1,15 @@
 package app.gallium.wallet.core.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -26,42 +21,57 @@ import app.gallium.wallet.core.chain.Money
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import java.math.RoundingMode
-import java.text.DateFormat
-import java.util.Date
-import java.util.Locale
 
-/** One history line: icon, "Sent to Anna", date, and the amount (+ green for money in, red "Failed"). */
+/**
+ * One history line on a [ListGroup] tile: icon, "Sent to Anna", date, and the amount (+ green for money in, red "Failed").
+ * [timeOnly] drops the day where a day header above already says it.
+ */
 @Composable
-fun ActivityRow(activity: Activity, names: Map<EvmAddress, String>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ActivityRow(
+    activity: Activity,
+    names: Map<EvmAddress, String>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    timeOnly: Boolean = false,
+) {
     val (amount, color) = activityAmount(activity)
-    ListItem(
-        leadingContent = { ActivityIcon(activity) },
-        headlineContent = { Text(activityTitle(activity, names), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        supportingContent = {
+    GroupedItem(
+        leading = { ActivityIcon(activity) },
+        headline = { Text(activityTitle(activity, names), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supporting = {
             val unknown = activityMoney(activity)?.let { it.asset == null } == true
             Text(
-                if (unknown) stringResource(R.string.activity_unknown_token) else activityDate(activity.timestamp),
+                when {
+                    unknown -> stringResource(R.string.activity_unknown_token)
+                    timeOnly -> activityTime(activity.timestamp)
+                    else -> activityDate(activity.timestamp)
+                },
                 color = if (unknown) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        trailingContent = amount?.let { { Text(it, style = MaterialTheme.typography.titleMedium, color = color ?: Color.Unspecified) } },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = modifier.clip(MaterialTheme.shapes.medium).clickable(onClick = onClick),
+        trailing = amount?.let { { Text(it, style = MaterialTheme.typography.titleMedium, color = color ?: Color.Unspecified) } },
+        onClick = onClick,
+        modifier = modifier,
     )
 }
 
 @Composable
 fun ActivityIcon(activity: Activity) {
-    val (icon, background) = when (activity.kind) {
-        is Activity.Kind.Received -> R.drawable.ic_arrow_downward to GalliumTheme.colors.successContainer
-        is Activity.Kind.Sent -> R.drawable.ic_arrow_upward to MaterialTheme.colorScheme.secondaryContainer
-        is Activity.Kind.Approved -> R.drawable.ic_key to MaterialTheme.colorScheme.tertiaryContainer
-        is Activity.Kind.Revoked -> R.drawable.ic_remove_circle to MaterialTheme.colorScheme.surfaceContainerHighest
-        is Activity.Kind.Called -> R.drawable.ic_code to MaterialTheme.colorScheme.surfaceContainerHighest
+    val scheme = MaterialTheme.colorScheme
+    val success = GalliumTheme.colors
+    val (icon, colors) = when {
+        activity.failed -> R.drawable.ic_error to (scheme.errorContainer to scheme.onErrorContainer)
+        else -> when (activity.kind) {
+            is Activity.Kind.Received -> R.drawable.ic_arrow_downward to (success.successContainer to success.onSuccessContainer)
+            is Activity.Kind.Sent -> R.drawable.ic_arrow_upward to (scheme.secondaryContainer to scheme.onSecondaryContainer)
+            is Activity.Kind.Approved -> R.drawable.ic_key to (scheme.tertiaryContainer to scheme.onTertiaryContainer)
+            is Activity.Kind.Revoked -> R.drawable.ic_remove_circle to (scheme.surfaceContainerHighest to scheme.onSurfaceVariant)
+            is Activity.Kind.Called -> R.drawable.ic_code to (scheme.surfaceContainerHighest to scheme.onSurfaceVariant)
+        }
     }
-    Surface(Modifier.size(40.dp), shape = CircleShape, color = if (activity.failed) MaterialTheme.colorScheme.errorContainer else background) {
+    Surface(Modifier.size(40.dp), shape = CircleShape, color = colors.first, contentColor = colors.second) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(painterResource(if (activity.failed) R.drawable.ic_error else icon), contentDescription = null, modifier = Modifier.padding(8.dp))
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -113,6 +123,3 @@ fun activityMoney(activity: Activity): Money? = when (val kind = activity.kind) 
     is Activity.Kind.Called -> null
 }
 
-/** "Oct 31, 2026, 10:55 AM" in the phone's time zone. English-only UI in v1. */
-fun activityDate(unixSeconds: Long): String =
-    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale.US).format(Date(unixSeconds * 1000))
