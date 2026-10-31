@@ -1,6 +1,16 @@
 package app.gallium.wallet.feature.home
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +39,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -52,6 +64,9 @@ import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.NetworkLabel
 import app.gallium.wallet.core.ui.displayName
+import app.gallium.wallet.core.ui.motion.Motion
+import app.gallium.wallet.core.ui.motion.pressScale
+import app.gallium.wallet.core.ui.motion.valueChange
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.R as CoreUiR
 
@@ -131,14 +146,21 @@ fun HomeScreen(
             ) {
                 BalanceCard(state)
                 SendReceiveButtons(onSend, onReceive)
-                if (state.assets.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
-                    SectionHeader(stringResource(R.string.home_assets))
-                    AssetList(state.assets, onAsset)
+                // Sections fade and grow in once their data arrives, instead of popping into place.
+                AnimatedVisibility(state.assets.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Spacer(Modifier.height(8.dp))
+                        SectionHeader(stringResource(R.string.home_assets))
+                        AssetList(state.assets, onAsset)
+                    }
                 }
-                state.recent?.let { recent ->
-                    Spacer(Modifier.height(8.dp))
-                    Recent(recent, state.names, onHistory, onActivity)
+                AnimatedVisibility(state.recent != null, enter = sectionEnter, exit = sectionExit) {
+                    // Keeps the last list while the section fades out.
+                    val recent = rememberLast(state.recent) ?: return@AnimatedVisibility
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Spacer(Modifier.height(8.dp))
+                        Recent(recent, state.names, onHistory, onActivity)
+                    }
                 }
             }
         }
@@ -157,7 +179,10 @@ private fun BalanceCard(state: HomeUiState) {
         ),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 28.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize(Motion.snappy())
+                .padding(horizontal = 20.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -171,14 +196,21 @@ private fun BalanceCard(state: HomeUiState) {
                 ),
                 style = MaterialTheme.typography.titleMedium,
             )
-            BalanceText(state.balanceText ?: stringResource(R.string.home_balance_loading))
+            // A new balance slides up into place; the same balance on a quiet refresh doesn't move.
+            AnimatedContent(
+                targetState = state.balanceText ?: stringResource(R.string.home_balance_loading),
+                transitionSpec = { valueChange() },
+                label = "balance",
+            ) { BalanceText(it) }
             Spacer(Modifier.height(4.dp))
-            Text(
-                text = stringResource(if (state.error) R.string.home_balance_error else R.string.home_fees_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (state.error) MaterialTheme.colorScheme.error else LocalContentColor.current.copy(alpha = 0.8f),
-                textAlign = TextAlign.Center,
-            )
+            Crossfade(state.error, animationSpec = tween(Motion.MEDIUM), label = "hint") { error ->
+                Text(
+                    text = stringResource(if (error) R.string.home_balance_error else R.string.home_fees_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (error) MaterialTheme.colorScheme.error else LocalContentColor.current.copy(alpha = 0.8f),
+                    textAlign = TextAlign.Center,
+                )
+            }
             if (Asset.USYC in state.leftOut) {
                 Text(
                     text = stringResource(R.string.home_usyc_not_counted),
@@ -202,10 +234,20 @@ private fun SendReceiveButtons(onSend: () -> Unit, onReceive: () -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Button(onClick = onSend, modifier = Modifier.weight(1f).height(56.dp)) {
+        val send = remember { MutableInteractionSource() }
+        val receive = remember { MutableInteractionSource() }
+        Button(
+            onClick = onSend,
+            modifier = Modifier.weight(1f).height(56.dp).pressScale(send, pressedScale = 0.96f),
+            interactionSource = send,
+        ) {
             ButtonLabel(CoreUiR.drawable.ic_send, stringResource(R.string.home_send))
         }
-        FilledTonalButton(onClick = onReceive, modifier = Modifier.weight(1f).height(56.dp)) {
+        FilledTonalButton(
+            onClick = onReceive,
+            modifier = Modifier.weight(1f).height(56.dp).pressScale(receive, pressedScale = 0.96f),
+            interactionSource = receive,
+        ) {
             ButtonLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive))
         }
     }
@@ -228,6 +270,17 @@ private fun ButtonLabel(@DrawableRes icon: Int, text: String) {
     Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
     Text(text, style = MaterialTheme.typography.titleMedium)
+}
+
+private val sectionEnter = fadeIn(tween(Motion.MEDIUM, delayMillis = 60)) + expandVertically(tween(Motion.MEDIUM, easing = Motion.EmphasizedDecelerate))
+private val sectionExit = fadeOut(tween(Motion.SHORT)) + shrinkVertically(tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate))
+
+/** [value], or the last non-null one: content that is animating out keeps showing what it had. */
+@Composable
+private fun <T : Any> rememberLast(value: T?): T? {
+    val last = remember { mutableStateOf(value) }
+    if (value != null) last.value = value
+    return last.value
 }
 
 /** The latest few activities and "See all". */

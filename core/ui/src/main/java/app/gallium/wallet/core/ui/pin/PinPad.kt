@@ -1,6 +1,12 @@
 package app.gallium.wallet.core.ui.pin
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,18 +18,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.gallium.wallet.core.ui.R
+import app.gallium.wallet.core.ui.motion.Motion
+import app.gallium.wallet.core.ui.motion.pressScale
+import app.gallium.wallet.core.ui.motion.shakeOn
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 
 /** One dot per PIN digit; filled dots show how many are typed. */
@@ -31,16 +45,31 @@ import app.gallium.wallet.core.ui.theme.GalliumTheme
 fun PinDots(entered: Int, length: Int, modifier: Modifier = Modifier, error: Boolean = false) {
     val description = stringResource(R.string.pin_progress, entered, length)
     val color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    val animatedColor by animateColorAsState(color, tween(Motion.SHORT), label = "dots")
     Row(
-        modifier.semantics { contentDescription = description },
+        modifier
+            .shakeOn(error && entered == 0)
+            .semantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        repeat(length) { i ->
-            val dot = Modifier.size(16.dp)
-            Box(
-                if (i < entered) dot.background(color, CircleShape) else dot.border(2.dp, color, CircleShape),
-            )
-        }
+        repeat(length) { i -> PinDot(filled = i < entered, color = animatedColor) }
+    }
+}
+
+/** An outlined ring; a typed digit fills it from the centre with a small bounce. */
+@Composable
+private fun PinDot(filled: Boolean, color: Color) {
+    val fill by animateFloatAsState(if (filled) 1f else 0f, Motion.bouncy(), label = "dot")
+    Box(Modifier.size(16.dp).border(2.dp, color, CircleShape), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(16.dp)
+                .graphicsLayer {
+                    scaleX = fill
+                    scaleY = fill
+                }
+                .background(color, CircleShape),
+        )
     }
 }
 
@@ -84,14 +113,20 @@ private fun PinKey(
     description: String? = null,
     onClick: () -> Unit,
 ) {
+    // Pressed keys shrink and round into a pill, like the M3 Expressive keypads.
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val corner by animateDpAsState(if (pressed) 32.dp else 16.dp, Motion.snappy(), label = "corner")
     Surface(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
             .height(64.dp)
+            .pressScale(interaction, pressedScale = 0.92f)
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(corner),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        interactionSource = interaction,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(label, style = MaterialTheme.typography.headlineSmall)

@@ -129,7 +129,7 @@ internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllo
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
+        item(key = "intro") {
             Text(
                 stringResource(R.string.permissions_intro),
                 style = MaterialTheme.typography.bodyMedium,
@@ -138,7 +138,7 @@ internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllo
             )
         }
         state.notice?.let { notice ->
-            item {
+            item(key = "notice") {
                 val (text, error) = when (notice) {
                     Notice.Removed -> stringResource(R.string.permissions_done) to false
                     is Notice.Failed -> stringResource(
@@ -151,7 +151,7 @@ internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllo
                 }
                 val scheme = MaterialTheme.colorScheme
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().animateItem(),
                     shape = MaterialTheme.shapes.large,
                     color = if (error) scheme.errorContainer else GalliumTheme.colors.successContainer,
                     contentColor = if (error) scheme.onErrorContainer else GalliumTheme.colors.onSuccessContainer,
@@ -164,16 +164,16 @@ internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllo
             }
         }
         if (state.items.isEmpty()) {
-            item {
+            item(key = "empty") {
                 Text(
                     stringResource(R.string.permissions_empty),
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 24.dp),
+                    modifier = Modifier.animateItem().padding(start = 8.dp, end = 8.dp, top = 24.dp),
                 )
             }
         }
         if (state.items.isNotEmpty()) {
-            item { ListGroup { state.items.forEach { PermissionCard(it, onRemove) } } }
+            item(key = "list") { ListGroup(Modifier.animateItem()) { state.items.forEach { PermissionCard(it, onRemove) } } }
         }
     }
 }

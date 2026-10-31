@@ -5,6 +5,12 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +52,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -94,6 +101,9 @@ import app.gallium.wallet.core.ui.TransactionPreviewCard
 import app.gallium.wallet.core.ui.shortAddress
 import app.gallium.wallet.core.ui.pin.PinApproval
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
+import app.gallium.wallet.core.ui.motion.Motion
+import app.gallium.wallet.core.ui.motion.StepMotion
+import app.gallium.wallet.core.ui.motion.StepTransition
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.R as CoreUiR
 
@@ -158,54 +168,73 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
     ) { padding ->
         // Lift the bottom button above the keyboard while typing an address or amount.
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
-            val pin = approvalState as? SigningApproval.State.Pin
-            if (pin != null) {
-                PinApproval(
-                    title = stringResource(R.string.send_pin_title),
-                    entered = pin.entered,
-                    length = PinRules.LENGTH,
-                    wrongTriesLeft = (pin.message as? PinCheck.Wrong)?.freeAttemptsLeft,
-                    lockedOut = pin.message is PinCheck.LockedOut,
-                    onDigit = approval::onDigit,
-                    onBackspace = approval::onBackspace,
-                )
-                return@Box
-            }
-            when (val s = step) {
-                is SendStep.Recipient -> RecipientStep(
-                    step = s,
-                    contacts = contacts,
-                    onContact = viewModel::onContactPicked,
-                    onChange = viewModel::onRecipientChanged,
-                    onScan = { scanning = true },
-                    onContinue = viewModel::onRecipientContinue,
-                    onLookAlikeChecked = viewModel::onLookAlikeChecked,
-                )
-                is SendStep.Amount -> AmountStep(
-                    step = s,
-                    recipientName = contacts.firstOrNull { it.address == s.to }?.name,
-                    onAsset = viewModel::onAssetSelected,
-                    onChange = viewModel::onAmountChanged,
-                    onMax = viewModel::onMax,
-                    onContinue = viewModel::onAmountContinue,
-                )
-                is SendStep.Review -> ReviewStep(
-                    step = s,
-                    networkName = viewModel.networkName,
-                    owner = viewModel.owner,
-                    biometrics = approval.biometricsEnabled,
-                    onSend = approve,
-                    onUsePin = approval::startPin,
-                )
-                SendStep.Sending -> Centered {
-                    CircularProgressIndicator()
-                    Text(stringResource(R.string.send_sending), style = MaterialTheme.typography.bodyLarge)
+            // The PIN pad is one more step of the flow: between Review and Sending.
+            val screen: Any = approvalState as? SigningApproval.State.Pin ?: step
+            StepTransition(screen, key = ::sendKey, motion = ::sendMotion) { current ->
+                if (current is SigningApproval.State.Pin) {
+                    val pin = current
+                    PinApproval(
+                        title = stringResource(R.string.send_pin_title),
+                        entered = pin.entered,
+                        length = PinRules.LENGTH,
+                        wrongTriesLeft = (pin.message as? PinCheck.Wrong)?.freeAttemptsLeft,
+                        lockedOut = pin.message is PinCheck.LockedOut,
+                        onDigit = approval::onDigit,
+                        onBackspace = approval::onBackspace,
+                    )
+                    return@StepTransition
                 }
-                is SendStep.Done -> DoneStep(step = s, onClose = onClose, onSaveContact = viewModel::onSaveContact)
-                is SendStep.Failed -> FailedStep(step = s, onClose = onClose)
+                when (val s = current as SendStep) {
+                    is SendStep.Recipient -> RecipientStep(
+                        step = s,
+                        contacts = contacts,
+                        onContact = viewModel::onContactPicked,
+                        onChange = viewModel::onRecipientChanged,
+                        onScan = { scanning = true },
+                        onContinue = viewModel::onRecipientContinue,
+                        onLookAlikeChecked = viewModel::onLookAlikeChecked,
+                    )
+                    is SendStep.Amount -> AmountStep(
+                        step = s,
+                        recipientName = contacts.firstOrNull { it.address == s.to }?.name,
+                        onAsset = viewModel::onAssetSelected,
+                        onChange = viewModel::onAmountChanged,
+                        onMax = viewModel::onMax,
+                        onContinue = viewModel::onAmountContinue,
+                    )
+                    is SendStep.Review -> ReviewStep(
+                        step = s,
+                        networkName = viewModel.networkName,
+                        owner = viewModel.owner,
+                        biometrics = approval.biometricsEnabled,
+                        onSend = approve,
+                        onUsePin = approval::startPin,
+                    )
+                    SendStep.Sending -> Centered {
+                        CircularProgressIndicator()
+                        Text(stringResource(R.string.send_sending), style = MaterialTheme.typography.bodyLarge)
+                    }
+                    is SendStep.Done -> DoneStep(step = s, onClose = onClose, onSaveContact = viewModel::onSaveContact)
+                    is SendStep.Failed -> FailedStep(step = s, onClose = onClose)
+                }
             }
         }
     }
+}
+
+private fun sendKey(screen: Any): Any = if (screen is SigningApproval.State.Pin) "pin" else screen::class
+
+private fun sendMotion(from: Any, to: Any): StepMotion = when {
+    to == SendStep.Sending || to is SendStep.Done || to is SendStep.Failed -> StepMotion.Through
+    sendOrder(to) >= sendOrder(from) -> StepMotion.Forward
+    else -> StepMotion.Back
+}
+
+private fun sendOrder(screen: Any): Int = when (screen) {
+    is SendStep.Recipient -> 0
+    is SendStep.Amount -> 1
+    is SendStep.Review -> 2
+    else -> 3
 }
 
 @Composable
@@ -275,7 +304,11 @@ internal fun RecipientStep(
             ),
             minLines = 2,
         )
-        step.lookAlike?.let { LookAlikeCard(it, checked = step.lookAlikeChecked, onCheckedChange = onLookAlikeChecked) }
+        // The warning grows in under the field, so the eye catches that something new appeared.
+        AnimatedVisibility(step.lookAlike != null, enter = noteEnter, exit = noteExit) {
+            val lookAlike = remember { mutableStateOf(step.lookAlike) }.apply { step.lookAlike?.let { value = it } }.value
+            if (lookAlike != null) LookAlikeCard(lookAlike, checked = step.lookAlikeChecked, onCheckedChange = onLookAlikeChecked)
+        }
         step.scanNote?.let { note ->
             Text(
                 when (note) {
@@ -314,6 +347,9 @@ internal fun RecipientStep(
         }
     }
 }
+
+private val noteEnter = fadeIn(tween(Motion.MEDIUM)) + expandVertically(tween(Motion.MEDIUM, easing = Motion.EmphasizedDecelerate))
+private val noteExit = fadeOut(tween(Motion.SHORT)) + shrinkVertically(tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate))
 
 /** Contacts matching what's typed: by name, or by address prefix ("0x58a5"). All of them when nothing is typed. */
 internal fun filterContacts(contacts: List<Contact>, text: String): List<Contact> {

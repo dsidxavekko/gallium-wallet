@@ -117,9 +117,9 @@ internal fun HistoryScreen(
                     ) {
                         state.problem?.let { problem -> item { ProblemText(problem, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) } }
                         days.forEach { (day, activities) ->
-                            item(key = "day:$day") { SectionHeader(dayLabel(day)) }
+                            item(key = "day:$day") { SectionHeader(dayLabel(day), Modifier.animateItem()) }
                             item(key = "group:$day") {
-                                ListGroup {
+                                ListGroup(Modifier.animateItem()) {
                                     activities.forEach { activity ->
                                         ActivityRow(activity, state.names, onClick = { onActivity(activity.hash) }, timeOnly = true)
                                     }

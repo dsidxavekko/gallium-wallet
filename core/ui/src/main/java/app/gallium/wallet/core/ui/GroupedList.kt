@@ -1,5 +1,6 @@
 package app.gallium.wallet.core.ui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.gallium.wallet.core.ui.motion.Motion
 
 /**
  * A group of rows on tinted tiles, like Android's own settings: big corners on the outside of the group,
@@ -29,7 +31,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun ListGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier = modifier.fillMaxWidth().clip(MaterialTheme.shapes.large),
+        // Rows that appear or go away (a contact match, a removed permission) grow and shrink the group smoothly.
+        modifier = modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).animateContentSize(Motion.snappy()),
         verticalArrangement = Arrangement.spacedBy(GroupGap),
         content = content,
     )

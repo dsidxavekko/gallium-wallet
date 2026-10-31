@@ -47,6 +47,8 @@ import app.gallium.wallet.core.ui.SecureWindow
 import app.gallium.wallet.core.ui.pin.PinDots
 import app.gallium.wallet.core.ui.pin.PinPad
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
+import app.gallium.wallet.core.ui.motion.StepMotion
+import app.gallium.wallet.core.ui.motion.StepTransition
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.R as CoreUiR
 
@@ -62,82 +64,107 @@ fun OnboardingScreen(
     }
 
     Surface(Modifier.fillMaxSize()) {
-        when (val s = step) {
-            OnboardingStep.Welcome -> WelcomeStep(
-                onCreate = viewModel::onCreateWallet,
-                onImport = viewModel::onImportWallet,
-            )
-            OnboardingStep.Warning -> WarningStep(onAccept = viewModel::onWarningAccepted)
-            is OnboardingStep.ShowPhrase -> SecureWindow {
-                PhraseStep(words = s.words, retry = s.retry, onDone = viewModel::onPhraseWrittenDown)
-            }
-            is OnboardingStep.Verify -> SecureWindow {
-                VerifyStep(step = s, onAnswer = viewModel::onAnswer)
-            }
-            is OnboardingStep.Import -> SecureWindow {
-                ImportStep(
-                    step = s,
-                    actions = ImportActions(
-                        onKey = viewModel::onKey,
-                        onBackspace = viewModel::onBackspace,
-                        onNext = viewModel::onNextWord,
-                        onSuggestion = viewModel::onSuggestion,
-                        onSlot = viewModel::onSlotSelected,
-                        onWordCount = viewModel::onWordCount,
-                        onPaste = viewModel::onPaste,
-                        onContinue = viewModel::onImportContinue,
-                    ),
+        StepTransition(step, key = ::stepKey, motion = ::stepMotion) { current ->
+            when (val s = current) {
+                OnboardingStep.Welcome -> WelcomeStep(
+                    onCreate = viewModel::onCreateWallet,
+                    onImport = viewModel::onImportWallet,
                 )
-            }
-            is OnboardingStep.ConfirmImport -> ConfirmImportStep(
-                address = s.address,
-                onImport = viewModel::onImportConfirmed,
-                onEdit = { viewModel.onBack() },
-            )
-            is OnboardingStep.CreatePin -> SecureWindow {
-                PinStep(
-                    title = stringResource(R.string.onboarding_pin_create_title),
-                    body = stringResource(R.string.onboarding_pin_create_body),
-                    entered = s.entered,
-                    error = when (s.error) {
-                        PinError.Weak -> stringResource(R.string.onboarding_pin_weak)
-                        PinError.Mismatch -> stringResource(R.string.onboarding_pin_mismatch)
-                        null -> null
-                    },
-                    onDigit = viewModel::onPinDigit,
-                    onBackspace = viewModel::onPinBackspace,
+                OnboardingStep.Warning -> WarningStep(onAccept = viewModel::onWarningAccepted)
+                is OnboardingStep.ShowPhrase -> SecureWindow {
+                    PhraseStep(words = s.words, retry = s.retry, onDone = viewModel::onPhraseWrittenDown)
+                }
+                is OnboardingStep.Verify -> SecureWindow {
+                    VerifyStep(step = s, onAnswer = viewModel::onAnswer)
+                }
+                is OnboardingStep.Import -> SecureWindow {
+                    ImportStep(
+                        step = s,
+                        actions = ImportActions(
+                            onKey = viewModel::onKey,
+                            onBackspace = viewModel::onBackspace,
+                            onNext = viewModel::onNextWord,
+                            onSuggestion = viewModel::onSuggestion,
+                            onSlot = viewModel::onSlotSelected,
+                            onWordCount = viewModel::onWordCount,
+                            onPaste = viewModel::onPaste,
+                            onContinue = viewModel::onImportContinue,
+                        ),
+                    )
+                }
+                is OnboardingStep.ConfirmImport -> ConfirmImportStep(
+                    address = s.address,
+                    onImport = viewModel::onImportConfirmed,
+                    onEdit = { viewModel.onBack() },
                 )
+                is OnboardingStep.CreatePin -> SecureWindow {
+                    PinStep(
+                        title = stringResource(R.string.onboarding_pin_create_title),
+                        body = stringResource(R.string.onboarding_pin_create_body),
+                        entered = s.entered,
+                        error = when (s.error) {
+                            PinError.Weak -> stringResource(R.string.onboarding_pin_weak)
+                            PinError.Mismatch -> stringResource(R.string.onboarding_pin_mismatch)
+                            null -> null
+                        },
+                        onDigit = viewModel::onPinDigit,
+                        onBackspace = viewModel::onPinBackspace,
+                    )
+                }
+                is OnboardingStep.ConfirmPin -> SecureWindow {
+                    PinStep(
+                        title = stringResource(R.string.onboarding_pin_confirm_title),
+                        body = null,
+                        entered = s.entered,
+                        error = null,
+                        onDigit = viewModel::onPinDigit,
+                        onBackspace = viewModel::onPinBackspace,
+                    )
+                }
+                OnboardingStep.Saving -> SavingStep()
+                is OnboardingStep.EnableBiometrics -> {
+                    val authenticator = rememberBiometricAuthenticator(
+                        title = stringResource(R.string.onboarding_biometrics_prompt_title),
+                        cancelLabel = stringResource(R.string.onboarding_biometrics_prompt_cancel),
+                    )
+                    BiometricsStep(
+                        busy = s.busy,
+                        onEnable = {
+                            viewModel.biometricCipher()?.let { cipher ->
+                                authenticator.authenticate(cipher, viewModel::onBiometricAuthenticated, onCancel = {})
+                            }
+                        },
+                        onSkip = viewModel::onSkipBiometrics,
+                    )
+                }
+                is OnboardingStep.Done -> DoneStep(imported = s.imported, onContinue = onWalletReady)
+                OnboardingStep.Error -> ErrorStep(onRetry = { viewModel.onBack() })
             }
-            is OnboardingStep.ConfirmPin -> SecureWindow {
-                PinStep(
-                    title = stringResource(R.string.onboarding_pin_confirm_title),
-                    body = null,
-                    entered = s.entered,
-                    error = null,
-                    onDigit = viewModel::onPinDigit,
-                    onBackspace = viewModel::onPinBackspace,
-                )
-            }
-            OnboardingStep.Saving -> SavingStep()
-            is OnboardingStep.EnableBiometrics -> {
-                val authenticator = rememberBiometricAuthenticator(
-                    title = stringResource(R.string.onboarding_biometrics_prompt_title),
-                    cancelLabel = stringResource(R.string.onboarding_biometrics_prompt_cancel),
-                )
-                BiometricsStep(
-                    busy = s.busy,
-                    onEnable = {
-                        viewModel.biometricCipher()?.let { cipher ->
-                            authenticator.authenticate(cipher, viewModel::onBiometricAuthenticated, onCancel = {})
-                        }
-                    },
-                    onSkip = viewModel::onSkipBiometrics,
-                )
-            }
-            is OnboardingStep.Done -> DoneStep(imported = s.imported, onContinue = onWalletReady)
-            OnboardingStep.Error -> ErrorStep(onRetry = { viewModel.onBack() })
         }
     }
+}
+
+/** Each quiz question is its own screen; other steps re-render in place as they change. */
+private fun stepKey(step: OnboardingStep): Any = if (step is OnboardingStep.Verify) "verify-${step.number}" else step::class
+
+private fun stepMotion(from: OnboardingStep, to: OnboardingStep): StepMotion = when {
+    from == OnboardingStep.Saving || to == OnboardingStep.Saving || to is OnboardingStep.Done || to == OnboardingStep.Error ->
+        StepMotion.Through
+    stepOrder(to) >= stepOrder(from) -> StepMotion.Forward
+    else -> StepMotion.Back
+}
+
+private fun stepOrder(step: OnboardingStep): Int = when (step) {
+    OnboardingStep.Welcome -> 0
+    OnboardingStep.Warning -> 1
+    is OnboardingStep.ShowPhrase, is OnboardingStep.Import -> 2
+    is OnboardingStep.Verify, is OnboardingStep.ConfirmImport -> 3
+    is OnboardingStep.CreatePin -> 4
+    is OnboardingStep.ConfirmPin -> 5
+    OnboardingStep.Saving -> 6
+    is OnboardingStep.EnableBiometrics -> 7
+    is OnboardingStep.Done -> 8
+    OnboardingStep.Error -> 9
 }
 
 @Composable

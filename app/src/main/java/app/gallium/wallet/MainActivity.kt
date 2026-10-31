@@ -9,6 +9,11 @@ import android.view.ViewTreeObserver
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +30,7 @@ import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.ThemeMode
+import app.gallium.wallet.core.ui.motion.Motion
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.feature.lock.LockScreen
 import dagger.hilt.android.AndroidEntryPoint
@@ -77,7 +83,13 @@ class MainActivity : FragmentActivity() {
                     Box(if (locked) Modifier.clearAndSetSemantics { } else Modifier) {
                         GalliumNavHost(hasWallet = hasWallet)
                     }
-                    if (locked) LockScreen()
+                    // Locking is instant, so the wallet never shows through; unlocking fades the lock away.
+                    AnimatedVisibility(
+                        visible = locked,
+                        enter = EnterTransition.None,
+                        exit = fadeOut(tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate)) +
+                            scaleOut(tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate), targetScale = 1.06f),
+                    ) { LockScreen() }
                 }
             }
         }

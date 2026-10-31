@@ -1,6 +1,9 @@
 package app.gallium.wallet.core.ui
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,16 +19,23 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.gallium.wallet.core.ui.motion.AnimatedCheck
+import app.gallium.wallet.core.ui.motion.LocalEntranceAnimations
+import app.gallium.wallet.core.ui.motion.Motion
+import app.gallium.wallet.core.ui.motion.popIn
+import app.gallium.wallet.core.ui.motion.pressScale
 
 /**
  * A step screen: the content scrolls, the actions stay at the bottom — the same place on every screen.
@@ -61,21 +71,38 @@ fun StepLayout(
 /** The main action of a step: full width, tall, with a spinner while [busy]. */
 @Composable
 fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, busy: Boolean = false) {
-    Button(onClick = onClick, enabled = enabled && !busy, modifier = modifier.fillMaxWidth().height(56.dp)) {
-        if (busy) {
-            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-        } else {
-            Text(text, style = MaterialTheme.typography.titleMedium)
+    val interaction = remember { MutableInteractionSource() }
+    Button(
+        onClick = onClick,
+        enabled = enabled && !busy,
+        modifier = modifier.fillMaxWidth().height(56.dp).pressScale(interaction, pressedScale = 0.97f),
+        interactionSource = interaction,
+    ) {
+        Crossfade(busy, animationSpec = tween(Motion.SHORT), label = "busy") { spinning ->
+            Box(contentAlignment = Alignment.Center) {
+                if (spinning) {
+                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
+                } else {
+                    Text(text, style = MaterialTheme.typography.titleMedium)
+                }
+            }
         }
     }
 }
 
-/** A large icon on a tinted circle: the top of a result ("Sent", "Failed") or welcome screen. */
+/**
+ * A large icon on a tinted circle: the top of a result ("Sent", "Failed") or welcome screen.
+ * It pops in when shown; a check mark then draws itself.
+ */
 @Composable
 fun BadgeIcon(@DrawableRes icon: Int, container: Color, content: Color, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.size(96.dp), shape = CircleShape, color = container, contentColor = content) {
+    Surface(modifier = modifier.size(96.dp).popIn(), shape = CircleShape, color = container, contentColor = content) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(48.dp))
+            if (icon == R.drawable.ic_check && LocalEntranceAnimations.current) {
+                AnimatedCheck(content, Modifier.size(48.dp), delayMillis = 150)
+            } else {
+                Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(48.dp))
+            }
         }
     }
 }

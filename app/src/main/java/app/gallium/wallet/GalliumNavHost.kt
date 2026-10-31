@@ -8,6 +8,12 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.ui.motion.axisOffsetPx
+import app.gallium.wallet.core.ui.motion.backEnter
+import app.gallium.wallet.core.ui.motion.backExit
+import app.gallium.wallet.core.ui.motion.fadeThrough
+import app.gallium.wallet.core.ui.motion.forwardEnter
+import app.gallium.wallet.core.ui.motion.forwardExit
 import app.gallium.wallet.feature.contacts.ContactsRoute
 import app.gallium.wallet.feature.history.ActivityDetailsRoute
 import app.gallium.wallet.feature.history.ActivityDetailsViewModel
@@ -43,11 +49,20 @@ private object Routes {
 @Composable
 fun GalliumNavHost(hasWallet: Boolean) {
     val navController = rememberNavController()
+    val offset = axisOffsetPx()
     NavHost(
         navController = navController,
         startDestination = if (hasWallet) Routes.HOME else Routes.ONBOARDING,
+        // Nested screens slide in along the X axis and back out the same way; predictive back scrubs it.
+        enterTransition = { forwardEnter(offset) },
+        exitTransition = { forwardExit(offset) },
+        popEnterTransition = { backEnter(offset) },
+        popExitTransition = { backExit(offset) },
     ) {
-        composable(Routes.ONBOARDING) {
+        composable(
+            Routes.ONBOARDING,
+            exitTransition = { fadeThrough().initialContentExit },
+        ) {
             OnboardingScreen(
                 onWalletReady = {
                     navController.navigate(Routes.HOME) {
@@ -56,7 +71,13 @@ fun GalliumNavHost(hasWallet: Boolean) {
                 },
             )
         }
-        composable(Routes.HOME) {
+        // The wallet is ready: home fades in instead of sliding, it is a new start, not a nested screen.
+        composable(
+            Routes.HOME,
+            enterTransition = {
+                if (initialState.destination.route == Routes.ONBOARDING) fadeThrough().targetContentEnter else forwardEnter(offset)
+            },
+        ) {
             HomeRoute(
                 onSend = { asset -> navController.navigate(Routes.send(asset)) { launchSingleTop = true } },
                 onReceive = { navController.navigate(Routes.RECEIVE) { launchSingleTop = true } },
