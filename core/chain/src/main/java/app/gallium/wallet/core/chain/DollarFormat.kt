@@ -1,0 +1,33 @@
+package app.gallium.wallet.core.chain
+
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.util.Locale
+
+/**
+ * Dollar amounts for people, e.g. "$1,234.56". USD-pegged tokens only (USDC = $1).
+ * Rounding always favours the user's safety: balances round down (never show money that isn't there),
+ * fees round up (never hide a cost).
+ */
+object DollarFormat {
+    private val CENT = BigDecimal("0.01")
+
+    /** "$1,234.56", rounded down to the cent. */
+    fun balance(amount: TokenAmount): String = format(amount.toBigDecimal().setScale(2, RoundingMode.DOWN))
+
+    /** "$0.02", rounded up to the cent; "< $0.01" for a fee that is above zero but under a cent. */
+    fun fee(amount: TokenAmount): String {
+        val value = amount.toBigDecimal()
+        if (value.signum() > 0 && value < CENT) return "< ${format(CENT)}"
+        return format(value.setScale(2, RoundingMode.UP))
+    }
+
+    private fun format(value: BigDecimal): String {
+        // A new instance per call: DecimalFormat isn't thread-safe. UI is English-only in v1.
+        val pattern = DecimalFormat("$#,##0.00", DecimalFormatSymbols(Locale.US))
+        pattern.roundingMode = RoundingMode.UNNECESSARY
+        return pattern.format(value)
+    }
+}
