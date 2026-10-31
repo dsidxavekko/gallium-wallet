@@ -31,4 +31,8 @@ internal object ChainModule {
     @Provides
     @Singleton
     fun explorerApi(network: ArcNetwork, http: OkHttpClient): ExplorerApi = ArcscanApi(http, network.explorerUrl)
+
+    @Provides
+    @Singleton
+    fun fxApi(http: OkHttpClient): FxApi = FrankfurterApi(http)
 }

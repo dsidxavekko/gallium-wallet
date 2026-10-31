@@ -3,6 +3,7 @@ package app.gallium.wallet.core.data
 import android.content.Context
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.ExplorerApi
+import app.gallium.wallet.core.chain.FxApi
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -23,6 +24,12 @@ internal abstract class DataModule {
     abstract fun appSettings(impl: DataStoreAppSettings): AppSettings
 
     companion object {
+        /** Euro rate for the dollar total on Home: once a day from the network, cached in preferences. */
+        @Provides
+        @Singleton
+        fun exchangeRates(api: FxApi, cache: DataStoreRateCache): ExchangeRates =
+            CachedExchangeRates(api, cache, System::currentTimeMillis)
+
         /** Contacts sit next to the wallet files: no backup, encrypted with their own Keystore key. */
         @Provides
         @Singleton

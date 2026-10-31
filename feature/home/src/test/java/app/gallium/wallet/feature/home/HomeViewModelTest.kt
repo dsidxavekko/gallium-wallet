@@ -4,6 +4,8 @@ import app.gallium.wallet.core.chain.Abi
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetBalances
+import app.gallium.wallet.core.data.ExchangeRates
+import java.math.BigDecimal
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.FeeSuggestion
@@ -43,8 +45,8 @@ class HomeViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(rpc: ChainRpc, vaultAddress: EvmAddress? = address) =
-        HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, dispatcher)
+    private fun TestScope.viewModel(rpc: ChainRpc, vaultAddress: EvmAddress? = address, rates: ExchangeRates? = null) =
+        HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, rates, dispatcher)
 
     @Test
     fun automaticRefreshIsSilent() = runTest(dispatcher) {
@@ -118,12 +120,49 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun eurcShowsTheListWithDollarsFirst() = runTest(dispatcher) {
+    fun withoutAEuroRateTheBigNumberIsOnlyDollars() = runTest(dispatcher) {
         val eurc = ArcNetwork.TESTNET.eurc
-        val vm = viewModel(Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("3") })
+        val vm = viewModel(Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("3") }, rates = { null })
         vm.refresh()
         advanceUntilIdle()
         assertEquals(listOf(AssetLine(Asset.USDC, "$3.00"), AssetLine(Asset.EURC, "€250.00")), vm.state.value.assets)
+        assertEquals("$3.00", vm.state.value.balanceText)
+        assertEquals(BalanceLabel.DOLLARS, vm.state.value.balanceLabel)
+    }
+
+    @Test
+    fun eurosAreAddedToTheTotalAtTheRate() = runTest(dispatcher) {
+        val eurc = ArcNetwork.TESTNET.eurc
+        val vm = viewModel(Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("1284.5") }, rates = { BigDecimal("1.1172") })
+        vm.refresh()
+        advanceUntilIdle()
+        // 250 × 1.1172 = 279.30; 1,284.50 + 279.30 = 1,563.80.
+        assertEquals("≈ $1,563.80", vm.state.value.balanceText)
+        assertEquals(BalanceLabel.TOTAL, vm.state.value.balanceLabel)
+        assertEquals(
+            listOf(AssetLine(Asset.USDC, "$1,284.50"), AssetLine(Asset.EURC, "€250.00", "≈ $279.30")),
+            vm.state.value.assets,
+        )
+    }
+
+    @Test
+    fun usycIsListedButLeftOutOfTheTotal() = runTest(dispatcher) {
+        val usyc = ArcNetwork.TESTNET.usyc
+        val vm = viewModel(Rpc(tokens = mapOf(usyc to BigInteger("12500000"))) { usdc("10") }, rates = { error("no euros, no rate request") })
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("$10.00", vm.state.value.balanceText)
+        assertEquals(setOf(Asset.USYC), vm.state.value.leftOut)
+        assertEquals(AssetLine(Asset.USYC, "12.50 USYC"), vm.state.value.assets.last())
+    }
+
+    @Test
+    fun noEurosMeansNoRateRequest() = runTest(dispatcher) {
+        var asked = false
+        val vm = viewModel(Rpc { usdc("3") }, rates = { asked = true; BigDecimal.ONE })
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(false, asked)
         assertEquals("$3.00", vm.state.value.balanceText)
     }
 

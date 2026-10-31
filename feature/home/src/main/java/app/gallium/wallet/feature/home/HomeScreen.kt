@@ -32,7 +32,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -157,14 +162,11 @@ private fun BalanceCard(state: HomeUiState, onSend: () -> Unit, onReceive: () ->
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                // With euros or USYC next to it, the big number is only the dollars.
-                text = stringResource(if (state.assets.isEmpty()) R.string.home_total_balance else R.string.home_dollars),
+                // "Dollars" only while euros are held but no euro rate is known yet.
+                text = stringResource(if (state.balanceLabel == BalanceLabel.TOTAL) R.string.home_total_balance else R.string.home_dollars),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(
-                text = state.balanceText ?: stringResource(R.string.home_balance_loading),
-                style = MaterialTheme.typography.displayLarge,
-            )
+            BalanceText(state.balanceText ?: stringResource(R.string.home_balance_loading))
             Spacer(Modifier.height(4.dp))
             Text(
                 text = stringResource(if (state.error) R.string.home_balance_error else R.string.home_fees_hint),
@@ -172,6 +174,15 @@ private fun BalanceCard(state: HomeUiState, onSend: () -> Unit, onReceive: () ->
                 color = if (state.error) MaterialTheme.colorScheme.error else LocalContentColor.current.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center,
             )
+            if (Asset.USYC in state.leftOut) {
+                Text(
+                    text = stringResource(R.string.home_usyc_not_counted),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalContentColor.current.copy(alpha = 0.8f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
             Spacer(Modifier.height(24.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -195,6 +206,32 @@ private fun BalanceCard(state: HomeUiState, onSend: () -> Unit, onReceive: () ->
         }
     }
 }
+
+/**
+ * The big number on one line: a long balance shrinks instead of wrapping, and the "≈" of a converted total
+ * is drawn smaller so the digits stay the focus.
+ */
+@Composable
+private fun BalanceText(text: String) {
+    val style = MaterialTheme.typography.displayLarge
+    val approx = text.startsWith(APPROX)
+    val shown = buildAnnotatedString {
+        if (approx) {
+            withStyle(SpanStyle(fontSize = style.fontSize * 0.6f)) { append(APPROX) }
+            append(text.removePrefix(APPROX))
+        } else {
+            append(text)
+        }
+    }
+    Text(
+        text = shown,
+        style = style,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = style.fontSize),
+    )
+}
+
+private const val APPROX = "≈ "
 
 @Composable
 private fun ButtonLabel(@DrawableRes icon: Int, text: String) {
@@ -238,7 +275,14 @@ private fun AssetList(assets: List<AssetLine>, onAsset: (Asset) -> Unit) {
                 leading = { AssetIcon(line.asset) },
                 headline = { Text(line.asset.displayName(), style = MaterialTheme.typography.titleMedium) },
                 supporting = { Text(line.asset.symbol) },
-                trailing = { Text(line.text, style = MaterialTheme.typography.titleMedium) },
+                trailing = {
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(line.text, style = MaterialTheme.typography.titleMedium)
+                        line.usdText?.let {
+                            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                },
                 onClick = { onAsset(line.asset) },
             )
         }

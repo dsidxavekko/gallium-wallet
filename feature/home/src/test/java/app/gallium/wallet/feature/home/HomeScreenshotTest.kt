@@ -44,13 +44,34 @@ class HomeScreenshotTest {
         HomeScreen(
             state = HomeUiState(
                 networkName = "Arc Testnet",
-                balanceText = "$1,284.50",
-                assets = listOf(AssetLine(Asset.USDC, "$1,284.50"), AssetLine(Asset.EURC, "€250.00")),
+                balanceText = "≈ $1,563.80",
+                leftOut = setOf(Asset.USYC),
+                assets = listOf(
+                    AssetLine(Asset.USDC, "$1,284.50"),
+                    AssetLine(Asset.EURC, "€250.00", "≈ $279.30"),
+                    AssetLine(Asset.USYC, "12.50 USYC"),
+                ),
                 recent = listOf(
                     Activity("0x01", 1_793_448_000L, Activity.Kind.Received(Money(Usdc.ERC20_ADDRESS, Asset.USDC, "USDC", TokenAmount(BigInteger("50000000"), 6)), mom)),
                     Activity("0x02", 1_793_447_000L, Activity.Kind.Sent(Money(ArcNetwork.TESTNET.eurc, Asset.EURC, "EURC", TokenAmount(BigInteger("25000000"), 6)), mom)),
                 ),
                 names = mapOf(mom to "Mom"),
+            ),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
+
+    /** A long converted total shrinks to fit one line instead of wrapping. */
+    @Test
+    fun bigTotal() = captureThemes("home_big_total") {
+        HomeScreen(
+            state = HomeUiState(
+                networkName = "Arc Testnet",
+                balanceText = "≈ $12,345,678.90",
+                assets = listOf(AssetLine(Asset.USDC, "$12,000,000.00"), AssetLine(Asset.EURC, "€309,560.00", "≈ $345,678.90")),
             ),
             onRefresh = {},
             onSend = {},
