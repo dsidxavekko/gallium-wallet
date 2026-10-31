@@ -6,10 +6,16 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +27,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +60,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.ui.NetworkLabel
+import app.gallium.wallet.core.ui.groupTileColor
+import androidx.compose.ui.draw.clip
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import kotlinx.coroutines.launch
 import app.gallium.wallet.core.ui.R as CoreUiR
@@ -122,32 +131,71 @@ internal fun ReceiveContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             NetworkLabel(stringResource(R.string.receive_network, state.networkName))
-            QrCode(qr, Modifier.widthIn(max = 280.dp).fillMaxWidth())
-            Text(
-                stringResource(R.string.receive_address_label),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                address.grouped(),
-                style = MaterialTheme.typography.titleMedium,
-                fontFamily = FontFamily.Monospace,
-                textAlign = TextAlign.Center,
-            )
-            Button(onClick = { onCopy(address) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                Text(stringResource(R.string.receive_copy), style = MaterialTheme.typography.titleMedium)
+            // QR and address on one card: they are the same thing in two forms. Tapping the address copies it.
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = groupTileColor(),
+            ) {
+                Column(
+                    Modifier.padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    QrCode(qr, Modifier.widthIn(max = 260.dp).fillMaxWidth())
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .clickable(onClickLabel = stringResource(R.string.receive_copy)) { onCopy(address) }
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            stringResource(R.string.receive_address_label),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            address.grouped(),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontFamily = FontFamily.Monospace,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
             }
-            FilledTonalButton(onClick = { onShare(address) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                Text(stringResource(R.string.receive_share), style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(onClick = { onCopy(address) }, modifier = Modifier.weight(1f).height(56.dp)) {
+                    ButtonLabel(CoreUiR.drawable.ic_content_copy, stringResource(R.string.receive_copy))
+                }
+                OutlinedButton(onClick = { onShare(address) }, modifier = Modifier.weight(1f).height(56.dp)) {
+                    ButtonLabel(CoreUiR.drawable.ic_share, stringResource(R.string.receive_share))
+                }
             }
-            Text(
-                stringResource(R.string.receive_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(
+                    painterResource(CoreUiR.drawable.ic_info),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    stringResource(R.string.receive_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun ButtonLabel(@DrawableRes icon: Int, text: String) {
+    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+    Text(text, style = MaterialTheme.typography.titleMedium)
 }
 
 /** Always black on white, also in dark theme: many scanners can't read inverted codes. */

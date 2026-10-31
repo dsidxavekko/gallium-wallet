@@ -9,7 +9,6 @@
     <string name="history_from">From</string>
     <string name="history_app">App</string>
     <string name="history_contract">Contract</string>
-    <string name="history_address">Address</string>
     <string name="history_date">Date</string>
     <string name="history_fee">Network fee</string>
     <string name="history_status">Status</string>

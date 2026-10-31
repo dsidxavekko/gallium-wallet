@@ -3,29 +3,30 @@ package app.gallium.wallet.feature.contacts
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -51,6 +52,9 @@ import app.gallium.wallet.core.data.SaveContact
 import app.gallium.wallet.core.scan.QrScanner
 import app.gallium.wallet.core.ui.ContactAvatar
 import app.gallium.wallet.core.ui.ContactNameDialog
+import app.gallium.wallet.core.ui.BigButton
+import app.gallium.wallet.core.ui.GroupedItem
+import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.shortAddress
 import app.gallium.wallet.core.ui.R as CoreUiR
 
@@ -118,7 +122,11 @@ internal fun ContactsScreen(contacts: List<Contact>, onBack: () -> Unit, onAdd: 
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = onAdd) { Text(stringResource(R.string.contacts_add)) }
+            ExtendedFloatingActionButton(
+                onClick = onAdd,
+                icon = { Icon(painterResource(CoreUiR.drawable.ic_contacts), contentDescription = null) },
+                text = { Text(stringResource(R.string.contacts_add)) },
+            )
         },
     ) { padding ->
         if (contacts.isEmpty()) {
@@ -129,14 +137,21 @@ internal fun ContactsScreen(contacts: List<Contact>, onBack: () -> Unit, onAdd: 
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
-                items(contacts, key = { it.address.checksummed }) { contact ->
-                    ListItem(
-                        leadingContent = { ContactAvatar(contact.name) },
-                        headlineContent = { Text(contact.name) },
-                        supportingContent = { Text(shortAddress(contact.address), fontFamily = FontFamily.Monospace) },
-                        modifier = Modifier.clickable { onContact(contact) },
-                    )
+            LazyColumn(
+                Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            ) {
+                item {
+                    ListGroup {
+                        contacts.forEach { contact ->
+                            GroupedItem(
+                                leading = { ContactAvatar(contact.name) },
+                                headline = { Text(contact.name) },
+                                supporting = { Text(shortAddress(contact.address), fontFamily = FontFamily.Monospace) },
+                                onClick = { onContact(contact) },
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -185,12 +200,13 @@ internal fun AddContactScreen(
                     minLines = 2,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { readClipboard(context)?.let(onAddress) }, modifier = Modifier.weight(1f).height(48.dp)) {
-                        Text(stringResource(R.string.contacts_paste))
-                    }
-                    OutlinedButton(onClick = onScan, modifier = Modifier.weight(1f).height(48.dp)) {
-                        Text(stringResource(R.string.contacts_scan))
-                    }
+                    IconTonalButton(
+                        CoreUiR.drawable.ic_content_paste,
+                        stringResource(R.string.contacts_paste),
+                        onClick = { readClipboard(context)?.let(onAddress) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconTonalButton(CoreUiR.drawable.ic_qr_code_scanner, stringResource(R.string.contacts_scan), onClick = onScan, modifier = Modifier.weight(1f))
                 }
                 OutlinedTextField(
                     value = form.name,
@@ -203,14 +219,19 @@ internal fun AddContactScreen(
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                 )
             }
-            Button(
-                onClick = onSave,
-                enabled = form.address.isNotBlank() && form.name.isNotBlank(),
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) {
-                Text(stringResource(R.string.contacts_save), style = MaterialTheme.typography.titleMedium)
-            }
+            Spacer(Modifier.height(16.dp))
+            BigButton(stringResource(R.string.contacts_save), onClick = onSave, enabled = form.address.isNotBlank() && form.name.isNotBlank())
         }
+    }
+}
+
+/** A tonal button with a leading icon (Paste, Scan QR). */
+@Composable
+private fun IconTonalButton(@DrawableRes icon: Int, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalButton(onClick = onClick, modifier = modifier.height(48.dp)) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Text(text)
     }
 }
 

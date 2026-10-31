@@ -1,24 +1,33 @@
 package app.gallium.wallet.feature.settings
 
-import androidx.compose.foundation.clickable
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -28,6 +37,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.data.ThemeMode
+import app.gallium.wallet.core.ui.GroupedItem
+import app.gallium.wallet.core.ui.GroupedTile
+import app.gallium.wallet.core.ui.ListGroup
+import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.R as CoreUiR
 
@@ -65,28 +78,63 @@ fun SettingsScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_contacts)) },
-                supportingContent = { Text(stringResource(R.string.settings_contacts_hint)) },
-                modifier = Modifier.clickable(onClick = onContacts),
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_permissions)) },
-                supportingContent = { Text(stringResource(R.string.settings_permissions_hint)) },
-                modifier = Modifier.clickable(onClick = onPermissions),
-            )
-            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-            ThemeChoice(themeMode, onThemeMode)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SectionHeader(stringResource(R.string.settings_section_wallet))
+            ListGroup {
+                SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts)
+                SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions)
+            }
+            Spacer(Modifier.height(8.dp))
+            SectionHeader(stringResource(R.string.settings_section_appearance))
+            ListGroup {
+                GroupedTile { ThemeChoice(themeMode, onThemeMode) }
+            }
+        }
+    }
+}
+
+/** A row that opens another screen: icon, title, one-line hint, chevron. */
+@Composable
+private fun SettingsLink(@DrawableRes icon: Int, title: Int, hint: Int, onClick: () -> Unit) {
+    GroupedItem(
+        leading = { SettingsIcon(icon) },
+        headline = { Text(stringResource(title)) },
+        supporting = { Text(stringResource(hint)) },
+        trailing = { Icon(painterResource(CoreUiR.drawable.ic_chevron_right), contentDescription = null) },
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun SettingsIcon(@DrawableRes icon: Int) {
+    Surface(
+        modifier = Modifier.size(40.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
         }
     }
 }
 
 @Composable
 private fun ThemeChoice(selected: ThemeMode?, onSelect: (ThemeMode) -> Unit) {
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyLarge)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+    Column(Modifier.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            SettingsIcon(CoreUiR.drawable.ic_palette)
+            Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyLarge)
+        }
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 16.dp)) {
             ThemeMode.entries.forEachIndexed { index, mode ->
                 SegmentedButton(
                     selected = mode == selected,

@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,7 +20,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -46,6 +43,12 @@ import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.ui.TransactionPreviewCard
+import app.gallium.wallet.core.ui.BigButton
+import app.gallium.wallet.core.ui.GroupedTile
+import app.gallium.wallet.core.ui.ListGroup
+import app.gallium.wallet.core.ui.StepLayout
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
 import app.gallium.wallet.core.ui.pin.PinApproval
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 import app.gallium.wallet.core.ui.shortAddress
@@ -123,7 +126,7 @@ fun PermissionsScreen(onClose: () -> Unit, viewModel: PermissionsViewModel = hil
 internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllowance) -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -131,6 +134,7 @@ internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllo
                 stringResource(R.string.permissions_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp),
             )
         }
         state.notice?.let { notice ->
@@ -145,52 +149,79 @@ internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllo
                         },
                     ) to true
                 }
-                Text(
-                    text,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = if (error) MaterialTheme.colorScheme.error else GalliumTheme.colors.success,
-                )
+                val scheme = MaterialTheme.colorScheme
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    color = if (error) scheme.errorContainer else GalliumTheme.colors.successContainer,
+                    contentColor = if (error) scheme.onErrorContainer else GalliumTheme.colors.onSuccessContainer,
+                ) {
+                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(if (error) CoreUiR.drawable.ic_error else CoreUiR.drawable.ic_check_circle), contentDescription = null)
+                        Text(text, style = MaterialTheme.typography.titleSmall)
+                    }
+                }
             }
         }
         if (state.items.isEmpty()) {
             item {
-                Text(stringResource(R.string.permissions_empty), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 24.dp))
+                Text(
+                    stringResource(R.string.permissions_empty),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 24.dp),
+                )
             }
         }
-        items(state.items, key = { "${it.token}:${it.spender}" }) { item -> PermissionCard(item, onRemove) }
+        if (state.items.isNotEmpty()) {
+            item { ListGroup { state.items.forEach { PermissionCard(it, onRemove) } } }
+        }
     }
 }
 
 @Composable
 private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> Unit) {
     val symbol = item.tokenInfo.symbol ?: stringResource(CoreUiR.string.preview_unknown_token)
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(item.spenderName ?: stringResource(R.string.permissions_unknown_app), style = MaterialTheme.typography.titleMedium)
-            Text(
-                shortAddress(item.spender),
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                if (item.unlimited) {
-                    stringResource(R.string.permissions_unlimited, symbol)
-                } else {
-                    stringResource(R.string.permissions_limited, tokenAmount(item.amount, item.tokenInfo.decimals, symbol))
-                },
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (item.unlimited) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                fontWeight = if (item.unlimited) FontWeight.SemiBold else null,
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    val scheme = MaterialTheme.colorScheme
+    GroupedTile {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            // Unlimited permissions are the dangerous ones: they get the error tint.
+            Surface(
+                modifier = Modifier.size(40.dp),
+                shape = CircleShape,
+                color = if (item.unlimited) scheme.errorContainer else scheme.tertiaryContainer,
+                contentColor = if (item.unlimited) scheme.onErrorContainer else scheme.onTertiaryContainer,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(painterResource(CoreUiR.drawable.ic_key), contentDescription = null, modifier = Modifier.size(24.dp))
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(item.spenderName ?: stringResource(R.string.permissions_unknown_app), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    item.lastApprovedAt?.let { stringResource(R.string.permissions_given, formatDate(it)) }.orEmpty(),
-                    modifier = Modifier.weight(1f),
+                    shortAddress(item.spender),
                     style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                FilledTonalButton(onClick = { onRemove(item) }) { Text(stringResource(R.string.permissions_revoke)) }
+                Text(
+                    if (item.unlimited) {
+                        stringResource(R.string.permissions_unlimited, symbol)
+                    } else {
+                        stringResource(R.string.permissions_limited, tokenAmount(item.amount, item.tokenInfo.decimals, symbol))
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (item.unlimited) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    fontWeight = if (item.unlimited) FontWeight.SemiBold else null,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        item.lastApprovedAt?.let { stringResource(R.string.permissions_given, formatDate(it)) }.orEmpty(),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FilledTonalButton(onClick = { onRemove(item) }) { Text(stringResource(R.string.permissions_revoke)) }
+                }
             }
         }
     }
@@ -198,24 +229,19 @@ private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> U
 
 @Composable
 internal fun ConfirmRemoval(state: PermissionsState.Confirm, owner: app.gallium.wallet.core.crypto.EvmAddress, onConfirm: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.permissions_confirm_title), style = MaterialTheme.typography.headlineSmall)
-            when {
-                state.problem == ConfirmProblem.NotEnoughForFee ->
-                    Text(stringResource(R.string.permissions_not_enough), color = MaterialTheme.colorScheme.error)
-                state.problem == ConfirmProblem.Network ->
-                    Text(stringResource(R.string.permissions_error), color = MaterialTheme.colorScheme.error)
-                state.preview != null -> TransactionPreviewCard(state.preview, owner)
-                else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    Text(stringResource(R.string.permissions_checking))
-                }
+    val ready = state.preview != null && state.problem == null && state.preview.simulation.dryRun !is DryRun.Fails
+    StepLayout(bottom = { BigButton(stringResource(R.string.permissions_confirm_button), onClick = onConfirm, enabled = ready) }) {
+        Text(stringResource(R.string.permissions_confirm_title), style = MaterialTheme.typography.headlineSmall)
+        when {
+            state.problem == ConfirmProblem.NotEnoughForFee ->
+                Text(stringResource(R.string.permissions_not_enough), color = MaterialTheme.colorScheme.error)
+            state.problem == ConfirmProblem.Network ->
+                Text(stringResource(R.string.permissions_error), color = MaterialTheme.colorScheme.error)
+            state.preview != null -> TransactionPreviewCard(state.preview, owner)
+            else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                Text(stringResource(R.string.permissions_checking))
             }
-        }
-        val ready = state.preview != null && state.problem == null && state.preview.simulation.dryRun !is DryRun.Fails
-        Button(onClick = onConfirm, enabled = ready, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-            Text(stringResource(R.string.permissions_confirm_button), style = MaterialTheme.typography.titleMedium)
         }
     }
 }

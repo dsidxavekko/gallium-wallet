@@ -6,24 +6,20 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,7 +51,17 @@ import app.gallium.wallet.core.data.ActivityState
 import app.gallium.wallet.core.data.SaveContact
 import app.gallium.wallet.core.ui.ActivityIcon
 import app.gallium.wallet.core.ui.ActivityRow
+import app.gallium.wallet.core.ui.ActivityDates
+import app.gallium.wallet.core.ui.BigButton
+import app.gallium.wallet.core.ui.ContactAvatar
 import app.gallium.wallet.core.ui.ContactNameDialog
+import app.gallium.wallet.core.ui.GroupedItem
+import app.gallium.wallet.core.ui.ListGroup
+import app.gallium.wallet.core.ui.LocalClock
+import app.gallium.wallet.core.ui.SectionHeader
+import app.gallium.wallet.core.ui.StepLayout
+import app.gallium.wallet.core.ui.dayLabel
+import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.activityAmount
 import app.gallium.wallet.core.ui.activityDate
 import app.gallium.wallet.core.ui.activityMoney
@@ -100,10 +106,26 @@ internal fun HistoryScreen(
                         )
                     }
                 }
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
-                    state.problem?.let { problem -> item { ProblemText(problem, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) } }
-                    items(items, key = { "${it.hash}:${it.kind::class.simpleName}:${it.counterparty}" }) { activity ->
-                        ActivityRow(activity, state.names, onClick = { onActivity(activity.hash) })
+                else -> {
+                    // Newest first, one tile group per day under a "Today" / "Yesterday" / "Oct 29" header.
+                    val clock = LocalClock.current
+                    val days = items.groupBy { ActivityDates.day(it.timestamp, clock) }
+                    LazyColumn(
+                        Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        state.problem?.let { problem -> item { ProblemText(problem, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) } }
+                        days.forEach { (day, activities) ->
+                            item(key = "day:$day") { SectionHeader(dayLabel(day)) }
+                            item(key = "group:$day") {
+                                ListGroup {
+                                    activities.forEach { activity ->
+                                        ActivityRow(activity, state.names, onClick = { onActivity(activity.hash) }, timeOnly = true)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -202,73 +224,86 @@ internal fun ActivityDetailsScreen(
     val person = (kind is Activity.Kind.Sent || kind is Activity.Kind.Received) && money?.asset != null
 
     Scaffold(topBar = { BackBar(stringResource(R.string.history_details_title), onBack) }) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        StepLayout(
+            modifier = Modifier.padding(padding),
+            bottom = {
+                val asset = money?.asset
+                if (kind is Activity.Kind.Sent && asset != null && !activity.failed) {
+                    BigButton(stringResource(R.string.history_send_again), onClick = { onSendAgain(asset, kind.to) })
+                }
+                if (person && activity.counterparty !in state.contacts) {
+                    OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                        Text(stringResource(CoreUiR.string.contact_save_title))
+                    }
+                }
+                explorerUrl?.let { url ->
+                    TextButton(onClick = { openUrl(context, url) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.history_view_explorer))
+                    }
+                }
+            },
         ) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 ActivityIcon(activity)
                 Text(activityTitle(activity, state.names), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 val (amount, color) = activityAmount(activity)
-                amount?.let { Text(it, style = MaterialTheme.typography.headlineMedium, color = color ?: MaterialTheme.colorScheme.onSurface) }
+                amount?.let { Text(it, style = MaterialTheme.typography.displaySmall, color = color ?: MaterialTheme.colorScheme.onSurface) }
             }
             if (money != null && money.asset == null) {
-                OutlinedCard(colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                    Text(
-                        stringResource(R.string.history_unknown_token, money.symbol ?: "?"),
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
-            }
-            OutlinedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    val whoLabel = when (kind) {
-                        is Activity.Kind.Sent -> R.string.history_to
-                        is Activity.Kind.Received -> R.string.history_from
-                        is Activity.Kind.Approved, is Activity.Kind.Revoked -> R.string.history_app
-                        is Activity.Kind.Called -> R.string.history_contract
+                Card(
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                ) {
+                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(painterResource(CoreUiR.drawable.ic_error), contentDescription = null)
+                        Text(stringResource(R.string.history_unknown_token, money.symbol ?: "?"))
                     }
-                    state.names[activity.counterparty]?.let { DetailRow(stringResource(whoLabel), it) }
-                    DetailRow(
-                        if (state.names[activity.counterparty] == null) stringResource(whoLabel) else stringResource(R.string.history_address),
-                        groupedAddress(activity.counterparty),
-                        monospace = true,
+                }
+            }
+            val whoLabel = when (kind) {
+                is Activity.Kind.Sent -> R.string.history_to
+                is Activity.Kind.Received -> R.string.history_from
+                is Activity.Kind.Approved, is Activity.Kind.Revoked -> R.string.history_app
+                is Activity.Kind.Called -> R.string.history_contract
+            }
+            val name = state.names[activity.counterparty]
+            ListGroup {
+                GroupedItem(
+                    overline = { Text(stringResource(whoLabel)) },
+                    headline = { Text(name ?: groupedAddress(activity.counterparty), fontFamily = if (name == null) FontFamily.Monospace else null) },
+                    supporting = name?.let { { Text(groupedAddress(activity.counterparty), fontFamily = FontFamily.Monospace) } },
+                    leading = name?.let { { ContactAvatar(it) } },
+                )
+            }
+            ListGroup {
+                GroupedItem(
+                    overline = { Text(stringResource(R.string.history_date)) },
+                    headline = { Text(activityDate(activity.timestamp)) },
+                )
+                activity.fee?.let { fee ->
+                    GroupedItem(
+                        overline = { Text(stringResource(R.string.history_fee)) },
+                        headline = { Text(DollarFormat.fee(fee)) },
                     )
-                    HorizontalDivider()
-                    DetailRow(stringResource(R.string.history_date), activityDate(activity.timestamp))
-                    activity.fee?.let { DetailRow(stringResource(R.string.history_fee), DollarFormat.fee(it)) }
-                    DetailRow(
-                        stringResource(R.string.history_status),
-                        stringResource(if (activity.failed) R.string.history_status_failed else R.string.history_status_done),
-                    )
                 }
-            }
-            if (person && activity.counterparty !in state.contacts) {
-                OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                    Text(stringResource(CoreUiR.string.contact_save_title))
-                }
-            }
-            val asset = money?.asset
-            if (kind is Activity.Kind.Sent && asset != null && !activity.failed) {
-                Button(onClick = { onSendAgain(asset, kind.to) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                    Text(stringResource(R.string.history_send_again), style = MaterialTheme.typography.titleMedium)
-                }
-            }
-            explorerUrl?.let { url ->
-                TextButton(onClick = { openUrl(context, url) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.history_view_explorer))
-                }
+                GroupedItem(
+                    overline = { Text(stringResource(R.string.history_status)) },
+                    headline = {
+                        Text(
+                            stringResource(if (activity.failed) R.string.history_status_failed else R.string.history_status_done),
+                            color = if (activity.failed) MaterialTheme.colorScheme.error else GalliumTheme.colors.success,
+                        )
+                    },
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun DetailRow(label: String, value: String, monospace: Boolean = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleMedium, fontFamily = if (monospace) FontFamily.Monospace else null)
     }
 }
 
