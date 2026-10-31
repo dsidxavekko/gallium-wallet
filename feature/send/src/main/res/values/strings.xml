@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="send_title">Send USDC</string>
+    <string name="send_title">Send</string>
 
     <string name="send_to_title">Who are you sending to?</string>
     <string name="send_to_label">Arc address (0x…)</string>
