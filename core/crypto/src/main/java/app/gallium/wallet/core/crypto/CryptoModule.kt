@@ -10,4 +10,7 @@ import dagger.hilt.components.SingletonComponent
 internal abstract class CryptoModule {
     @Binds
     abstract fun hdWalletFactory(impl: TrustWalletCoreHdWalletFactory): HdWalletFactory
+
+    @Binds
+    abstract fun transactionSigner(impl: TrustWalletCoreSigner): TransactionSigner
 }

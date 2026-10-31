@@ -57,7 +57,7 @@ class JsonRpcClient(private val http: OkHttpClient, private val url: String) {
         }
         reply["error"]?.takeIf { it != JsonNull }?.let { error ->
             val message = runCatching { error.jsonObject["message"]?.jsonPrimitive?.contentOrNull }.getOrNull()
-            throw ChainException("RPC error in $method: ${message ?: "unknown"}")
+            throw ChainException("RPC error in $method: ${message ?: "unknown"}", rejectedByNode = true)
         }
         return reply["result"] ?: throw ChainException("No result in reply to $method")
     }

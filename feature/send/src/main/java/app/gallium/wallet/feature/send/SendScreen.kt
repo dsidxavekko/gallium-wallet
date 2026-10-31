@@ -1,0 +1,458 @@
+package app.gallium.wallet.feature.send
+
+import android.content.ActivityNotFoundException
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.gallium.wallet.core.chain.DollarFormat
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.PinCheck
+import app.gallium.wallet.core.data.PinRules
+import app.gallium.wallet.core.ui.SecureWindow
+import app.gallium.wallet.core.ui.pin.PinDots
+import app.gallium.wallet.core.ui.pin.PinPad
+import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
+import app.gallium.wallet.core.ui.theme.GalliumTheme
+import app.gallium.wallet.core.ui.R as CoreUiR
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) {
+    val step by viewModel.step.collectAsStateWithLifecycle()
+    var scanning by rememberSaveable { mutableStateOf(false) }
+    val back = {
+        when {
+            scanning -> scanning = false
+            !viewModel.onBack() -> onClose()
+        }
+    }
+    BackHandler(enabled = step != SendStep.Sending) { back() }
+
+    if (scanning) {
+        QrScanner(
+            onResult = {
+                scanning = false
+                viewModel.onScanned(it)
+            },
+            onCancel = { scanning = false },
+        )
+        return
+    }
+
+    val authenticator = rememberBiometricAuthenticator(
+        title = stringResource(R.string.send_biometrics_title),
+        cancelLabel = stringResource(R.string.send_biometrics_cancel),
+    )
+    val approve = {
+        viewModel.biometricCipher()?.let { cipher ->
+            authenticator.authenticate(cipher, viewModel::onBiometricAuthenticated, onCancel = {})
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.send_title)) },
+                navigationIcon = {
+                    if (step != SendStep.Sending && step !is SendStep.Done) {
+                        IconButton(onClick = back) {
+                            Icon(
+                                painter = painterResource(CoreUiR.drawable.ic_arrow_back),
+                                contentDescription = stringResource(CoreUiR.string.navigate_back),
+                            )
+                        }
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            when (val s = step) {
+                is SendStep.Recipient -> RecipientStep(
+                    step = s,
+                    onChange = viewModel::onRecipientChanged,
+                    onScan = { scanning = true },
+                    onContinue = viewModel::onRecipientContinue,
+                )
+                is SendStep.Amount -> AmountStep(
+                    step = s,
+                    onChange = viewModel::onAmountChanged,
+                    onMax = viewModel::onMax,
+                    onContinue = viewModel::onAmountContinue,
+                )
+                is SendStep.Review -> ReviewStep(
+                    step = s,
+                    networkName = viewModel.networkName,
+                    onSend = { if (s.biometrics) approve() else viewModel.usePin() },
+                    onUsePin = viewModel::usePin,
+                )
+                is SendStep.Pin -> SecureWindow {
+                    PinStep(step = s, onDigit = viewModel::onPinDigit, onBackspace = viewModel::onPinBackspace)
+                }
+                SendStep.Sending -> Centered {
+                    CircularProgressIndicator()
+                    Text(stringResource(R.string.send_sending), style = MaterialTheme.typography.bodyLarge)
+                }
+                is SendStep.Done -> DoneStep(step = s, onClose = onClose)
+                is SendStep.Failed -> FailedStep(step = s, onClose = onClose)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepColumn(bottom: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            content = content,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = bottom)
+    }
+}
+
+@Composable
+private fun Centered(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        content = content,
+    )
+}
+
+@Composable
+private fun BigButton(text: String, onClick: () -> Unit, enabled: Boolean = true, busy: Boolean = false) {
+    Button(onClick = onClick, enabled = enabled && !busy, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        if (busy) {
+            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+        } else {
+            Text(text, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+// --- Recipient ---
+
+@Composable
+private fun RecipientStep(
+    step: SendStep.Recipient,
+    onChange: (String) -> Unit,
+    onScan: () -> Unit,
+    onContinue: () -> Unit,
+) {
+    val context = LocalContext.current
+    StepColumn(bottom = { BigButton(stringResource(R.string.send_continue), onContinue, enabled = step.canContinue) }) {
+        Text(stringResource(R.string.send_to_title), style = MaterialTheme.typography.headlineSmall)
+        val note = when (step.check) {
+            RecipientCheck.BadFormat -> R.string.send_to_bad_format
+            RecipientCheck.BadChecksum -> R.string.send_to_bad_checksum
+            RecipientCheck.Unverified -> R.string.send_to_unverified
+            RecipientCheck.Own -> R.string.send_to_own
+            RecipientCheck.Empty, RecipientCheck.Ok -> null
+        }
+        val isError = step.check == RecipientCheck.BadChecksum ||
+            (step.check == RecipientCheck.BadFormat && step.text.length >= ADDRESS_LENGTH)
+        OutlinedTextField(
+            value = step.text,
+            onValueChange = onChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.send_to_label)) },
+            textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+            isError = isError,
+            supportingText = note?.let { res ->
+                // A half-typed address isn't an error yet; say so only once it's full length.
+                if (step.check == RecipientCheck.BadFormat && step.text.length < ADDRESS_LENGTH) null else { { Text(stringResource(res)) } }
+            },
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                keyboardType = KeyboardType.Ascii,
+                imeAction = ImeAction.Done,
+            ),
+            minLines = 2,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { readClipboard(context)?.let(onChange) }, modifier = Modifier.weight(1f).height(48.dp)) {
+                Text(stringResource(R.string.send_paste))
+            }
+            OutlinedButton(onClick = onScan, modifier = Modifier.weight(1f).height(48.dp)) {
+                Text(stringResource(R.string.send_scan))
+            }
+        }
+    }
+}
+
+private const val ADDRESS_LENGTH = 42
+
+private fun readClipboard(context: Context): String? {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return null
+    return clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
+}
+
+// --- Amount ---
+
+@Composable
+private fun AmountStep(
+    step: SendStep.Amount,
+    onChange: (String) -> Unit,
+    onMax: () -> Unit,
+    onContinue: () -> Unit,
+) {
+    StepColumn(
+        bottom = {
+            BigButton(
+                stringResource(R.string.send_continue),
+                onContinue,
+                enabled = step.balance != null && step.text.isNotBlank(),
+                busy = step.quoting,
+            )
+        },
+    ) {
+        Text(stringResource(R.string.send_amount_title), style = MaterialTheme.typography.headlineSmall)
+        OutlinedTextField(
+            value = step.text,
+            onValueChange = onChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.send_amount_label)) },
+            prefix = { Text("$") },
+            textStyle = MaterialTheme.typography.headlineMedium,
+            singleLine = true,
+            isError = step.error != null,
+            supportingText = step.error?.let { error -> { Text(stringResource(error.message())) } },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = step.balance?.let { stringResource(R.string.send_available, DollarFormat.balance(it)) } ?: "…",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = onMax, enabled = step.balance != null && !step.quoting) {
+                Text(stringResource(R.string.send_max))
+            }
+        }
+        Text(
+            shortAddress(step.to),
+            style = MaterialTheme.typography.bodyMedium,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private fun AmountError.message(): Int = when (this) {
+    AmountError.NotANumber -> R.string.send_amount_not_a_number
+    AmountError.Zero -> R.string.send_amount_zero
+    AmountError.MoreThanBalance -> R.string.send_amount_too_much
+    AmountError.NotEnoughForFee -> R.string.send_amount_fee
+    AmountError.Network -> R.string.send_amount_network
+}
+
+// --- Review ---
+
+@Composable
+private fun ReviewStep(step: SendStep.Review, networkName: String, onSend: () -> Unit, onUsePin: () -> Unit) {
+    val amount = DollarFormat.amount(step.quote.amount)
+    StepColumn(
+        bottom = {
+            BigButton(stringResource(R.string.send_confirm, amount), onSend)
+            if (step.biometrics) {
+                TextButton(onClick = onUsePin, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.send_use_pin))
+                }
+            }
+        },
+    ) {
+        Text(stringResource(R.string.send_review_title), style = MaterialTheme.typography.headlineSmall)
+        OutlinedCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ReviewRow(stringResource(R.string.send_review_to), groupedAddress(step.quote.to), monospace = true)
+                HorizontalDivider()
+                ReviewRow(stringResource(R.string.send_review_amount), amount)
+                ReviewRow(stringResource(R.string.send_review_fee), DollarFormat.fee(step.quote.expectedFee))
+                ReviewRow(stringResource(R.string.send_review_network), networkName)
+            }
+        }
+        Text(
+            stringResource(R.string.send_review_fee_note),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun ReviewRow(label: String, value: String, monospace: Boolean = false) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium,
+            fontFamily = if (monospace) FontFamily.Monospace else null,
+        )
+    }
+}
+
+// --- PIN ---
+
+@Composable
+private fun PinStep(step: SendStep.Pin, onDigit: (Char) -> Unit, onBackspace: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        ) {
+            Text(stringResource(R.string.send_pin_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            val message = when (val m = step.message) {
+                is PinCheck.Wrong -> pluralStringResource(R.plurals.send_pin_wrong, m.freeAttemptsLeft, m.freeAttemptsLeft)
+                is PinCheck.LockedOut -> stringResource(R.string.send_pin_locked)
+                else -> ""
+            }
+            Text(message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+            PinDots(entered = step.entered, length = PinRules.LENGTH, error = step.message != null)
+        }
+        PinPad(onDigit = onDigit, onBackspace = onBackspace, enabled = step.message !is PinCheck.LockedOut)
+    }
+}
+
+// --- Result ---
+
+@Composable
+private fun DoneStep(step: SendStep.Done, onClose: () -> Unit) {
+    val context = LocalContext.current
+    Centered {
+        Text("✓", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
+        Text(
+            stringResource(R.string.send_done_title, DollarFormat.amount(step.amount)),
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(R.string.send_done_to, shortAddress(step.to)),
+            style = MaterialTheme.typography.bodyLarge,
+            fontFamily = FontFamily.Monospace,
+        )
+        if (!step.confirmed) {
+            Text(
+                stringResource(R.string.send_done_pending),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        BigButton(stringResource(R.string.send_close), onClose)
+        TextButton(onClick = { openUrl(context, step.explorerUrl) }) { Text(stringResource(R.string.send_view_explorer)) }
+    }
+}
+
+@Composable
+private fun FailedStep(step: SendStep.Failed, onClose: () -> Unit) {
+    val context = LocalContext.current
+    Centered {
+        Text("!", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.error)
+        Text(stringResource(R.string.send_failed_title), style = MaterialTheme.typography.headlineMedium)
+        Text(
+            stringResource(
+                when (step.reason) {
+                    SendFailure.NotSent -> R.string.send_failed_not_sent
+                    SendFailure.Reverted -> R.string.send_failed_reverted
+                    SendFailure.Unknown -> R.string.send_failed_unknown
+                },
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(16.dp))
+        BigButton(stringResource(R.string.send_try_again), onClose)
+        step.explorerUrl?.let { url ->
+            TextButton(onClick = { openUrl(context, url) }) { Text(stringResource(R.string.send_view_explorer)) }
+        }
+    }
+}
+
+private fun openUrl(context: Context, url: String) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+    } catch (_: ActivityNotFoundException) {
+        // No browser: nothing to do.
+    }
+}
+
+/** Full address in groups of 4, to compare piece by piece. */
+private fun groupedAddress(address: EvmAddress): String =
+    "0x" + address.checksummed.removePrefix("0x").chunked(4).joinToString(" ")
+
+/** "0x7099…79C8" for secondary lines. */
+private fun shortAddress(address: EvmAddress): String =
+    address.checksummed.take(6) + "…" + address.checksummed.takeLast(4)
+
+@Preview(showBackground = true)
+@Composable
+private fun RecipientPreview() {
+    GalliumTheme {
+        RecipientStep(
+            step = SendStep.Recipient("0x70997970C51812dc3A010C7d01b50e0d17dc79c8", RecipientCheck.BadChecksum),
+            onChange = {},
+            onScan = {},
+            onContinue = {},
+        )
+    }
+}

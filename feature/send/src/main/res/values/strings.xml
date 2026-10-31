@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_title">Send USDC</string>
+
+    <string name="send_to_title">Who are you sending to?</string>
+    <string name="send_to_label">Arc address (0x…)</string>
+    <string name="send_paste">Paste</string>
+    <string name="send_scan">Scan QR</string>
+    <string name="send_to_bad_format">This isn\'t an Arc address. It starts with 0x and has 40 more letters and digits.</string>
+    <string name="send_to_bad_checksum">This address has a typo. Check every character, or paste it again.</string>
+    <string name="send_to_unverified">This address has no built-in typo check. Compare it with the original before sending.</string>
+    <string name="send_to_own">This is your own address.</string>
+    <string name="send_continue">Continue</string>
+
+    <string name="send_amount_title">How much?</string>
+    <string name="send_amount_label">Amount in dollars</string>
+    <string name="send_available">Available: %1$s</string>
+    <string name="send_max">Max</string>
+    <string name="send_amount_not_a_number">Enter an amount like 12.50 (up to 6 decimals).</string>
+    <string name="send_amount_zero">Enter an amount above zero.</string>
+    <string name="send_amount_too_much">That\'s more than you have.</string>
+    <string name="send_amount_fee">Not enough left for the fee. Try a slightly smaller amount or tap Max.</string>
+    <string name="send_amount_network">Couldn\'t reach the network. Check your connection and try again.</string>
+
+    <string name="send_review_title">Check and send</string>
+    <string name="send_review_to">To</string>
+    <string name="send_review_amount">Amount</string>
+    <string name="send_review_fee">Network fee</string>
+    <string name="send_review_network">Network</string>
+    <string name="send_review_fee_note">The fee is paid in USDC from your balance.</string>
+    <string name="send_confirm">Send %1$s</string>
+    <string name="send_use_pin">Use PIN instead</string>
+    <string name="send_biometrics_title">Approve payment</string>
+    <string name="send_biometrics_cancel">Use PIN</string>
+
+    <string name="send_pin_title">Enter your PIN to send</string>
+    <plurals name="send_pin_wrong">
+        <item quantity="one">Wrong PIN. %1$d try left before a short pause.</item>
+        <item quantity="other">Wrong PIN. %1$d tries left before a short pause.</item>
+    </plurals>
+    <string name="send_pin_locked">Too many wrong tries. Please wait a moment.</string>
+
+    <string name="send_sending">Sending…</string>
+
+    <string name="send_done_title">Sent %1$s</string>
+    <string name="send_done_to">to %1$s</string>
+    <string name="send_done_pending">The network accepted it. It will show in the recipient\'s balance in a moment.</string>
+    <string name="send_view_explorer">View on Arcscan</string>
+    <string name="send_close">Done</string>
+
+    <string name="send_failed_title">Not sent</string>
+    <string name="send_failed_not_sent">The network refused this payment. No money left your wallet.</string>
+    <string name="send_failed_reverted">The payment failed on the network. Only the small fee was spent.</string>
+    <string name="send_failed_unknown">The connection dropped while sending. Check your balance or Arcscan before trying again, so you don\'t pay twice.</string>
+    <string name="send_try_again">Back to wallet</string>
+
+    <string name="scan_title">Scan an address</string>
+    <string name="scan_no_permission">To scan a QR code, allow camera access. You can also paste the address instead.</string>
+    <string name="scan_allow">Allow camera</string>
+    <string name="scan_cancel">Cancel</string>
+</resources>

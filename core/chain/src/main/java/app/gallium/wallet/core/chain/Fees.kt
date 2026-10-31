@@ -13,3 +13,16 @@ object Fees {
         return TokenAmount(gasLimit * gasPrice, Usdc.NATIVE_DECIMALS)
     }
 }
+
+/** EIP-1559 gas prices, in native USDC units (18 decimals) per gas. */
+data class FeeSuggestion(val baseFeePerGas: BigInteger, val priorityFeePerGas: BigInteger) {
+    init {
+        require(baseFeePerGas.signum() >= 0 && priorityFeePerGas.signum() >= 0) { "Gas prices can't be negative" }
+    }
+
+    /** The most we agree to pay per gas: room for the base fee to double before the transaction lands. */
+    val maxFeePerGas: BigInteger get() = baseFeePerGas.shiftLeft(1) + priorityFeePerGas
+
+    /** What one gas will most likely cost. */
+    val expectedFeePerGas: BigInteger get() = baseFeePerGas + priorityFeePerGas
+}

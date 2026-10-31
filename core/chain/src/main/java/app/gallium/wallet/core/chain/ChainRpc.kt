@@ -18,4 +18,18 @@ interface ChainRpc {
 
     /** Gas a call would use. [value] is native USDC. */
     suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray = ByteArray(0)): BigInteger
+
+    /** EIP-1559 prices right now: base fee of the latest block and the suggested tip. */
+    suspend fun feeSuggestion(): FeeSuggestion
+
+    /** Next nonce for [address], counting transactions still waiting in the pool. */
+    suspend fun nonce(address: EvmAddress): BigInteger
+
+    /** Hands a signed transaction to the network; returns its hash as reported by the node. */
+    suspend fun sendRawTransaction(raw: ByteArray): String
+
+    /** Outcome of a sent transaction, or null while it isn't in a block yet. */
+    suspend fun receiptStatus(hash: String): ReceiptStatus?
 }
+
+enum class ReceiptStatus { Success, Failed }

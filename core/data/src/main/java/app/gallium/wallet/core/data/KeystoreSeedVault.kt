@@ -126,15 +126,26 @@ class KeystoreSeedVault internal constructor(
     }
 
     @Synchronized
-    override fun unlockWithBiometrics(cipher: Cipher): Boolean {
-        if (!isBiometricsEnabled()) return false
+    override fun unlockWithBiometrics(cipher: Cipher): Boolean = withBiometricKey(cipher) { } != null
+
+    @Synchronized
+    override fun readPhraseWithBiometrics(cipher: Cipher): SeedPhrase? = withBiometricKey(cipher, ::decryptSeed)
+
+    /** Runs [block] with the wallet key from the biometric slot; null if [cipher] doesn't open it. */
+    private fun <T> withBiometricKey(cipher: Cipher, block: (walletKey: ByteArray) -> T): T? {
+        if (!isBiometricsEnabled()) return null
         val blob = readBioBlob()
-        return try {
-            cipher.doFinal(blob, GCM_IV_BYTES, blob.size - GCM_IV_BYTES).fill(0)
-            clearAttempts()
-            true
+        val walletKey = try {
+            cipher.doFinal(blob, GCM_IV_BYTES, blob.size - GCM_IV_BYTES)
         } catch (_: GeneralSecurityException) {
-            false
+            return null
+        }
+        try {
+            val result = block(walletKey)
+            clearAttempts()
+            return result
+        } finally {
+            walletKey.fill(0)
         }
     }
 

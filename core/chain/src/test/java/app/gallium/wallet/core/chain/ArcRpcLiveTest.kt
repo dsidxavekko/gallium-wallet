@@ -27,6 +27,14 @@ class ArcRpcLiveTest {
     }
 
     @Test
+    fun liveFeeSuggestionAndNonce() = runTest {
+        val fees = rpc.feeSuggestion()
+        assertTrue(fees.baseFeePerGas > BigInteger.ZERO)
+        assertTrue(fees.maxFeePerGas > fees.expectedFeePerGas)
+        assertEquals(BigInteger.ZERO, rpc.nonce(EvmAddress("0x000000000000000000000000000000000000dEaD")))
+    }
+
+    @Test
     fun plainTransferCostsUnderOneCent() = runTest {
         val from = EvmAddress("0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
         val to = EvmAddress("0x000000000000000000000000000000000000dEaD")

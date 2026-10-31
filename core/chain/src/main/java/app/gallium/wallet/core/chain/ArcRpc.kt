@@ -5,6 +5,8 @@ import java.math.BigInteger
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
@@ -40,9 +42,42 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
             put("from", from.checksummed)
             put("to", to.checksummed)
             put("value", HexQuantity.format(value.units))
-            if (data.isNotEmpty()) put("data", "0x" + data.joinToString("") { "%02x".format(it) })
+            if (data.isNotEmpty()) put("data", "0x" + data.toHex())
         }
         return quantity(rpc.call("eth_estimateGas", buildJsonArray { add(call) }))
+    }
+
+    override suspend fun feeSuggestion(): FeeSuggestion {
+        verifyChain()
+        val block = rpc.call("eth_getBlockByNumber", buildJsonArray { add("latest"); add(JsonPrimitive(false)) })
+        val baseFee = (block as? JsonObject)?.get("baseFeePerGas") ?: throw ChainException("Block has no base fee")
+        val tip = rpc.call("eth_maxPriorityFeePerGas", buildJsonArray { })
+        return FeeSuggestion(quantity(baseFee), quantity(tip))
+    }
+
+    override suspend fun nonce(address: EvmAddress): BigInteger {
+        verifyChain()
+        return quantity(rpc.call("eth_getTransactionCount", buildJsonArray { add(address.checksummed); add("pending") }))
+    }
+
+    override suspend fun sendRawTransaction(raw: ByteArray): String {
+        verifyChain()
+        val result = rpc.call("eth_sendRawTransaction", buildJsonArray { add("0x" + raw.toHex()) })
+        return hash(result)
+    }
+
+    override suspend fun receiptStatus(hash: String): ReceiptStatus? {
+        verifyChain()
+        val receipt = rpc.call("eth_getTransactionReceipt", buildJsonArray { add(hash) })
+        if (receipt is JsonNull) return null
+        val status = (receipt as? JsonObject)?.get("status") ?: throw ChainException("Receipt has no status")
+        return if (quantity(status) == BigInteger.ONE) ReceiptStatus.Success else ReceiptStatus.Failed
+    }
+
+    private fun hash(result: JsonElement): String {
+        val text = (result as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+        if (text == null || !HASH.matches(text)) throw ChainException("Expected a transaction hash")
+        return text.lowercase()
     }
 
     private suspend fun verifyChain() = chainCheck.withLock {
@@ -64,3 +99,7 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
         }
     }
 }
+
+private val HASH = Regex("^0x[0-9a-fA-F]{64}$")
+
+private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }

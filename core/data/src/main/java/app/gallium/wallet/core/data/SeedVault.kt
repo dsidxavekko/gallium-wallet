@@ -55,4 +55,7 @@ interface SeedVault {
 
     /** True if [cipher], authenticated by BiometricPrompt, opens the wallet. */
     fun unlockWithBiometrics(cipher: Cipher): Boolean
+
+    /** Decrypts the phrase (for signing) with a [cipher] from [biometricCipherForUnlock] that BiometricPrompt authenticated. */
+    fun readPhraseWithBiometrics(cipher: Cipher): SeedPhrase?
 }

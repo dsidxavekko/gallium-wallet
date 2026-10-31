@@ -12,6 +12,7 @@ import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -76,13 +77,13 @@ class ArcRpcTest {
     fun rpcErrorBecomesChainException() = runTest {
         chainIdOk()
         reply("""{"jsonrpc":"2.0","id":2,"error":{"code":-32000,"message":"execution reverted"}}""")
-        expectChainError { rpc.gasPrice() }
+        assertTrue(expectChainError { rpc.gasPrice() }.rejectedByNode)
     }
 
     @Test
     fun httpErrorBecomesChainException() = runTest {
         reply("busy", code = 503)
-        expectChainError { rpc.gasPrice() }
+        assertFalse(expectChainError { rpc.gasPrice() }.rejectedByNode)
     }
 
     @Test
@@ -111,16 +112,67 @@ class ArcRpcTest {
         assertTrue("data" !in tx)
     }
 
+    @Test
+    fun feeSuggestionReadsBaseFeeAndTip() = runTest {
+        chainIdOk()
+        reply("""{"jsonrpc":"2.0","id":2,"result":{"number":"0x1","baseFeePerGas":"0x4a817c800"}}""")
+        result("0x12a05f200")
+        val fees = rpc.feeSuggestion()
+        assertEquals(BigInteger.valueOf(20_000_000_000), fees.baseFeePerGas)
+        assertEquals(BigInteger.valueOf(5_000_000_000), fees.priorityFeePerGas)
+        assertEquals(BigInteger.valueOf(45_000_000_000), fees.maxFeePerGas)
+    }
+
+    @Test
+    fun nonceCountsPendingTransactions() = runTest {
+        chainIdOk()
+        result("0x7")
+        assertEquals(BigInteger.valueOf(7), rpc.nonce(address))
+        takeJson()
+        assertEquals("pending", takeJson()["params"]!!.jsonArray[1].jsonPrimitive.content)
+    }
+
+    @Test
+    fun sendRawTransactionReturnsTheHash() = runTest {
+        val hash = "0x" + "ab".repeat(32)
+        chainIdOk()
+        result(hash)
+        assertEquals(hash, rpc.sendRawTransaction(byteArrayOf(0x02, 0x01)))
+        takeJson()
+        assertEquals("0x0201", takeJson()["params"]!!.jsonArray[0].jsonPrimitive.content)
+    }
+
+    @Test
+    fun sendRawTransactionRejectsANonHash() = runTest {
+        chainIdOk()
+        result("0x1234")
+        expectChainError { rpc.sendRawTransaction(byteArrayOf(0x02)) }
+    }
+
+    @Test
+    fun receiptStatuses() = runTest {
+        val hash = "0x" + "ab".repeat(32)
+        chainIdOk()
+        reply("""{"jsonrpc":"2.0","id":2,"result":null}""")
+        reply("""{"jsonrpc":"2.0","id":3,"result":{"status":"0x1"}}""")
+        reply("""{"jsonrpc":"2.0","id":4,"result":{"status":"0x0"}}""")
+        assertEquals(null, rpc.receiptStatus(hash))
+        assertEquals(ReceiptStatus.Success, rpc.receiptStatus(hash))
+        assertEquals(ReceiptStatus.Failed, rpc.receiptStatus(hash))
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun estimateGasRefusesErc20Units() = runTest {
         rpc.estimateGas(address, address, TokenAmount(BigInteger.ONE, 6))
     }
 
-    private suspend fun expectChainError(block: suspend () -> Unit) {
+    private suspend fun expectChainError(block: suspend () -> Unit): ChainException {
         try {
             block()
-            fail("Expected ChainException")
-        } catch (_: ChainException) {
+        } catch (e: ChainException) {
+            return e
         }
+        fail("Expected ChainException")
+        throw AssertionError()
     }
 }

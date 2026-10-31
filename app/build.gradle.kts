@@ -32,6 +32,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    // arm64-only for now, so the ChromeOS x86_64 warning is expected.
+    lint { disable += "ChromeOsAbiSupport" }
 }
 
 dependencies {
@@ -41,6 +43,7 @@ dependencies {
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:lock"))
     implementation(project(":feature:receive"))
+    implementation(project(":feature:send"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
