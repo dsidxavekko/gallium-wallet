@@ -74,6 +74,10 @@ class MainActivity : FragmentActivity() {
             DisposableEffect(dark, uiMode) {
                 val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                // No system scrim behind 3-button navigation: the window resolves its color once at
+                // startup, so after an in-app theme switch it kept the old (light) scrim. The app's own
+                // background shows through instead, and the icons follow the theme above.
+                window.isNavigationBarContrastEnforced = false
                 onDispose { }
             }
 

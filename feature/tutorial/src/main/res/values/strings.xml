@@ -40,6 +40,6 @@
 
     <string name="tutorial_finished_title">You did it!</string>
     <string name="tutorial_finished_body">You received money and sent it. Every transfer works the same way: Send, check, confirm.</string>
-    <string name="tutorial_finished_hint">Test dollars are only for practice. Real dollars work exactly the same once Arc\'s main network opens.</string>
+    <string name="tutorial_finished_hint">Test dollars are only for practice. Real dollars work exactly the same way.</string>
     <string name="tutorial_finish">Done</string>
 </resources>
