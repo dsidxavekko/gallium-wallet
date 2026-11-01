@@ -559,10 +559,12 @@ internal fun ReviewStep(
 ) {
     val amount = AssetFormat.amount(step.asset, step.amount)
     val failing = step.preview?.simulation?.dryRun is DryRun.Fails
+    // Nothing to sign until the person has seen what the transaction will do.
+    val ready = step.preview != null && !failing
     StepLayout(
         bottom = {
-            BigButton(stringResource(R.string.send_confirm, amount), onSend, enabled = !failing)
-            if (biometrics && !failing) {
+            BigButton(stringResource(R.string.send_confirm, amount), onSend, enabled = ready)
+            if (biometrics && ready) {
                 TextButton(onClick = onUsePin, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.send_use_pin))
                 }

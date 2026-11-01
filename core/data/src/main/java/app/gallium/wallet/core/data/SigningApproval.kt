@@ -2,6 +2,8 @@ package app.gallium.wallet.core.data
 
 import app.gallium.wallet.core.crypto.SeedPhrase
 import javax.crypto.Cipher
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -19,6 +21,7 @@ import kotlinx.coroutines.withContext
 class SigningApproval(
     private val vault: SeedVault,
     private val scope: CoroutineScope,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
     private val onApproved: suspend (SeedPhrase) -> Unit,
 ) {
     sealed interface State {
@@ -32,6 +35,9 @@ class SigningApproval(
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
 
+    /** True while a PIN or biometric check runs; input is ignored so only one check (and approval) happens. */
+    private var checking = false
+
     val biometricsEnabled: Boolean get() = vault.isBiometricsEnabled()
 
     /** Cipher for the biometric sheet; null (and the PIN pad opens) when biometrics are off or were reset. */
@@ -42,9 +48,15 @@ class SigningApproval(
     }
 
     fun onBiometricAuthenticated(cipher: Cipher) {
+        if (checking) return
+        checking = true
         scope.launch {
-            val phrase = withContext(Dispatchers.IO) { runCatching { vault.readPhraseWithBiometrics(cipher) }.getOrNull() }
-            if (phrase == null) startPin() else approved(phrase)
+            try {
+                val phrase = withContext(io) { runCatching { vault.readPhraseWithBiometrics(cipher) }.getOrNull() }
+                if (phrase == null) startPin() else approved(phrase)
+            } finally {
+                checking = false
+            }
         }
     }
 
@@ -60,6 +72,7 @@ class SigningApproval(
     }
 
     fun onDigit(digit: Char) {
+        if (checking) return
         val current = _state.value as? State.Pin ?: return
         if (current.message is PinCheck.LockedOut) return
         pin.append(digit)
@@ -67,27 +80,40 @@ class SigningApproval(
         if (!pin.isFull) return
         val typed = pin.copy()
         pin.clear()
+        checking = true
         scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                try {
-                    vault.readPhrase(typed)
-                } finally {
-                    typed.fill('0')
+            val lockedOut = try {
+                val result = withContext(io) {
+                    try {
+                        vault.readPhrase(typed)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        // A Keystore or storage failure: leave PIN entry as if cancelled instead of crashing.
+                        null
+                    } finally {
+                        typed.fill('0')
+                    }
                 }
+                when (result) {
+                    null -> cancel()
+                    is PinCheck.Ok -> approved(result.value)
+                    is PinCheck.Wrong -> _state.value = State.Pin(entered = 0, message = result)
+                    is PinCheck.LockedOut -> _state.value = State.Pin(entered = 0, message = result)
+                }
+                result as? PinCheck.LockedOut
+            } finally {
+                checking = false
             }
-            when (result) {
-                is PinCheck.Ok -> approved(result.value)
-                is PinCheck.Wrong -> _state.value = State.Pin(entered = 0, message = result)
-                is PinCheck.LockedOut -> {
-                    _state.value = State.Pin(entered = 0, message = result)
-                    delay(result.retryInMillis)
-                    _state.update { if (it is State.Pin) it.copy(message = null) else it }
-                }
+            if (lockedOut != null) {
+                delay(lockedOut.retryInMillis)
+                _state.update { if (it is State.Pin) it.copy(message = null) else it }
             }
         }
     }
 
     fun onBackspace() {
+        if (checking) return
         val current = _state.value as? State.Pin ?: return
         pin.backspace()
         _state.value = current.copy(entered = pin.size)

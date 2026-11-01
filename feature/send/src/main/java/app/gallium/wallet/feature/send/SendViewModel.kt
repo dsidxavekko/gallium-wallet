@@ -227,7 +227,8 @@ class SendViewModel @Inject constructor(
         val amount = when {
             note != null || scannedAsset == null -> null
             scannedAsset == Asset.USDC -> payment.amount
-            else -> payment.tokenUnits?.let { TokenAmount(it, scannedAsset.decimals) }
+            // A crafted code may carry units beyond uint256: no amount rather than a crash.
+            else -> payment.tokenUnits?.takeIf { it.bitLength() <= 256 }?.let { TokenAmount(it, scannedAsset.decimals) }
         }
         scannedAmount = amount?.takeIf { !it.isZero }
     }

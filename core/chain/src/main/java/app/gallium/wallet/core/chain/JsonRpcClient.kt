@@ -33,7 +33,7 @@ class JsonRpcClient(private val http: OkHttpClient, private val url: String) {
             .url(url)
             .post(body.toString().toRequestBody(JSON_TYPE))
             .build()
-        val text = http.newCall(request).await().use { response ->
+        val text = http.newCall(request).awaitAndRead { response ->
             if (!response.isSuccessful) throw ChainException("HTTP ${response.code} for $method")
             response.body.string()
         }

@@ -202,10 +202,13 @@ class KeystoreSeedVault internal constructor(
         val wait = PinAttemptPolicy.remainingLockout(attempts, time)
         if (wait > 0) return PinCheck.LockedOut(wait)
 
+        // Count the try as wrong before the slow check: killing the process mid-check must not
+        // give a free guess. A right PIN clears it below; a Keystore error leaves it counted.
+        val next = PinAttemptPolicy.afterFailure(attempts, time)
+        writeAttempts(next)
+
         val walletKey = if (PinRules.isWellFormed(pin)) openWithPin(pin) else null
         if (walletKey == null) {
-            val next = PinAttemptPolicy.afterFailure(attempts, time)
-            writeAttempts(next)
             val nextWait = PinAttemptPolicy.remainingLockout(next, time)
             return if (nextWait > 0) {
                 PinCheck.LockedOut(nextWait)

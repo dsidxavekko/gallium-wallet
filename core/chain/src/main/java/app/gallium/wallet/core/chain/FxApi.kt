@@ -29,7 +29,7 @@ class FrankfurterApi(private val http: OkHttpClient, private val baseUrl: String
 
     override suspend fun eurToUsd(): FxQuote {
         val request = Request.Builder().url("$baseUrl/v1/latest?base=EUR&symbols=USD").get().build()
-        val text = http.newCall(request).await().use { response ->
+        val text = http.newCall(request).awaitAndRead { response ->
             if (!response.isSuccessful) throw ChainException("Exchange rate HTTP ${response.code}")
             response.body.string()
         }

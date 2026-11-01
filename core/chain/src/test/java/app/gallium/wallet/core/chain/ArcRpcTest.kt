@@ -9,6 +9,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -164,6 +165,15 @@ class ArcRpcTest {
     @Test(expected = IllegalArgumentException::class)
     fun estimateGasRefusesErc20Units() = runTest {
         rpc.estimateGas(address, address, TokenAmount(BigInteger.ONE, 6))
+    }
+
+    @Test
+    fun connectionDroppedMidBodyIsANetworkError() = runTest {
+        chainIdOk()
+        // The node may have accepted the transaction: this must be "unknown", not a refusal, and must not crash.
+        server.enqueue(MockResponse.Builder().body("x".repeat(64 * 1024)).onResponseBody(SocketEffect.CloseSocket()).build())
+        val error = expectChainError { rpc.sendRawTransaction(ByteArray(1)) }
+        assertFalse(error.rejectedByNode)
     }
 
     private suspend fun expectChainError(block: suspend () -> Unit): ChainException {

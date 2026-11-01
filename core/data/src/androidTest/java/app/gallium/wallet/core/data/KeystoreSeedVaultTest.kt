@@ -94,6 +94,14 @@ class KeystoreSeedVaultTest {
     }
 
     @Test
+    fun rightPinAfterFourWrongOnesWorksAndResetsTheCounter() {
+        val vault = vault().apply { save(phrase, address, pin.toCharArray()) }
+        repeat(4) { vault.verifyPin("000001".toCharArray()) }
+        assertEquals(PinCheck.Ok(phrase), vault.readPhrase(pin.toCharArray()))
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), vault().verifyPin("000002".toCharArray()))
+    }
+
+    @Test
     fun malformedPinCountsAsWrong() {
         val vault = vault().apply { save(phrase, address, pin.toCharArray()) }
         assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), vault.verifyPin("12".toCharArray()))

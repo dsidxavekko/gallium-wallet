@@ -64,13 +64,13 @@ object PaymentQr {
             // ERC-20 transfer: `address` is the token, the recipient is a parameter.
             val recipient = params["address"]?.takeIf(EXACT_ADDRESS::matches) ?: return null
             val isUsdc = address.equals(Usdc.ERC20_ADDRESS.checksummed, ignoreCase = true) && (chainId == null || chainId == ARC_TESTNET)
-            val amount = if (isUsdc) params["uint256"]?.let(::integer)?.let { Usdc.erc20ToNative(TokenAmount(it, Usdc.ERC20_DECIMALS)) } else null
+            val amount = if (isUsdc) params["uint256"]?.let(::integer)?.let(::nativeUsdc) else null
             if (isUsdc) return ScannedPayment(recipient, amount, chainId)
             return ScannedPayment(recipient, null, chainId, otherToken = true, token = address, tokenUnits = params["uint256"]?.let(::integer))
         }
         if (function.isNotEmpty()) return null // Some other contract call: not a payment address.
         // `value` is in the chain's smallest unit (18 decimals on Arc), often written as "1.5e18".
-        val amount = params["value"]?.let(::integer)?.let { TokenAmount(it, Usdc.NATIVE_DECIMALS) }
+        val amount = params["value"]?.let(::integer)?.let { safeAmount(it, Usdc.NATIVE_DECIMALS) }
         return ScannedPayment(address, amount, chainId)
     }
 
@@ -84,7 +84,7 @@ object PaymentQr {
     private fun walletLink(text: String): ScannedPayment? {
         val params = query(text)
         val address = (params["address"] ?: params["to"] ?: params["recipient"])?.takeIf(EXACT_ADDRESS::matches) ?: return null
-        val amount = params["amount"]?.let { TokenAmount.parse(it, Usdc.ERC20_DECIMALS) }?.let(Usdc::erc20ToNative)
+        val amount = params["amount"]?.let { TokenAmount.parse(it, Usdc.ERC20_DECIMALS) }?.units?.let(::nativeUsdc)
         return ScannedPayment(address, amount)
     }
 
@@ -108,7 +108,18 @@ object PaymentQr {
     private fun integer(text: String): BigInteger? = runCatching {
         val value = BigDecimal(text)
         if (value.signum() < 0 || value.precision() - value.scale() > 80) null else value.toBigIntegerExact()
-    }.getOrNull()
+    }.getOrNull()?.takeIf { it.bitLength() <= 256 }
+
+    /** An amount that doesn't fit in uint256 is no amount at all — a crafted code must never crash the scanner. */
+    private fun safeAmount(units: BigInteger, decimals: Int): TokenAmount? =
+        if (units.bitLength() <= 256) TokenAmount(units, decimals) else null
+
+    /** ERC-20 USDC units (6 decimals) → native USDC, or null when ×10¹² no longer fits in uint256. */
+    private fun nativeUsdc(erc20Units: BigInteger): TokenAmount? {
+        if ((erc20Units * USDC_SCALE).bitLength() > 256) return null
+        return Usdc.erc20ToNative(TokenAmount(erc20Units, Usdc.ERC20_DECIMALS))
+    }
 
     private const val ARC_TESTNET = 5_042_002L
+    private val USDC_SCALE = BigInteger.TEN.pow(Usdc.NATIVE_DECIMALS - Usdc.ERC20_DECIMALS)
 }

@@ -4,9 +4,11 @@ import java.math.BigDecimal
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
@@ -54,6 +56,13 @@ class FrankfurterApiTest {
     fun absurdRateIsRejected() = runTest {
         reply("""{"base":"EUR","date":"2026-10-30","rates":{"USD":1117.2}}""")
         assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { api.eurToUsd() } }
+    }
+
+    @Test
+    fun connectionDroppedMidBodyThrowsChainException() = runTest {
+        server.enqueue(MockResponse.Builder().body("x".repeat(64 * 1024)).onResponseBody(SocketEffect.CloseSocket()).build())
+        val error = assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { api.eurToUsd() } }
+        assertFalse(error.rejectedByNode)
     }
 
     @Test

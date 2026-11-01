@@ -18,3 +18,17 @@ internal suspend fun Call.await(): Response = suspendCancellableCoroutine { cont
         }
     })
 }
+
+/**
+ * Runs the call and reads the reply with [read]. A connection that breaks while the body is being read
+ * (reset, read timeout) becomes a [ChainException] too, so callers only ever have to catch that.
+ */
+internal suspend fun <T> Call.awaitAndRead(read: (Response) -> T): T = await().use { response ->
+    try {
+        read(response)
+    } catch (e: ChainException) {
+        throw e
+    } catch (e: IOException) {
+        throw ChainException("Network error", e)
+    }
+}

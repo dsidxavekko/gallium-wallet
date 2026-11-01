@@ -98,4 +98,49 @@ class PaymentQrTest {
         assertNull(PaymentQr.parse("ethereum:$to?value=abc")!!.amount)
         assertNull(PaymentQr.parse("https://link.trustwallet.com/send?address=$to&amount=0.0000001")!!.amount)
     }
+
+    /** A crafted code with an amount beyond uint256 must give the address without an amount, never crash. */
+    @Test
+    fun valueBeyondUint256IsDropped() {
+        val twoTo256 = BigInteger.ONE.shiftLeft(256)
+        val p = PaymentQr.parse("ethereum:$to@5042002?value=$twoTo256")!!
+        assertEquals(to, p.address)
+        assertNull(p.amount)
+        val max = twoTo256 - BigInteger.ONE
+        assertEquals(max, units(PaymentQr.parse("ethereum:$to?value=$max")))
+    }
+
+    @Test
+    fun hugeUsdcTransferUnitsAreDropped() {
+        val p = PaymentQr.parse("ethereum:$usdc@5042002/transfer?address=$to&uint256=1e70")!!
+        assertEquals(to, p.address)
+        assertNull(p.amount)
+    }
+
+    /** Fits in uint256 as 6-decimal units, but not once scaled ×10¹² to native USDC. */
+    @Test
+    fun usdcTransferOverflowingNativeScaleIsDropped() {
+        val units = BigInteger.ONE.shiftLeft(256).subtract(BigInteger.ONE).divide(BigInteger.TEN.pow(6))
+        val p = PaymentQr.parse("ethereum:$usdc@5042002/transfer?address=$to&uint256=$units")!!
+        assertEquals(to, p.address)
+        assertNull(p.amount)
+    }
+
+    @Test
+    fun hugeWalletLinkAmountIsDropped() {
+        val huge = "9".repeat(75)
+        val p = PaymentQr.parse("https://link.trustwallet.com/send?address=$to&amount=$huge")!!
+        assertEquals(to, p.address)
+        assertNull(p.amount)
+    }
+
+    @Test
+    fun hugeOtherTokenUnitsAreDropped() {
+        val eurc = "0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a"
+        val p = PaymentQr.parse("ethereum:$eurc@5042002/transfer?address=$to&uint256=${BigInteger.ONE.shiftLeft(256)}")!!
+        assertEquals(to, p.address)
+        assertTrue(p.otherToken)
+        assertEquals(eurc, p.token)
+        assertNull(p.tokenUnits)
+    }
 }

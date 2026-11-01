@@ -211,7 +211,7 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
 
     private suspend fun getJson(url: String): JsonElement {
         val request = Request.Builder().url(url).get().build()
-        val text = http.newCall(request).await().use { response ->
+        val text = http.newCall(request).awaitAndRead { response ->
             if (response.code == HTTP_TOO_MANY_REQUESTS) throw ChainException("Explorer is busy (HTTP 429)", rateLimited = true)
             if (!response.isSuccessful) throw ChainException("Explorer HTTP ${response.code}")
             response.body.string()
