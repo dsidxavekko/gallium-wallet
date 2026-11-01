@@ -9,7 +9,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -97,7 +99,9 @@ private object Routes {
 fun GalliumNavHost(hasWallet: Boolean) {
     val navController = rememberNavController()
     val offset = axisOffsetPx()
-    SharedTransitionLayout {
+    // The app background sits under every screen: mid-transition both screens are partly faded, and
+    // the window background (a wallpaper tone) showed through as a flash.
+    SharedTransitionLayout(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
             GalliumNavGraph(navController, hasWallet, offset)
         }
@@ -111,8 +115,12 @@ private fun GalliumNavGraph(navController: NavHostController, hasWallet: Boolean
         startDestination = if (hasWallet) Routes.HOME else Routes.ONBOARDING,
         enterTransition = { if (targetState.morphsFrom(initialState)) morphEnter else forwardEnter(offset) },
         exitTransition = { if (targetState.morphsFrom(initialState)) morphExit else forwardExit(offset) },
-        popEnterTransition = { if (initialState.morphsFrom(targetState)) morphEnter else backEnter(offset) },
-        popExitTransition = { if (initialState.morphsFrom(targetState)) morphExit else backExit(offset) },
+        popEnterTransition = { if (initialState.morphsFrom(targetState)) morphEnter else backEnter },
+        popExitTransition = { if (initialState.morphsFrom(targetState)) morphExit else backExit },
+        // The back gesture scrubs the same slide as the back button; the library default shrinks the
+        // screen into a card instead.
+        predictivePopEnterTransition = { _ -> if (initialState.morphsFrom(targetState)) morphEnter else backEnter },
+        predictivePopExitTransition = { _ -> if (initialState.morphsFrom(targetState)) morphExit else backExit },
     ) {
         screen(
             Routes.ONBOARDING,
@@ -219,7 +227,11 @@ private fun NavGraphBuilder.screen(
     popEnterTransition = null,
     popExitTransition = null,
 ) { entry ->
-    CompositionLocalProvider(LocalNavAnimatedScope provides this) { content(entry) }
+    // Opaque, so a screen sliding away on back covers the one under it.
+    val navScope = this
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        CompositionLocalProvider(LocalNavAnimatedScope provides navScope) { content(entry) }
+    }
 }
 
 /** Send / Receive opened from the big Home buttons: the screen is the button, grown (container transform). */

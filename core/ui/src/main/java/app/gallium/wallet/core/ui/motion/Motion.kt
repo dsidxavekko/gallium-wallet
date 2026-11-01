@@ -93,11 +93,16 @@ fun fadeThrough(): ContentTransform {
     return enter togetherWith exit
 }
 
-/** Nav-host transitions, so screens slide along the shared X axis (predictive back scrubs through them). */
+/** Opening a nested screen: it slides in along the shared X axis. */
 fun forwardEnter(offsetPx: Int): EnterTransition = sharedAxisX(true, offsetPx).targetContentEnter
 fun forwardExit(offsetPx: Int): ExitTransition = sharedAxisX(true, offsetPx).initialContentExit
-fun backEnter(offsetPx: Int): EnterTransition = sharedAxisX(false, offsetPx).targetContentEnter
-fun backExit(offsetPx: Int): ExitTransition = sharedAxisX(false, offsetPx).initialContentExit
+
+/**
+ * Going back, the screen just slides away to the right and the previous one is already there under it.
+ * The back gesture scrubs the same slide.
+ */
+val backEnter: EnterTransition = EnterTransition.None
+val backExit: ExitTransition = slideOutHorizontally(tween(Motion.MEDIUM, easing = Motion.Standard)) { it }
 
 /**
  * Animates between the steps of a flow (onboarding, send). Steps with the same [key] are the same screen:
