@@ -4,8 +4,8 @@ A self-custody Android wallet for [Arc](https://www.arc.network), Circle's stabl
 built for people who have never used crypto: balances in dollars and euros, big buttons, plain words
 and protection from the scams that hit beginners first.
 
-> **Status:** testnet beta (v0.2.0). 18 of 21 v1 features are done. Mainnet support follows a security
-> audit and the publication of Arc mainnet endpoints.
+> **Status:** testnet beta (v0.2.0). 18 of 21 v1 features are done. Arc mainnet is live; Gallium enables it
+> after an external security audit.
 
 | Home | Check and send | Look-alike address | Fake token check |
 |---|---|---|---|
