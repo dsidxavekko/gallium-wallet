@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.gallium.wallet.core.ui.R
 import app.gallium.wallet.core.ui.motion.Motion
@@ -81,6 +82,22 @@ fun PinPad(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    NumberPad(onKey = onDigit, onBackspace = onBackspace, modifier = modifier, enabled = enabled)
+}
+
+/**
+ * Digit keys with backspace; [decimalPoint] adds a "." key bottom left (for amounts).
+ * Amounts use it too: it stays in place, unlike the system keyboard, and can't type letters.
+ */
+@Composable
+fun NumberPad(
+    onKey: (Char) -> Unit,
+    onBackspace: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    decimalPoint: Boolean = false,
+    keyHeight: Dp = 64.dp,
+) {
     val rows = listOf("123", "456", "789")
     Column(
         modifier.widthIn(max = 360.dp).fillMaxWidth(),
@@ -88,16 +105,21 @@ fun PinPad(
     ) {
         rows.forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { c -> PinKey(c.toString(), enabled, Modifier.weight(1f)) { onDigit(c) } }
+                row.forEach { c -> PinKey(c.toString(), enabled, Modifier.weight(1f), keyHeight) { onKey(c) } }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Spacer(Modifier.weight(1f))
-            PinKey("0", enabled, Modifier.weight(1f)) { onDigit('0') }
+            if (decimalPoint) {
+                PinKey(".", enabled, Modifier.weight(1f), keyHeight, description = stringResource(R.string.pad_decimal_point)) { onKey('.') }
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+            PinKey("0", enabled, Modifier.weight(1f), keyHeight) { onKey('0') }
             PinKey(
                 label = "⌫",
                 enabled = enabled,
                 modifier = Modifier.weight(1f),
+                height = keyHeight,
                 description = stringResource(R.string.pin_delete),
                 onClick = onBackspace,
             )
@@ -110,6 +132,7 @@ private fun PinKey(
     label: String,
     enabled: Boolean,
     modifier: Modifier,
+    height: Dp,
     description: String? = null,
     onClick: () -> Unit,
 ) {
@@ -121,7 +144,7 @@ private fun PinKey(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
-            .height(64.dp)
+            .height(height)
             .pressScale(interaction, pressedScale = 0.92f)
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
         shape = RoundedCornerShape(corner),

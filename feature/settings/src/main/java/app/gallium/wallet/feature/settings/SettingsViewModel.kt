@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Fiat
+import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,6 +27,14 @@ class SettingsViewModel @Inject constructor(private val settings: AppSettings, n
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { settings.setThemeMode(mode) }
+    }
+
+    /** Null until read, like [themeMode]. */
+    val accentColor: StateFlow<AccentColor?> = settings.accentColor
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
+
+    fun setAccentColor(accent: AccentColor) {
+        viewModelScope.launch { settings.setAccentColor(accent) }
     }
 
     /** Null until read, like [themeMode]. */

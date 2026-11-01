@@ -10,6 +10,7 @@ import app.gallium.wallet.core.chain.Usdc
 import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.SeedPhrase
+import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.SeedVault
@@ -234,6 +235,8 @@ class TutorialViewModelTest {
         val done = MutableStateFlow(false)
         override val themeMode: Flow<ThemeMode> = flowOf(ThemeMode.SYSTEM)
         override suspend fun setThemeMode(mode: ThemeMode) = Unit
+        override val accentColor: Flow<AccentColor> = flowOf(AccentColor.WALLPAPER)
+        override suspend fun setAccentColor(accent: AccentColor) = Unit
         override val totalCurrency: Flow<Fiat> = flowOf(Fiat.USD)
         override suspend fun setTotalCurrency(currency: Fiat) = Unit
         override val tutorialDone: Flow<Boolean> = done

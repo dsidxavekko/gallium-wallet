@@ -18,11 +18,29 @@ import kotlinx.coroutines.flow.map
 /** Theme the user picked. SYSTEM follows the device; BLACK is the dark theme with a pure black background. */
 enum class ThemeMode { SYSTEM, LIGHT, DARK, BLACK }
 
+/**
+ * Where the app's colors come from: the wallpaper (Material You, the default) or a fixed [seed] color.
+ * The seed is an ARGB value; the theme builds a full palette from it the same way Android does from a wallpaper.
+ */
+enum class AccentColor(val seed: Long?) {
+    WALLPAPER(null),
+    BLUE(0xFF3F6FB5),
+    GREEN(0xFF2E7D5B),
+    PURPLE(0xFF6750A4),
+    ORANGE(0xFFB8621B),
+    PINK(0xFFAD4373),
+}
+
 /** Plain app preferences (nothing secret lives here). */
 interface AppSettings {
     val themeMode: Flow<ThemeMode>
 
     suspend fun setThemeMode(mode: ThemeMode)
+
+    /** Accent colors. Wallpaper by default. */
+    val accentColor: Flow<AccentColor>
+
+    suspend fun setAccentColor(accent: AccentColor)
 
     /** Currency of the total balance on Home. Dollars by default. */
     val totalCurrency: Flow<Fiat>
@@ -50,6 +68,14 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
         store.edit { it[THEME] = mode.name }
     }
 
+    override val accentColor: Flow<AccentColor> = store.data
+        .map { prefs -> prefs[ACCENT]?.let { name -> AccentColor.entries.firstOrNull { it.name == name } } ?: AccentColor.WALLPAPER }
+        .distinctUntilChanged()
+
+    override suspend fun setAccentColor(accent: AccentColor) {
+        store.edit { it[ACCENT] = accent.name }
+    }
+
     override val totalCurrency: Flow<Fiat> = store.data
         .map { prefs -> prefs[CURRENCY]?.let { name -> Fiat.entries.firstOrNull { it.name == name } } ?: Fiat.USD }
         .distinctUntilChanged()
@@ -67,6 +93,7 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
     private companion object {
         val TUTORIAL_DONE = booleanPreferencesKey("tutorial_done")
         val THEME = stringPreferencesKey("theme")
+        val ACCENT = stringPreferencesKey("accent")
         val CURRENCY = stringPreferencesKey("total_currency")
     }
 }

@@ -184,12 +184,12 @@ private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> U
     val scheme = MaterialTheme.colorScheme
     GroupedTile {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            // Unlimited permissions are the dangerous ones: they get the error tint.
+            // Unlimited permissions are the dangerous ones: they get the error tint; limited ones are amber.
             Surface(
                 modifier = Modifier.size(40.dp),
                 shape = CircleShape,
-                color = if (item.unlimited) scheme.errorContainer else scheme.tertiaryContainer,
-                contentColor = if (item.unlimited) scheme.onErrorContainer else scheme.onTertiaryContainer,
+                color = if (item.unlimited) scheme.errorContainer else GalliumTheme.colors.warningContainer,
+                contentColor = if (item.unlimited) scheme.onErrorContainer else GalliumTheme.colors.onWarningContainer,
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(painterResource(CoreUiR.drawable.ic_key), contentDescription = null, modifier = Modifier.size(24.dp))

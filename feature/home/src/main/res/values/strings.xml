@@ -2,8 +2,7 @@
 <resources>
     <string name="home_total_balance">Total balance</string>
     <string name="home_balance_loading">…</string>
-    <string name="home_fees_hint">Fees are paid in dollars (USDC) — no other coins needed.</string>
-    <string name="home_usyc_not_counted">USYC isn\'t included: it has no price on Arc yet.</string>
+    <string name="home_not_in_total">Not in total</string>
     <string name="home_balance_error">Couldn\'t update your balance. Pull down to try again.</string>
     <string name="home_send">Send</string>
     <string name="home_receive">Receive</string>

@@ -3,7 +3,6 @@ package app.gallium.wallet.feature.home
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -31,7 +30,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -172,9 +170,8 @@ fun HomeScreen(
                 // Sections fade and grow in once their data arrives, instead of popping into place.
                 AnimatedVisibility(state.assets.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Spacer(Modifier.height(8.dp))
                         SectionHeader(stringResource(R.string.home_assets))
-                        AssetList(state.assets, onAsset)
+                        AssetList(state.assets, state.leftOut, onAsset)
                         if (state.otherTokens.isNotEmpty()) OtherTokenList(state.otherTokens, dimmed = false, onToken)
                         if (state.hiddenTokens.isNotEmpty()) HiddenTokens(state.hiddenTokens, onToken)
                     }
@@ -183,7 +180,6 @@ fun HomeScreen(
                     // Keeps the last list while the section fades out.
                     val recent = rememberLast(state.recent) ?: return@AnimatedVisibility
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Spacer(Modifier.height(8.dp))
                         Recent(recent, state.names, onHistory, onActivity)
                     }
                 }
@@ -227,20 +223,12 @@ private fun BalanceCard(state: HomeUiState) {
                 transitionSpec = { valueChange() },
                 label = "balance",
             ) { BalanceText(it) }
-            Spacer(Modifier.height(4.dp))
-            Crossfade(state.error, animationSpec = tween(Motion.MEDIUM), label = "hint") { error ->
+            // Just the label and the number; a problem shows up here only while there is one.
+            AnimatedVisibility(state.error) {
                 Text(
-                    text = stringResource(if (error) R.string.home_balance_error else R.string.home_fees_hint),
+                    text = stringResource(R.string.home_balance_error),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (error) MaterialTheme.colorScheme.error else LocalContentColor.current.copy(alpha = 0.8f),
-                    textAlign = TextAlign.Center,
-                )
-            }
-            if (Asset.USYC in state.leftOut) {
-                Text(
-                    text = stringResource(R.string.home_usyc_not_counted),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = LocalContentColor.current.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -303,8 +291,18 @@ private fun TutorialCard(onStart: () -> Unit, onDismiss: () -> Unit) {
                 Modifier.fillMaxWidth().padding(top = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.home_tutorial_dismiss)) }
-                Button(onClick = onStart) { Text(stringResource(R.string.home_tutorial_start)) }
+                // Buttons in the card's own tertiary tones, not the app's primary blue.
+                TextButton(
+                    onClick = onDismiss,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onTertiaryContainer),
+                ) { Text(stringResource(R.string.home_tutorial_dismiss)) }
+                Button(
+                    onClick = onStart,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.tertiary,
+                        contentColor = MaterialTheme.colorScheme.onTertiary,
+                    ),
+                ) { Text(stringResource(R.string.home_tutorial_start)) }
             }
         }
     }
@@ -368,7 +366,7 @@ private fun Recent(recent: List<Activity>, names: Map<EvmAddress, String>, onHis
 
 /** Every asset the wallet holds; tapping one starts sending it. */
 @Composable
-private fun AssetList(assets: List<AssetLine>, onAsset: (Asset) -> Unit) {
+private fun AssetList(assets: List<AssetLine>, leftOut: Set<Asset>, onAsset: (Asset) -> Unit) {
     ListGroup {
         assets.forEach { line ->
             GroupedItem(
@@ -378,7 +376,9 @@ private fun AssetList(assets: List<AssetLine>, onAsset: (Asset) -> Unit) {
                 trailing = {
                     Column(horizontalAlignment = Alignment.End) {
                         Text(line.text, style = MaterialTheme.typography.titleMedium)
-                        line.usdText?.let {
+                        // USYC has no price on Arc: say so where it's listed, not on the balance card.
+                        val note = line.usdText ?: if (line.asset in leftOut) stringResource(R.string.home_not_in_total) else null
+                        note?.let {
                             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }

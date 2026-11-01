@@ -6,6 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -35,6 +40,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.withResumed
 import app.gallium.wallet.core.data.PinRules
+import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.SecureWindow
 import app.gallium.wallet.core.ui.pin.PinDots
 import app.gallium.wallet.core.ui.pin.PinPad
@@ -96,6 +102,17 @@ internal fun LockContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             ) {
+                // Whose lock screen this is: the app's mark, as on the welcome screen.
+                Surface(
+                    modifier = Modifier.size(64.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(painterResource(CoreUiR.drawable.ic_logo), contentDescription = null, modifier = Modifier.size(32.dp))
+                    }
+                }
                 Text(stringResource(R.string.lock_title), style = MaterialTheme.typography.headlineMedium)
                 Text(
                     text = messageText(state.message).orEmpty(),

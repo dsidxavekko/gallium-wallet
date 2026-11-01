@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.gallium.wallet.core.ui.motion.Motion
 
@@ -71,6 +73,33 @@ fun GroupedItem(
             trailingContent = trailing,
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
+    }
+}
+
+/**
+ * One tile of label → value rows ("Date · Today, 11:50 AM"): short facts read at a glance,
+ * without a tile per fact. Put [DetailRow]s inside.
+ */
+@Composable
+fun DetailRows(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    GroupedTile(modifier) {
+        Column(Modifier.padding(vertical = 8.dp), content = content)
+    }
+}
+
+/** A label on the left, its value on the right; an optional [note] under the label explains it. */
+@Composable
+fun DetailRow(label: String, value: @Composable () -> Unit, modifier: Modifier = Modifier, note: String? = null) {
+    Row(
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        ProvideTextStyle(MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.End)) { value() }
     }
 }
 

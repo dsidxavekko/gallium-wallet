@@ -5,13 +5,13 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,32 +20,31 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -58,11 +57,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -70,43 +68,47 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.DollarFormat
-import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.chain.DryRun
+import app.gallium.wallet.core.crypto.Eip55
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.PinCheck
+import app.gallium.wallet.core.data.PinRules
+import app.gallium.wallet.core.data.SaveContact
 import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SigningApproval
-import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.scan.QrScanner
-import app.gallium.wallet.core.data.Contact
-import app.gallium.wallet.core.data.SaveContact
-import app.gallium.wallet.core.crypto.Eip55
+import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.ContactAvatar
 import app.gallium.wallet.core.ui.ContactNameDialog
-import app.gallium.wallet.core.ui.groupedAddress
-import app.gallium.wallet.core.ui.BigButton
+import app.gallium.wallet.core.ui.DetailRow
+import app.gallium.wallet.core.ui.DetailRows
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.ListGroup
+import app.gallium.wallet.core.ui.LookAlikeCard
+import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.ResultHeader
 import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.StepLayout
-import app.gallium.wallet.core.ui.groupTileColor
-import app.gallium.wallet.core.ui.LookAlikeCard
 import app.gallium.wallet.core.ui.TransactionPreviewCard
 import app.gallium.wallet.core.ui.TutorialHint
-import app.gallium.wallet.core.ui.shortAddress
-import app.gallium.wallet.core.ui.pin.PinApproval
-import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
+import app.gallium.wallet.core.ui.groupTileColor
+import app.gallium.wallet.core.ui.groupedAddress
 import app.gallium.wallet.core.ui.motion.Motion
 import app.gallium.wallet.core.ui.motion.StepMotion
 import app.gallium.wallet.core.ui.motion.StepTransition
+import app.gallium.wallet.core.ui.pin.NumberPad
+import app.gallium.wallet.core.ui.pin.PinApproval
+import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
+import app.gallium.wallet.core.ui.shortAddress
 import app.gallium.wallet.core.ui.theme.GalliumTheme
-import app.gallium.wallet.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -205,6 +207,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         onChange = viewModel::onAmountChanged,
                         onMax = viewModel::onMax,
                         onContinue = viewModel::onAmountContinue,
+                        onRecipient = back,
                     )
                     is SendStep.Review -> ReviewStep(
                         step = s,
@@ -392,9 +395,19 @@ internal fun AmountStep(
     onContinue: () -> Unit,
     recipientName: String? = null,
     hint: String? = null,
+    onRecipient: () -> Unit = {},
 ) {
     StepLayout(
         bottom = {
+            // Our own keypad: it stays in place under the amount, and can only type an amount.
+            NumberPad(
+                onKey = { onChange(AmountKeys.type(step.text, it)) },
+                onBackspace = { onChange(AmountKeys.backspace(step.text)) },
+                enabled = !step.quoting,
+                decimalPoint = true,
+                keyHeight = 56.dp,
+            )
+            Spacer(Modifier.height(8.dp))
             BigButton(
                 stringResource(R.string.send_continue),
                 onContinue,
@@ -404,7 +417,7 @@ internal fun AmountStep(
         },
     ) {
         hint?.let { TutorialHint(it) }
-        RecipientChip(step.to, recipientName)
+        RecipientChip(step.to, recipientName, onRecipient)
         Text(stringResource(R.string.send_amount_title), style = MaterialTheme.typography.headlineSmall)
         // Only when there's something to choose: most people hold just dollars.
         if (step.choices.size > 1) AssetChoice(step.choices, step.asset, enabled = !step.quoting, onAsset)
@@ -418,7 +431,7 @@ internal fun AmountStep(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                AmountField(step, onChange)
+                AmountDisplay(step)
                 step.error?.let { error ->
                     Text(
                         stringResource(error.message()),
@@ -451,9 +464,9 @@ internal fun AmountStep(
     }
 }
 
-/** The amount as big centred digits with the currency sign, like a price tag rather than a form field. */
+/** The amount as big centred digits with the currency sign, like a price tag; typed on the [NumberPad] below. */
 @Composable
-private fun AmountField(step: SendStep.Amount, onChange: (String) -> Unit) {
+private fun AmountDisplay(step: SendStep.Amount) {
     val prefix = AssetFormat.prefix(step.asset)
     val label = stringResource(
         when (step.asset) {
@@ -462,32 +475,29 @@ private fun AmountField(step: SendStep.Amount, onChange: (String) -> Unit) {
             Asset.USYC -> R.string.send_amount_label_usyc
         },
     )
-    val color = if (step.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val faded = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+    val empty = step.text.isEmpty()
+    val color = when {
+        step.error != null -> MaterialTheme.colorScheme.error
+        empty -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+        else -> MaterialTheme.colorScheme.onSurface
+    }
     val style = MaterialTheme.typography.displayMedium
+    val number = (prefix.orEmpty()) + step.text.ifEmpty { "0" }
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics { contentDescription = "$label: ${step.text.ifEmpty { "0" }}" },
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        prefix?.let { Text(it, style = style, color = if (step.text.isEmpty()) faded else color) }
-        BasicTextField(
-            value = step.text,
-            onValueChange = onChange,
-            modifier = Modifier
-                .width(IntrinsicSize.Min)
-                .widthIn(min = 2.dp)
-                .semantics { contentDescription = label },
-            textStyle = style.copy(color = color),
-            singleLine = true,
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-            decorationBox = { field ->
-                Box {
-                    if (step.text.isEmpty()) Text("0", style = style, color = faded)
-                    field()
-                }
-            },
+        // A long amount shrinks instead of wrapping.
+        Text(
+            number,
+            style = style,
+            color = color,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = style.fontSize),
+            modifier = Modifier.weight(1f, fill = false),
         )
         if (prefix == null) {
             Spacer(Modifier.width(8.dp))
@@ -496,27 +506,23 @@ private fun AmountField(step: SendStep.Amount, onChange: (String) -> Unit) {
     }
 }
 
-/** "To Anna" (or "To 0x7099…79c8") with the avatar: who the money goes to stays in sight while typing. */
+/**
+ * "To Anna" (or "To 0x7099…79c8") with the avatar: who the money goes to stays in sight while typing.
+ * An input chip, since it holds what the person entered on the step before; tapping it goes back there.
+ */
 @Composable
-private fun RecipientChip(to: EvmAddress, name: String?) {
-    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
-        Row(
-            Modifier.padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (name != null) {
-                ContactAvatar(name, Modifier.size(32.dp), onTinted = true)
-            } else {
-                Spacer(Modifier.width(8.dp))
-            }
+private fun RecipientChip(to: EvmAddress, name: String?, onClick: () -> Unit) {
+    InputChip(
+        selected = false,
+        onClick = onClick,
+        label = {
             Text(
                 stringResource(R.string.send_to_chip, name ?: shortAddress(to)),
-                style = MaterialTheme.typography.labelLarge,
                 fontFamily = if (name == null) FontFamily.Monospace else null,
             )
-        }
-    }
+        },
+        avatar = name?.let { { ContactAvatar(it, Modifier.size(InputChipDefaults.AvatarSize)) } },
+    )
 }
 
 @Composable
@@ -598,15 +604,14 @@ internal fun ReviewStep(
                 overline = { Text(stringResource(R.string.send_review_address)) },
                 headline = { Text(groupedAddress(step.recipient), fontFamily = FontFamily.Monospace) },
             )
-            GroupedItem(
-                overline = { Text(stringResource(R.string.send_review_fee)) },
-                headline = { Text(DollarFormat.fee(step.quote.expectedFee)) },
-                supporting = { Text(stringResource(R.string.send_review_fee_paid)) },
-            )
-            GroupedItem(
-                overline = { Text(stringResource(R.string.send_review_network)) },
-                headline = { Text(networkName) },
-            )
+            DetailRows {
+                DetailRow(
+                    label = stringResource(R.string.send_review_fee),
+                    value = { Text(DollarFormat.fee(step.quote.expectedFee)) },
+                    note = stringResource(R.string.send_review_fee_paid),
+                )
+                DetailRow(label = stringResource(R.string.send_review_network), value = { Text(networkName) })
+            }
         }
         val preview = step.preview
         if (preview == null) {

@@ -1,6 +1,9 @@
 package app.gallium.wallet.feature.settings
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,25 +30,38 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.Fiat
+import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.ThemeMode
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.GroupedTile
 import app.gallium.wallet.core.ui.ListGroup
-import app.gallium.wallet.core.ui.SectionHeader
-import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.R as CoreUiR
+import app.gallium.wallet.core.ui.SectionHeader
+import app.gallium.wallet.core.ui.motion.Motion
+import app.gallium.wallet.core.ui.theme.GalliumTheme
+import app.gallium.wallet.core.ui.theme.seededColorScheme
 
 @Composable
 fun SettingsRoute(
@@ -55,10 +73,13 @@ fun SettingsRoute(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val accentColor by viewModel.accentColor.collectAsStateWithLifecycle()
     val totalCurrency by viewModel.totalCurrency.collectAsStateWithLifecycle()
     SettingsScreen(
         themeMode = themeMode,
         onThemeMode = viewModel::setThemeMode,
+        accentColor = accentColor,
+        onAccentColor = viewModel::setAccentColor,
         totalCurrency = totalCurrency,
         onTotalCurrency = viewModel::setTotalCurrency,
         onBack = onBack,
@@ -82,6 +103,8 @@ fun SettingsScreen(
     onTotalCurrency: (Fiat) -> Unit = {},
     onTutorial: (() -> Unit)? = null,
     onCheckToken: () -> Unit = {},
+    accentColor: AccentColor? = AccentColor.WALLPAPER,
+    onAccentColor: (AccentColor) -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -115,6 +138,7 @@ fun SettingsScreen(
             SectionHeader(stringResource(R.string.settings_section_appearance))
             ListGroup {
                 GroupedTile { ThemeChoice(themeMode, onThemeMode) }
+                GroupedTile { AccentChoice(accentColor, onAccentColor) }
                 GroupedTile { CurrencyChoice(totalCurrency, onTotalCurrency) }
             }
         }
@@ -186,7 +210,7 @@ private val Fiat.label: Int
 private fun ThemeChoice(selected: ThemeMode?, onSelect: (ThemeMode) -> Unit) {
     Column(Modifier.padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            SettingsIcon(CoreUiR.drawable.ic_palette)
+            SettingsIcon(CoreUiR.drawable.ic_contrast)
             Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyLarge)
         }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 16.dp)) {
@@ -210,6 +234,86 @@ private fun ThemeChoice(selected: ThemeMode?, onSelect: (ThemeMode) -> Unit) {
         )
     }
 }
+
+/**
+ * Where the colors come from: the wallpaper, or one of a few fixed accents. Each swatch shows the accent's
+ * own primary color for the current light / dark theme; the wallpaper swatch shows the wallpaper's.
+ */
+@Composable
+private fun AccentChoice(selected: AccentColor?, onSelect: (AccentColor) -> Unit) {
+    val context = LocalContext.current
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val swatches = remember(context, dark) {
+        AccentColor.entries.associateWith { accent ->
+            val seed = accent.seed?.toInt()
+            when {
+                seed != null -> seededColorScheme(seed, dark).primary
+                dark -> dynamicDarkColorScheme(context).primary
+                else -> dynamicLightColorScheme(context).primary
+            }
+        }
+    }
+    Column(Modifier.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            SettingsIcon(CoreUiR.drawable.ic_palette)
+            Text(stringResource(R.string.settings_accent), style = MaterialTheme.typography.bodyLarge)
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 16.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            AccentColor.entries.forEach { accent ->
+                AccentSwatch(
+                    color = swatches.getValue(accent),
+                    name = stringResource(accent.label),
+                    selected = accent == selected,
+                    wallpaper = accent == AccentColor.WALLPAPER,
+                    onClick = { onSelect(accent) },
+                )
+            }
+        }
+        Text(
+            stringResource(if (selected == AccentColor.WALLPAPER || selected == null) R.string.settings_accent_hint_wallpaper else R.string.settings_accent_hint_fixed),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
+/** A round color sample; the chosen one gets a ring and a check mark. 48dp: a comfortable touch target. */
+@Composable
+private fun AccentSwatch(color: Color, name: String, selected: Boolean, wallpaper: Boolean, onClick: () -> Unit) {
+    val ring by animateDpAsState(if (selected) 3.dp else 0.dp, Motion.snappy(), label = "ring")
+    val onColor = if (color.luminance() > 0.5f) Color.Black else Color.White
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .semantics { contentDescription = name }
+            .border(ring, MaterialTheme.colorScheme.onSurface, CircleShape)
+            .padding(ring + 2.dp)
+            .background(color, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        when {
+            selected -> Icon(painterResource(CoreUiR.drawable.ic_check), contentDescription = null, tint = onColor, modifier = Modifier.size(20.dp))
+            // Tells "your wallpaper's color" apart from the fixed ones.
+            wallpaper -> Icon(painterResource(CoreUiR.drawable.ic_palette), contentDescription = null, tint = onColor, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+private val AccentColor.label: Int
+    get() = when (this) {
+        AccentColor.WALLPAPER -> R.string.settings_accent_wallpaper
+        AccentColor.BLUE -> R.string.settings_accent_blue
+        AccentColor.GREEN -> R.string.settings_accent_green
+        AccentColor.PURPLE -> R.string.settings_accent_purple
+        AccentColor.ORANGE -> R.string.settings_accent_orange
+        AccentColor.PINK -> R.string.settings_accent_pink
+    }
 
 private val ThemeMode.label: Int
     get() = when (this) {

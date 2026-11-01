@@ -45,8 +45,8 @@ fun TransactionPreviewCard(preview: TransactionPreview, owner: EvmAddress, modif
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = if (failing) scheme.errorContainer else scheme.surfaceContainerHigh,
-            contentColor = if (failing) scheme.onErrorContainer else scheme.onSurface,
+            containerColor = if (failing) scheme.errorContainer else scheme.secondaryContainer,
+            contentColor = if (failing) scheme.onErrorContainer else scheme.onSecondaryContainer,
         ),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -70,7 +70,7 @@ fun TransactionPreviewCard(preview: TransactionPreview, owner: EvmAddress, modif
                     Icon(
                         painterResource(if (danger) R.drawable.ic_error else R.drawable.ic_warning),
                         contentDescription = null,
-                        tint = if (danger) scheme.error else scheme.tertiary,
+                        tint = if (danger) scheme.error else GalliumTheme.colors.warning,
                         modifier = Modifier.size(20.dp),
                     )
                     Column {
@@ -88,13 +88,13 @@ fun TransactionPreviewCard(preview: TransactionPreview, owner: EvmAddress, modif
                 Text(
                     stringResource(R.string.preview_fee, DollarFormat.fee(preview.fee)),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (failing) Color.Unspecified else scheme.onSurfaceVariant,
+                    color = if (failing) Color.Unspecified else scheme.onSecondaryContainer.copy(alpha = 0.8f),
                 )
             }
             val (icon, tint) = when (dryRun) {
                 DryRun.Succeeds -> R.drawable.ic_check_circle to GalliumTheme.colors.success
                 is DryRun.Fails -> R.drawable.ic_error to scheme.error
-                DryRun.Unchecked -> R.drawable.ic_info to scheme.onSurfaceVariant
+                DryRun.Unchecked -> R.drawable.ic_info to scheme.onSecondaryContainer
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))

@@ -55,6 +55,8 @@ import app.gallium.wallet.core.ui.ActivityDates
 import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.ContactAvatar
 import app.gallium.wallet.core.ui.ContactNameDialog
+import app.gallium.wallet.core.ui.DetailRow
+import app.gallium.wallet.core.ui.DetailRows
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.LocalClock
@@ -290,26 +292,23 @@ internal fun ActivityDetailsScreen(
                     leading = name?.let { { ContactAvatar(it) } },
                 )
             }
+            // Short facts in one tile: label on the left, value on the right.
             ListGroup {
-                GroupedItem(
-                    overline = { Text(stringResource(R.string.history_date)) },
-                    headline = { Text(activityDate(activity.timestamp)) },
-                )
-                activity.fee?.let { fee ->
-                    GroupedItem(
-                        overline = { Text(stringResource(R.string.history_fee)) },
-                        headline = { Text(DollarFormat.fee(fee)) },
+                DetailRows {
+                    DetailRow(stringResource(R.string.history_date), { Text(activityDate(activity.timestamp)) })
+                    activity.fee?.let { fee ->
+                        DetailRow(stringResource(R.string.history_fee), { Text(DollarFormat.fee(fee)) })
+                    }
+                    DetailRow(
+                        stringResource(R.string.history_status),
+                        {
+                            Text(
+                                stringResource(if (activity.failed) R.string.history_status_failed else R.string.history_status_done),
+                                color = if (activity.failed) MaterialTheme.colorScheme.error else GalliumTheme.colors.success,
+                            )
+                        },
                     )
                 }
-                GroupedItem(
-                    overline = { Text(stringResource(R.string.history_status)) },
-                    headline = {
-                        Text(
-                            stringResource(if (activity.failed) R.string.history_status_failed else R.string.history_status_done),
-                            color = if (activity.failed) MaterialTheme.colorScheme.error else GalliumTheme.colors.success,
-                        )
-                    },
-                )
             }
         }
     }

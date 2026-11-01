@@ -19,7 +19,7 @@ import app.gallium.wallet.core.chain.TokenFinding
 import app.gallium.wallet.core.chain.TokenReport
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 
-/** Icon and colours of a verdict: green for Circle's own, neutral for "no red flags", tertiary for caution, error for danger. */
+/** Icon and colours of a verdict: green for Circle's own, neutral for "no red flags", amber for caution, error for danger. */
 data class VerdictStyle(@DrawableRes val icon: Int, val container: Color, val content: Color)
 
 @Composable
@@ -28,7 +28,7 @@ fun verdictStyle(verdict: TokenReport.Verdict): VerdictStyle {
     return when (verdict) {
         TokenReport.Verdict.Official -> VerdictStyle(R.drawable.ic_check, GalliumTheme.colors.successContainer, GalliumTheme.colors.onSuccessContainer)
         TokenReport.Verdict.NoRedFlags -> VerdictStyle(R.drawable.ic_shield, scheme.secondaryContainer, scheme.onSecondaryContainer)
-        TokenReport.Verdict.Caution -> VerdictStyle(R.drawable.ic_warning, scheme.tertiaryContainer, scheme.onTertiaryContainer)
+        TokenReport.Verdict.Caution -> VerdictStyle(R.drawable.ic_warning, GalliumTheme.colors.warningContainer, GalliumTheme.colors.onWarningContainer)
         TokenReport.Verdict.Danger -> VerdictStyle(R.drawable.ic_error, scheme.errorContainer, scheme.onErrorContainer)
     }
 }
@@ -66,7 +66,7 @@ fun findingStyle(finding: TokenFinding, official: Boolean): Pair<Int, Color> {
     if (official) return R.drawable.ic_info to scheme.onSurfaceVariant
     return when (finding.severity) {
         Severity.Danger -> R.drawable.ic_error to scheme.error
-        Severity.Caution -> R.drawable.ic_warning to scheme.tertiary
+        Severity.Caution -> R.drawable.ic_warning to GalliumTheme.colors.warning
         Severity.Info -> R.drawable.ic_info to scheme.onSurfaceVariant
     }
 }

@@ -1,10 +1,13 @@
 package app.gallium.wallet.core.ui.theme
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -15,10 +18,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.color.utilities.DynamicColor
+import com.google.android.material.color.utilities.Hct
+import com.google.android.material.color.utilities.MaterialDynamicColors
+import com.google.android.material.color.utilities.SchemeTonalSpot
 
 /**
  * App-wide Material You theme. minSdk is 31, so dynamic (wallpaper) colors are always available
- * and no fallback palette is needed.
+ * and no fallback palette is needed. [accentSeed] (an ARGB color) replaces the wallpaper with a palette
+ * built from that color instead — the person's choice in Settings, and the fixed colors of screenshot tests
+ * (Robolectric has no real wallpaper palette).
  *
  * [pureBlack] only matters in the dark theme: backgrounds become true black (AMOLED), cards keep their tint.
  */
@@ -26,12 +35,17 @@ import com.google.android.material.color.MaterialColors
 fun GalliumTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     pureBlack: Boolean = false,
+    accentSeed: Int? = null,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val colorScheme = remember(context, darkTheme, pureBlack) {
-        val dynamic = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        if (darkTheme && pureBlack) dynamic.pureBlack() else dynamic
+    val colorScheme = remember(context, darkTheme, pureBlack, accentSeed) {
+        val base = when {
+            accentSeed != null -> seededColorScheme(accentSeed, darkTheme)
+            darkTheme -> dynamicDarkColorScheme(context)
+            else -> dynamicLightColorScheme(context)
+        }
+        if (darkTheme && pureBlack) base.pureBlack() else base
     }
     val extraColors = remember(colorScheme, darkTheme) { extraColors(colorScheme, darkTheme) }
 
@@ -51,6 +65,11 @@ data class GalliumColors(
     val onSuccess: Color,
     val successContainer: Color,
     val onSuccessContainer: Color,
+    /** Amber for "be careful" (caution findings, limited permissions): M3 has no role for it either. */
+    val warning: Color,
+    val onWarning: Color,
+    val warningContainer: Color,
+    val onWarningContainer: Color,
 )
 
 object GalliumTheme {
@@ -64,14 +83,22 @@ private val LocalGalliumColors = staticCompositionLocalOf<GalliumColors> { error
 /** A plain green, shifted towards the wallpaper's primary hue so it sits well with the dynamic palette. */
 private const val SUCCESS_SEED = 0xFF2E7D32.toInt()
 
+/** A plain amber, harmonized the same way. */
+private const val WARNING_SEED = 0xFFB26A00.toInt()
+
 private fun extraColors(scheme: ColorScheme, dark: Boolean): GalliumColors {
-    val green = MaterialColors.harmonize(SUCCESS_SEED, scheme.primary.toArgb())
-    val roles = MaterialColors.getColorRoles(green, !dark)
+    val primary = scheme.primary.toArgb()
+    val success = MaterialColors.getColorRoles(MaterialColors.harmonize(SUCCESS_SEED, primary), !dark)
+    val warning = MaterialColors.getColorRoles(MaterialColors.harmonize(WARNING_SEED, primary), !dark)
     return GalliumColors(
-        success = Color(roles.accent),
-        onSuccess = Color(roles.onAccent),
-        successContainer = Color(roles.accentContainer),
-        onSuccessContainer = Color(roles.onAccentContainer),
+        success = Color(success.accent),
+        onSuccess = Color(success.onAccent),
+        successContainer = Color(success.accentContainer),
+        onSuccessContainer = Color(success.onAccentContainer),
+        warning = Color(warning.accent),
+        onWarning = Color(warning.onAccent),
+        warningContainer = Color(warning.accentContainer),
+        onWarningContainer = Color(warning.onAccentContainer),
     )
 }
 
@@ -81,3 +108,94 @@ private fun ColorScheme.pureBlack(): ColorScheme = copy(
     surfaceDim = Color.Black,
     surfaceContainerLowest = Color.Black,
 )
+
+/**
+ * The scheme Android builds from a wallpaper (Tonal Spot), from one [seed] color instead.
+ * Uses the Material library's color utilities — the same code the system uses for Material You.
+ */
+@SuppressLint("RestrictedApi")
+fun seededColorScheme(seed: Int, dark: Boolean): ColorScheme {
+    val scheme = SchemeTonalSpot(Hct.fromInt(seed), dark, 0.0)
+    val roles = MaterialDynamicColors()
+    fun c(role: DynamicColor) = Color(role.getArgb(scheme))
+    // Same roles for both builders; only the defaults they fall back to differ.
+    return if (dark) {
+        darkColorScheme(
+            primary = c(roles.primary()),
+            onPrimary = c(roles.onPrimary()),
+            primaryContainer = c(roles.primaryContainer()),
+            onPrimaryContainer = c(roles.onPrimaryContainer()),
+            inversePrimary = c(roles.inversePrimary()),
+            secondary = c(roles.secondary()),
+            onSecondary = c(roles.onSecondary()),
+            secondaryContainer = c(roles.secondaryContainer()),
+            onSecondaryContainer = c(roles.onSecondaryContainer()),
+            tertiary = c(roles.tertiary()),
+            onTertiary = c(roles.onTertiary()),
+            tertiaryContainer = c(roles.tertiaryContainer()),
+            onTertiaryContainer = c(roles.onTertiaryContainer()),
+            background = c(roles.background()),
+            onBackground = c(roles.onBackground()),
+            surface = c(roles.surface()),
+            onSurface = c(roles.onSurface()),
+            surfaceVariant = c(roles.surfaceVariant()),
+            onSurfaceVariant = c(roles.onSurfaceVariant()),
+            surfaceTint = c(roles.surfaceTint()),
+            inverseSurface = c(roles.inverseSurface()),
+            inverseOnSurface = c(roles.inverseOnSurface()),
+            error = c(roles.error()),
+            onError = c(roles.onError()),
+            errorContainer = c(roles.errorContainer()),
+            onErrorContainer = c(roles.onErrorContainer()),
+            outline = c(roles.outline()),
+            outlineVariant = c(roles.outlineVariant()),
+            scrim = c(roles.scrim()),
+            surfaceBright = c(roles.surfaceBright()),
+            surfaceContainer = c(roles.surfaceContainer()),
+            surfaceContainerHigh = c(roles.surfaceContainerHigh()),
+            surfaceContainerHighest = c(roles.surfaceContainerHighest()),
+            surfaceContainerLow = c(roles.surfaceContainerLow()),
+            surfaceContainerLowest = c(roles.surfaceContainerLowest()),
+            surfaceDim = c(roles.surfaceDim()),
+        )
+    } else {
+        lightColorScheme(
+            primary = c(roles.primary()),
+            onPrimary = c(roles.onPrimary()),
+            primaryContainer = c(roles.primaryContainer()),
+            onPrimaryContainer = c(roles.onPrimaryContainer()),
+            inversePrimary = c(roles.inversePrimary()),
+            secondary = c(roles.secondary()),
+            onSecondary = c(roles.onSecondary()),
+            secondaryContainer = c(roles.secondaryContainer()),
+            onSecondaryContainer = c(roles.onSecondaryContainer()),
+            tertiary = c(roles.tertiary()),
+            onTertiary = c(roles.onTertiary()),
+            tertiaryContainer = c(roles.tertiaryContainer()),
+            onTertiaryContainer = c(roles.onTertiaryContainer()),
+            background = c(roles.background()),
+            onBackground = c(roles.onBackground()),
+            surface = c(roles.surface()),
+            onSurface = c(roles.onSurface()),
+            surfaceVariant = c(roles.surfaceVariant()),
+            onSurfaceVariant = c(roles.onSurfaceVariant()),
+            surfaceTint = c(roles.surfaceTint()),
+            inverseSurface = c(roles.inverseSurface()),
+            inverseOnSurface = c(roles.inverseOnSurface()),
+            error = c(roles.error()),
+            onError = c(roles.onError()),
+            errorContainer = c(roles.errorContainer()),
+            onErrorContainer = c(roles.onErrorContainer()),
+            outline = c(roles.outline()),
+            outlineVariant = c(roles.outlineVariant()),
+            scrim = c(roles.scrim()),
+            surfaceBright = c(roles.surfaceBright()),
+            surfaceContainer = c(roles.surfaceContainer()),
+            surfaceContainerHigh = c(roles.surfaceContainerHigh()),
+            surfaceContainerHighest = c(roles.surfaceContainerHighest()),
+            surfaceContainerLow = c(roles.surfaceContainerLow()),
+            surfaceContainerLowest = c(roles.surfaceContainerLowest()),
+            surfaceDim = c(roles.surfaceDim()),
+        )
+    }
+}

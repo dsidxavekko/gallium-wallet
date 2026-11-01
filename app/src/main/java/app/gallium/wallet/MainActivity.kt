@@ -56,7 +56,9 @@ class MainActivity : FragmentActivity() {
         val hasWallet = seedVault.hasWallet()
         setContent {
             val themeMode by settings.themeMode.collectAsStateWithLifecycle(initialValue = null)
+            val accentColor by settings.accentColor.collectAsStateWithLifecycle(initialValue = null)
             val mode = themeMode ?: return@setContent
+            val accent = accentColor ?: return@setContent
             SideEffect { themeReady = true }
 
             val dark = when (mode) {
@@ -75,7 +77,7 @@ class MainActivity : FragmentActivity() {
                 onDispose { }
             }
 
-            GalliumTheme(darkTheme = dark, pureBlack = mode == ThemeMode.BLACK) {
+            GalliumTheme(darkTheme = dark, pureBlack = mode == ThemeMode.BLACK, accentSeed = accent.seed?.toInt()) {
                 val locked by appLock.locked.collectAsStateWithLifecycle()
                 Box(Modifier.fillMaxSize()) {
                     // The app stays composed under the lock so navigation state survives; it is hidden from

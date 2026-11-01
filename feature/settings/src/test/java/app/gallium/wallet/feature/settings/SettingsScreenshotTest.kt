@@ -1,6 +1,7 @@
 package app.gallium.wallet.feature.settings
 
 import app.gallium.wallet.core.chain.Fiat
+import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.ThemeMode
 import app.gallium.wallet.core.screenshot.PHONE
 import app.gallium.wallet.core.screenshot.captureThemes
@@ -17,6 +18,6 @@ class SettingsScreenshotTest {
 
     @Test
     fun settings() = captureThemes("settings") {
-        SettingsScreen(themeMode = ThemeMode.BLACK, onThemeMode = {}, onBack = {}, onPermissions = {}, totalCurrency = Fiat.EUR)
+        SettingsScreen(themeMode = ThemeMode.BLACK, onThemeMode = {}, onBack = {}, onPermissions = {}, totalCurrency = Fiat.EUR, accentColor = AccentColor.BLUE)
     }
 }

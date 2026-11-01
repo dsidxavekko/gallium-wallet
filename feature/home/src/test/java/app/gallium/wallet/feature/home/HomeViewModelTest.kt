@@ -5,6 +5,7 @@ import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.data.ExchangeRates
+import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.ThemeMode
 import app.gallium.wallet.core.chain.Fiat
@@ -327,6 +328,8 @@ class HomeViewModelTest {
         private val chosen = MutableStateFlow(currency)
         override val themeMode: Flow<ThemeMode> = flowOf(ThemeMode.SYSTEM)
         override suspend fun setThemeMode(mode: ThemeMode) = Unit
+        override val accentColor: Flow<AccentColor> = flowOf(AccentColor.WALLPAPER)
+        override suspend fun setAccentColor(accent: AccentColor) = Unit
         override val totalCurrency: Flow<Fiat> = chosen
         override suspend fun setTotalCurrency(currency: Fiat) { chosen.value = currency }
         override val tutorialDone: Flow<Boolean> = flowOf(true)
