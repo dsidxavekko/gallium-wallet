@@ -92,8 +92,8 @@ Release signing reads `gallium.keystore`, `gallium.keystore.password`, `gallium.
 ## Roadmap
 
 - **v1 (remaining):** external security audit and public source, payment request links, testnet/mainnet switch.
-- **v2:** deposits from other chains via CCTP, free first transfers via Paymaster, USDC ↔ EURC exchange via
-  Arc FX, passkey onboarding, smart-account protections (delays, limits, allowlists).
+- **v2:** deposits from other chains via CCTP, USDC ↔ EURC exchange via Arc FX, passkey onboarding,
+  smart-account protections (delays, limits, allowlists).
 
 ## License
 
