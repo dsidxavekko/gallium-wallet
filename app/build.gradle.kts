@@ -13,14 +13,29 @@ android {
         applicationId = "app.gallium.wallet"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         // arm64 only for now: smaller APK, matches real phones and the gallium_test emulator.
         ndk { abiFilters += "arm64-v8a" }
     }
 
+    // Release signing data lives in ~/.gradle/gradle.properties, never in the repo.
+    // Without it the release build stays unsigned (CI never builds release).
+    val releaseKeystore = providers.gradleProperty("gallium.keystore").orNull
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = providers.gradleProperty("gallium.keystore.password").get()
+                keyAlias = providers.gradleProperty("gallium.key.alias").get()
+                keyPassword = providers.gradleProperty("gallium.key.password").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

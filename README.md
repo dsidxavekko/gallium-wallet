@@ -1,0 +1,100 @@
+# Gallium Wallet
+
+A self-custody Android wallet for [Arc](https://www.arc.network), Circle's stablecoin-native network,
+built for people who have never used crypto: balances in dollars and euros, big buttons, plain words
+and protection from the scams that hit beginners first.
+
+> **Status:** testnet beta (v0.2.0). 18 of 21 v1 features are done. Mainnet support follows a security
+> audit and the publication of Arc mainnet endpoints.
+
+| Home | Check and send | Look-alike address | Fake token check |
+|---|---|---|---|
+| ![Home](feature/home/src/test/screenshots/home_assets_light.png) | ![Review](feature/send/src/test/screenshots/send_review_light.png) | ![Look-alike](feature/send/src/test/screenshots/send_recipient_look_alike_light.png) | ![Token check](feature/tokens/src/test/screenshots/token_check_danger_light.png) |
+
+## Features
+
+### Payments
+- **Send and receive** USDC, EURC and USYC: paste, scan a QR code (EIP-681, CAIP-10, common wallet links)
+  or pick a contact.
+- **Instant "Done"**: Arc finality is under a second, so there is no "waiting for confirmations" screen.
+- **Names instead of addresses**: a local, encrypted contact book.
+- **Readable history**: "Sent to Anna", "Gave permission to XyloRouter", "Unknown token — not from Circle".
+- **First-transfer tutorial**: get test dollars from the Circle faucet and send $1, step by step.
+
+### Safety
+- **Transaction preview** before every signature, in plain language: what leaves the wallet, what comes in,
+  which approvals a contract gets, and a dry run that warns when the transaction would fail.
+- **Look-alike address warning** (address poisoning): the recipient is compared with contacts, past
+  recipients and real senders; differing characters are highlighted and the user must confirm.
+- **Token check**: official Circle USDC/EURC/USYC vs. imitations (including Cyrillic/Greek look-alike names);
+  owner, mint, blacklist, pause, fees, upgradeable proxy and honeypot checks read from bytecode and `eth_call`.
+- **Junk token hiding**: scam and dust tokens are hidden from the asset list automatically.
+- **Permission cleanup**: list every live ERC-20 approval and revoke it with one tap.
+- **EIP-55 checksum** validation: a bad checksum blocks the transfer.
+
+### Arc-native
+- **USDC as gas**: no separate gas token; fees are shown in dollars ("< $0.01").
+- **Correct USDC decimals**: native balance has 18 decimals, the ERC-20 interface has 6; one tested function
+  converts between them.
+- **EURC and USYC** next to USDC, with a total balance in USD or EUR.
+- **Material You**: dynamic color, System / Light / Dark / Black themes and accent colors.
+
+## Security model
+
+- The recovery phrase is encrypted (AES-256-GCM) with a random wallet key. That key is stored in two slots:
+  a 6-digit PIN (PBKDF2-HMAC-SHA256, 210k iterations, then wrapped by an Android Keystore key) and optional
+  biometrics (a Keystore key bound to `BIOMETRIC_STRONG`, invalidated by new fingerprints). StrongBox is used
+  when available.
+- Signing always requires PIN or biometric confirmation. Keys and the phrase never leave the device, are never
+  logged and never reach crash reports.
+- Screens that show the phrase use `FLAG_SECURE`; backups are disabled so the encrypted seed never goes to the cloud.
+- Amounts use `BigInteger` / `BigDecimal` only, never floating point.
+- Key derivation: BIP-39 (12 or 24 words), path `m/44'/60'/0'/0/0`, matching MetaMask for the same phrase.
+- Cryptography is isolated in `core:crypto` (a thin wrapper around
+  [Trust Wallet Core](https://github.com/trustwallet/wallet-core)) and tested against official BIP-39 vectors
+  and byte-for-byte ethers.js signing vectors.
+
+## Architecture
+
+Kotlin, Jetpack Compose, Material 3, Hilt; MVVM + Clean Architecture in modules:
+
+| Module | Purpose |
+|---|---|
+| `core:crypto` | BIP-39, key derivation, EIP-55, transaction signing |
+| `core:chain` | Arc JSON-RPC client, Arcscan (Blockscout) API, assets and amount conversion, transaction preview, token check |
+| `core:data` | Encrypted seed vault, settings, contacts, history cache, exchange rates |
+| `core:ui`, `core:scan` | Theme and shared components; QR scanner |
+| `feature:*` | Onboarding, lock, home, send, receive, history, contacts, permissions, tokens, tutorial, settings |
+
+The wallet talks only to the Arc RPC (`rpc.testnet.arc.network`), the Arcscan explorer and the ECB exchange
+rate API. There is no backend and no analytics.
+
+## Building
+
+Requirements: JDK 21, Android SDK (compileSdk 37). Trust Wallet Core is published only on GitHub Packages,
+so add a GitHub token with `read:packages` to `~/.gradle/gradle.properties`:
+
+```properties
+gpr.user=<github-username>
+gpr.key=<token>
+```
+
+```sh
+./gradlew :app:assembleDebug        # debug APK (arm64-v8a)
+./gradlew lintDebug                 # lint
+./gradlew testDebugUnitTest         # unit tests
+./gradlew verifyRoborazziDebug      # screenshot tests
+```
+
+Release signing reads `gallium.keystore`, `gallium.keystore.password`, `gallium.key.alias` and
+`gallium.key.password` from `~/.gradle/gradle.properties`.
+
+## Roadmap
+
+- **v1 (remaining):** external security audit and public source, payment request links, testnet/mainnet switch.
+- **v2:** deposits from other chains via CCTP, free first transfers via Paymaster, USDC ↔ EURC exchange via
+  Arc FX, passkey onboarding, smart-account protections (delays, limits, allowlists).
+
+## License
+
+[GPL-3.0](LICENSE)
