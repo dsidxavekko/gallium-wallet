@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,9 +48,9 @@ import app.gallium.wallet.core.chain.DollarFormat
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.ActivityState
 import app.gallium.wallet.core.data.SaveContact
+import app.gallium.wallet.core.ui.ActivityDates
 import app.gallium.wallet.core.ui.ActivityIcon
 import app.gallium.wallet.core.ui.ActivityRow
-import app.gallium.wallet.core.ui.ActivityDates
 import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.ContactAvatar
 import app.gallium.wallet.core.ui.ContactNameDialog
@@ -60,16 +59,22 @@ import app.gallium.wallet.core.ui.DetailRows
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.LocalClock
+import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.SectionHeader
+import app.gallium.wallet.core.ui.SkeletonRow
 import app.gallium.wallet.core.ui.StepLayout
-import app.gallium.wallet.core.ui.dayLabel
-import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.activityAmount
 import app.gallium.wallet.core.ui.activityDate
 import app.gallium.wallet.core.ui.activityMoney
 import app.gallium.wallet.core.ui.activityTitle
+import app.gallium.wallet.core.ui.dayLabel
 import app.gallium.wallet.core.ui.groupedAddress
-import app.gallium.wallet.core.ui.R as CoreUiR
+import app.gallium.wallet.core.ui.motion.SharedKeys
+import app.gallium.wallet.core.ui.motion.cascade
+import app.gallium.wallet.core.ui.motion.rememberCascade
+import app.gallium.wallet.core.ui.motion.sharedElementWith
+import app.gallium.wallet.core.ui.motion.sharedTextWith
+import app.gallium.wallet.core.ui.theme.GalliumTheme
 
 // --- List ---
 
@@ -97,7 +102,10 @@ internal fun HistoryScreen(
         PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize().padding(padding)) {
             val items = state.items
             when {
-                items == null && state.problem == null -> Box { CircularProgressIndicator() }
+                // First load: placeholder rows where the list will be.
+                items == null && state.problem == null -> Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    ListGroup { repeat(LOADING_ROWS) { SkeletonRow() } }
+                }
                 items.isNullOrEmpty() -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(24.dp)) {
                     state.problem?.let { problem -> item { ProblemText(problem) } }
                     item {
@@ -112,6 +120,9 @@ internal fun HistoryScreen(
                     // Newest first, one tile group per day under a "Today" / "Yesterday" / "Oct 29" header.
                     val clock = LocalClock.current
                     val days = items.groupBy { ActivityDates.day(it.timestamp, clock) }
+                    // Rows cascade in once, in list order across the day groups.
+                    val cascade = rememberCascade()
+                    val position = items.withIndex().associate { (i, activity) -> activity.hash to i }
                     LazyColumn(
                         Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -119,11 +130,18 @@ internal fun HistoryScreen(
                     ) {
                         state.problem?.let { problem -> item { ProblemText(problem, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) } }
                         days.forEach { (day, activities) ->
-                            item(key = "day:$day") { SectionHeader(dayLabel(day), Modifier.animateItem()) }
+                            val first = position[activities.first().hash] ?: 0
+                            item(key = "day:$day") { SectionHeader(dayLabel(day), Modifier.animateItem().cascade(cascade, first)) }
                             item(key = "group:$day") {
                                 ListGroup(Modifier.animateItem()) {
                                     activities.forEach { activity ->
-                                        ActivityRow(activity, state.names, onClick = { onActivity(activity.hash) }, timeOnly = true)
+                                        ActivityRow(
+                                            activity,
+                                            state.names,
+                                            onClick = { onActivity(activity.hash) },
+                                            timeOnly = true,
+                                            modifier = Modifier.cascade(cascade, position[activity.hash] ?: 0),
+                                        )
                                     }
                                 }
                             }
@@ -146,10 +164,7 @@ fun ProblemText(problem: ActivityState.Problem, modifier: Modifier = Modifier) {
     )
 }
 
-@Composable
-private fun Box(content: @Composable () -> Unit) {
-    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
-}
+private const val LOADING_ROWS = 5
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -253,10 +268,23 @@ internal fun ActivityDetailsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ActivityIcon(activity)
-                Text(activityTitle(activity, state.names), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                // The row the person tapped flies up into this header (see ActivityRow).
+                ActivityIcon(activity, Modifier.sharedElementWith(SharedKeys.activityIcon(activity.hash)))
+                Text(
+                    activityTitle(activity, state.names),
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.sharedTextWith(SharedKeys.activityTitle(activity.hash)),
+                )
                 val (amount, color) = activityAmount(activity)
-                amount?.let { Text(it, style = MaterialTheme.typography.displaySmall, color = color ?: MaterialTheme.colorScheme.onSurface) }
+                amount?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.displaySmall,
+                        color = color ?: MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.sharedTextWith(SharedKeys.activityAmount(activity.hash)),
+                    )
+                }
             }
             if (money != null && money.asset == null) {
                 Card(

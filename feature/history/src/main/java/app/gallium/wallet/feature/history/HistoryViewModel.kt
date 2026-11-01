@@ -45,7 +45,12 @@ class HistoryViewModel @Inject constructor(
 
     val state: StateFlow<HistoryUiState> = combine(repository.state, contactBook.contacts) { activity, contacts ->
         historyState(activity, contacts.associate { it.address to it.name })
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        // The cached list right away: no placeholder flash when it is already in memory.
+        historyState(repository.state.value, contactBook.contacts.value.associate { it.address to it.name }),
+    )
 
     private val _manual = MutableStateFlow(false)
     val manualRefresh: StateFlow<Boolean> = _manual.asStateFlow()
@@ -78,9 +83,15 @@ class ActivityDetailsViewModel @Inject constructor(
 
     val explorerUrl: String? = activity?.let { "${network.explorerUrl}/tx/${it.hash}" }
 
+    // Starts from what is already in memory: the header's names are right in the very first frame,
+    // so the row's title flies into place without changing on the way.
     val state: StateFlow<HistoryUiState> = combine(repository.state, contactBook.contacts) { activity, contacts ->
         historyState(activity, contacts.associate { it.address to it.name })
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        historyState(repository.state.value, contactBook.contacts.value.associate { it.address to it.name }),
+    )
 
     private val _saveProblem = MutableStateFlow<SaveContact?>(null)
     val saveProblem: StateFlow<SaveContact?> = _saveProblem.asStateFlow()

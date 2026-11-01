@@ -1,6 +1,8 @@
 package app.gallium.wallet.core.ui.theme
 
 import android.annotation.SuppressLint
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +19,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import app.gallium.wallet.core.ui.motion.Motion
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.color.utilities.DynamicColor
 import com.google.android.material.color.utilities.Hct
@@ -47,11 +50,13 @@ fun GalliumTheme(
         }
         if (darkTheme && pureBlack) base.pureBlack() else base
     }
-    val extraColors = remember(colorScheme, darkTheme) { extraColors(colorScheme, darkTheme) }
+    // A new theme or accent flows into place instead of snapping (the first frame is never animated).
+    val animated = colorScheme.animated()
+    val extraColors = remember(colorScheme, darkTheme) { extraColors(colorScheme, darkTheme) }.animated()
 
     CompositionLocalProvider(LocalGalliumColors provides extraColors) {
         MaterialTheme(
-            colorScheme = colorScheme,
+            colorScheme = animated,
             typography = GalliumTypography,
             content = content,
         )
@@ -199,3 +204,61 @@ fun seededColorScheme(seed: Int, dark: Boolean): ColorScheme {
         )
     }
 }
+
+/** Every role eases to its new value when the scheme changes (Light ↔ Dark, a new accent). */
+@Composable
+private fun ColorScheme.animated(): ColorScheme = copy(
+    primary = primary.animate(),
+    onPrimary = onPrimary.animate(),
+    primaryContainer = primaryContainer.animate(),
+    onPrimaryContainer = onPrimaryContainer.animate(),
+    inversePrimary = inversePrimary.animate(),
+    secondary = secondary.animate(),
+    onSecondary = onSecondary.animate(),
+    secondaryContainer = secondaryContainer.animate(),
+    onSecondaryContainer = onSecondaryContainer.animate(),
+    tertiary = tertiary.animate(),
+    onTertiary = onTertiary.animate(),
+    tertiaryContainer = tertiaryContainer.animate(),
+    onTertiaryContainer = onTertiaryContainer.animate(),
+    background = background.animate(),
+    onBackground = onBackground.animate(),
+    surface = surface.animate(),
+    onSurface = onSurface.animate(),
+    surfaceVariant = surfaceVariant.animate(),
+    onSurfaceVariant = onSurfaceVariant.animate(),
+    surfaceTint = surfaceTint.animate(),
+    inverseSurface = inverseSurface.animate(),
+    inverseOnSurface = inverseOnSurface.animate(),
+    error = error.animate(),
+    onError = onError.animate(),
+    errorContainer = errorContainer.animate(),
+    onErrorContainer = onErrorContainer.animate(),
+    outline = outline.animate(),
+    outlineVariant = outlineVariant.animate(),
+    scrim = scrim.animate(),
+    surfaceBright = surfaceBright.animate(),
+    surfaceContainer = surfaceContainer.animate(),
+    surfaceContainerHigh = surfaceContainerHigh.animate(),
+    surfaceContainerHighest = surfaceContainerHighest.animate(),
+    surfaceContainerLow = surfaceContainerLow.animate(),
+    surfaceContainerLowest = surfaceContainerLowest.animate(),
+    surfaceDim = surfaceDim.animate(),
+)
+
+@Composable
+private fun GalliumColors.animated(): GalliumColors = GalliumColors(
+    success = success.animate(),
+    onSuccess = onSuccess.animate(),
+    successContainer = successContainer.animate(),
+    onSuccessContainer = onSuccessContainer.animate(),
+    warning = warning.animate(),
+    onWarning = onWarning.animate(),
+    warningContainer = warningContainer.animate(),
+    onWarningContainer = onWarningContainer.animate(),
+)
+
+@Composable
+private fun Color.animate(): Color = animateColorAsState(this, ColorChange, label = "theme").value
+
+private val ColorChange = tween<Color>(Motion.LONG, easing = Motion.Standard)

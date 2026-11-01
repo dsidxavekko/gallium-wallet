@@ -43,14 +43,16 @@ import app.gallium.wallet.core.ui.BadgeIcon
 import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.ListGroup
+import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.SecureWindow
+import app.gallium.wallet.core.ui.motion.StepMotion
+import app.gallium.wallet.core.ui.motion.StepTransition
+import app.gallium.wallet.core.ui.motion.cascade
+import app.gallium.wallet.core.ui.motion.rememberCascade
 import app.gallium.wallet.core.ui.pin.PinDots
 import app.gallium.wallet.core.ui.pin.PinPad
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
-import app.gallium.wallet.core.ui.motion.StepMotion
-import app.gallium.wallet.core.ui.motion.StepTransition
 import app.gallium.wallet.core.ui.theme.GalliumTheme
-import app.gallium.wallet.core.ui.R as CoreUiR
 
 @Composable
 fun OnboardingScreen(
@@ -221,10 +223,11 @@ internal fun WelcomeStep(onCreate: () -> Unit, onImport: () -> Unit) = StepLayou
     },
 ) {
     Spacer(Modifier.height(8.dp))
+    val cascade = rememberCascade()
     ListGroup {
-        PointTile(CoreUiR.drawable.ic_attach_money, R.string.onboarding_welcome_point_dollars)
-        PointTile(CoreUiR.drawable.ic_bolt, R.string.onboarding_welcome_point_fast)
-        PointTile(CoreUiR.drawable.ic_lock, R.string.onboarding_welcome_point_keys)
+        PointTile(CoreUiR.drawable.ic_attach_money, R.string.onboarding_welcome_point_dollars, Modifier.cascade(cascade, 0))
+        PointTile(CoreUiR.drawable.ic_bolt, R.string.onboarding_welcome_point_fast, Modifier.cascade(cascade, 1))
+        PointTile(CoreUiR.drawable.ic_lock, R.string.onboarding_welcome_point_keys, Modifier.cascade(cascade, 2))
     }
 }
 
@@ -234,18 +237,20 @@ private fun WarningStep(onAccept: () -> Unit) = StepLayout(
     body = stringResource(R.string.onboarding_warning_body),
     bottom = { PrimaryButton(stringResource(R.string.onboarding_warning_accept), onAccept) },
 ) {
+    val cascade = rememberCascade()
     ListGroup {
-        PointTile(CoreUiR.drawable.ic_info, R.string.onboarding_warning_point_paper)
-        PointTile(CoreUiR.drawable.ic_shield, R.string.onboarding_warning_point_never_share, danger = true)
-        PointTile(CoreUiR.drawable.ic_error, R.string.onboarding_warning_point_no_recovery, danger = true)
+        PointTile(CoreUiR.drawable.ic_info, R.string.onboarding_warning_point_paper, Modifier.cascade(cascade, 0))
+        PointTile(CoreUiR.drawable.ic_shield, R.string.onboarding_warning_point_never_share, Modifier.cascade(cascade, 1), danger = true)
+        PointTile(CoreUiR.drawable.ic_error, R.string.onboarding_warning_point_no_recovery, Modifier.cascade(cascade, 2), danger = true)
     }
 }
 
 /** One short point on a tile with a tinted icon; [danger] uses the error tint. */
 @Composable
-private fun PointTile(@DrawableRes icon: Int, text: Int, danger: Boolean = false) {
+private fun PointTile(@DrawableRes icon: Int, text: Int, modifier: Modifier = Modifier, danger: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
     GroupedItem(
+        modifier = modifier,
         leading = {
             Surface(
                 modifier = Modifier.size(40.dp),

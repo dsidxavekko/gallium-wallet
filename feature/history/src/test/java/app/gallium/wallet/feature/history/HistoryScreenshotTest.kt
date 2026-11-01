@@ -54,6 +54,11 @@ class HistoryScreenshotTest {
         HistoryScreen(HistoryUiState(items = emptyList(), problem = ActivityState.Problem.Busy), refreshing = false, onRefresh = {}, onBack = {}, onActivity = {})
     }
 
+    @Test
+    fun loading() = captureThemes("history_loading") {
+        HistoryScreen(HistoryUiState(), refreshing = false, onRefresh = {}, onBack = {}, onActivity = {})
+    }
+
     @Test fun sentDetails() = captureThemes("history_details_sent") { ActivityDetailsScreen(items[1], state, "https://x", onBack = {}) }
 
     @Test fun unknownTokenDetails() = captureThemes("history_details_unknown_token") { ActivityDetailsScreen(items[5], state, "https://x", onBack = {}) }

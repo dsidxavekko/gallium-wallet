@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -36,26 +38,26 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,14 +70,20 @@ import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.GroupedTile
 import app.gallium.wallet.core.ui.LetterBadge
 import app.gallium.wallet.core.ui.ListGroup
-import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.NetworkLabel
+import app.gallium.wallet.core.ui.R as CoreUiR
+import app.gallium.wallet.core.ui.SectionHeader
+import app.gallium.wallet.core.ui.SkeletonBox
+import app.gallium.wallet.core.ui.SkeletonRow
 import app.gallium.wallet.core.ui.displayName
 import app.gallium.wallet.core.ui.motion.Motion
+import app.gallium.wallet.core.ui.motion.SharedKeys
+import app.gallium.wallet.core.ui.motion.cascade
 import app.gallium.wallet.core.ui.motion.pressScale
+import app.gallium.wallet.core.ui.motion.rememberCascade
+import app.gallium.wallet.core.ui.motion.sharedContainerWith
 import app.gallium.wallet.core.ui.motion.valueChange
 import app.gallium.wallet.core.ui.theme.GalliumTheme
-import app.gallium.wallet.core.ui.R as CoreUiR
 
 /** Home with live data: refreshes the balance every time the screen comes back into view. */
 @Composable
@@ -176,9 +184,9 @@ fun HomeScreen(
                         if (state.hiddenTokens.isNotEmpty()) HiddenTokens(state.hiddenTokens, onToken)
                     }
                 }
-                AnimatedVisibility(state.recent != null, enter = sectionEnter, exit = sectionExit) {
-                    // Keeps the last list while the section fades out.
-                    val recent = rememberLast(state.recent) ?: return@AnimatedVisibility
+                AnimatedVisibility(state.recent != null || state.recentLoading, enter = sectionEnter, exit = sectionExit) {
+                    // Keeps the last list while the section fades out; null while it is still loading.
+                    val recent = rememberLast(state.recent)
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Recent(recent, state.names, onHistory, onActivity)
                     }
@@ -219,10 +227,17 @@ private fun BalanceCard(state: HomeUiState) {
             )
             // A new balance slides up into place; the same balance on a quiet refresh doesn't move.
             AnimatedContent(
-                targetState = state.balanceText ?: stringResource(R.string.home_balance_loading),
+                targetState = state.balanceText,
                 transitionSpec = { valueChange() },
                 label = "balance",
-            ) { BalanceText(it) }
+            ) { text ->
+                when {
+                    text != null -> BalanceText(text)
+                    // First load: a placeholder where the number will be. After a failure, a plain "…".
+                    !state.error -> BalanceSkeleton()
+                    else -> BalanceText(stringResource(R.string.home_balance_loading))
+                }
+            }
             // Just the label and the number; a problem shows up here only while there is one.
             AnimatedVisibility(state.error) {
                 Text(
@@ -249,16 +264,17 @@ private fun SendReceiveButtons(onSend: () -> Unit, onReceive: () -> Unit) {
     ) {
         val send = remember { MutableInteractionSource() }
         val receive = remember { MutableInteractionSource() }
+        // Each button grows into the screen it opens (see GalliumNavHost).
         Button(
             onClick = onSend,
-            modifier = Modifier.weight(1f).height(56.dp).pressScale(send, pressedScale = 0.96f),
+            modifier = Modifier.weight(1f).height(56.dp).sharedContainerWith(SharedKeys.SEND).pressScale(send, pressedScale = 0.96f),
             interactionSource = send,
         ) {
             ButtonLabel(CoreUiR.drawable.ic_send, stringResource(R.string.home_send))
         }
         FilledTonalButton(
             onClick = onReceive,
-            modifier = Modifier.weight(1f).height(56.dp).pressScale(receive, pressedScale = 0.96f),
+            modifier = Modifier.weight(1f).height(56.dp).sharedContainerWith(SharedKeys.RECEIVE).pressScale(receive, pressedScale = 0.96f),
             interactionSource = receive,
         ) {
             ButtonLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive))
@@ -308,6 +324,21 @@ private fun TutorialCard(onStart: () -> Unit, onDismiss: () -> Unit) {
     }
 }
 
+/** Where the balance will be, while it loads: a bar about the size of "$1,234.56", tinted for the card. */
+@Composable
+private fun BalanceSkeleton() {
+    val ink = MaterialTheme.colorScheme.onPrimaryContainer
+    val loading = stringResource(CoreUiR.string.loading)
+    SkeletonBox(
+        width = 220.dp,
+        height = 48.dp,
+        modifier = Modifier.padding(vertical = 8.dp).semantics { contentDescription = loading },
+        shape = MaterialTheme.shapes.medium,
+        base = ink.copy(alpha = 0.10f),
+        highlight = ink.copy(alpha = 0.22f),
+    )
+}
+
 /** The big number on one line: a long balance shrinks instead of wrapping. */
 @Composable
 private fun BalanceText(text: String) {
@@ -327,6 +358,8 @@ private fun ButtonLabel(@DrawableRes icon: Int, text: String) {
     Text(text, style = MaterialTheme.typography.titleMedium)
 }
 
+private const val RECENT_PLACEHOLDERS = 2
+
 private val sectionEnter = fadeIn(tween(Motion.MEDIUM, delayMillis = 60)) + expandVertically(tween(Motion.MEDIUM, easing = Motion.EmphasizedDecelerate))
 private val sectionExit = fadeOut(tween(Motion.SHORT)) + shrinkVertically(tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate))
 
@@ -338,15 +371,17 @@ private fun <T : Any> rememberLast(value: T?): T? {
     return last.value
 }
 
-/** The latest few activities and "See all". */
+/** The latest few activities and "See all"; placeholder rows while [recent] is still loading (null). */
 @Composable
-private fun Recent(recent: List<Activity>, names: Map<EvmAddress, String>, onHistory: () -> Unit, onActivity: (String) -> Unit) {
+private fun Recent(recent: List<Activity>?, names: Map<EvmAddress, String>, onHistory: () -> Unit, onActivity: (String) -> Unit) {
     SectionHeader(
         stringResource(R.string.home_recent),
-        action = if (recent.isNotEmpty()) stringResource(R.string.home_see_all) else null,
+        action = if (!recent.isNullOrEmpty()) stringResource(R.string.home_see_all) else null,
         onAction = onHistory,
     )
-    if (recent.isEmpty()) {
+    if (recent == null) {
+        ListGroup { repeat(RECENT_PLACEHOLDERS) { SkeletonRow() } }
+    } else if (recent.isEmpty()) {
         ListGroup {
             GroupedTile {
                 Text(
@@ -358,8 +393,11 @@ private fun Recent(recent: List<Activity>, names: Map<EvmAddress, String>, onHis
             }
         }
     } else {
+        val cascade = rememberCascade()
         ListGroup {
-            recent.forEach { activity -> ActivityRow(activity, names, onClick = { onActivity(activity.hash) }) }
+            recent.forEachIndexed { index, activity ->
+                ActivityRow(activity, names, onClick = { onActivity(activity.hash) }, modifier = Modifier.cascade(cascade, index))
+            }
         }
     }
 }
@@ -367,9 +405,11 @@ private fun Recent(recent: List<Activity>, names: Map<EvmAddress, String>, onHis
 /** Every asset the wallet holds; tapping one starts sending it. */
 @Composable
 private fun AssetList(assets: List<AssetLine>, leftOut: Set<Asset>, onAsset: (Asset) -> Unit) {
+    val cascade = rememberCascade()
     ListGroup {
-        assets.forEach { line ->
+        assets.forEachIndexed { index, line ->
             GroupedItem(
+                modifier = Modifier.cascade(cascade, index),
                 leading = { AssetIcon(line.asset) },
                 headline = { Text(line.asset.displayName(), style = MaterialTheme.typography.titleMedium) },
                 supporting = { Text(line.asset.symbol) },

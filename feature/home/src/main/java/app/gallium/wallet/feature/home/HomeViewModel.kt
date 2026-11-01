@@ -72,6 +72,8 @@ data class HomeUiState(
     val error: Boolean = false,
     /** The latest few activities (null until history first loads); [names] are contacts over explorer names. */
     val recent: List<Activity>? = null,
+    /** History is on its way (not failed): placeholder rows stand in for [recent]. */
+    val recentLoading: Boolean = false,
     val names: Map<EvmAddress, String> = emptyMap(),
     /** Other tokens the wallet holds, and the ones tucked away as junk (or hidden by hand). */
     val otherTokens: List<OtherTokenLine> = emptyList(),
@@ -125,6 +127,7 @@ class HomeViewModel internal constructor(
             otherTokens = shown.map(::otherLine),
             hiddenTokens = hidden.map(::otherLine),
             recent = activity.items?.take(RECENT),
+            recentLoading = activity.items == null && activity.problem == null,
             names = activity.names + contacts.associate { it.address to it.name },
             showTutorial = rpc.network.faucetUrl != null && !tutorialDone,
         )

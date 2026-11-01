@@ -1,6 +1,22 @@
 package app.gallium.wallet
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -8,20 +24,25 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.ui.motion.LocalNavAnimatedScope
+import app.gallium.wallet.core.ui.motion.LocalSharedTransitionScope
+import app.gallium.wallet.core.ui.motion.Motion
+import app.gallium.wallet.core.ui.motion.SharedKeys
 import app.gallium.wallet.core.ui.motion.axisOffsetPx
 import app.gallium.wallet.core.ui.motion.backEnter
 import app.gallium.wallet.core.ui.motion.backExit
 import app.gallium.wallet.core.ui.motion.fadeThrough
 import app.gallium.wallet.core.ui.motion.forwardEnter
 import app.gallium.wallet.core.ui.motion.forwardExit
+import app.gallium.wallet.core.ui.motion.sharedContainerWith
 import app.gallium.wallet.feature.contacts.ContactsRoute
 import app.gallium.wallet.feature.history.ActivityDetailsRoute
 import app.gallium.wallet.feature.history.ActivityDetailsViewModel
 import app.gallium.wallet.feature.history.HistoryRoute
 import app.gallium.wallet.feature.home.HomeRoute
 import app.gallium.wallet.feature.onboarding.OnboardingScreen
-import app.gallium.wallet.feature.receive.ReceiveScreen
 import app.gallium.wallet.feature.permissions.PermissionsScreen
+import app.gallium.wallet.feature.receive.ReceiveScreen
 import app.gallium.wallet.feature.send.SendScreen
 import app.gallium.wallet.feature.send.SendViewModel
 import app.gallium.wallet.feature.settings.SettingsRoute
@@ -66,21 +87,34 @@ private object Routes {
     }
 }
 
-/** App navigation graph. Send, Receive, Settings etc. are added here as nested screens. */
+/**
+ * App navigation graph. Nested screens slide along the X axis (predictive back scrubs it). Two kinds of
+ * screens morph instead: history details (the tapped row flies into the header) and Send / Receive opened
+ * from the big Home buttons (the button grows into the screen). Those fade, and the shared elements move.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun GalliumNavHost(hasWallet: Boolean) {
     val navController = rememberNavController()
     val offset = axisOffsetPx()
+    SharedTransitionLayout {
+        CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+            GalliumNavGraph(navController, hasWallet, offset)
+        }
+    }
+}
+
+@Composable
+private fun GalliumNavGraph(navController: NavHostController, hasWallet: Boolean, offset: Int) {
     NavHost(
         navController = navController,
         startDestination = if (hasWallet) Routes.HOME else Routes.ONBOARDING,
-        // Nested screens slide in along the X axis and back out the same way; predictive back scrubs it.
-        enterTransition = { forwardEnter(offset) },
-        exitTransition = { forwardExit(offset) },
-        popEnterTransition = { backEnter(offset) },
-        popExitTransition = { backExit(offset) },
+        enterTransition = { if (targetState.morphsFrom(initialState)) morphEnter else forwardEnter(offset) },
+        exitTransition = { if (targetState.morphsFrom(initialState)) morphExit else forwardExit(offset) },
+        popEnterTransition = { if (initialState.morphsFrom(targetState)) morphEnter else backEnter(offset) },
+        popExitTransition = { if (initialState.morphsFrom(targetState)) morphExit else backExit(offset) },
     ) {
-        composable(
+        screen(
             Routes.ONBOARDING,
             exitTransition = { fadeThrough().initialContentExit },
         ) {
@@ -93,7 +127,7 @@ fun GalliumNavHost(hasWallet: Boolean) {
             )
         }
         // The wallet is ready: home fades in instead of sliding, it is a new start, not a nested screen.
-        composable(
+        screen(
             Routes.HOME,
             enterTransition = {
                 if (initialState.destination.route == Routes.ONBOARDING) fadeThrough().targetContentEnter else forwardEnter(offset)
@@ -109,13 +143,13 @@ fun GalliumNavHost(hasWallet: Boolean) {
                 onToken = { token, hidden -> navController.navigate(Routes.tokenCheck(token, hidden)) { launchSingleTop = true } },
             )
         }
-        composable(Routes.TUTORIAL) {
+        screen(Routes.TUTORIAL) {
             TutorialRoute(
                 onClose = { navController.popBackStack() },
                 onSend = { to, amount -> navController.navigate(Routes.send(Asset.USDC, to, amount, tutorial = true)) { launchSingleTop = true } },
             )
         }
-        composable(Routes.SETTINGS) {
+        screen(Routes.SETTINGS) {
             SettingsRoute(
                 onBack = { navController.popBackStack() },
                 onPermissions = { navController.navigate(Routes.PERMISSIONS) { launchSingleTop = true } },
@@ -124,7 +158,7 @@ fun GalliumNavHost(hasWallet: Boolean) {
                 onCheckToken = { navController.navigate(Routes.tokenCheck()) { launchSingleTop = true } },
             )
         }
-        composable(
+        screen(
             Routes.TOKEN_CHECK,
             arguments = listOf(
                 navArgument(TokenCheckViewModel.TOKEN_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
@@ -133,26 +167,26 @@ fun GalliumNavHost(hasWallet: Boolean) {
         ) {
             TokenCheckRoute(onBack = { navController.popBackStack() })
         }
-        composable(Routes.HISTORY) {
+        screen(Routes.HISTORY) {
             HistoryRoute(
                 onBack = { navController.popBackStack() },
                 onActivity = { hash -> navController.navigate(Routes.activity(hash)) { launchSingleTop = true } },
             )
         }
-        composable(Routes.ACTIVITY, arguments = listOf(navArgument(ActivityDetailsViewModel.HASH_ARG) { type = NavType.StringType })) {
+        screen(Routes.ACTIVITY, arguments = listOf(navArgument(ActivityDetailsViewModel.HASH_ARG) { type = NavType.StringType })) {
             ActivityDetailsRoute(
                 onBack = { navController.popBackStack() },
                 onSendAgain = { asset, to -> navController.navigate(Routes.send(asset, to)) { launchSingleTop = true } },
                 onCheckToken = { token -> navController.navigate(Routes.tokenCheck(token)) { launchSingleTop = true } },
             )
         }
-        composable(Routes.CONTACTS) {
+        screen(Routes.CONTACTS) {
             ContactsRoute(onBack = { navController.popBackStack() })
         }
-        composable(Routes.PERMISSIONS) {
+        screen(Routes.PERMISSIONS) {
             PermissionsScreen(onClose = { navController.popBackStack() })
         }
-        composable(
+        screen(
             Routes.SEND,
             arguments = listOf(
                 navArgument(SendViewModel.ASSET_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
@@ -160,11 +194,63 @@ fun GalliumNavHost(hasWallet: Boolean) {
                 navArgument(SendViewModel.AMOUNT_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument(SendViewModel.TUTORIAL_ARG) { type = NavType.BoolType; defaultValue = false },
             ),
-        ) {
-            SendScreen(onClose = { navController.popBackStack() })
+        ) { entry ->
+            HomeButtonContainer(entry, SharedKeys.SEND) { SendScreen(onClose = { navController.popBackStack() }) }
         }
-        composable(Routes.RECEIVE) {
-            ReceiveScreen(onBack = { navController.popBackStack() })
+        screen(Routes.RECEIVE) { entry ->
+            HomeButtonContainer(entry, SharedKeys.RECEIVE) { ReceiveScreen(onBack = { navController.popBackStack() }) }
         }
     }
 }
+
+/** [composable] that also hands the destination's enter / exit animation to shared elements inside it. */
+private fun NavGraphBuilder.screen(
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    enterTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?)? = null,
+    exitTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?)? = null,
+    content: @Composable (NavBackStackEntry) -> Unit,
+) = composable(
+    route = route,
+    arguments = arguments,
+    enterTransition = enterTransition,
+    exitTransition = exitTransition,
+    // Explicitly the host's: by default a destination's pop transitions copy its push ones.
+    popEnterTransition = null,
+    popExitTransition = null,
+) { entry ->
+    CompositionLocalProvider(LocalNavAnimatedScope provides this) { content(entry) }
+}
+
+/** Send / Receive opened from the big Home buttons: the screen is the button, grown (container transform). */
+@Composable
+private fun HomeButtonContainer(entry: NavBackStackEntry, key: String, content: @Composable () -> Unit) {
+    val morph = entry.fromHomeButton()
+    Box(Modifier.fillMaxSize().then(if (morph) Modifier.sharedContainerWith(key) else Modifier)) { content() }
+}
+
+/** Opened by a Home button rather than an asset row, "Send again" or the tutorial (they pass arguments). */
+private fun NavBackStackEntry.fromHomeButton(): Boolean = when (destination.route) {
+    Routes.RECEIVE -> true
+    Routes.SEND -> arguments.let { args ->
+        args == null || (
+            args.getString(SendViewModel.ASSET_ARG) == null &&
+                args.getString(SendViewModel.TO_ARG) == null &&
+                !args.getBoolean(SendViewModel.TUTORIAL_ARG)
+            )
+    }
+    else -> false
+}
+
+/** True when going from [from] to this screen morphs (shared elements) instead of sliding. */
+private fun NavBackStackEntry.morphsFrom(from: NavBackStackEntry): Boolean {
+    val fromRoute = from.destination.route
+    return when (destination.route) {
+        Routes.ACTIVITY -> fromRoute == Routes.HOME || fromRoute == Routes.HISTORY
+        Routes.SEND, Routes.RECEIVE -> fromRoute == Routes.HOME && fromHomeButton()
+        else -> false
+    }
+}
+
+private val morphEnter: EnterTransition = fadeIn(tween(Motion.MEDIUM, easing = Motion.EmphasizedDecelerate))
+private val morphExit: ExitTransition = fadeOut(tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate))

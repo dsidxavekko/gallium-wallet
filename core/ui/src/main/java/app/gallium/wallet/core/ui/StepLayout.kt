@@ -32,6 +32,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.gallium.wallet.core.ui.motion.AnimatedCheck
+import app.gallium.wallet.core.ui.motion.SuccessBurst
+import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.motion.LocalEntranceAnimations
 import app.gallium.wallet.core.ui.motion.Motion
 import app.gallium.wallet.core.ui.motion.popIn
@@ -92,16 +94,27 @@ fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 
 /**
  * A large icon on a tinted circle: the top of a result ("Sent", "Failed") or welcome screen.
- * It pops in when shown; a check mark then draws itself.
+ * It pops in when shown; a check mark then draws itself while rings and dots burst out behind it.
  */
 @Composable
 fun BadgeIcon(@DrawableRes icon: Int, container: Color, content: Color, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.size(96.dp).popIn(), shape = CircleShape, color = container, contentColor = content) {
-        Box(contentAlignment = Alignment.Center) {
-            if (icon == R.drawable.ic_check && LocalEntranceAnimations.current) {
-                AnimatedCheck(content, Modifier.size(48.dp), delayMillis = 150)
-            } else {
-                Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(48.dp))
+    val success = icon == R.drawable.ic_check && LocalEntranceAnimations.current
+    Box(modifier.size(96.dp), contentAlignment = Alignment.Center) {
+        if (success) {
+            val scheme = MaterialTheme.colorScheme
+            SuccessBurst(
+                colors = listOf(GalliumTheme.colors.success, scheme.primary, scheme.tertiary),
+                modifier = Modifier.matchParentSize(),
+                delayMillis = 150,
+            )
+        }
+        Surface(modifier = Modifier.matchParentSize().popIn(), shape = CircleShape, color = container, contentColor = content) {
+            Box(contentAlignment = Alignment.Center) {
+                if (success) {
+                    AnimatedCheck(content, Modifier.size(48.dp), delayMillis = 150)
+                } else {
+                    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(48.dp))
+                }
             }
         }
     }

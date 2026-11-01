@@ -60,6 +60,8 @@ import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.motion.Motion
+import app.gallium.wallet.core.ui.motion.cascade
+import app.gallium.wallet.core.ui.motion.rememberCascade
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.theme.seededColorScheme
 
@@ -127,19 +129,21 @@ fun SettingsScreen(
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            // Every tile cascades in once, top to bottom across both groups.
+            val cascade = rememberCascade()
             SectionHeader(stringResource(R.string.settings_section_wallet))
             ListGroup {
-                SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts)
-                SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions)
-                SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken)
-                onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it) }
+                SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts, Modifier.cascade(cascade, 0))
+                SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
+                SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken, Modifier.cascade(cascade, 2))
+                onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 3)) }
             }
             Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_appearance))
             ListGroup {
-                GroupedTile { ThemeChoice(themeMode, onThemeMode) }
-                GroupedTile { AccentChoice(accentColor, onAccentColor) }
-                GroupedTile { CurrencyChoice(totalCurrency, onTotalCurrency) }
+                GroupedTile(Modifier.cascade(cascade, 4)) { ThemeChoice(themeMode, onThemeMode) }
+                GroupedTile(Modifier.cascade(cascade, 5)) { AccentChoice(accentColor, onAccentColor) }
+                GroupedTile(Modifier.cascade(cascade, 6)) { CurrencyChoice(totalCurrency, onTotalCurrency) }
             }
         }
     }
@@ -147,8 +151,9 @@ fun SettingsScreen(
 
 /** A row that opens another screen: icon, title, one-line hint, chevron. */
 @Composable
-private fun SettingsLink(@DrawableRes icon: Int, title: Int, hint: Int, onClick: () -> Unit) {
+private fun SettingsLink(@DrawableRes icon: Int, title: Int, hint: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     GroupedItem(
+        modifier = modifier,
         leading = { SettingsIcon(icon) },
         headline = { Text(stringResource(title)) },
         supporting = { Text(stringResource(hint)) },

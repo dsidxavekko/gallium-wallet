@@ -56,6 +56,7 @@ import app.gallium.wallet.core.scan.QrScanner
 import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.ListGroup
+import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.ResultHeader
 import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.StepLayout
@@ -63,11 +64,12 @@ import app.gallium.wallet.core.ui.findingStyle
 import app.gallium.wallet.core.ui.groupedAddress
 import app.gallium.wallet.core.ui.motion.StepMotion
 import app.gallium.wallet.core.ui.motion.StepTransition
+import app.gallium.wallet.core.ui.motion.cascade
+import app.gallium.wallet.core.ui.motion.rememberCascade
 import app.gallium.wallet.core.ui.text
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.verdictStyle
 import app.gallium.wallet.core.ui.verdictTitle
-import app.gallium.wallet.core.ui.R as CoreUiR
 
 @Composable
 fun TokenCheckRoute(onBack: () -> Unit, viewModel: TokenCheckViewModel = hiltViewModel()) {
@@ -220,6 +222,7 @@ private fun ReportStep(
             )
         }
         SectionHeader(stringResource(R.string.tokens_found))
+        val cascade = rememberCascade()
         ListGroup {
             if (report.findings.isEmpty()) {
                 GroupedItem(
@@ -227,9 +230,10 @@ private fun ReportStep(
                     headline = { Text(stringResource(R.string.tokens_nothing_found)) },
                 )
             }
-            report.findings.forEach { finding ->
+            report.findings.forEachIndexed { index, finding ->
                 val (icon, tint) = findingStyle(finding, official)
                 GroupedItem(
+                    modifier = Modifier.cascade(cascade, index),
                     leading = { Icon(painterResource(icon), contentDescription = null, tint = tint) },
                     headline = { Text(stringResource(finding.text()), style = MaterialTheme.typography.bodyLarge) },
                 )

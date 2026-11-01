@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -42,22 +44,22 @@ import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SigningApproval
-import app.gallium.wallet.core.ui.TransactionPreviewCard
 import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.GroupedTile
 import app.gallium.wallet.core.ui.ListGroup
+import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.StepLayout
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Surface
+import app.gallium.wallet.core.ui.TransactionPreviewCard
+import app.gallium.wallet.core.ui.motion.cascade
+import app.gallium.wallet.core.ui.motion.rememberCascade
 import app.gallium.wallet.core.ui.pin.PinApproval
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 import app.gallium.wallet.core.ui.shortAddress
-import app.gallium.wallet.core.ui.tokenAmount
 import app.gallium.wallet.core.ui.theme.GalliumTheme
+import app.gallium.wallet.core.ui.tokenAmount
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
-import app.gallium.wallet.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -124,6 +126,7 @@ fun PermissionsScreen(onClose: () -> Unit, viewModel: PermissionsViewModel = hil
 
 @Composable
 internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllowance) -> Unit) {
+    val cascade = rememberCascade()
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
@@ -173,16 +176,18 @@ internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllo
             }
         }
         if (state.items.isNotEmpty()) {
-            item(key = "list") { ListGroup(Modifier.animateItem()) { state.items.forEach { PermissionCard(it, onRemove) } } }
+            item(key = "list") { ListGroup(Modifier.animateItem()) {
+                    state.items.forEachIndexed { index, item -> PermissionCard(item, onRemove, Modifier.cascade(cascade, index)) }
+                } }
         }
     }
 }
 
 @Composable
-private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> Unit) {
+private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> Unit, modifier: Modifier = Modifier) {
     val symbol = item.tokenInfo.symbol ?: stringResource(CoreUiR.string.preview_unknown_token)
     val scheme = MaterialTheme.colorScheme
-    GroupedTile {
+    GroupedTile(modifier) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             // Unlimited permissions are the dangerous ones: they get the error tint; limited ones are amber.
             Surface(

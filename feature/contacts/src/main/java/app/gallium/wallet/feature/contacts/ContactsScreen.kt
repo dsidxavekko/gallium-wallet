@@ -23,8 +23,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -50,13 +50,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.SaveContact
 import app.gallium.wallet.core.scan.QrScanner
+import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.ContactAvatar
 import app.gallium.wallet.core.ui.ContactNameDialog
-import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.ListGroup
-import app.gallium.wallet.core.ui.shortAddress
 import app.gallium.wallet.core.ui.R as CoreUiR
+import app.gallium.wallet.core.ui.motion.cascade
+import app.gallium.wallet.core.ui.motion.rememberCascade
+import app.gallium.wallet.core.ui.shortAddress
 
 @Composable
 fun ContactsRoute(onBack: () -> Unit, viewModel: ContactsViewModel = hiltViewModel()) {
@@ -142,9 +144,11 @@ internal fun ContactsScreen(contacts: List<Contact>, onBack: () -> Unit, onAdd: 
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
             ) {
                 item {
+                    val cascade = rememberCascade()
                     ListGroup {
-                        contacts.forEach { contact ->
+                        contacts.forEachIndexed { index, contact ->
                             GroupedItem(
+                                modifier = Modifier.cascade(cascade, index),
                                 leading = { ContactAvatar(contact.name) },
                                 headline = { Text(contact.name) },
                                 supporting = { Text(shortAddress(contact.address), fontFamily = FontFamily.Monospace) },

@@ -19,6 +19,9 @@ import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.Money
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.ui.motion.SharedKeys
+import app.gallium.wallet.core.ui.motion.sharedElementWith
+import app.gallium.wallet.core.ui.motion.sharedTextWith
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import java.math.RoundingMode
 
@@ -36,8 +39,16 @@ fun ActivityRow(
 ) {
     val (amount, color) = activityAmount(activity)
     GroupedItem(
-        leading = { ActivityIcon(activity) },
-        headline = { Text(activityTitle(activity, names), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        // Icon, title and amount fly into the details screen's header when the row is opened.
+        leading = { ActivityIcon(activity, Modifier.sharedElementWith(SharedKeys.activityIcon(activity.hash))) },
+        headline = {
+            Text(
+                activityTitle(activity, names),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.sharedTextWith(SharedKeys.activityTitle(activity.hash)),
+            )
+        },
         supporting = {
             val unknown = activityMoney(activity)?.let { it.asset == null } == true
             Text(
@@ -49,14 +60,23 @@ fun ActivityRow(
                 color = if (unknown) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        trailing = amount?.let { { Text(it, style = MaterialTheme.typography.titleMedium, color = color ?: Color.Unspecified) } },
+        trailing = amount?.let {
+            {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = color ?: Color.Unspecified,
+                    modifier = Modifier.sharedTextWith(SharedKeys.activityAmount(activity.hash)),
+                )
+            }
+        },
         onClick = onClick,
         modifier = modifier,
     )
 }
 
 @Composable
-fun ActivityIcon(activity: Activity) {
+fun ActivityIcon(activity: Activity, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val success = GalliumTheme.colors
     val (icon, colors) = when {
@@ -69,7 +89,7 @@ fun ActivityIcon(activity: Activity) {
             is Activity.Kind.Called -> R.drawable.ic_code to (scheme.surfaceContainerHighest to scheme.onSurfaceVariant)
         }
     }
-    Surface(Modifier.size(40.dp), shape = CircleShape, color = colors.first, contentColor = colors.second) {
+    Surface(modifier.size(40.dp), shape = CircleShape, color = colors.first, contentColor = colors.second) {
         Box(contentAlignment = Alignment.Center) {
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
         }
