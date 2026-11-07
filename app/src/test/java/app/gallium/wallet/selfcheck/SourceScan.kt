@@ -1,0 +1,99 @@
+package app.gallium.wallet.selfcheck
+
+import java.io.File
+
+/** One finding of the self-check: where it is and what is wrong. */
+data class Finding(val where: String, val problem: String) {
+    override fun toString() = "$where: $problem"
+}
+
+/** The repository's own files, read by the security self-check. Never reads build output, `.git` or `docs/`. */
+class Repo(val root: File) {
+
+    class SourceFile(val path: String, val text: String) {
+        val lines: List<String> get() = text.lines()
+    }
+
+    private val skipped = setOf("build", ".git", ".gradle", ".idea", "docs", ".kotlin", "node_modules")
+
+    private val all: List<File> by lazy {
+        root.walkTopDown().onEnter { it.name !in skipped }.filter { it.isFile }.toList()
+    }
+
+    private fun relative(file: File) = file.relativeTo(root).invariantSeparatorsPath
+
+    private fun read(file: File) = SourceFile(relative(file), file.readText())
+
+    /** Code and resources that ship in the app: every `src/main` file. */
+    fun production(vararg extensions: String): List<SourceFile> =
+        all.filter { "/src/main/" in "/" + relative(it) && it.extension in extensions }.map(::read)
+
+    /** Build scripts, the version catalog and CI workflows. */
+    fun buildFiles(): List<SourceFile> = all.filter {
+        val path = relative(it)
+        it.name.endsWith(".gradle.kts") || path == "gradle/libs.versions.toml" || path == "gradle.properties" ||
+            (path.startsWith(".github/") && it.extension in setOf("yml", "yaml"))
+    }.map(::read)
+
+    fun manifests(): List<SourceFile> = all.filter { it.name == "AndroidManifest.xml" && "/src/main/" in "/" + relative(it) }.map(::read)
+
+    fun file(path: String): SourceFile = read(File(root, path))
+
+    companion object {
+        /** The directory with `settings.gradle.kts`: given by Gradle, or found by walking up from the working directory. */
+        fun find(): Repo {
+            System.getProperty("gallium.repoRoot")?.let { return Repo(File(it)) }
+            var dir: File? = File("").absoluteFile
+            while (dir != null && !File(dir, "settings.gradle.kts").exists()) dir = dir.parentFile
+            return Repo(checkNotNull(dir) { "Can't find the repository root" })
+        }
+    }
+}
+
+/** The patterns the self-check looks for, kept apart from the tests so the tests can prove they work. */
+object Rules {
+
+    /** Anything that can put text into logcat, a file or a crash report by itself. */
+    val LOGGING = Regex("""android\.util\.Log\b|\bLog\.[a-z]\(|\bprintln\(|\bprint\(|printStackTrace|\bTimber\b|System\.(out|err)\b|HttpLoggingInterceptor""")
+
+    /** Binary floating point: never for money. */
+    val FLOATING_POINT = Regex("""\b(Float|Double)\b|\.toDouble\(|\.toFloat\(|\b\d+\.\d+f\b""")
+
+    /** `BigInteger.TWO` is API 33; the app supports API 31. */
+    val BIG_INTEGER_TWO = Regex("""BigInteger\.TWO\b""")
+
+    /** Plain `http://` or `ws://` (the XML namespaces are not connections). */
+    val CLEARTEXT_URL = Regex("""\b(http|ws)://(?!schemas\.android\.com|www\.w3\.org|localhost)""")
+
+    /** Things that look like credentials. */
+    val SECRETS = listOf(
+        "a private key block" to Regex("""-----BEGIN [A-Z ]*PRIVATE KEY-----"""),
+        "a GitHub token" to Regex("""\bgh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}"""),
+        "an AWS access key" to Regex("""\bAKIA[0-9A-Z]{16}\b"""),
+        "an API secret key" to Regex("""\bsk-[A-Za-z0-9]{32,}"""),
+        "a hard-coded credential" to Regex("""(?i)\b(api[_-]?key|secret|passw(or)?d|token)\s*[=:]\s*["'][^"'$\s]{12,}["']"""),
+        "a hard-coded private key or seed" to Regex("""(?i)\b(private|secret|seed|mnemonic)\w*\s*[=:]\s*["'](0x)?[0-9a-f]{64}["']"""),
+        "a recovery phrase" to Regex("""["'](\w+ ){11,23}\w+["']"""),
+    )
+
+    /** Analytics, ads and crash services that would send data about people off the device. Sentry is allowed: it is opt-in. */
+    val TRACKERS = listOf(
+        "firebase", "crashlytics", "appsflyer", "adjust.sdk", "amplitude", "mixpanel", "segment", "flurry",
+        "play-services-ads", "com.facebook", "branch.io", "onesignal", "bugsnag", "datadog", "newrelic",
+    )
+
+    /** Published test phrases (BIP-39 vectors, Hardhat/Foundry): public, hold no money, fine in previews and tests. */
+    val PUBLIC_TEST_PHRASES = listOf(
+        "legal winner thank year wave sausage worth useful legal winner thank yellow",
+        "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+        "test test test test test test test test test test test junk",
+    )
+
+    fun isComment(line: String): Boolean = line.trim().let { it.startsWith("//") || it.startsWith("*") || it.startsWith("/*") }
+
+    /** Lines of [file] that match [pattern], not counting comments. */
+    fun hits(file: Repo.SourceFile, pattern: Regex, problem: String): List<Finding> =
+        file.lines.mapIndexedNotNull { index, line ->
+            if (!isComment(line) && PUBLIC_TEST_PHRASES.none { it in line } && pattern.containsMatchIn(line)) Finding("${file.path}:${index + 1}", "$problem: ${line.trim().take(100)}") else null
+        }
+}

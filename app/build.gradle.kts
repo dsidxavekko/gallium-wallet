@@ -51,6 +51,18 @@ android {
     lint { disable += "ChromeOsAbiSupport" }
 }
 
+// The security self-check (SecuritySelfCheckTest) reads source files from the whole repository, so it has to
+// run again whenever any of them changes, not only when this module does.
+tasks.withType<Test>().configureEach {
+    systemProperty("gallium.repoRoot", rootDir.absolutePath)
+    inputs.files(
+        fileTree(rootDir) {
+            include("**/src/main/**", "**/*.gradle.kts", "gradle/libs.versions.toml", "gradle.properties", ".github/**")
+            exclude("**/build/**", "docs/**", ".git/**", ".gradle/**")
+        },
+    ).withPropertyName("repositorySources").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:data"))

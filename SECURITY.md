@@ -51,6 +51,18 @@ signing). It is wrapped in `core:crypto` and is part of the trust base; its own 
 
 The Wallet Core vectors need a device because the native library does not load on a plain JVM.
 
+Two kinds of automatic checks run on every change (they are part of `testDebugUnitTest`):
+
+- **Fuzz tests** (`**/fuzz/*FuzzTest.kt`, helper in `core/fuzz-testing`) feed random and broken data to everything that
+  reads input nobody on the phone controls: QR codes and payment links, call data in the transaction preview, contract
+  bytecode, answers of the RPC node and the explorer, typed amounts, addresses and the stored files. Seeds are fixed, so
+  a failure reproduces; `FUZZ_ITERATIONS=200000 ./gradlew testDebugUnitTest --rerun-tasks` runs them much longer.
+- **A security self-check** (`app/src/test/.../selfcheck/SecuritySelfCheckTest.kt`) reads the sources and fails the build
+  if a promise made above is broken: no logging, no `Float` / `Double` in money code, the recovery phrase only handled in
+  the modules that need it, `FLAG_SECURE` on the phrase and PIN screens, only the launcher activity reachable from other
+  apps, a short list of permissions, no cleartext URLs, no credentials, no analytics or ad libraries, and every
+  dependency reviewed by name. It is a safety net, not a substitute for the audit.
+
 ## Known limitations
 
 - **No independent audit yet** (see above).
