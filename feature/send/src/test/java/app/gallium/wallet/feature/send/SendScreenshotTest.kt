@@ -149,6 +149,65 @@ class SendScreenshotTest {
         DoneStep(SendStep.Done(Asset.EURC.parse("25")!!, Asset.EURC, to, SendResult.Done("0x34", explorer, confirmed = true), recipientName = "Anna"), onClose = {})
     }
 
+    private fun reviewQuote(value: TokenAmount) = TransactionQuote(
+        chainId = 5042002,
+        from = owner,
+        to = to,
+        value = value,
+        data = ByteArray(0),
+        nonce = BigInteger.ONE,
+        gasLimit = BigInteger.valueOf(21_000),
+        fees = FeeSuggestion(BigInteger.valueOf(20_000_000_000), BigInteger.ONE),
+    )
+
+    private fun reviewPreview(quote: TransactionQuote) = TransactionPreview(
+        simulation = Simulation(listOf(TxEffect.SendsUsdc(quote.value, to)), DryRun.Succeeds),
+        fee = quote.expectedFee,
+        tokens = emptyMap(),
+        names = emptyMap(),
+    )
+
+    @Test
+    fun reviewWithTestOffer() {
+        val quote = reviewQuote(usdc("100"))
+        captureThemes("send_review_test_offer") {
+            ReviewStep(
+                step = SendStep.Review(quote, Asset.USDC, usdc("100"), to, preview = reviewPreview(quote), testOffer = true),
+                networkName = "Arc Testnet",
+                owner = owner,
+                biometrics = true,
+                onSend = {},
+                onUsePin = {},
+            )
+        }
+    }
+
+    @Test
+    fun reviewTest() {
+        val quote = reviewQuote(usdc("1"))
+        captureThemes("send_review_test") {
+            ReviewStep(
+                step = SendStep.Review(quote, Asset.USDC, usdc("1"), to, preview = reviewPreview(quote), isTest = true),
+                networkName = "Arc Testnet",
+                owner = owner,
+                biometrics = true,
+                onSend = {},
+                onUsePin = {},
+            )
+        }
+    }
+
+    @Test
+    fun doneTest() = captureThemes("send_done_test") {
+        DoneStep(
+            SendStep.Done(
+                usdc("1"), Asset.USDC, to, SendResult.Done("0x34", explorer, confirmed = true),
+                testSent = true, rest = usdc("99"),
+            ),
+            onClose = {},
+        )
+    }
+
     @Test
     fun failed() = captureThemes("send_failed") {
         FailedStep(SendStep.Failed(SendResult.Failed(SendFailure.Reverted, explorer)), onClose = {})

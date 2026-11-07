@@ -58,6 +58,16 @@
     <string name="send_contacts">Contacts</string>
     <string name="send_review_address">Address</string>
     <string name="send_save_contact">Save as contact</string>
+    <string name="send_test_offer_title">First time sending to this address</string>
+    <string name="send_test_offer_body">A typo or a wrong address can\'t be undone. Send %1$s first and check that it arrived. Then send the rest.</string>
+    <string name="send_test_offer_button">Send %1$s test first</string>
+    <string name="send_test_offer_problem">Couldn\'t prepare the test. Check your connection and that you have a little USDC for the fee.</string>
+    <string name="send_test_review_title">Test transfer</string>
+    <string name="send_test_review_note">A small amount to check the address. The rest comes next.</string>
+    <string name="send_test_done_title">Test sent: %1$s</string>
+    <string name="send_test_done_note">Ask the recipient to confirm they got it. If they did, send the rest.</string>
+    <string name="send_rest_button_amount">Send the rest (%1$s)</string>
+    <string name="send_rest_button">Send the rest</string>
     <string name="send_tutorial_recipient">Your own address is filled in, so the dollar comes straight back to you. Next time, paste or scan the address of the person you pay. Tap Continue.</string>
     <string name="send_tutorial_amount">$1 is filled in. The fee comes out of the same dollars, so you don\'t need any other coin. Tap Continue.</string>
     <string name="send_tutorial_review">Last check before sending: the amount, the address and the fee. Nothing leaves your wallet until you confirm with your fingerprint or PIN.</string>

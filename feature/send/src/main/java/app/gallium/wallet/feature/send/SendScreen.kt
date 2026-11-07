@@ -69,6 +69,7 @@ import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.DollarFormat
 import app.gallium.wallet.core.chain.DryRun
+import app.gallium.wallet.core.chain.TestTransfer
 import app.gallium.wallet.core.crypto.Eip55
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.Contact
@@ -213,6 +214,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         biometrics = approval.biometricsEnabled,
                         onSend = approve,
                         onUsePin = approval::startPin,
+                        onTestFirst = viewModel::onSendTestFirst,
                     )
                     SendStep.Sending -> Centered {
                         CircularProgressIndicator()
@@ -222,6 +224,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         step = s,
                         onClose = onClose,
                         onSaveContact = viewModel::onSaveContact,
+                        onSendRest = viewModel::onSendRest,
                         hint = if (tutorial) stringResource(R.string.send_tutorial_done) else null,
                     )
                     is SendStep.Failed -> FailedStep(step = s, onClose = onClose)
@@ -234,6 +237,8 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
 private fun sendKey(screen: Any): Any = if (screen is SigningApproval.State.Pin) "pin" else screen::class
 
 private fun sendMotion(from: Any, to: Any): StepMotion = when {
+    // "Send the rest" after a test transfer: a new review, moving on.
+    from is SendStep.Done && to is SendStep.Review -> StepMotion.Forward
     to == SendStep.Sending || to is SendStep.Done || to is SendStep.Failed -> StepMotion.Through
     sendOrder(to) >= sendOrder(from) -> StepMotion.Forward
     else -> StepMotion.Back
@@ -499,6 +504,7 @@ internal fun ReviewStep(
     onSend: () -> Unit,
     onUsePin: () -> Unit,
     hint: String? = null,
+    onTestFirst: () -> Unit = {},
 ) {
     val amount = AssetFormat.amount(step.asset, step.amount)
     val failing = step.preview?.simulation?.dryRun is DryRun.Fails
@@ -515,7 +521,17 @@ internal fun ReviewStep(
         },
     ) {
         hint?.let { TutorialHint(it) }
-        Text(stringResource(R.string.send_review_title), style = MaterialTheme.typography.headlineSmall)
+        Text(
+            stringResource(if (step.isTest) R.string.send_test_review_title else R.string.send_review_title),
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        if (step.isTest) {
+            Text(
+                stringResource(R.string.send_test_review_note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         step.lookAlike?.let { LookAlikeCard(it) }
         // The amount and the person first: the two things to get right.
         Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
@@ -550,6 +566,9 @@ internal fun ReviewStep(
                 DetailRow(label = stringResource(R.string.send_review_network), value = { Text(networkName) })
             }
         }
+        if (step.testOffer && !step.isTest) {
+            TestOfferCard(step, onTestFirst)
+        }
         val preview = step.preview
         if (preview == null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -562,10 +581,42 @@ internal fun ReviewStep(
     }
 }
 
+/** "First time sending here": offers a small test before the whole sum. */
+@Composable
+private fun TestOfferCard(step: SendStep.Review, onTestFirst: () -> Unit) {
+    val test = AssetFormat.amount(step.asset, TestTransfer.amount(step.asset))
+    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.secondaryContainer) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.send_test_offer_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.send_test_offer_body, test), style = MaterialTheme.typography.bodyMedium)
+            if (step.problem) {
+                Text(
+                    stringResource(R.string.send_test_offer_problem),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            OutlinedButton(onClick = onTestFirst, enabled = !step.quoting, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                if (step.quoting) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Text(stringResource(R.string.send_test_offer_button, test))
+                }
+            }
+        }
+    }
+}
+
 // --- Result ---
 
 @Composable
-internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit, onSaveContact: (String) -> Unit = {}, hint: String? = null) {
+internal fun DoneStep(
+    step: SendStep.Done,
+    onClose: () -> Unit,
+    onSaveContact: (String) -> Unit = {},
+    hint: String? = null,
+    onSendRest: () -> Unit = {},
+) {
     val context = LocalContext.current
     var naming by rememberSaveable { mutableStateOf(false) }
     if (naming && step.recipientName == null) {
@@ -583,7 +634,19 @@ internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit, onSaveContact: (
     StepLayout(
         centered = true,
         bottom = {
-            BigButton(stringResource(R.string.send_close), onClose)
+            if (step.testSent) {
+                BigButton(
+                    text = step.rest?.let { stringResource(R.string.send_rest_button_amount, AssetFormat.amount(step.asset, it)) }
+                        ?: stringResource(R.string.send_rest_button),
+                    onClick = onSendRest,
+                    busy = step.quotingRest,
+                )
+                OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    Text(stringResource(R.string.send_close))
+                }
+            } else {
+                BigButton(stringResource(R.string.send_close), onClose)
+            }
             // In the tutorial the money went to the user's own address: nothing to save.
             if (step.recipientName == null && hint == null) {
                 OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
@@ -597,7 +660,10 @@ internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit, onSaveContact: (
             icon = CoreUiR.drawable.ic_check,
             container = GalliumTheme.colors.successContainer,
             content = GalliumTheme.colors.onSuccessContainer,
-            title = stringResource(R.string.send_done_title, AssetFormat.amount(step.asset, step.amount)),
+            title = stringResource(
+                if (step.testSent) R.string.send_test_done_title else R.string.send_done_title,
+                AssetFormat.amount(step.asset, step.amount),
+            ),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 step.recipientName?.let { ContactAvatar(it, Modifier.size(32.dp)) }
@@ -609,6 +675,21 @@ internal fun DoneStep(step: SendStep.Done, onClose: () -> Unit, onSaveContact: (
             }
         }
         hint?.let { TutorialHint(it) }
+        if (step.testSent) {
+            Text(
+                stringResource(R.string.send_test_done_note),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+            step.restError?.let {
+                Text(
+                    stringResource(it.message()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
         if (!step.result.confirmed) {
             Text(
                 stringResource(R.string.send_done_pending),

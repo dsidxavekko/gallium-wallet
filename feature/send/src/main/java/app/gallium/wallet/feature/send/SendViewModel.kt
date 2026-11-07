@@ -10,6 +10,7 @@ import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.KnownAddress
 import app.gallium.wallet.core.chain.LookAlike
 import app.gallium.wallet.core.chain.LookAlikes
+import app.gallium.wallet.core.chain.TestTransfer
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.TransactionPlanner
 import app.gallium.wallet.core.chain.TransactionPreview
@@ -127,6 +128,14 @@ sealed interface SendStep {
         val preview: TransactionPreview? = null,
         /** Shown again here: the last look before signing. */
         val lookAlike: LookAlike? = null,
+        /** A new recipient and a big amount: offer to send a small test first ([TestTransfer]). */
+        val testOffer: Boolean = false,
+        /** This review is the small test transfer; [amount] is the test amount, not the whole sum. */
+        val isTest: Boolean = false,
+        /** Preparing the test transfer (a network round trip). */
+        val quoting: Boolean = false,
+        /** The test transfer couldn't be prepared: no connection, or not enough USDC for the fee. */
+        val problem: Boolean = false,
     ) : SendStep
 
     data object Sending : SendStep
@@ -139,6 +148,13 @@ sealed interface SendStep {
         val result: SendResult.Done,
         val recipientName: String? = null,
         val saveProblem: SaveContact? = null,
+        /** This was the test transfer: the rest of the sum is still to send. */
+        val testSent: Boolean = false,
+        /** What "Send the rest" will send, if known now; null for USDC "Max", which is measured again at that moment. */
+        val rest: TokenAmount? = null,
+        /** Preparing the rest (a network round trip). */
+        val quotingRest: Boolean = false,
+        val restError: AmountError? = null,
     ) : SendStep
 
     data class Failed(val result: SendResult.Failed) : SendStep
@@ -185,11 +201,26 @@ class SendViewModel @Inject constructor(
             is SendResult.Done -> {
                 contactBook.markUsed(review.recipient)
                 history.invalidate()
-                SendStep.Done(review.amount, review.asset, review.recipient, result, review.recipientName)
+                val pending = pendingTest.takeIf { review.isTest }
+                if (!review.isTest) pendingTest = null
+                SendStep.Done(
+                    review.amount, review.asset, review.recipient, result, review.recipientName,
+                    testSent = pending != null,
+                    // "Max" in USDC spent a real fee since, so the rest is measured when it is sent.
+                    rest = pending?.takeIf { !(it.wasMax && review.asset == Asset.USDC) }?.let { TestTransfer.rest(it.full, review.amount) },
+                )
             }
-            is SendResult.Failed -> SendStep.Failed(result)
+            is SendResult.Failed -> {
+                pendingTest = null
+                SendStep.Failed(result)
+            }
         }
     }
+
+    /** The whole sum while its small test transfer is under way. */
+    private data class PendingTest(val full: TokenAmount, val wasMax: Boolean)
+
+    private var pendingTest: PendingTest? = null
 
     /** Exact amount chosen with "Max" (may have more than 6 decimals); cleared when the user edits the text. */
     private var maxAmount: TokenAmount? = null
@@ -352,10 +383,81 @@ class SendViewModel @Inject constructor(
                     val error = if (current.asset == Asset.USDC) AmountError.NotEnoughForFee else AmountError.NoUsdcForFee
                     updateAmount { it.copy(quoting = false, error = error) }
                 } else {
-                    showReview(SendStep.Review(quote, current.asset, amount, current.to, contactBook.nameOf(current.to), lookAlike = findLookAlike(current.to)))
+                    val testOffer = !tutorial && TestTransfer.offer(current.asset, amount, isKnownRecipient(current.to))
+                    showReview(
+                        SendStep.Review(
+                            quote, current.asset, amount, current.to, contactBook.nameOf(current.to),
+                            lookAlike = findLookAlike(current.to), testOffer = testOffer,
+                        ),
+                    )
                 }
             } catch (_: ChainException) {
                 updateAmount { it.copy(quoting = false, error = AmountError.Network) }
+            }
+        }
+    }
+
+    private fun isKnownRecipient(to: EvmAddress): Boolean =
+        TestTransfer.isKnown(to, owner, contactBook.contacts.value.map { it.address }, history.state.value.items)
+
+    /** "Send $1 test first": the small amount goes through the same review, PIN and sending as any transfer. */
+    fun onSendTestFirst() {
+        val review = _step.value as? SendStep.Review ?: return
+        if (!review.testOffer || review.isTest || review.quoting) return
+        _step.value = review.copy(quoting = true, problem = false)
+        viewModelScope.launch {
+            try {
+                val test = TestTransfer.amount(review.asset)
+                val quote = planner.quoteTransfer(owner, review.recipient, review.asset, test)
+                val usdc = balances.of(owner)[Asset.USDC] ?: Asset.USDC.zero()
+                if (!quote.isAffordable(usdc)) {
+                    _step.update { if (it is SendStep.Review && !it.isTest) it.copy(quoting = false, problem = true) else it }
+                    return@launch
+                }
+                pendingTest = PendingTest(review.amount, wasMax = maxAmount != null)
+                showReview(SendStep.Review(quote, review.asset, test, review.recipient, review.recipientName, lookAlike = review.lookAlike, isTest = true))
+            } catch (_: ChainException) {
+                _step.update { if (it is SendStep.Review && it.quote === review.quote) it.copy(quoting = false, problem = true) else it }
+            }
+        }
+    }
+
+    /** After the test arrived: "Send the rest" starts a fresh review (fresh nonce, fee and balance) for what is left. */
+    fun onSendRest() {
+        val done = _step.value as? SendStep.Done ?: return
+        val pending = pendingTest
+        if (!done.testSent || pending == null || done.quotingRest) return
+        _step.value = done.copy(quotingRest = true, restError = null)
+        viewModelScope.launch {
+            try {
+                val all = balances.of(owner)
+                val usdc = all[Asset.USDC] ?: Asset.USDC.zero()
+                val rest = if (pending.wasMax && done.asset == Asset.USDC) {
+                    planner.maxSendable(owner, done.to, usdc)
+                } else {
+                    TestTransfer.rest(pending.full, TestTransfer.amount(done.asset))
+                }
+                val balance = all[done.asset] ?: done.asset.zero()
+                val error = when {
+                    rest.isZero -> AmountError.Zero
+                    rest > balance -> AmountError.MoreThanBalance
+                    else -> null
+                }
+                if (error != null) {
+                    _step.update { if (it is SendStep.Done) it.copy(quotingRest = false, restError = error) else it }
+                    return@launch
+                }
+                val quote = planner.quoteTransfer(owner, done.to, done.asset, rest)
+                if (!quote.isAffordable(usdc)) {
+                    val failure = if (done.asset == Asset.USDC) AmountError.NotEnoughForFee else AmountError.NoUsdcForFee
+                    _step.update { if (it is SendStep.Done) it.copy(quotingRest = false, restError = failure) else it }
+                    return@launch
+                }
+                pendingTest = null
+                maxAmount = if (pending.wasMax) rest else null
+                showReview(SendStep.Review(quote, done.asset, rest, done.to, contactBook.nameOf(done.to), lookAlike = findLookAlike(done.to)))
+            } catch (_: ChainException) {
+                _step.update { if (it is SendStep.Done) it.copy(quotingRest = false, restError = AmountError.Network) else it }
             }
         }
     }
@@ -411,7 +513,10 @@ class SendViewModel @Inject constructor(
             is SendStep.Amount -> _step.update { recipientStep(current.to.checksummed) }
             is SendStep.Review -> {
                 maxAmount = null
-                _step.update { SendStep.Amount(current.recipient, current.asset.plainText(current.amount), current.asset) }
+                // Backing out of the test goes back to the whole sum.
+                val amount = pendingTest?.full?.takeIf { current.isTest } ?: current.amount
+                pendingTest = null
+                _step.update { SendStep.Amount(current.recipient, current.asset.plainText(amount), current.asset) }
                 loadBalances()
             }
             SendStep.Sending -> Unit
