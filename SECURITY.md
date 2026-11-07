@@ -1,0 +1,63 @@
+# Security
+
+Gallium Wallet holds people's money, so this page says plainly what is protected, how, and what has **not** been
+reviewed yet.
+
+> **Gallium has not had an independent security audit.** An external audit is planned and waiting for funding.
+> Until then, use small amounts, especially on Arc Mainnet.
+
+## Reporting a vulnerability
+
+Please do **not** open a public issue for a security problem. Use GitHub's private reporting instead:
+**Security tab → Report a vulnerability**. Include what you found, how to reproduce it and what it could do.
+Never send a real recovery phrase or private key, even to prove a point: a throwaway wallet is enough.
+
+## What is protected and how
+
+| Asset | Protection |
+|---|---|
+| Recovery phrase | Encrypted at rest with AES-256-GCM under a random wallet key. Never logged, never in crash reports, never leaves the device. Screens that show it use `FLAG_SECURE`. Backups are disabled. |
+| Wallet key | Stored in two slots: a 6-digit PIN (PBKDF2-HMAC-SHA256, 210k iterations, then wrapped by an Android Keystore key) and optional biometrics (Keystore key bound to `BIOMETRIC_STRONG`, invalidated by new fingerprints). StrongBox when the phone has it. |
+| Signing | Only after PIN or biometric confirmation, and only after a plain-language preview of the transaction. |
+| Amounts | `BigInteger` / `BigDecimal` only. USDC has 18 decimals natively and 6 as ERC-20; one function converts between them. |
+| Addresses | EIP-55 checksum check; a bad checksum blocks sending. Look-alike (address poisoning) warning before sending. |
+| Network | The node's `eth_chainId` is checked before the first request; a mismatch is an error. |
+
+## Audit scope
+
+The parts that matter most, smallest and most critical first. Paths are relative to the repository root;
+the Kotlin sources are under `src/main/java/app/gallium/wallet/`.
+
+| Area | Files | What to check |
+|---|---|---|
+| Key derivation and signing | `core/crypto/**` (about 380 lines): `TrustWalletCoreHdWalletFactory`, `TrustWalletCoreSigner`, `TransactionSigner`, `Eip55`, `Keccak256`, `SeedPhrase` | BIP-39 (12 / 24 words, no passphrase), path `m/44'/60'/0'/0/0`, EIP-1559 signing, that the phrase belongs to the expected address, phrase handling in memory |
+| Key storage and unlock | `core/data/**`: `KeystoreSeedVault`, `PinKdf`, `PinAttemptPolicy`, `AppLock`, `SeedVault` | Slot format, Keystore key parameters, PIN brute-force limits (5 tries, then pauses from 30 s to 1 h), biometric invalidation, auto-lock after 1 minute in the background |
+| Approval and sending | `core/data/**`: `SigningApproval`, `TransactionSender` | Nothing is signed without a fresh PIN or biometric check; PIN buffers are wiped |
+| Amounts and fees | `core/chain/**`: `Usdc`, `TokenAmount`, `Abi` (with `Erc20`), `Fees`, `TransactionPlanner` | 18 ↔ 6 decimal conversion and its rounding, uint256 bounds, fee estimation and the maximum sendable amount |
+| What the user is shown | `core/chain/**`: `TransactionSimulator` (call decoder, dry run), `TransactionPreviewer`, `TokenCheck`, `LookAlike` | The preview matches what is signed; look-alike and fake-token detection cannot be bypassed trivially |
+| Untrusted input | `core/scan/**`: `PaymentQr`, `PaymentLink`; `ArcRpc` | Crafted QR codes and `ethereum:` links (huge amounts, wrong chain, look-alike tokens) must never crash the app or sign anything; a link only fills in the Send screen |
+
+Third party: [Trust Wallet Core](https://github.com/trustwallet/wallet-core) (native library for BIP-39, derivation and
+signing). It is wrapped in `core:crypto` and is part of the trust base; its own audit status is Trust Wallet's.
+
+## How to check the tests yourself
+
+```sh
+./gradlew testDebugUnitTest          # JVM tests: EIP-55, Keccak-256, amounts, parsers, previews
+./gradlew :core:crypto:connectedDebugAndroidTest :core:data:connectedDebugAndroidTest
+                                     # on a device or emulator: official BIP-39 vectors, signatures
+                                     # byte for byte against ethers.js v6, Keystore behaviour
+```
+
+The Wallet Core vectors need a device because the native library does not load on a plain JVM.
+
+## Known limitations
+
+- **No independent audit yet** (see above).
+- **The PIN has 6 digits.** The slot is protected by PBKDF2 and a Keystore key, and wrong tries are rate limited, but a
+  6-digit PIN is weaker than a long passphrase if an attacker can copy the app's files.
+- **Arc Mainnet has no history, permission list or look-alike data from past transfers.** The mainnet explorer's API
+  sits behind a bot check that apps cannot pass, so those features are switched off there. Look-alike address
+  warnings on mainnet only compare against contacts and the wallet's own address.
+- **One recovery phrase gives one address** in v1.
+- **Android only.** The app is not distributed through F-Droid because Trust Wallet Core ships prebuilt native binaries.

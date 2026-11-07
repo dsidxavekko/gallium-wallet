@@ -4,8 +4,9 @@ A self-custody Android wallet for [Arc](https://www.arc.network), Circle's stabl
 built for people who have never used crypto: balances in dollars and euros, big buttons, plain words
 and protection from the scams that hit beginners first.
 
-> **Status:** testnet beta (v0.2.0). 18 of 21 v1 features are done. Arc mainnet is live; Gallium enables it
-> after an external security audit.
+> **Status:** beta (v0.2.0). 20 of 21 v1 features are done; the last one is an external security audit, which is
+> planned and waiting for funding. The app starts on Arc Testnet. Arc Mainnet can be switched on in
+> Settings → Network, but Gallium has **not been audited**: keep to small amounts. See [SECURITY.md](SECURITY.md).
 
 | Home | Check and send | Look-alike address | Fake token check |
 |---|---|---|---|
@@ -16,6 +17,8 @@ and protection from the scams that hit beginners first.
 ### Payments
 - **Send and receive** USDC, EURC and USYC: paste, scan a QR code (EIP-681, CAIP-10, common wallet links)
   or pick a contact.
+- **Payment requests**: ask for an exact amount in USDC, EURC or USYC. Gallium shows a QR code and a link
+  (`ethereum:` / EIP-681) that any EVM wallet can scan, and opens such links itself in Send, after unlock.
 - **Instant "Done"**: Arc finality is under a second, so there is no "waiting for confirmations" screen.
 - **Names instead of addresses**: a local, encrypted contact book.
 - **Readable history**: "Sent to Anna", "Gave permission to XyloRouter", "Unknown token — not from Circle".
@@ -37,6 +40,8 @@ and protection from the scams that hit beginners first.
 - **Correct USDC decimals**: native balance has 18 decimals, the ERC-20 interface has 6; one tested function
   converts between them.
 - **EURC and USYC** next to USDC, with a total balance in USD or EUR.
+- **Testnet / Mainnet switch** in Settings. On mainnet, history and permission lists are switched off for now,
+  because the mainnet explorer's API cannot be used by apps yet.
 - **Material You**: dynamic color, System / Light / Dark / Black themes and accent colors.
 
 ## Security model
@@ -66,8 +71,8 @@ Kotlin, Jetpack Compose, Material 3, Hilt; MVVM + Clean Architecture in modules:
 | `core:ui`, `core:scan` | Theme and shared components; QR scanner |
 | `feature:*` | Onboarding, lock, home, send, receive, history, contacts, permissions, tokens, tutorial, settings |
 
-The wallet talks only to the Arc RPC (`rpc.testnet.arc.network`), the Arcscan explorer and the ECB exchange
-rate API. There is no backend and no analytics.
+The wallet talks only to the Arc RPC (`rpc.testnet.arc.network`, or `rpc.mainnet.arc.io` on mainnet), the Arcscan
+explorer (testnet) and the ECB exchange rate API. There is no backend and no analytics.
 
 ## Building
 
@@ -91,7 +96,7 @@ Release signing reads `gallium.keystore`, `gallium.keystore.password`, `gallium.
 
 ## Roadmap
 
-- **v1 (remaining):** external security audit and public source, payment request links, testnet/mainnet switch.
+- **v1 (remaining):** external security audit (scope and reporting in [SECURITY.md](SECURITY.md)).
 - **v2:** deposits from other chains via CCTP, USDC ↔ EURC exchange via Arc FX, passkey onboarding,
   smart-account protections (delays, limits, allowlists).
 
