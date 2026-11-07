@@ -74,6 +74,8 @@ data class HomeUiState(
     val recent: List<Activity>? = null,
     /** History is on its way (not failed): placeholder rows stand in for [recent]. */
     val recentLoading: Boolean = false,
+    /** The network has no usable history source: [recent] is empty because of that, not because nothing happened. */
+    val recentUnavailable: Boolean = false,
     val names: Map<EvmAddress, String> = emptyMap(),
     /** Other tokens the wallet holds, and the ones tucked away as junk (or hidden by hand). */
     val otherTokens: List<OtherTokenLine> = emptyList(),
@@ -128,6 +130,7 @@ class HomeViewModel internal constructor(
             hiddenTokens = hidden.map(::otherLine),
             recent = activity.items?.take(RECENT),
             recentLoading = activity.items == null && activity.problem == null,
+            recentUnavailable = activity.unavailable,
             names = activity.names + contacts.associate { it.address to it.name },
             showTutorial = rpc.network.faucetUrl != null && !tutorialDone,
         )

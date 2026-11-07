@@ -27,6 +27,8 @@ data class HistoryUiState(
     val contacts: Set<EvmAddress> = emptySet(),
     val refreshing: Boolean = false,
     val problem: ActivityState.Problem? = null,
+    /** The network's explorer can't be queried: there is no history to show, which is not the same as none yet. */
+    val unavailable: Boolean = false,
 )
 
 internal fun historyState(activity: ActivityState, contacts: Map<EvmAddress, String>) = HistoryUiState(
@@ -35,6 +37,7 @@ internal fun historyState(activity: ActivityState, contacts: Map<EvmAddress, Str
     contacts = contacts.keys,
     refreshing = activity.refreshing,
     problem = activity.problem,
+    unavailable = activity.unavailable,
 )
 
 @HiltViewModel

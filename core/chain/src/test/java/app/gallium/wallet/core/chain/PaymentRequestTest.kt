@@ -56,4 +56,17 @@ class PaymentRequestTest {
     fun refusesAmountsInTheWrongUnits() {
         PaymentRequest.uri(network, me, Asset.EURC, Asset.USDC.parse("1")!!)
     }
+
+    @Test
+    fun mainnetRequestsUseTheMainnetChainAndContracts() {
+        assertEquals(
+            "ethereum:0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266@5042?value=1000000000000000000",
+            PaymentRequest.uri(ArcNetwork.MAINNET, me, Asset.USDC, Asset.USDC.parse("1")!!),
+        )
+        assertEquals(
+            "ethereum:0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1@5042" +
+                "/transfer?address=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266&uint256=1000000",
+            PaymentRequest.uri(ArcNetwork.MAINNET, me, Asset.EURC, Asset.EURC.parse("1")!!),
+        )
+    }
 }

@@ -43,6 +43,9 @@ sealed interface PermissionsState {
 
     data object Error : PermissionsState
 
+    /** The network's explorer can't be queried, so permissions can't be listed there. */
+    data object Unavailable : PermissionsState
+
     data class Loaded(val items: List<TokenAllowance>, val refreshing: Boolean = false, val notice: Notice? = null) : PermissionsState
 
     /** Confirming one removal. [quote] and [preview] arrive while this is shown. */
@@ -72,6 +75,8 @@ class PermissionsViewModel @Inject constructor(
 ) : ViewModel() {
 
     val owner: EvmAddress = checkNotNull(seedVault.address()) { "No wallet" }
+
+    val networkName: String = rpc.network.name
 
     private val _state = MutableStateFlow<PermissionsState>(PermissionsState.Loading)
     val state: StateFlow<PermissionsState> = _state.asStateFlow()
@@ -138,6 +143,10 @@ class PermissionsViewModel @Inject constructor(
 
     /** [removed] was just revoked: it is left out even if the node still reports the old allowance. */
     private fun load(notice: Notice?, removed: TokenAllowance? = null) {
+        if (!rpc.network.explorerApiAvailable) {
+            _state.value = PermissionsState.Unavailable
+            return
+        }
         fun List<TokenAllowance>.withoutRemoved() =
             if (removed == null) this else filterNot { it.token == removed.token && it.spender == removed.spender }
 

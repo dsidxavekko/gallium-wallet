@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Fiat
+import app.gallium.wallet.core.chain.NetworkChoice
 import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.ThemeMode
@@ -15,11 +16,17 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(private val settings: AppSettings, network: ArcNetwork) : ViewModel() {
+class SettingsViewModel @Inject constructor(
+    private val settings: AppSettings,
+    private val networkChoice: NetworkChoice,
+    val network: ArcNetwork,
+) : ViewModel() {
 
     /** The first-transfer tutorial needs free test dollars: only test networks offer it. */
     val tutorialAvailable: Boolean = network.faucetUrl != null
 
+    /** Saves the choice at once. The app builds everything around one network at start, so the caller restarts it. */
+    fun saveNetwork(chosen: ArcNetwork) = networkChoice.select(chosen)
 
     /** Null until the stored value is read, so the switch doesn't flash a wrong choice. */
     val themeMode: StateFlow<ThemeMode?> = settings.themeMode

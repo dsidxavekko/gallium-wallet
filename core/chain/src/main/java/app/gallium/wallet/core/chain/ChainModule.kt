@@ -14,7 +14,7 @@ internal object ChainModule {
 
     @Provides
     @Singleton
-    fun network(): ArcNetwork = ArcNetwork.TESTNET
+    fun network(choice: NetworkChoice): ArcNetwork = choice.selected()
 
     @Provides
     @Singleton
@@ -30,7 +30,8 @@ internal object ChainModule {
 
     @Provides
     @Singleton
-    fun explorerApi(network: ArcNetwork, http: OkHttpClient): ExplorerApi = ArcscanApi(http, network.explorerUrl)
+    fun explorerApi(network: ArcNetwork, http: OkHttpClient): ExplorerApi =
+        if (network.explorerApiAvailable) ArcscanApi(http, network.explorerUrl) else UnavailableExplorerApi
 
     @Provides
     @Singleton

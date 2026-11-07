@@ -2,6 +2,7 @@
 <resources>
     <string name="settings_title">Settings</string>
     <string name="settings_section_wallet">Wallet</string>
+    <string name="settings_section_network">Network</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_contacts">Contacts</string>
     <string name="settings_contacts_hint">Names for the addresses you send to</string>
@@ -28,6 +29,16 @@
     <string name="settings_currency_usd">$ Dollars</string>
     <string name="settings_currency_eur">€ Euros</string>
     <string name="settings_currency_hint">Your coins don\'t change: only the total on the main screen is converted, at the European Central Bank rate (updated daily).</string>
+    <string name="settings_network">Arc network</string>
+    <string name="settings_network_testnet">Testnet</string>
+    <string name="settings_network_mainnet">Mainnet</string>
+    <string name="settings_network_hint_testnet">Test money with no value. Safe to try things out.</string>
+    <string name="settings_network_hint_mainnet">Real money. Gallium hasn\'t had a security audit yet, so keep to small amounts.</string>
+    <string name="settings_network_switch_title">Switch to %1$s?</string>
+    <string name="settings_network_switch_mainnet">You\'ll be using real money. Gallium hasn\'t had a security audit yet, so keep to small amounts. History and app permissions aren\'t available on mainnet yet. The app restarts to switch, and you\'ll enter your PIN again.</string>
+    <string name="settings_network_switch_testnet">You\'ll go back to test money. The app restarts to switch, and you\'ll enter your PIN again.</string>
+    <string name="settings_network_switch_confirm">Switch and restart</string>
+    <string name="settings_network_cancel">Cancel</string>
     <string name="settings_tutorial">First transfer</string>
     <string name="settings_tutorial_hint">Practice with free test dollars</string>
 </resources>

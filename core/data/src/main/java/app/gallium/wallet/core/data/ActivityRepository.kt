@@ -29,6 +29,8 @@ data class ActivityState(
     val names: Map<EvmAddress, String> = emptyMap(),
     val refreshing: Boolean = false,
     val problem: Problem? = null,
+    /** The network's explorer can't be queried, so there is no history to show (not "no activity yet"). */
+    val unavailable: Boolean = false,
 ) {
     enum class Problem {
         /** No connection: the cached list is shown. */
@@ -70,6 +72,10 @@ class ActivityRepository(
     /** [force] (pull-to-refresh) skips the [MIN_INTERVAL_MS] pause. */
     suspend fun refresh(force: Boolean = false) {
         mutex.withLock {
+            if (!network.explorerApiAvailable) {
+                _state.value = ActivityState(items = emptyList(), unavailable = true)
+                return
+            }
             if (!cacheRead) readCache()
             if (!force && now() - lastLoad < MIN_INTERVAL_MS) return
             val owner = withContext(io) { seedVault.address() } ?: return

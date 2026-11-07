@@ -1,5 +1,6 @@
 package app.gallium.wallet.core.scan
 
+import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.Usdc
 import java.math.BigDecimal
@@ -63,7 +64,7 @@ object PaymentQr {
         if (function.equals("transfer", ignoreCase = true)) {
             // ERC-20 transfer: `address` is the token, the recipient is a parameter.
             val recipient = params["address"]?.takeIf(EXACT_ADDRESS::matches) ?: return null
-            val isUsdc = address.equals(Usdc.ERC20_ADDRESS.checksummed, ignoreCase = true) && (chainId == null || chainId == ARC_TESTNET)
+            val isUsdc = address.equals(Usdc.ERC20_ADDRESS.checksummed, ignoreCase = true) && (chainId == null || ArcNetwork.byChainId(chainId) != null)
             val amount = if (isUsdc) params["uint256"]?.let(::integer)?.let(::nativeUsdc) else null
             if (isUsdc) return ScannedPayment(recipient, amount, chainId)
             return ScannedPayment(recipient, null, chainId, otherToken = true, token = address, tokenUnits = params["uint256"]?.let(::integer))
@@ -120,6 +121,5 @@ object PaymentQr {
         return Usdc.erc20ToNative(TokenAmount(erc20Units, Usdc.ERC20_DECIMALS))
     }
 
-    private const val ARC_TESTNET = 5_042_002L
     private val USDC_SCALE = BigInteger.TEN.pow(Usdc.NATIVE_DECIMALS - Usdc.ERC20_DECIMALS)
 }

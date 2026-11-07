@@ -110,7 +110,7 @@ internal fun HistoryScreen(
                     state.problem?.let { problem -> item { ProblemText(problem) } }
                     item {
                         Text(
-                            stringResource(R.string.history_empty),
+                            stringResource(if (state.unavailable) R.string.history_unavailable else R.string.history_empty),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

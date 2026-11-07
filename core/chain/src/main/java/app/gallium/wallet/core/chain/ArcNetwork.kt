@@ -3,10 +3,11 @@ package app.gallium.wallet.core.chain
 import app.gallium.wallet.core.crypto.EvmAddress
 
 /**
- * An Arc network the app can talk to. Mainnet is added once Circle publishes its endpoints.
- * [eurc] and [usyc] are Circle's official token contracts (docs.arc.io → Contract addresses);
- * USDC's ERC-20 interface is the same on every Arc network ([Usdc.ERC20_ADDRESS]).
+ * An Arc network the app can talk to. [eurc] and [usyc] are Circle's official token contracts
+ * (docs.arc.io → Contract addresses); USDC's ERC-20 interface is the same on every Arc network ([Usdc.ERC20_ADDRESS]).
  * [faucetUrl] gives free test dollars; only test networks have one (and only they offer the first-transfer tutorial).
+ * [isTestnet] tells test money from real money. [explorerApiAvailable] is false while the network's explorer can't be
+ * queried by an app: history, permissions and other-token lists need it and are switched off there.
  */
 data class ArcNetwork(
     val name: String,
@@ -16,6 +17,8 @@ data class ArcNetwork(
     val eurc: EvmAddress,
     val usyc: EvmAddress,
     val faucetUrl: String? = null,
+    val isTestnet: Boolean = true,
+    val explorerApiAvailable: Boolean = true,
 ) {
     /** The contract behind [asset]. For USDC it is the ERC-20 interface of the native balance. */
     fun tokenOf(asset: Asset): EvmAddress = when (asset) {
@@ -38,5 +41,25 @@ data class ArcNetwork(
             usyc = EvmAddress("0xe9185F0c5F296Ed1797AaE4238D26CCaBEadb86C"),
             faucetUrl = "https://faucet.circle.com",
         )
+
+        /**
+         * Live since 2026-09-16. Addresses are from docs.arc.io → Contract addresses and checked on the node
+         * (`symbol()` and `decimals()` of each). The explorer's API sits behind a Cloudflare bot check (HTTP 403).
+         */
+        val MAINNET = ArcNetwork(
+            name = "Arc Mainnet",
+            chainId = 5_042,
+            rpcUrl = "https://rpc.mainnet.arc.io",
+            explorerUrl = "https://explorer.arc.io",
+            eurc = EvmAddress("0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1"),
+            usyc = EvmAddress("0x8a5D989Bbb96929F689B0200f435f53dA42bF490"),
+            isTestnet = false,
+            explorerApiAvailable = false,
+        )
+
+        val ALL = listOf(TESTNET, MAINNET)
+
+        /** The network with [chainId], or null. */
+        fun byChainId(chainId: Long): ArcNetwork? = ALL.firstOrNull { it.chainId == chainId }
     }
 }

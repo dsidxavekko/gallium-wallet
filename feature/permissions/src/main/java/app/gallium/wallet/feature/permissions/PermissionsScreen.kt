@@ -111,6 +111,9 @@ fun PermissionsScreen(onClose: () -> Unit, viewModel: PermissionsViewModel = hil
             when (val s = state) {
                 PermissionsState.Loading -> Busy(stringResource(R.string.permissions_loading))
                 PermissionsState.Working -> Busy(stringResource(R.string.permissions_working))
+                PermissionsState.Unavailable -> Centered {
+                    Text(stringResource(R.string.permissions_unavailable, viewModel.networkName), textAlign = TextAlign.Center)
+                }
                 PermissionsState.Error -> Centered {
                     Text(stringResource(R.string.permissions_error), textAlign = TextAlign.Center)
                     Button(onClick = viewModel::refresh) { Text(stringResource(R.string.permissions_retry)) }

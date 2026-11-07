@@ -188,7 +188,7 @@ fun HomeScreen(
                     // Keeps the last list while the section fades out; null while it is still loading.
                     val recent = rememberLast(state.recent)
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Recent(recent, state.names, onHistory, onActivity)
+                        Recent(recent, state.names, state.recentUnavailable, onHistory, onActivity)
                     }
                 }
             }
@@ -373,7 +373,13 @@ private fun <T : Any> rememberLast(value: T?): T? {
 
 /** The latest few activities and "See all"; placeholder rows while [recent] is still loading (null). */
 @Composable
-private fun Recent(recent: List<Activity>?, names: Map<EvmAddress, String>, onHistory: () -> Unit, onActivity: (String) -> Unit) {
+private fun Recent(
+    recent: List<Activity>?,
+    names: Map<EvmAddress, String>,
+    unavailable: Boolean,
+    onHistory: () -> Unit,
+    onActivity: (String) -> Unit,
+) {
     SectionHeader(
         stringResource(R.string.home_recent),
         action = if (!recent.isNullOrEmpty()) stringResource(R.string.home_see_all) else null,
@@ -385,7 +391,7 @@ private fun Recent(recent: List<Activity>?, names: Map<EvmAddress, String>, onHi
         ListGroup {
             GroupedTile {
                 Text(
-                    stringResource(R.string.home_no_activity),
+                    stringResource(if (unavailable) R.string.home_history_unavailable else R.string.home_no_activity),
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

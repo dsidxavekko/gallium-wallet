@@ -3,6 +3,7 @@
     <string name="history_title">History</string>
     <string name="history_details_title">Details</string>
     <string name="history_empty">Nothing here yet. Money you send and receive will show up here.</string>
+    <string name="history_unavailable">History isn\'t available on this network yet. It needs the network\'s explorer, which doesn\'t allow apps to use it so far. Your money and payments are not affected.</string>
     <string name="history_busy">History will update in a minute — the network is busy.</string>
     <string name="history_offline">Showing saved history. Couldn\'t reach the network.</string>
     <string name="history_to">To</string>

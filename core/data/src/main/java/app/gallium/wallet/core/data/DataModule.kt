@@ -55,7 +55,11 @@ internal abstract class DataModule {
             seedVault = seedVault,
             explorer = explorer,
             network = network,
-            cacheFile = File(File(context.noBackupFilesDir, "wallet").apply { mkdirs() }, "history.enc"),
+            // One file per network: testnet history must never show up on mainnet.
+            cacheFile = File(
+                File(context.noBackupFilesDir, "wallet").apply { mkdirs() },
+                if (network.isTestnet) "history.enc" else "history-${network.chainId}.enc",
+            ),
             sealer = KeystoreSealer("gallium_history"),
             now = System::currentTimeMillis,
             io = Dispatchers.IO,

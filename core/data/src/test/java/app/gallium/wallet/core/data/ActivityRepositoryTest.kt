@@ -77,6 +77,20 @@ class ActivityRepositoryTest {
     }
 
     @Test
+    fun aNetworkWithoutExplorerAccessSaysSoAndAsksNothing() = runTest {
+        val explorer = Explorer()
+        val repo = ActivityRepository(
+            Vault(owner), explorer, ArcNetwork.MAINNET, file, PlainSealer, { clock }, StandardTestDispatcher(testScheduler),
+        )
+        repo.refresh()
+        repo.refresh(force = true)
+        assertEquals(0, explorer.calls)
+        assertEquals(true, repo.state.value.unavailable)
+        assertEquals(emptyList<Activity>(), repo.state.value.items)
+        assertNull(repo.state.value.problem)
+    }
+
+    @Test
     fun aBusyExplorerKeepsTheListAndSaysSo() = runTest {
         val explorer = Explorer().apply { transfers += incoming("0x01", 150) }
         val repo = repository(explorer)

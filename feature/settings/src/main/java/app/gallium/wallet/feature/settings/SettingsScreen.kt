@@ -19,6 +19,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,12 +30,15 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +55,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.ThemeMode
@@ -77,6 +82,7 @@ fun SettingsRoute(
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val accentColor by viewModel.accentColor.collectAsStateWithLifecycle()
     val totalCurrency by viewModel.totalCurrency.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     SettingsScreen(
         themeMode = themeMode,
         onThemeMode = viewModel::setThemeMode,
@@ -89,10 +95,15 @@ fun SettingsRoute(
         onContacts = onContacts,
         onTutorial = if (viewModel.tutorialAvailable) onTutorial else null,
         onCheckToken = onCheckToken,
+        network = viewModel.network,
+        onNetwork = { chosen ->
+            viewModel.saveNetwork(chosen)
+            restartApp(context)
+        },
     )
 }
 
-/** Settings list. Biometrics and network switches join here as their features land. */
+/** Settings list. The biometrics switch joins here when that feature lands. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -107,7 +118,21 @@ fun SettingsScreen(
     onCheckToken: () -> Unit = {},
     accentColor: AccentColor? = AccentColor.WALLPAPER,
     onAccentColor: (AccentColor) -> Unit = {},
+    network: ArcNetwork = ArcNetwork.TESTNET,
+    onNetwork: (ArcNetwork) -> Unit = {},
 ) {
+    // The network is only changed after a confirmation: mainnet is real money, and the app restarts.
+    var switchingTo by remember { mutableStateOf<ArcNetwork?>(null) }
+    switchingTo?.let { target ->
+        SwitchNetworkDialog(
+            target = target,
+            onConfirm = {
+                switchingTo = null
+                onNetwork(target)
+            },
+            onDismiss = { switchingTo = null },
+        )
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -139,11 +164,18 @@ fun SettingsScreen(
                 onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 3)) }
             }
             Spacer(Modifier.height(8.dp))
+            SectionHeader(stringResource(R.string.settings_section_network))
+            ListGroup {
+                GroupedTile(Modifier.cascade(cascade, 4)) {
+                    NetworkChoice(network) { chosen -> if (chosen != network) switchingTo = chosen }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_appearance))
             ListGroup {
-                GroupedTile(Modifier.cascade(cascade, 4)) { ThemeChoice(themeMode, onThemeMode) }
-                GroupedTile(Modifier.cascade(cascade, 5)) { AccentChoice(accentColor, onAccentColor) }
-                GroupedTile(Modifier.cascade(cascade, 6)) { CurrencyChoice(totalCurrency, onTotalCurrency) }
+                GroupedTile(Modifier.cascade(cascade, 5)) { ThemeChoice(themeMode, onThemeMode) }
+                GroupedTile(Modifier.cascade(cascade, 6)) { AccentChoice(accentColor, onAccentColor) }
+                GroupedTile(Modifier.cascade(cascade, 7)) { CurrencyChoice(totalCurrency, onTotalCurrency) }
             }
         }
     }
@@ -175,6 +207,52 @@ private fun SettingsIcon(@DrawableRes icon: Int) {
         }
     }
 }
+
+/** Test money or real money. The hint under the buttons says which one is active. */
+@Composable
+private fun NetworkChoice(selected: ArcNetwork, onSelect: (ArcNetwork) -> Unit) {
+    Column(Modifier.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            SettingsIcon(CoreUiR.drawable.ic_public)
+            Text(stringResource(R.string.settings_network), style = MaterialTheme.typography.bodyLarge)
+        }
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+            ArcNetwork.ALL.forEachIndexed { index, network ->
+                SegmentedButton(
+                    selected = network == selected,
+                    onClick = { onSelect(network) },
+                    shape = SegmentedButtonDefaults.itemShape(index, ArcNetwork.ALL.size),
+                    icon = {},
+                ) {
+                    Text(stringResource(network.label), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        val real = !selected.isTestnet
+        Text(
+            stringResource(if (real) R.string.settings_network_hint_mainnet else R.string.settings_network_hint_testnet),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (real) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun SwitchNetworkDialog(target: ArcNetwork, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_network_switch_title, target.name)) },
+        text = {
+            Text(stringResource(if (target.isTestnet) R.string.settings_network_switch_testnet else R.string.settings_network_switch_mainnet))
+        },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.settings_network_switch_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_network_cancel)) } },
+    )
+}
+
+private val ArcNetwork.label: Int
+    get() = if (isTestnet) R.string.settings_network_testnet else R.string.settings_network_mainnet
 
 /** Which currency the total on Home is shown in. Only the display changes: balances and payments stay as they are. */
 @Composable

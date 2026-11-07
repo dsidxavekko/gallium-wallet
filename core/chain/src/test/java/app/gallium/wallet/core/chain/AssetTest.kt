@@ -57,6 +57,36 @@ class AssetTest {
     }
 
     @Test
+    fun mainnetKnowsItsOwnOfficialContracts() {
+        val mainnet = ArcNetwork.MAINNET
+        // docs.arc.io → Contract addresses (Mainnet tab), also read back from the node.
+        assertEquals(Asset.EURC, mainnet.assetOf(EvmAddress("0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1")))
+        assertEquals(Asset.USYC, mainnet.assetOf(EvmAddress("0x8a5D989Bbb96929F689B0200f435f53dA42bF490")))
+        assertEquals(Asset.USDC, mainnet.assetOf(Usdc.ERC20_ADDRESS))
+        // A token that is official on testnet is a look-alike on mainnet, and the other way round.
+        assertNull(mainnet.assetOf(ArcNetwork.TESTNET.eurc))
+        assertNull(ArcNetwork.TESTNET.assetOf(mainnet.usyc))
+        assertEquals(5_042L, mainnet.chainId)
+        assertEquals(false, mainnet.isTestnet)
+        assertEquals(false, mainnet.explorerApiAvailable)
+        assertNull(mainnet.faucetUrl)
+    }
+
+    @Test
+    fun findsANetworkByChainId() {
+        assertEquals(ArcNetwork.TESTNET, ArcNetwork.byChainId(5_042_002))
+        assertEquals(ArcNetwork.MAINNET, ArcNetwork.byChainId(5_042))
+        assertNull(ArcNetwork.byChainId(1))
+    }
+
+    @Test
+    fun unavailableExplorerFailsAtOnceWithoutARequest() = runTest {
+        val failure = runCatching { UnavailableExplorerApi.transactions(owner) }.exceptionOrNull()
+        assertEquals(true, failure is ChainException)
+        assertEquals(false, (failure as ChainException).rateLimited)
+    }
+
+    @Test
     fun readsEveryBalance() = runTest {
         val rpc = Rpc(native = Asset.USDC.parse("3")!!, tokens = mapOf(network.eurc to BigInteger("250000000")))
         val balances = AssetBalances(rpc).of(owner)

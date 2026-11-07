@@ -63,6 +63,22 @@ interface ExplorerApi {
     suspend fun isVerified(contract: EvmAddress): Boolean
 }
 
+/**
+ * For a network whose explorer can't be queried ([ArcNetwork.explorerApiAvailable] is false): every call fails at once,
+ * without a request, so callers take their usual "explorer is down" path and nothing waits on a 403.
+ */
+object UnavailableExplorerApi : ExplorerApi {
+    private fun unavailable(): Nothing = throw ChainException("The explorer isn't available on this network")
+
+    override suspend fun approvalEvents(owner: EvmAddress): List<ApprovalEvent> = unavailable()
+    override suspend fun contractName(address: EvmAddress): String? = unavailable()
+    override suspend fun transactions(address: EvmAddress): List<ExplorerTx> = unavailable()
+    override suspend fun tokenTransfers(address: EvmAddress): List<ExplorerTokenTransfer> = unavailable()
+    override suspend fun tokenHolders(token: EvmAddress): List<TokenHolder> = unavailable()
+    override suspend fun tokenBalances(owner: EvmAddress): List<ExplorerTokenBalance> = unavailable()
+    override suspend fun isVerified(contract: EvmAddress): Boolean = unavailable()
+}
+
 /** [ExplorerApi] over Arcscan (Blockscout): the Etherscan-style `getLogs` and the v2 address endpoint. No API key. */
 class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : ExplorerApi {
 

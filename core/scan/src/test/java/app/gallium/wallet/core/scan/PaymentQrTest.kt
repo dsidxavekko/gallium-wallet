@@ -169,4 +169,27 @@ class PaymentQrTest {
             assertEquals(amount.units, read.tokenUnits)
         }
     }
+
+    @Test
+    fun mainnetLinksReadLikeTestnetOnes() {
+        val me = EvmAddress(to)
+        val mainnet = ArcNetwork.MAINNET
+
+        val usdc = Asset.USDC.parse("12.5")!!
+        val native = PaymentQr.parse(PaymentRequest.uri(mainnet, me, Asset.USDC, usdc))!!
+        assertEquals(5_042L, native.chainId)
+        assertEquals(usdc, native.amount)
+
+        // USDC in its ERC-20 form on mainnet is still USDC, not "another token".
+        val erc20 = PaymentQr.parse("ethereum:$usdc20@5042/transfer?address=$to&uint256=2500000")!!
+        assertEquals(false, erc20.otherToken)
+        assertEquals(BigInteger("2500000000000000000"), erc20.amount?.units)
+
+        val eurc = Asset.EURC.parse("3")!!
+        val token = PaymentQr.parse(PaymentRequest.uri(mainnet, me, Asset.EURC, eurc))!!
+        assertEquals(mainnet.eurc.checksummed, token.token)
+        assertEquals(eurc.units, token.tokenUnits)
+    }
+
+    private val usdc20 = "0x3600000000000000000000000000000000000000"
 }

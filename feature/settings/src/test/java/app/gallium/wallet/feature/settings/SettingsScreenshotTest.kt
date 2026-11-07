@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.settings
 
+import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.ThemeMode
@@ -19,5 +20,10 @@ class SettingsScreenshotTest {
     @Test
     fun settings() = captureThemes("settings") {
         SettingsScreen(themeMode = ThemeMode.BLACK, onThemeMode = {}, onBack = {}, onPermissions = {}, totalCurrency = Fiat.EUR, accentColor = AccentColor.BLUE)
+    }
+
+    @Test
+    fun settingsOnMainnet() = captureThemes("settings_mainnet") {
+        SettingsScreen(themeMode = ThemeMode.SYSTEM, onThemeMode = {}, onBack = {}, onPermissions = {}, network = ArcNetwork.MAINNET)
     }
 }
