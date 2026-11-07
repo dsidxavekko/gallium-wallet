@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -41,9 +40,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,8 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -68,7 +62,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -101,6 +94,9 @@ import app.gallium.wallet.core.ui.TransactionPreviewCard
 import app.gallium.wallet.core.ui.TutorialHint
 import app.gallium.wallet.core.ui.groupTileColor
 import app.gallium.wallet.core.ui.groupedAddress
+import app.gallium.wallet.core.ui.amount.AmountDisplay
+import app.gallium.wallet.core.ui.amount.AmountKeys
+import app.gallium.wallet.core.ui.amount.AssetChoice
 import app.gallium.wallet.core.ui.motion.Motion
 import app.gallium.wallet.core.ui.motion.StepMotion
 import app.gallium.wallet.core.ui.motion.StepTransition
@@ -431,7 +427,7 @@ internal fun AmountStep(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                AmountDisplay(step)
+                AmountDisplay(step.asset, step.text, isError = step.error != null)
                 step.error?.let { error ->
                     Text(
                         stringResource(error.message()),
@@ -464,48 +460,6 @@ internal fun AmountStep(
     }
 }
 
-/** The amount as big centred digits with the currency sign, like a price tag; typed on the [NumberPad] below. */
-@Composable
-private fun AmountDisplay(step: SendStep.Amount) {
-    val prefix = AssetFormat.prefix(step.asset)
-    val label = stringResource(
-        when (step.asset) {
-            Asset.USDC -> R.string.send_amount_label_usdc
-            Asset.EURC -> R.string.send_amount_label_eurc
-            Asset.USYC -> R.string.send_amount_label_usyc
-        },
-    )
-    val empty = step.text.isEmpty()
-    val color = when {
-        step.error != null -> MaterialTheme.colorScheme.error
-        empty -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val style = MaterialTheme.typography.displayMedium
-    val number = (prefix.orEmpty()) + step.text.ifEmpty { "0" }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics { contentDescription = "$label: ${step.text.ifEmpty { "0" }}" },
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // A long amount shrinks instead of wrapping.
-        Text(
-            number,
-            style = style,
-            color = color,
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = style.fontSize),
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        if (prefix == null) {
-            Spacer(Modifier.width(8.dp))
-            Text(step.asset.symbol, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
 /**
  * "To Anna" (or "To 0x7099…79c8") with the avatar: who the money goes to stays in sight while typing.
  * An input chip, since it holds what the person entered on the step before; tapping it goes back there.
@@ -523,23 +477,6 @@ private fun RecipientChip(to: EvmAddress, name: String?, onClick: () -> Unit) {
         },
         avatar = name?.let { { ContactAvatar(it, Modifier.size(InputChipDefaults.AvatarSize)) } },
     )
-}
-
-@Composable
-private fun AssetChoice(choices: List<Asset>, selected: Asset, enabled: Boolean, onAsset: (Asset) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        choices.forEachIndexed { index, asset ->
-            SegmentedButton(
-                selected = asset == selected,
-                onClick = { onAsset(asset) },
-                enabled = enabled,
-                shape = SegmentedButtonDefaults.itemShape(index, choices.size),
-                icon = {},
-            ) {
-                Text(asset.symbol)
-            }
-        }
-    }
 }
 
 private fun AmountError.message(): Int = when (this) {

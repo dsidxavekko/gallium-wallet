@@ -87,4 +87,7 @@
     <string name="token_finding_transfer_unchecked">Couldn\'t test a transfer right now.</string>
     <string name="token_in_transaction">%1$s: %2$s</string>
     <string name="token_details">Details</string>
+    <string name="amount_label_usdc">Amount in dollars</string>
+    <string name="amount_label_eurc">Amount in euros</string>
+    <string name="amount_label_usyc">Amount in USYC</string>
 </resources>

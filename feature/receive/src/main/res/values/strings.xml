@@ -9,4 +9,16 @@
     <string name="receive_share">Share</string>
     <string name="receive_hint">Only send USDC, EURC and other tokens on the Arc network to this address. Money sent from another network may be lost.</string>
     <string name="receive_clip_label">Wallet address</string>
+    <string name="receive_request">Request an amount</string>
+    <string name="receive_request_question">How much do you want to receive?</string>
+    <string name="receive_request_show">Show QR code</string>
+    <string name="receive_requesting">Requesting %1$s</string>
+    <string name="receive_request_qr_description">QR code of a payment request</string>
+    <string name="receive_request_clip_label">Payment request</string>
+    <string name="receive_copy_link">Copy link</string>
+    <string name="receive_link_copied">Link copied</string>
+    <string name="receive_change_amount">Change amount</string>
+    <string name="receive_clear_amount">Clear amount</string>
+    <string name="receive_usyc_note">USYC can only be held by addresses Circle has approved.</string>
+    <string name="receive_share_request">Please send me %1$s on %2$s.\n\nAddress: %3$s\nPayment link: %4$s</string>
 </resources>

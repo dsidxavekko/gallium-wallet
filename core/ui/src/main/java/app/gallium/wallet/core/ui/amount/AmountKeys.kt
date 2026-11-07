@@ -1,11 +1,11 @@
-package app.gallium.wallet.feature.send
+package app.gallium.wallet.core.ui.amount
 
 /**
  * What a key on the amount pad does to the typed text: at most one ".", no more than [MAX_DECIMALS]
  * after it (people type ≤ 6, see `Asset`), no leading zeros, and a sane number of whole digits.
  * Text set another way ("Max", a QR code) is only ever shortened by backspace, never rejected here.
  */
-internal object AmountKeys {
+object AmountKeys {
     const val MAX_DECIMALS = 6
     private const val MAX_WHOLE_DIGITS = 12
 

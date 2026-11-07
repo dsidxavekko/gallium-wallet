@@ -22,6 +22,7 @@ import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.ContactBook
 import app.gallium.wallet.core.data.SaveContact
 import app.gallium.wallet.core.data.SeedVault
+import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.core.scan.PaymentQr
 import app.gallium.wallet.core.data.SendResult
 import app.gallium.wallet.core.data.SigningApproval
@@ -425,6 +426,8 @@ class SendViewModel @Inject constructor(
         savedState.get<String>(TO_ARG)?.let(::onRecipientChanged)
         // After the recipient: typing an address clears a preset amount.
         savedState.get<String>(AMOUNT_ARG)?.let { scannedAmount = parseAmount(asset, it)?.takeIf { amount -> !amount.isZero } }
+        // An `ethereum:` payment link opened from another app: read like a scanned code (address, asset, amount).
+        savedState.get<String>(REQUEST_ARG)?.let(PaymentLink::fromArg)?.let(::onScanned)
         // History is the main source of look-alikes; contacts load a few ms after start. Re-check as they arrive,
         // keeping the tick only if the warning is about the same known address.
         viewModelScope.launch { history.refresh() }
@@ -450,6 +453,9 @@ class SendViewModel @Inject constructor(
 
         /** Navigation argument: an amount to start with, as a person would type it ("1"). */
         const val AMOUNT_ARG = "amount"
+
+        /** Navigation argument: a payment link from another app, packed with `PaymentLink.toArg`. */
+        const val REQUEST_ARG = "request"
 
         /** Navigation argument: true when opened from the first-transfer tutorial. */
         const val TUTORIAL_ARG = "tutorial"

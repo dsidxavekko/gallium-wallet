@@ -1,4 +1,4 @@
-package app.gallium.wallet.feature.send
+package app.gallium.wallet.core.ui.amount
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

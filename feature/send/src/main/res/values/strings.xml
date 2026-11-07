@@ -15,9 +15,6 @@
     <string name="send_continue">Continue</string>
 
     <string name="send_amount_title">How much?</string>
-    <string name="send_amount_label_usdc">Amount in dollars</string>
-    <string name="send_amount_label_eurc">Amount in euros</string>
-    <string name="send_amount_label_usyc">Amount in USYC</string>
     <string name="send_available">Available: %1$s</string>
     <string name="send_max">Max</string>
     <string name="send_amount_not_a_number">Enter an amount like 12.50 (up to 6 decimals).</string>

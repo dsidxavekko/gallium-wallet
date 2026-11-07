@@ -1,6 +1,7 @@
 package app.gallium.wallet.feature.receive
 
 import androidx.compose.material3.SnackbarHostState
+import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.screenshot.PHONE
 import app.gallium.wallet.core.screenshot.captureThemes
@@ -21,6 +22,38 @@ class ReceiveScreenshotTest {
         captureThemes("receive") {
             ReceiveContent(
                 state = ReceiveUiState("Arc Testnet", address, QrMatrix.encode(address.checksummed)),
+                snackbar = SnackbarHostState(),
+                onBack = {},
+                onCopy = {},
+                onShare = {},
+            )
+        }
+    }
+
+    @Test
+    fun requestAmount() {
+        val address = EvmAddress("0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
+        captureThemes("receive_amount") {
+            ReceiveContent(
+                state = ReceiveUiState(
+                    "Arc Testnet", address, QrMatrix.encode(address.checksummed),
+                    entry = RequestEntry(Asset.EURC, "12.5"),
+                ),
+                snackbar = SnackbarHostState(),
+                onBack = {},
+                onCopy = {},
+                onShare = {},
+            )
+        }
+    }
+
+    @Test
+    fun requestWithAmount() {
+        val address = EvmAddress("0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
+        val request = buildRequest(app.gallium.wallet.core.chain.ArcNetwork.TESTNET, address, RequestEntry(Asset.USDC, "25"))!!
+        captureThemes("receive_request") {
+            ReceiveContent(
+                state = ReceiveUiState("Arc Testnet", address, QrMatrix.encode(address.checksummed), request = request),
                 snackbar = SnackbarHostState(),
                 onBack = {},
                 onCopy = {},

@@ -1,5 +1,9 @@
 package app.gallium.wallet.core.scan
 
+import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.PaymentRequest
+import app.gallium.wallet.core.crypto.EvmAddress
 import java.math.BigInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -142,5 +146,27 @@ class PaymentQrTest {
         assertTrue(p.otherToken)
         assertEquals(eurc, p.token)
         assertNull(p.tokenUnits)
+    }
+
+    @Test
+    fun ourOwnPaymentRequestsReadBackExactly() {
+        val network = ArcNetwork.TESTNET
+        val me = EvmAddress(to)
+
+        val usdcAmount = Asset.USDC.parse("25.5")!!
+        val usdcRead = PaymentQr.parse(PaymentRequest.uri(network, me, Asset.USDC, usdcAmount))!!
+        assertEquals(to, usdcRead.address)
+        assertEquals(network.chainId, usdcRead.chainId)
+        assertEquals(usdcAmount, usdcRead.amount)
+        assertEquals(false, usdcRead.otherToken)
+
+        for (asset in listOf(Asset.EURC, Asset.USYC)) {
+            val amount = asset.parse("0.000001")!!
+            val read = PaymentQr.parse(PaymentRequest.uri(network, me, asset, amount))!!
+            assertEquals(to, read.address)
+            assertEquals(network.chainId, read.chainId)
+            assertEquals(network.tokenOf(asset).checksummed, read.token)
+            assertEquals(amount.units, read.tokenUnits)
+        }
     }
 }

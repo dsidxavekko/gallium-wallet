@@ -1,6 +1,7 @@
 package app.gallium.wallet
 
 import android.app.UiModeManager
+import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -30,11 +31,13 @@ import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.ThemeMode
+import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.core.ui.motion.Motion
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.feature.lock.LockScreen
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /** A FragmentActivity because BiometricPrompt needs one. */
 @AndroidEntryPoint
@@ -43,6 +46,9 @@ class MainActivity : FragmentActivity() {
     @Inject lateinit var seedVault: SeedVault
     @Inject lateinit var appLock: AppLock
     @Inject lateinit var settings: AppSettings
+
+    /** An `ethereum:` payment link waiting for the app to be unlocked; Send opens with it, then it is cleared. */
+    private val paymentLink = MutableStateFlow<String?>(null)
 
     /** Set once the saved theme is known; until then the system splash screen stays up. */
     @Volatile private var themeReady = false
@@ -54,6 +60,8 @@ class MainActivity : FragmentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         // A cheap file-existence check, fine on the main thread.
         val hasWallet = seedVault.hasWallet()
+        // Not again after the system recreates the activity: the link was handled the first time.
+        if (savedInstanceState == null) readPaymentLink(intent)
         setContent {
             val themeMode by settings.themeMode.collectAsStateWithLifecycle(initialValue = null)
             val accentColor by settings.accentColor.collectAsStateWithLifecycle(initialValue = null)
@@ -83,11 +91,17 @@ class MainActivity : FragmentActivity() {
 
             GalliumTheme(darkTheme = dark, pureBlack = mode == ThemeMode.BLACK, accentSeed = accent.seed?.toInt()) {
                 val locked by appLock.locked.collectAsStateWithLifecycle()
+                val link by paymentLink.collectAsStateWithLifecycle()
                 Box(Modifier.fillMaxSize()) {
                     // The app stays composed under the lock so navigation state survives; it is hidden from
                     // accessibility services while locked.
                     Box(if (locked) Modifier.clearAndSetSemantics { } else Modifier) {
-                        GalliumNavHost(hasWallet = hasWallet)
+                        GalliumNavHost(
+                            hasWallet = hasWallet,
+                            paymentLink = link,
+                            locked = locked,
+                            onPaymentLinkOpened = { paymentLink.value = null },
+                        )
                     }
                     // Locking is instant, so the wallet never shows through; unlocking fades the lock away.
                     AnimatedVisibility(
@@ -99,6 +113,18 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        readPaymentLink(intent)
+    }
+
+    /** Only a readable `ethereum:` link, and only when there is a wallet to pay from. */
+    private fun readPaymentLink(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW || !seedVault.hasWallet()) return
+        PaymentLink.accept(intent.dataString)?.let { paymentLink.value = it }
     }
 
     private fun rememberNightMode(mode: ThemeMode) {

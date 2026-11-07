@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
@@ -46,6 +47,7 @@ import app.gallium.wallet.feature.onboarding.OnboardingScreen
 import app.gallium.wallet.feature.permissions.PermissionsScreen
 import app.gallium.wallet.feature.receive.ReceiveScreen
 import app.gallium.wallet.feature.send.SendScreen
+import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.feature.send.SendViewModel
 import app.gallium.wallet.feature.settings.SettingsRoute
 import app.gallium.wallet.feature.tokens.TokenCheckRoute
@@ -57,16 +59,18 @@ private object Routes {
     const val HOME = "home"
     const val RECEIVE = "receive"
     const val SEND = "send?${SendViewModel.ASSET_ARG}={${SendViewModel.ASSET_ARG}}&${SendViewModel.TO_ARG}={${SendViewModel.TO_ARG}}" +
-        "&${SendViewModel.AMOUNT_ARG}={${SendViewModel.AMOUNT_ARG}}&${SendViewModel.TUTORIAL_ARG}={${SendViewModel.TUTORIAL_ARG}}"
+        "&${SendViewModel.AMOUNT_ARG}={${SendViewModel.AMOUNT_ARG}}&${SendViewModel.TUTORIAL_ARG}={${SendViewModel.TUTORIAL_ARG}}" +
+        "&${SendViewModel.REQUEST_ARG}={${SendViewModel.REQUEST_ARG}}"
     const val HISTORY = "history"
     const val ACTIVITY = "activity/{${ActivityDetailsViewModel.HASH_ARG}}"
 
-    fun send(asset: Asset?, to: EvmAddress? = null, amount: String? = null, tutorial: Boolean = false): String {
+    fun send(asset: Asset?, to: EvmAddress? = null, amount: String? = null, tutorial: Boolean = false, request: String? = null): String {
         val args = listOfNotNull(
             asset?.let { "${SendViewModel.ASSET_ARG}=${it.name}" },
             to?.let { "${SendViewModel.TO_ARG}=${it.checksummed}" },
             amount?.let { "${SendViewModel.AMOUNT_ARG}=$it" },
             "${SendViewModel.TUTORIAL_ARG}=true".takeIf { tutorial },
+            request?.let { "${SendViewModel.REQUEST_ARG}=${PaymentLink.toArg(it)}" },
         )
         return if (args.isEmpty()) "send" else "send?" + args.joinToString("&")
     }
@@ -96,20 +100,33 @@ private object Routes {
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun GalliumNavHost(hasWallet: Boolean) {
+fun GalliumNavHost(
+    hasWallet: Boolean,
+    /** An `ethereum:` payment link waiting to be opened in Send; opened once the app is unlocked. */
+    paymentLink: String? = null,
+    locked: Boolean = false,
+    onPaymentLinkOpened: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val offset = axisOffsetPx()
     // The app background sits under every screen: mid-transition both screens are partly faded, and
     // the window background (a wallpaper tone) showed through as a flash.
     SharedTransitionLayout(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-            GalliumNavGraph(navController, hasWallet, offset)
+            GalliumNavGraph(navController, hasWallet, offset, paymentLink, locked, onPaymentLinkOpened)
         }
     }
 }
 
 @Composable
-private fun GalliumNavGraph(navController: NavHostController, hasWallet: Boolean, offset: Int) {
+private fun GalliumNavGraph(
+    navController: NavHostController,
+    hasWallet: Boolean,
+    offset: Int,
+    paymentLink: String?,
+    locked: Boolean,
+    onPaymentLinkOpened: () -> Unit,
+) {
     NavHost(
         navController = navController,
         startDestination = if (hasWallet) Routes.HOME else Routes.ONBOARDING,
@@ -201,6 +218,7 @@ private fun GalliumNavGraph(navController: NavHostController, hasWallet: Boolean
                 navArgument(SendViewModel.TO_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument(SendViewModel.AMOUNT_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument(SendViewModel.TUTORIAL_ARG) { type = NavType.BoolType; defaultValue = false },
+                navArgument(SendViewModel.REQUEST_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
             ),
         ) { entry ->
             HomeButtonContainer(entry, SharedKeys.SEND) { SendScreen(onClose = { navController.popBackStack() }) }
@@ -208,6 +226,13 @@ private fun GalliumNavGraph(navController: NavHostController, hasWallet: Boolean
         screen(Routes.RECEIVE) { entry ->
             HomeButtonContainer(entry, SharedKeys.RECEIVE) { ReceiveScreen(onBack = { navController.popBackStack() }) }
         }
+    }
+
+    // A payment link opens Send only once the lock is gone, so the wallet never shows before the PIN.
+    LaunchedEffect(paymentLink, locked) {
+        if (paymentLink == null || locked) return@LaunchedEffect
+        navController.navigate(Routes.send(asset = null, request = paymentLink))
+        onPaymentLinkOpened()
     }
 }
 
@@ -248,6 +273,7 @@ private fun NavBackStackEntry.fromHomeButton(): Boolean = when (destination.rout
         args == null || (
             args.getString(SendViewModel.ASSET_ARG) == null &&
                 args.getString(SendViewModel.TO_ARG) == null &&
+                args.getString(SendViewModel.REQUEST_ARG) == null &&
                 !args.getBoolean(SendViewModel.TUTORIAL_ARG)
             )
     }

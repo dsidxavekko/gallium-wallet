@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -28,6 +29,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,6 +39,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,6 +61,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.ui.NetworkLabel
 import app.gallium.wallet.core.ui.groupTileColor
@@ -73,18 +77,38 @@ fun ReceiveScreen(onBack: () -> Unit, viewModel: ReceiveViewModel = hiltViewMode
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val copiedText = stringResource(R.string.receive_copied)
+    val linkCopiedText = stringResource(R.string.receive_link_copied)
     val clipLabel = stringResource(R.string.receive_clip_label)
+    val linkClipLabel = stringResource(R.string.receive_request_clip_label)
+    val requestMessage = { request: PaymentRequestState, address: EvmAddress ->
+        context.getString(R.string.receive_share_request, request.label, state.networkName, address.checksummed, request.uri)
+    }
+
+    // Back from the amount step returns to the address, not out of the screen.
+    BackHandler(enabled = state.entry != null, onBack = viewModel::cancelEntry)
 
     ReceiveContent(
         state = state,
         snackbar = snackbar,
         onBack = onBack,
         onCopy = { address ->
-            copyAddress(context, clipLabel, address)
+            copyText(context, clipLabel, address.checksummed)
             // Android 13+ shows its own "copied" confirmation.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) scope.launch { snackbar.showSnackbar(copiedText) }
         },
-        onShare = { address -> shareAddress(context, address) },
+        onShare = { address -> shareText(context, address.checksummed) },
+        onStartRequest = viewModel::startRequest,
+        onCancelEntry = viewModel::cancelEntry,
+        onAsset = viewModel::onAsset,
+        onKey = viewModel::onKey,
+        onBackspace = viewModel::onBackspace,
+        onShowRequest = viewModel::confirmRequest,
+        onCopyLink = { request ->
+            copyText(context, linkClipLabel, request.uri)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) scope.launch { snackbar.showSnackbar(linkCopiedText) }
+        },
+        onShareLink = { request -> state.address?.let { shareText(context, requestMessage(request, it)) } },
+        onClearRequest = viewModel::clearRequest,
     )
 }
 
@@ -96,13 +120,23 @@ internal fun ReceiveContent(
     onBack: () -> Unit,
     onCopy: (EvmAddress) -> Unit,
     onShare: (EvmAddress) -> Unit,
+    onStartRequest: () -> Unit = {},
+    onCancelEntry: () -> Unit = {},
+    onAsset: (Asset) -> Unit = {},
+    onKey: (Char) -> Unit = {},
+    onBackspace: () -> Unit = {},
+    onShowRequest: () -> Unit = {},
+    onCopyLink: (PaymentRequestState) -> Unit = {},
+    onShareLink: (PaymentRequestState) -> Unit = {},
+    onClearRequest: () -> Unit = {},
 ) {
+    val entry = state.entry
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.receive_title)) },
+                title = { Text(stringResource(if (entry != null) R.string.receive_request else R.string.receive_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = if (entry != null) onCancelEntry else onBack) {
                         Icon(
                             painter = painterResource(CoreUiR.drawable.ic_arrow_back),
                             contentDescription = stringResource(CoreUiR.string.navigate_back),
@@ -121,6 +155,13 @@ internal fun ReceiveContent(
             }
             return@Scaffold
         }
+        if (entry != null) {
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                RequestAmountStep(entry, onAsset, onKey, onBackspace, onShowRequest)
+            }
+            return@Scaffold
+        }
+        val request = state.request
         Column(
             Modifier
                 .fillMaxSize()
@@ -131,6 +172,13 @@ internal fun ReceiveContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             NetworkLabel(stringResource(R.string.receive_network, state.networkName))
+            if (request != null) {
+                Text(
+                    stringResource(R.string.receive_requesting, request.label),
+                    style = MaterialTheme.typography.headlineMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
             // QR and address on one card: they are the same thing in two forms. Tapping the address copies it.
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -142,7 +190,13 @@ internal fun ReceiveContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    QrCode(qr, Modifier.widthIn(max = 260.dp).fillMaxWidth())
+                    QrCode(
+                        qr = request?.qr ?: qr,
+                        description = stringResource(
+                            if (request != null) R.string.receive_request_qr_description else R.string.receive_qr_description,
+                        ),
+                        modifier = Modifier.widthIn(max = 260.dp).fillMaxWidth(),
+                    )
                     Column(
                         Modifier
                             .fillMaxWidth()
@@ -167,11 +221,34 @@ internal fun ReceiveContent(
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { onCopy(address) }, modifier = Modifier.weight(1f).height(56.dp)) {
-                    ButtonLabel(CoreUiR.drawable.ic_content_copy, stringResource(R.string.receive_copy))
+                if (request != null) {
+                    Button(onClick = { onCopyLink(request) }, modifier = Modifier.weight(1f).height(56.dp)) {
+                        ButtonLabel(CoreUiR.drawable.ic_content_copy, stringResource(R.string.receive_copy_link))
+                    }
+                    OutlinedButton(onClick = { onShareLink(request) }, modifier = Modifier.weight(1f).height(56.dp)) {
+                        ButtonLabel(CoreUiR.drawable.ic_share, stringResource(R.string.receive_share))
+                    }
+                } else {
+                    Button(onClick = { onCopy(address) }, modifier = Modifier.weight(1f).height(56.dp)) {
+                        ButtonLabel(CoreUiR.drawable.ic_content_copy, stringResource(R.string.receive_copy))
+                    }
+                    OutlinedButton(onClick = { onShare(address) }, modifier = Modifier.weight(1f).height(56.dp)) {
+                        ButtonLabel(CoreUiR.drawable.ic_share, stringResource(R.string.receive_share))
+                    }
                 }
-                OutlinedButton(onClick = { onShare(address) }, modifier = Modifier.weight(1f).height(56.dp)) {
-                    ButtonLabel(CoreUiR.drawable.ic_share, stringResource(R.string.receive_share))
+            }
+            if (request != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TextButton(onClick = onStartRequest, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.receive_change_amount))
+                    }
+                    TextButton(onClick = onClearRequest, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.receive_clear_amount))
+                    }
+                }
+            } else {
+                FilledTonalButton(onClick = onStartRequest, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Text(stringResource(R.string.receive_request), style = MaterialTheme.typography.titleMedium)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -200,8 +277,7 @@ private fun ButtonLabel(@DrawableRes icon: Int, text: String) {
 
 /** Always black on white, also in dark theme: many scanners can't read inverted codes. */
 @Composable
-private fun QrCode(qr: QrMatrix, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.receive_qr_description)
+private fun QrCode(qr: QrMatrix, description: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.aspectRatio(1f).semantics { contentDescription = description },
         shape = MaterialTheme.shapes.large,
@@ -220,16 +296,16 @@ private fun QrCode(qr: QrMatrix, modifier: Modifier = Modifier) {
     }
 }
 
-private fun copyAddress(context: Context, label: String, address: EvmAddress) {
+private fun copyText(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
-    // The address is public, so it is not marked sensitive: the system preview lets the user check what was copied.
-    clipboard.setPrimaryClip(ClipData.newPlainText(label, address.checksummed))
+    // Addresses and payment links are public, so they are not marked sensitive: the system preview lets the user check what was copied.
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
 }
 
-private fun shareAddress(context: Context, address: EvmAddress) {
+private fun shareText(context: Context, text: String) {
     val send = Intent(Intent.ACTION_SEND)
         .setType(ClipDescription.MIMETYPE_TEXT_PLAIN)
-        .putExtra(Intent.EXTRA_TEXT, address.checksummed)
+        .putExtra(Intent.EXTRA_TEXT, text)
     context.startActivity(Intent.createChooser(send, null))
 }
 
