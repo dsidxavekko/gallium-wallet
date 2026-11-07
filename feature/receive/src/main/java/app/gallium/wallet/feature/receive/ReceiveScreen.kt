@@ -51,6 +51,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -74,6 +75,7 @@ import app.gallium.wallet.core.ui.R as CoreUiR
 fun ReceiveScreen(onBack: () -> Unit, viewModel: ReceiveViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val copiedText = stringResource(R.string.receive_copied)
@@ -81,7 +83,7 @@ fun ReceiveScreen(onBack: () -> Unit, viewModel: ReceiveViewModel = hiltViewMode
     val clipLabel = stringResource(R.string.receive_clip_label)
     val linkClipLabel = stringResource(R.string.receive_request_clip_label)
     val requestMessage = { request: PaymentRequestState, address: EvmAddress ->
-        context.getString(R.string.receive_share_request, request.label, state.networkName, address.checksummed, request.uri)
+        resources.getString(R.string.receive_share_request, request.label, state.networkName, address.checksummed, request.uri)
     }
 
     // Back from the amount step returns to the address, not out of the screen.
