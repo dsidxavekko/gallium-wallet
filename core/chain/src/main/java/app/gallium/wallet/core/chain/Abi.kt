@@ -47,16 +47,21 @@ object Abi {
         return EvmAddress.fromAnyCase(Hex.encode(word.copyOfRange(12, WORD)))
     }
 
-    /** A `string` return value; also accepts the old `bytes32` form some tokens use for their symbol. */
+    /**
+     * A `string` return value; also accepts the old `bytes32` form some tokens use for their symbol.
+     * The data comes from contracts nobody vets, so offsets and lengths are checked against the data
+     * before they are used: a hostile value gives null, never a crash or text from the wrong place.
+     */
     fun string(result: ByteArray): String? {
         if (result.size == WORD) return result.takeWhile { it != 0.toByte() }.toByteArray().decodeToString().ifBlank { null }
         if (result.size < 2 * WORD) return null
-        val offset = uint(result.copyOfRange(0, WORD)).toInt()
-        if (offset + WORD > result.size) return null
-        val length = uint(result.copyOfRange(offset, offset + WORD)).toInt()
-        if (length < 0 || offset + WORD + length > result.size) return null
+        val offset = smallInt(result.copyOfRange(0, WORD), max = result.size - WORD) ?: return null
+        val length = smallInt(result.copyOfRange(offset, offset + WORD), max = result.size - offset - WORD) ?: return null
         return result.copyOfRange(offset + WORD, offset + WORD + length).decodeToString()
     }
+
+    /** The word as an Int in 0..[max], or null if it is larger (a plain `toInt()` would silently cut off the high bits). */
+    private fun smallInt(word: ByteArray, max: Int): Int? = uint(word).takeIf { it <= BigInteger.valueOf(max.toLong()) }?.toInt()
 
     /** Revert reason from `Error(string)` data, or null for other errors. */
     fun revertReason(data: ByteArray): String? {

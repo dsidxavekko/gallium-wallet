@@ -83,7 +83,8 @@ internal object ContactCodec {
             if (parts.size != 3) return@mapNotNull null
             runCatching {
                 Contact(
-                    name = Base64.getUrlDecoder().decode(parts[0]).decodeToString(),
+                    // The same rules as when saving: a damaged file can't bring in an empty, huge or control-character name.
+                    name = ContactRules.clean(Base64.getUrlDecoder().decode(parts[0]).decodeToString())!!,
                     address = EvmAddress.fromAnyCase(parts[1]),
                     lastUsedAt = parts[2].toLong(),
                 )

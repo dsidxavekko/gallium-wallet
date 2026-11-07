@@ -27,4 +27,5 @@ dependencies {
     implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
+    testImplementation(project(":core:fuzz-testing"))
 }

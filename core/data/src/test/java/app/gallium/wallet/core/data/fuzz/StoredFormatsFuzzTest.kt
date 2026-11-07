@@ -1,0 +1,101 @@
+package app.gallium.wallet.core.data.fuzz
+
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.Contact
+import app.gallium.wallet.core.data.ContactCodec
+import app.gallium.wallet.core.data.ContactRules
+import app.gallium.wallet.core.data.DataStoreIncomingStore
+import app.gallium.wallet.core.data.DeviceTime
+import app.gallium.wallet.core.data.PinAttemptPolicy
+import app.gallium.wallet.core.data.PinAttempts
+import app.gallium.wallet.core.data.PinRules
+import app.gallium.wallet.core.fuzz.Fuzz
+import java.util.Base64
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Files the app wrote itself can still come back damaged. Reading them must never crash or let junk in. */
+class StoredFormatsFuzzTest {
+
+    @Test
+    fun contactFilesWithAnyBytesAreReadWithoutCrashing() = Fuzz.run("contact-codec-random") { random ->
+        val contacts = ContactCodec.decode(Fuzz.bytes(random, 300))
+        assertTrue(contacts.all { ContactRules.clean(it.name) == it.name })
+    }
+
+    @Test
+    fun damagedContactFilesKeepWhatIsStillGood() = Fuzz.run("contact-codec-mutated") { random ->
+        val address = EvmAddress.fromAnyCase("0x" + random.nextBytes(20).joinToString("") { "%02x".format(it) })
+        val good = Contact("Anna K", address, 1_000L)
+        val other = Contact("Mom", EvmAddress("0x58A57ed9d8d624cBD12e2C467D34787555bB1b25"), 0L)
+        val file = String(ContactCodec.encode(listOf(other, good)))
+        // Damage only the second line: the first contact must always come through.
+        val firstLine = file.substringBefore('\n')
+        val damaged = firstLine + "\n" + Fuzz.mutate(random, file.substringAfter('\n'))
+        val read = ContactCodec.decode(damaged.encodeToByteArray())
+        assertTrue(other in read)
+        assertTrue(read.all { ContactRules.clean(it.name) == it.name })
+    }
+
+    @Test
+    fun contactNamesThatBreakTheRulesAreNotLoaded() {
+        val address = "0x58A57ed9d8d624cBD12e2C467D34787555bB1b25"
+        fun line(name: String) = Base64.getUrlEncoder().withoutPadding().encodeToString(name.encodeToByteArray()) + " $address 0"
+        for (bad in listOf("", "   ", "x".repeat(ContactRules.MAX_NAME + 1), "bell\u0007", "esc\u001b[0m")) {
+            assertEquals("'$bad' must be skipped", emptyList<Contact>(), ContactCodec.decode(line(bad).encodeToByteArray()))
+        }
+    }
+
+    @Test
+    fun storedBalancesWithAnyTextAreReadOrDropped() = Fuzz.run("incoming-store-decode") { random ->
+        val text = if (random.nextBoolean()) Fuzz.text(random, 80) else Fuzz.mutate(random, "USDC:123,EURC:45,USYC:0")
+        val balances = DataStoreIncomingStore.decode(text) ?: return@run
+        assertTrue(balances.values.all { it.units.signum() >= 0 && it.units.bitLength() <= 256 })
+    }
+
+    @Test
+    fun aPinIsWellFormedOnlyWithSixAsciiDigits() = Fuzz.run("pin-rules") { random ->
+        val pin = Fuzz.text(random, 8, "0123456789٣１abc ").toCharArray()
+        assertEquals(pin.size == 6 && pin.all { it in '0'..'9' }, PinRules.isWellFormed(pin))
+        if (!PinRules.isWellFormed(pin)) assertTrue("a malformed PIN counts as weak", PinRules.isWeak(pin))
+    }
+
+    @Test
+    fun everySixDigitPinIsWeakExactlyWhenItIsARepeatOrARun() {
+        val weak = mutableSetOf<String>()
+        for (n in 0..999_999) {
+            val pin = n.toString().padStart(6, '0')
+            if (PinRules.isWeak(pin.toCharArray())) weak += pin
+        }
+        val expected = ("0123456789".map { d -> d.toString().repeat(6) } +
+            "0123456789".windowed(6) + "9876543210".windowed(6)).toSet()
+        assertEquals(expected, weak)
+    }
+
+    @Test
+    fun theWrongPinPauseNeverShrinksAndNeverExceedsAnHour() = Fuzz.run("pin-attempts") { random ->
+        val failures = random.nextInt(0, 40)
+        val wall = random.nextLong(0, 4_000_000_000_000L)
+        val elapsed = random.nextLong(0, 4_000_000_000L)
+        val last = DeviceTime(wall, elapsed, random.nextInt(0, 3))
+        val now = DeviceTime(
+            // Time may jump around: a person can set the clock back, and the phone reboots.
+            wall + random.nextLong(-2_000_000_000_000L, 2_000_000_000_000L),
+            elapsed + random.nextLong(-1_000_000L, 4_000_000_000L),
+            random.nextInt(0, 3),
+        )
+        val attempts = PinAttempts(failures, last)
+        val remaining = PinAttemptPolicy.remainingLockout(attempts, now)
+        assertTrue("remaining $remaining", remaining in 0..PinAttemptPolicy.delayAfter(failures))
+        assertTrue(PinAttemptPolicy.delayAfter(failures + 1) >= PinAttemptPolicy.delayAfter(failures))
+        assertTrue(PinAttemptPolicy.delayAfter(failures) <= 60 * 60_000L)
+        if (failures < PinAttemptPolicy.FREE_ATTEMPTS) assertEquals(0L, remaining)
+        // Going back in time inside one boot must not shorten the wait.
+        if (last.bootCount == now.bootCount && now.elapsedMillis < last.elapsedMillis) {
+            assertEquals(PinAttemptPolicy.delayAfter(failures), remaining)
+        }
+        assertFalse(remaining < 0)
+    }
+}

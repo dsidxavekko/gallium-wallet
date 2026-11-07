@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -116,7 +117,7 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
     override suspend fun contractName(address: EvmAddress): String? {
         val info = runCatching { getJson("$baseUrl/api/v2/addresses/${address.checksummed}") }.getOrNull() as? JsonObject
             ?: return null
-        if (info["is_contract"]?.jsonPrimitive?.booleanOrNull != true) return null
+        if ((info["is_contract"] as? JsonPrimitive)?.booleanOrNull != true) return null
         val implementation = (info["implementations"] as? JsonArray)?.firstOrNull()?.let { it as? JsonObject }?.text("name")
         return implementation ?: info.text("name")
     }
@@ -173,7 +174,7 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
                 val address = h["address"] as JsonObject
                 TokenHolder(
                     address = EvmAddress.fromAnyCase(address.text("hash")!!),
-                    isContract = address["is_contract"]?.jsonPrimitive?.booleanOrNull == true,
+                    isContract = (address["is_contract"] as? JsonPrimitive)?.booleanOrNull == true,
                     units = BigInteger(h.text("value")!!),
                 )
             }.getOrNull()
@@ -203,7 +204,7 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
     override suspend fun isVerified(contract: EvmAddress): Boolean {
         // An unverified contract still gets a reply, just without "is_verified".
         val info = getJson("$baseUrl/api/v2/smart-contracts/${contract.checksummed}") as? JsonObject ?: return false
-        return info["is_verified"]?.jsonPrimitive?.booleanOrNull == true
+        return (info["is_verified"] as? JsonPrimitive)?.booleanOrNull == true
     }
 
     /** "2026-10-31T10:55:00.000000Z" → Unix seconds. */
@@ -211,7 +212,7 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
 
     /** ERC-20 approvals have 3 topics and a 32-byte value; ERC-721's same-named event has 4 topics and is skipped. */
     private fun parseApproval(log: JsonObject): ApprovalEvent? {
-        val topics = (log["topics"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: return null
+        val topics = (log["topics"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: return null
         if (topics.size != 3 || topics[0] != Erc20.APPROVAL_TOPIC) return null
         val data = log.text("data")?.let { runCatching { Hex.decode(it) }.getOrNull() } ?: return null
         if (data.size != Abi.WORD) return null

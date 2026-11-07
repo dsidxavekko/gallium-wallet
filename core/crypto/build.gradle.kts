@@ -23,6 +23,7 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(project(":core:fuzz-testing"))
     // Trust Wallet Core is native (JNI), so test vectors that touch it run on a device/emulator.
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)

@@ -27,6 +27,7 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(project(":core:fuzz-testing"))
     testImplementation(libs.kotlinx.coroutines.test)
 
     androidTestImplementation(libs.junit)
