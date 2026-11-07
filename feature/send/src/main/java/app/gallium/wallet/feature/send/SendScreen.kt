@@ -1,10 +1,14 @@
 package app.gallium.wallet.feature.send
 
+import android.Manifest
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -112,6 +116,7 @@ import app.gallium.wallet.core.ui.pin.PinApproval
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 import app.gallium.wallet.core.ui.shortAddress
 import app.gallium.wallet.core.ui.theme.GalliumTheme
+import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -129,6 +134,52 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
     BackHandler(enabled = step != SendStep.Sending) { back() }
     // Leaving the app (or locking it) during the countdown stops the payment: nothing goes out unseen.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onCancelCountdown() }
+
+    // "Send later": the day, then the time, then (if needed) the notification permission, then it is saved.
+    val context = LocalContext.current
+    var phase by rememberSaveable { mutableStateOf(SchedulePhase.None) }
+    var pickedDate by rememberSaveable { mutableStateOf<Long?>(null) }
+    var tooSoon by rememberSaveable { mutableStateOf(false) }
+    var waitingAt by rememberSaveable { mutableStateOf<Long?>(null) }
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        waitingAt?.let { viewModel.onSchedule(it, remindersOn = granted) }
+        waitingAt = null
+    }
+    val dialogNow = remember(phase) { System.currentTimeMillis() }
+    when (phase) {
+        SchedulePhase.Date -> ScheduleDateDialog(
+            nowMillis = dialogNow,
+            onPicked = { day ->
+                pickedDate = day
+                tooSoon = false
+                phase = SchedulePhase.Time
+            },
+            onDismiss = { phase = SchedulePhase.None },
+        )
+        SchedulePhase.Time -> ScheduleTimeDialog(
+            nowMillis = dialogNow,
+            tooSoon = tooSoon,
+            onPicked = { hour, minute ->
+                val at = pickedDate?.let { ScheduleTime.combine(it, hour, minute, ZoneId.systemDefault(), System.currentTimeMillis()) }
+                when {
+                    at == null -> tooSoon = true
+                    else -> {
+                        phase = SchedulePhase.None
+                        // The reminder is a notification: ask first, but save the transfer whatever the answer.
+                        if (context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()) {
+                            viewModel.onSchedule(at, remindersOn = true)
+                        } else {
+                            waitingAt = at
+                            askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
+                }
+            },
+            onBack = { phase = SchedulePhase.Date },
+            onDismiss = { phase = SchedulePhase.None },
+        )
+        SchedulePhase.None -> Unit
+    }
 
     if (scanning) {
         QrScanner(
@@ -162,7 +213,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                 // No title: each step's own heading says where you are.
                 title = {},
                 navigationIcon = {
-                    if (step != SendStep.Sending && step !is SendStep.Done) {
+                    if (step != SendStep.Sending && step !is SendStep.Done && step !is SendStep.Scheduled) {
                         IconButton(onClick = back) {
                             Icon(
                                 painter = painterResource(CoreUiR.drawable.ic_arrow_back),
@@ -223,6 +274,16 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         onSend = approve,
                         onUsePin = approval::startPin,
                         onTestFirst = viewModel::onSendTestFirst,
+                        // Not for the small test transfer, and not in the tutorial (its steps are fixed).
+                        onSendLater = if (tutorial || s.isTest) {
+                            null
+                        } else {
+                            {
+                                pickedDate = null
+                                tooSoon = false
+                                phase = SchedulePhase.Date
+                            }
+                        },
                     )
                     is SendStep.Countdown -> CountdownStep(step = s, onCancel = viewModel::onCancelCountdown)
                     SendStep.Sending -> Centered {
@@ -237,6 +298,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         hint = if (tutorial) stringResource(R.string.send_tutorial_done) else null,
                     )
                     is SendStep.Failed -> FailedStep(step = s, onClose = onClose)
+                    is SendStep.Scheduled -> ScheduledStep(step = s, onClose = onClose)
                 }
             }
         }
@@ -248,7 +310,7 @@ private fun sendKey(screen: Any): Any = if (screen is SigningApproval.State.Pin)
 private fun sendMotion(from: Any, to: Any): StepMotion = when {
     // "Send the rest" after a test transfer: a new review, moving on.
     from is SendStep.Done && to is SendStep.Review -> StepMotion.Forward
-    to == SendStep.Sending || to is SendStep.Countdown || to is SendStep.Done || to is SendStep.Failed -> StepMotion.Through
+    to == SendStep.Sending || to is SendStep.Countdown || to is SendStep.Done || to is SendStep.Failed || to is SendStep.Scheduled -> StepMotion.Through
     sendOrder(to) >= sendOrder(from) -> StepMotion.Forward
     else -> StepMotion.Back
 }
@@ -515,6 +577,7 @@ internal fun ReviewStep(
     onUsePin: () -> Unit,
     hint: String? = null,
     onTestFirst: () -> Unit = {},
+    onSendLater: (() -> Unit)? = null,
 ) {
     val amount = AssetFormat.amount(step.asset, step.amount)
     val failing = step.preview?.simulation?.dryRun is DryRun.Fails
@@ -526,6 +589,11 @@ internal fun ReviewStep(
             if (biometrics && ready) {
                 TextButton(onClick = onUsePin, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.send_use_pin))
+                }
+            }
+            if (onSendLater != null && ready) {
+                TextButton(onClick = onSendLater, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.send_later))
                 }
             }
         },

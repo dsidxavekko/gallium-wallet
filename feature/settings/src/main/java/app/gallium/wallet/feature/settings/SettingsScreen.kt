@@ -86,6 +86,7 @@ fun SettingsRoute(
     onTutorial: () -> Unit = {},
     onCheckToken: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
+    onScheduled: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -134,6 +135,7 @@ fun SettingsRoute(
         onTutorial = if (viewModel.tutorialAvailable) onTutorial else null,
         onCheckToken = onCheckToken,
         onBackupCheck = onBackupCheck,
+        onScheduled = onScheduled,
         network = viewModel.network,
         onNetwork = { chosen ->
             viewModel.saveNetwork(chosen)
@@ -162,6 +164,8 @@ fun SettingsScreen(
     onNetwork: (ArcNetwork) -> Unit = {},
     incomingAlerts: Boolean? = false,
     onIncomingAlerts: (Boolean) -> Unit = {},
+    /** The "Scheduled transfers" link; null hides it (previews, screenshots). */
+    onScheduled: (() -> Unit)? = null,
 ) {
     // The network is only changed after a confirmation: mainnet is real money, and the app restarts.
     var switchingTo by remember { mutableStateOf<ArcNetwork?>(null) }
@@ -205,6 +209,7 @@ fun SettingsScreen(
                 SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken, Modifier.cascade(cascade, 2))
                 SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, onBackupCheck, Modifier.cascade(cascade, 3))
                 onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 4)) }
+                onScheduled?.let { SettingsLink(CoreUiR.drawable.ic_schedule, R.string.settings_scheduled, R.string.settings_scheduled_hint, it, Modifier.cascade(cascade, 4)) }
             }
             Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_alerts))

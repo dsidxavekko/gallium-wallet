@@ -142,6 +142,7 @@ class SendScreenshotTest {
                 biometrics = true,
                 onSend = {},
                 onUsePin = {},
+                onSendLater = {},
             )
         }
         captureThemes("send_countdown") {

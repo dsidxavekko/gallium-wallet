@@ -4,4 +4,7 @@
     <string name="alert_channel_name">Incoming money</string>
     <string name="alert_incoming_title">You received money</string>
     <string name="alert_incoming_text">%1$s arrived in your wallet</string>
+    <string name="scheduled_channel_name">Scheduled payments</string>
+    <string name="scheduled_alert_title">Time to send a payment</string>
+    <string name="scheduled_alert_text">%1$s to %2$s. Tap to review and confirm.</string>
 </resources>
