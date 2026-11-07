@@ -30,6 +30,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -119,6 +120,7 @@ fun HomeRoute(
         onDismissTutorial = viewModel::dismissTutorial,
         onBackupCheck = onBackupCheck,
         onSnoozeBackupCheck = viewModel::snoozeBackupCheck,
+        onLock = viewModel::lockNow,
     )
 }
 
@@ -144,9 +146,19 @@ fun HomeScreen(
     onDismissTutorial: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
     onSnoozeBackupCheck: () -> Unit = {},
+    onLock: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
+        floatingActionButton = {
+            // Emergency lock: the lock screen shows at once, no need to wait for the background timeout.
+            FloatingActionButton(onClick = onLock) {
+                Icon(
+                    painter = painterResource(CoreUiR.drawable.ic_lock),
+                    contentDescription = stringResource(R.string.home_lock),
+                )
+            }
+        },
         topBar = {
             TopAppBar(
                 // A label, not a button: the network can't be changed here.
@@ -172,7 +184,8 @@ fun HomeScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
-                    .padding(top = 8.dp, bottom = 24.dp),
+                    // Extra room at the bottom so the lock button never covers the last row.
+                    .padding(top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 BalanceCard(state)

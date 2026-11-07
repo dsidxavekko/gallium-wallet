@@ -50,6 +50,21 @@ class AppLockTest {
     }
 
     @Test
+    fun lockLocksAtOnce() {
+        val lock = lock().apply { unlock() }
+        lock.lock()
+        assertTrue(lock.locked.value)
+    }
+
+    @Test
+    fun lockDoesNothingWithoutWallet() {
+        hasWallet = false
+        val lock = lock()
+        lock.lock()
+        assertFalse(lock.locked.value)
+    }
+
+    @Test
     fun foregroundWithoutBackgroundDoesNothing() {
         val lock = lock().apply { unlock() }
         now += 10 * AppLock.TIMEOUT_MILLIS

@@ -33,6 +33,11 @@ class AppLock internal constructor(
         if (hasWallet() && elapsedMillis() - since >= TIMEOUT_MILLIS) _locked.value = true
     }
 
+    /** Locks right now, without waiting for the background timeout (the emergency lock button). */
+    fun lock() {
+        if (hasWallet()) _locked.value = true
+    }
+
     /** Called after a correct PIN or biometric check, and when onboarding has just created the wallet. */
     fun unlock() {
         _locked.value = false

@@ -19,6 +19,7 @@ import app.gallium.wallet.core.chain.OtherTokens
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.ActivityState
+import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.BackupCheckState
 import app.gallium.wallet.core.data.BackupReminder
@@ -103,6 +104,7 @@ class HomeViewModel internal constructor(
     private val io: CoroutineDispatcher,
     private val explorer: ExplorerApi? = null,
     visibility: TokenVisibility? = null,
+    private val appLock: AppLock? = null,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
@@ -116,7 +118,8 @@ class HomeViewModel internal constructor(
         settings: AppSettings,
         explorer: ExplorerApi,
         visibility: TokenVisibility,
-    ) : this(seedVault, rpc, balances, history, contactBook, rates, settings, Dispatchers.IO, explorer, visibility)
+        appLock: AppLock,
+    ) : this(seedVault, rpc, balances, history, contactBook, rates, settings, Dispatchers.IO, explorer, visibility, appLock)
 
     /** Held tokens that aren't Circle's, null until the explorer first answers. */
     private val others = MutableStateFlow<List<OtherToken>?>(null)
@@ -215,6 +218,11 @@ class HomeViewModel internal constructor(
             }
             others.value = OtherTokens.from(balances, rpcNetwork)
         }
+    }
+
+    /** The emergency lock button: show the lock screen right away. */
+    fun lockNow() {
+        appLock?.lock()
     }
 
     /** "Not now" on the tutorial card: it stays available in Settings. */

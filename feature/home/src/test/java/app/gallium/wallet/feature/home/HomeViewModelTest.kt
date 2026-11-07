@@ -6,6 +6,7 @@ import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.data.ExchangeRates
 import app.gallium.wallet.core.data.AccentColor
+import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.BackupCheckState
 import app.gallium.wallet.core.data.BackupReminder
@@ -65,9 +66,20 @@ class HomeViewModelTest {
         settings: AppSettings? = null,
         explorer: ExplorerApi? = null,
         visibility: TokenVisibility? = null,
-    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, rates, settings, dispatcher, explorer, visibility) { clock }
+        appLock: AppLock? = null,
+    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, rates, settings, dispatcher, explorer, visibility, appLock) { clock }
 
     private var clock = 1_000_000_000_000L
+
+    @Test
+    fun lockNowLocksTheWalletAtOnce() = runTest(dispatcher) {
+        val lock = AppLock(Vault(address))
+        lock.unlock()
+        val vm = viewModel(Rpc { usdc("1") }, appLock = lock)
+        assertFalse(lock.locked.value)
+        vm.lockNow()
+        assertTrue(lock.locked.value)
+    }
 
     private val moon = EvmAddress("0x6b64b4BE058d33Fc37f45a92Ff7A45DA41DbF12b")
     private val fake = EvmAddress("0x4F3b8005d6b3F4994a791D971bcD153E114D20c2")
