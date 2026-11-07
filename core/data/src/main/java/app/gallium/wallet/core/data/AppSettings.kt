@@ -51,6 +51,11 @@ interface AppSettings {
     val tutorialDone: Flow<Boolean>
 
     suspend fun setTutorialDone(done: Boolean)
+
+    /** Notify when money arrives (checked in the background). Off by default: it costs battery and shows on the lock screen. */
+    val incomingAlerts: Flow<Boolean>
+
+    suspend fun setIncomingAlerts(enabled: Boolean)
 }
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -90,7 +95,14 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
         store.edit { it[TUTORIAL_DONE] = done }
     }
 
+    override val incomingAlerts: Flow<Boolean> = store.data.map { it[INCOMING_ALERTS] ?: false }.distinctUntilChanged()
+
+    override suspend fun setIncomingAlerts(enabled: Boolean) {
+        store.edit { it[INCOMING_ALERTS] = enabled }
+    }
+
     private companion object {
+        val INCOMING_ALERTS = booleanPreferencesKey("incoming_alerts")
         val TUTORIAL_DONE = booleanPreferencesKey("tutorial_done")
         val THEME = stringPreferencesKey("theme")
         val ACCENT = stringPreferencesKey("accent")

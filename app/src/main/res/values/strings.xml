@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Gallium Wallet</string>
+    <string name="alert_channel_name">Incoming money</string>
+    <string name="alert_incoming_title">You received money</string>
+    <string name="alert_incoming_text">%1$s arrived in your wallet</string>
 </resources>

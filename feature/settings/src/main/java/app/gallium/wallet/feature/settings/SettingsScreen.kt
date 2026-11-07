@@ -2,6 +2,12 @@ package app.gallium.wallet.feature.settings
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateDpAsState
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +34,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,6 +59,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,8 +90,37 @@ fun SettingsRoute(
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val accentColor by viewModel.accentColor.collectAsStateWithLifecycle()
     val totalCurrency by viewModel.totalCurrency.collectAsStateWithLifecycle()
+    val incomingAlerts by viewModel.incomingAlerts.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // Android 13+ asks before an app may notify. Turning the switch on without it would do nothing.
+    var notificationsBlocked by remember { mutableStateOf(false) }
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.setIncomingAlerts(true) else notificationsBlocked = true
+    }
+    if (notificationsBlocked) {
+        NotificationsBlockedDialog(
+            onOpenSettings = {
+                notificationsBlocked = false
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            },
+            onDismiss = { notificationsBlocked = false },
+        )
+    }
     SettingsScreen(
+        incomingAlerts = incomingAlerts,
+        onIncomingAlerts = { enabled ->
+            val allowed = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+            when {
+                !enabled -> viewModel.setIncomingAlerts(false)
+                allowed -> viewModel.setIncomingAlerts(true)
+                else -> askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        },
         themeMode = themeMode,
         onThemeMode = viewModel::setThemeMode,
         accentColor = accentColor,
@@ -120,6 +157,8 @@ fun SettingsScreen(
     onAccentColor: (AccentColor) -> Unit = {},
     network: ArcNetwork = ArcNetwork.TESTNET,
     onNetwork: (ArcNetwork) -> Unit = {},
+    incomingAlerts: Boolean? = false,
+    onIncomingAlerts: (Boolean) -> Unit = {},
 ) {
     // The network is only changed after a confirmation: mainnet is real money, and the app restarts.
     var switchingTo by remember { mutableStateOf<ArcNetwork?>(null) }
@@ -164,18 +203,33 @@ fun SettingsScreen(
                 onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 3)) }
             }
             Spacer(Modifier.height(8.dp))
+            SectionHeader(stringResource(R.string.settings_section_alerts))
+            ListGroup {
+                GroupedItem(
+                    modifier = Modifier.cascade(cascade, 4),
+                    leading = { SettingsIcon(CoreUiR.drawable.ic_receive) },
+                    headline = { Text(stringResource(R.string.settings_incoming_alerts)) },
+                    supporting = { Text(stringResource(R.string.settings_incoming_alerts_hint)) },
+                    trailing = {
+                        // Stays off until the saved choice is read, so it never flashes the wrong way.
+                        Switch(checked = incomingAlerts == true, onCheckedChange = null, enabled = incomingAlerts != null)
+                    },
+                    onClick = { incomingAlerts?.let { onIncomingAlerts(!it) } },
+                )
+            }
+            Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_network))
             ListGroup {
-                GroupedTile(Modifier.cascade(cascade, 4)) {
+                GroupedTile(Modifier.cascade(cascade, 5)) {
                     NetworkChoice(network) { chosen -> if (chosen != network) switchingTo = chosen }
                 }
             }
             Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_appearance))
             ListGroup {
-                GroupedTile(Modifier.cascade(cascade, 5)) { ThemeChoice(themeMode, onThemeMode) }
-                GroupedTile(Modifier.cascade(cascade, 6)) { AccentChoice(accentColor, onAccentColor) }
-                GroupedTile(Modifier.cascade(cascade, 7)) { CurrencyChoice(totalCurrency, onTotalCurrency) }
+                GroupedTile(Modifier.cascade(cascade, 6)) { ThemeChoice(themeMode, onThemeMode) }
+                GroupedTile(Modifier.cascade(cascade, 7)) { AccentChoice(accentColor, onAccentColor) }
+                GroupedTile(Modifier.cascade(cascade, 8)) { CurrencyChoice(totalCurrency, onTotalCurrency) }
             }
         }
     }
@@ -206,6 +260,17 @@ private fun SettingsIcon(@DrawableRes icon: Int) {
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
         }
     }
+}
+
+@Composable
+private fun NotificationsBlockedDialog(onOpenSettings: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_alerts_blocked_title)) },
+        text = { Text(stringResource(R.string.settings_alerts_blocked_text)) },
+        confirmButton = { TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.settings_alerts_blocked_open)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_network_cancel)) } },
+    )
 }
 
 /** Test money or real money. The hint under the buttons says which one is active. */

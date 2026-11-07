@@ -2,6 +2,12 @@
 <resources>
     <string name="settings_title">Settings</string>
     <string name="settings_section_wallet">Wallet</string>
+    <string name="settings_section_alerts">Notifications</string>
+    <string name="settings_incoming_alerts">Money received</string>
+    <string name="settings_incoming_alerts_hint">Get a notification when money arrives. Checked every 15 minutes or so; the amount is hidden while your phone is locked.</string>
+    <string name="settings_alerts_blocked_title">Notifications are off</string>
+    <string name="settings_alerts_blocked_text">Allow notifications for Gallium in your phone\'s settings to hear about money you receive.</string>
+    <string name="settings_alerts_blocked_open">Open settings</string>
     <string name="settings_section_network">Network</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_contacts">Contacts</string>

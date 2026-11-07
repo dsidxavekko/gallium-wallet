@@ -24,6 +24,9 @@ internal abstract class DataModule {
     abstract fun appSettings(impl: DataStoreAppSettings): AppSettings
 
     @Binds
+    abstract fun incomingStore(impl: DataStoreIncomingStore): IncomingStore
+
+    @Binds
     abstract fun tokenVisibility(impl: DataStoreTokenVisibility): TokenVisibility
 
     companion object {

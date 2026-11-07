@@ -52,6 +52,14 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settings.setTotalCurrency(currency) }
     }
 
+    /** Null until read, like [themeMode]. */
+    val incomingAlerts: StateFlow<Boolean?> = settings.incomingAlerts
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
+
+    fun setIncomingAlerts(enabled: Boolean) {
+        viewModelScope.launch { settings.setIncomingAlerts(enabled) }
+    }
+
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }

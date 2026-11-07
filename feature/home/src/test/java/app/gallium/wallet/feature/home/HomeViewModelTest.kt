@@ -334,6 +334,8 @@ class HomeViewModelTest {
         override suspend fun setTotalCurrency(currency: Fiat) { chosen.value = currency }
         override val tutorialDone: Flow<Boolean> = flowOf(true)
         override suspend fun setTutorialDone(done: Boolean) = Unit
+        override val incomingAlerts: Flow<Boolean> = flowOf(false)
+        override suspend fun setIncomingAlerts(enabled: Boolean) = Unit
     }
 
     private class Rpc(

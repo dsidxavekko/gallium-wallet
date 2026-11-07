@@ -241,6 +241,8 @@ class TutorialViewModelTest {
         override suspend fun setTotalCurrency(currency: Fiat) = Unit
         override val tutorialDone: Flow<Boolean> = done
         override suspend fun setTutorialDone(done: Boolean) { this.done.value = done }
+        override val incomingAlerts: Flow<Boolean> = flowOf(false)
+        override suspend fun setIncomingAlerts(enabled: Boolean) = Unit
     }
 
     private class Vault(private val address: EvmAddress?) : SeedVault {
