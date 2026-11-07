@@ -18,6 +18,7 @@ import app.gallium.wallet.core.chain.TransactionPreviewer
 import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.crypto.Eip55
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.ContactBook
@@ -25,6 +26,7 @@ import app.gallium.wallet.core.data.SaveContact
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.core.scan.PaymentQr
+import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SendResult
 import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.data.TransactionSender
@@ -138,6 +140,12 @@ sealed interface SendStep {
         val problem: Boolean = false,
     ) : SendStep
 
+    /**
+     * Signed but not sent yet: [secondsLeft] to cancel. The signed transaction lives only in memory,
+     * and it is dropped as soon as the person cancels.
+     */
+    data class Countdown(val review: Review, val signed: SignedTransaction, val secondsLeft: Int) : SendStep
+
     data object Sending : SendStep
 
     /** [recipientName] is the contact name, if saved; [saveProblem] is why the last "Save as contact" didn't work. */
@@ -197,7 +205,26 @@ class SendViewModel @Inject constructor(
     val approval = SigningApproval(seedVault, viewModelScope) { phrase ->
         val review = _step.value as? SendStep.Review ?: return@SigningApproval
         _step.value = SendStep.Sending
-        _step.value = when (val result = sender.send(phrase, review.quote)) {
+        // Only signs: the phrase is dropped right here, and the signed bytes wait out the countdown.
+        val signed = sender.sign(phrase, review.quote)
+        if (signed == null) {
+            pendingTest = null
+            _step.value = SendStep.Failed(SendResult.Failed(SendFailure.NotSent, explorerUrl = null))
+            return@SigningApproval
+        }
+        countdown.start(
+            onTick = { left -> _step.value = SendStep.Countdown(review, signed, left) },
+            onElapsed = {
+                _step.value = SendStep.Sending
+                finish(review, sender.broadcast(signed))
+            },
+        )
+    }
+
+    private val countdown = Countdown(viewModelScope)
+
+    private suspend fun finish(review: SendStep.Review, result: SendResult) {
+        _step.value = when (result) {
             is SendResult.Done -> {
                 contactBook.markUsed(review.recipient)
                 history.invalidate()
@@ -215,6 +242,15 @@ class SendViewModel @Inject constructor(
                 SendStep.Failed(result)
             }
         }
+    }
+
+    /**
+     * "Cancel" during the countdown (also Back, and leaving the app): the signed bytes are dropped, nothing was sent,
+     * and the review is shown again. Does nothing once the countdown has run out.
+     */
+    fun onCancelCountdown() {
+        val current = _step.value as? SendStep.Countdown ?: return
+        if (countdown.cancel()) _step.value = current.review
     }
 
     /** The whole sum while its small test transfer is under way. */
@@ -519,6 +555,7 @@ class SendViewModel @Inject constructor(
                 _step.update { SendStep.Amount(current.recipient, current.asset.plainText(amount), current.asset) }
                 loadBalances()
             }
+            is SendStep.Countdown -> onCancelCountdown()
             SendStep.Sending -> Unit
             is SendStep.Done, is SendStep.Failed -> return false
         }

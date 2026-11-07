@@ -7,6 +7,8 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -45,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +67,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetFormat
@@ -98,6 +103,7 @@ import app.gallium.wallet.core.ui.groupedAddress
 import app.gallium.wallet.core.ui.amount.AmountDisplay
 import app.gallium.wallet.core.ui.amount.AmountKeys
 import app.gallium.wallet.core.ui.amount.AssetChoice
+import app.gallium.wallet.core.ui.motion.LocalEntranceAnimations
 import app.gallium.wallet.core.ui.motion.Motion
 import app.gallium.wallet.core.ui.motion.StepMotion
 import app.gallium.wallet.core.ui.motion.StepTransition
@@ -121,6 +127,8 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
         }
     }
     BackHandler(enabled = step != SendStep.Sending) { back() }
+    // Leaving the app (or locking it) during the countdown stops the payment: nothing goes out unseen.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onCancelCountdown() }
 
     if (scanning) {
         QrScanner(
@@ -216,6 +224,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         onUsePin = approval::startPin,
                         onTestFirst = viewModel::onSendTestFirst,
                     )
+                    is SendStep.Countdown -> CountdownStep(step = s, onCancel = viewModel::onCancelCountdown)
                     SendStep.Sending -> Centered {
                         CircularProgressIndicator()
                         Text(stringResource(R.string.send_sending), style = MaterialTheme.typography.bodyLarge)
@@ -239,7 +248,7 @@ private fun sendKey(screen: Any): Any = if (screen is SigningApproval.State.Pin)
 private fun sendMotion(from: Any, to: Any): StepMotion = when {
     // "Send the rest" after a test transfer: a new review, moving on.
     from is SendStep.Done && to is SendStep.Review -> StepMotion.Forward
-    to == SendStep.Sending || to is SendStep.Done || to is SendStep.Failed -> StepMotion.Through
+    to == SendStep.Sending || to is SendStep.Countdown || to is SendStep.Done || to is SendStep.Failed -> StepMotion.Through
     sendOrder(to) >= sendOrder(from) -> StepMotion.Forward
     else -> StepMotion.Back
 }
@@ -248,7 +257,8 @@ private fun sendOrder(screen: Any): Int = when (screen) {
     is SendStep.Recipient -> 0
     is SendStep.Amount -> 1
     is SendStep.Review -> 2
-    else -> 3
+    is SendStep.Countdown -> 3
+    else -> 4
 }
 
 @Composable
@@ -698,6 +708,52 @@ internal fun DoneStep(
                 textAlign = TextAlign.Center,
             )
         }
+    }
+}
+
+@Composable
+internal fun CountdownStep(step: SendStep.Countdown, onCancel: () -> Unit) {
+    val total = Countdown.SECONDS
+    // The ring runs down smoothly over the whole count, so it reaches empty just as the payment goes out.
+    val progress = remember { Animatable(step.secondsLeft / total.toFloat()) }
+    // Screenshots turn entrance animations off, so they show the start of the count.
+    val animated = LocalEntranceAnimations.current
+    LaunchedEffect(Unit) {
+        if (animated) progress.animateTo(0f, tween(step.secondsLeft * 1_000, easing = LinearEasing))
+    }
+    val review = step.review
+    StepLayout(
+        centered = true,
+        bottom = { BigButton(stringResource(R.string.send_countdown_cancel), onCancel) },
+    ) {
+        Box(Modifier.size(144.dp), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                progress = { progress.value },
+                modifier = Modifier.fillMaxSize(),
+                strokeWidth = 8.dp,
+                gapSize = 0.dp,
+            )
+            Text(
+                step.secondsLeft.toString(),
+                style = MaterialTheme.typography.displayLarge,
+            )
+        }
+        Text(
+            stringResource(R.string.send_countdown_title, AssetFormat.amount(review.asset, review.amount)),
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(R.string.send_countdown_to, review.recipientName ?: shortAddress(review.recipient)),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(R.string.send_countdown_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

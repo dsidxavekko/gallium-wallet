@@ -5,6 +5,7 @@ import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.ReceiptStatus
 import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.crypto.SeedPhrase
+import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.crypto.TransactionSigner
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -35,11 +36,22 @@ class TransactionSender @Inject constructor(
     private val rpc: ChainRpc,
 ) {
     suspend fun send(phrase: SeedPhrase, quote: TransactionQuote): SendResult {
-        val signed = try {
-            withContext(Dispatchers.Default) { signer.sign(phrase, quote.from, quote.transaction()) }
-        } catch (_: Exception) {
-            return SendResult.Failed(SendFailure.NotSent, explorerUrl = null)
-        }
+        val signed = sign(phrase, quote) ?: return SendResult.Failed(SendFailure.NotSent, explorerUrl = null)
+        return broadcast(signed)
+    }
+
+    /**
+     * Signs only: nothing leaves the device. Null if signing failed. Lets a screen drop the phrase
+     * right away and hold the signed bytes for a moment (the send countdown) before [broadcast].
+     */
+    suspend fun sign(phrase: SeedPhrase, quote: TransactionQuote): SignedTransaction? = try {
+        withContext(Dispatchers.Default) { signer.sign(phrase, quote.from, quote.transaction()) }
+    } catch (_: Exception) {
+        null
+    }
+
+    /** Sends an already signed transaction and waits briefly for its receipt. */
+    suspend fun broadcast(signed: SignedTransaction): SendResult {
         val explorerUrl = "${rpc.network.explorerUrl}/tx/${signed.hash}"
         try {
             rpc.sendRawTransaction(signed.raw)

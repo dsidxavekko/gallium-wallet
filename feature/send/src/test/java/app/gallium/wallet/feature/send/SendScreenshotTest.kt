@@ -12,6 +12,7 @@ import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.chain.TxEffect
 import app.gallium.wallet.core.chain.Usdc
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SendResult
@@ -132,15 +133,19 @@ class SendScreenshotTest {
             tokens = emptyMap(),
             names = emptyMap(),
         )
+        val review = SendStep.Review(quote, Asset.USDC, usdc("25"), to, recipientName = "Anna", preview = preview.copy(names = mapOf(to to "Anna")))
         captureThemes("send_review") {
             ReviewStep(
-                step = SendStep.Review(quote, Asset.USDC, usdc("25"), to, recipientName = "Anna", preview = preview.copy(names = mapOf(to to "Anna"))),
+                step = review,
                 networkName = "Arc Testnet",
                 owner = owner,
                 biometrics = true,
                 onSend = {},
                 onUsePin = {},
             )
+        }
+        captureThemes("send_countdown") {
+            CountdownStep(SendStep.Countdown(review, SignedTransaction(byteArrayOf(0x02), "0x34"), secondsLeft = 5), onCancel = {})
         }
     }
 

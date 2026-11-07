@@ -41,6 +41,10 @@
 
     <string name="send_checking">Checking what this transaction will do…</string>
     <string name="send_sending">Sending…</string>
+    <string name="send_countdown_title">Sending %1$s</string>
+    <string name="send_countdown_to">to %1$s</string>
+    <string name="send_countdown_hint">Changed your mind? Cancel now and nothing is sent.</string>
+    <string name="send_countdown_cancel">Cancel</string>
 
     <string name="send_done_title">Sent %1$s</string>
     <string name="send_done_to">to %1$s</string>

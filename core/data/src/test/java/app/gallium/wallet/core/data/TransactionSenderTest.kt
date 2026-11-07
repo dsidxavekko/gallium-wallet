@@ -94,4 +94,21 @@ class TransactionSenderTest {
     fun signingFailureMeansNothingWasSent() = runTest {
         assertEquals(SendResult.Failed(SendFailure.NotSent, null), TransactionSender(Signer(fail = true), Rpc()).send(phrase, quote))
     }
+
+    @Test
+    fun signingAloneSendsNothing() = runTest {
+        var sent = 0
+        val sender = TransactionSender(Signer(), Rpc(send = { sent++; hash }))
+        val signed = sender.sign(phrase, quote)!!
+        assertEquals(hash, signed.hash)
+        assertEquals(0, sent)
+        // The signed bytes go out later, as they are.
+        assertEquals(SendResult.Done(hash, explorer, confirmed = true), sender.broadcast(signed))
+        assertEquals(1, sent)
+    }
+
+    @Test
+    fun signingFailureGivesNoTransaction() = runTest {
+        assertNull(TransactionSender(Signer(fail = true), Rpc()).sign(phrase, quote))
+    }
 }
