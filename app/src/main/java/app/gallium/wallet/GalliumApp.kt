@@ -5,6 +5,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import app.gallium.wallet.alerts.IncomingAlertScheduler
+import app.gallium.wallet.alerts.ScheduledSendScheduler
 import app.gallium.wallet.core.data.AppLock
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -14,6 +15,7 @@ class GalliumApp : Application() {
 
     @Inject lateinit var appLock: AppLock
     @Inject lateinit var incomingAlerts: IncomingAlertScheduler
+    @Inject lateinit var scheduledSends: ScheduledSendScheduler
 
     override fun onCreate() {
         super.onCreate()
@@ -30,5 +32,6 @@ class GalliumApp : Application() {
             }
         })
         incomingAlerts.start()
+        scheduledSends.start()
     }
 }

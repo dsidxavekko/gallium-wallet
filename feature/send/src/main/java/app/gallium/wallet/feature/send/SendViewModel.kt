@@ -23,6 +23,8 @@ import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.ContactBook
 import app.gallium.wallet.core.data.SaveContact
+import app.gallium.wallet.core.data.ScheduledTransfer
+import app.gallium.wallet.core.data.ScheduledTransfers
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.core.scan.PaymentQr
@@ -31,6 +33,7 @@ import app.gallium.wallet.core.data.SendResult
 import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.data.TransactionSender
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -166,6 +169,19 @@ sealed interface SendStep {
     ) : SendStep
 
     data class Failed(val result: SendResult.Failed) : SendStep
+
+    /**
+     * "Send later" was chosen: a reminder is saved for [at] (epoch milliseconds). Nothing is signed or sent.
+     * [remindersOn] is false when notifications are off, so the person has to open the app to send it.
+     */
+    data class Scheduled(
+        val amount: TokenAmount,
+        val asset: Asset,
+        val to: EvmAddress,
+        val recipientName: String?,
+        val at: Long,
+        val remindersOn: Boolean,
+    ) : SendStep
 }
 
 /**
@@ -183,6 +199,7 @@ class SendViewModel @Inject constructor(
     private val sender: TransactionSender,
     private val contactBook: ContactBook,
     private val history: ActivityRepository,
+    private val scheduledTransfers: ScheduledTransfers,
 ) : ViewModel() {
 
     /** Saved contacts, recent first; the recipient step lists them under the address field. */
@@ -228,6 +245,12 @@ class SendViewModel @Inject constructor(
             is SendResult.Done -> {
                 contactBook.markUsed(review.recipient)
                 history.invalidate()
+                // The reminder this Send was opened for is done. Only for the same payment: if the person changed
+                // the recipient or the token on the way, the reminder is still waiting.
+                scheduled?.takeIf { !review.isTest && it.to == review.recipient && it.asset == review.asset }?.let {
+                    scheduledTransfers.remove(it.id)
+                    scheduled = null
+                }
                 val pending = pendingTest.takeIf { review.isTest }
                 if (!review.isTest) pendingTest = null
                 SendStep.Done(
@@ -241,6 +264,28 @@ class SendViewModel @Inject constructor(
                 pendingTest = null
                 SendStep.Failed(result)
             }
+        }
+    }
+
+    /** The scheduled transfer this Send was opened for (from its reminder or "Send now"), until it is sent. */
+    private var scheduled: ScheduledTransfer? = null
+
+    /**
+     * "Send later": saves the reviewed transfer as a reminder for [at]. Nothing is signed now; at that time the person
+     * confirms it in Send like any other payment (fresh fee, checks, PIN or fingerprint, the countdown).
+     */
+    fun onSchedule(at: Long, remindersOn: Boolean) {
+        val review = _step.value as? SendStep.Review ?: return
+        if (review.isTest || review.quoting) return
+        viewModelScope.launch {
+            scheduledTransfers.add(
+                ScheduledTransfer(UUID.randomUUID().toString(), rpc.network.chainId, review.asset, review.recipient, review.amount, at),
+            )
+            // Moving a transfer to another time replaces the old reminder.
+            scheduled?.let { scheduledTransfers.remove(it.id) }
+            scheduled = null
+            pendingTest = null
+            _step.value = SendStep.Scheduled(review.amount, review.asset, review.recipient, review.recipientName, at, remindersOn)
         }
     }
 
@@ -557,7 +602,7 @@ class SendViewModel @Inject constructor(
             }
             is SendStep.Countdown -> onCancelCountdown()
             SendStep.Sending -> Unit
-            is SendStep.Done, is SendStep.Failed -> return false
+            is SendStep.Done, is SendStep.Failed, is SendStep.Scheduled -> return false
         }
         return true
     }
@@ -570,6 +615,17 @@ class SendViewModel @Inject constructor(
         savedState.get<String>(AMOUNT_ARG)?.let { scannedAmount = parseAmount(asset, it)?.takeIf { amount -> !amount.isZero } }
         // An `ethereum:` payment link opened from another app: read like a scanned code (address, asset, amount).
         savedState.get<String>(REQUEST_ARG)?.let(PaymentLink::fromArg)?.let(::onScanned)
+        // A reminder was tapped (or "Send now" in the schedule list): fill in what was planned. It is still an
+        // ordinary Send: the recipient is checked again, the fee is fresh, and PIN or fingerprint is asked.
+        savedState.get<String>(SCHEDULED_ARG)?.let { id ->
+            viewModelScope.launch {
+                val transfer = scheduledTransfers.get(id)?.takeIf { it.chainId == rpc.network.chainId } ?: return@launch
+                scheduled = transfer
+                asset = transfer.asset
+                onRecipientChanged(transfer.to.checksummed)
+                scannedAmount = transfer.amount.takeIf { !it.isZero }
+            }
+        }
         // History is the main source of look-alikes; contacts load a few ms after start. Re-check as they arrive,
         // keeping the tick only if the warning is about the same known address.
         viewModelScope.launch { history.refresh() }
@@ -601,5 +657,8 @@ class SendViewModel @Inject constructor(
 
         /** Navigation argument: true when opened from the first-transfer tutorial. */
         const val TUTORIAL_ARG = "tutorial"
+
+        /** Navigation argument: the id of a scheduled transfer to send now. */
+        const val SCHEDULED_ARG = "scheduled"
     }
 }

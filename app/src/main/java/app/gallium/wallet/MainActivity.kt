@@ -50,6 +50,9 @@ class MainActivity : FragmentActivity() {
     /** An `ethereum:` payment link waiting for the app to be unlocked; Send opens with it, then it is cleared. */
     private val paymentLink = MutableStateFlow<String?>(null)
 
+    /** The id of a scheduled transfer whose reminder was tapped, waiting for the app to be unlocked. */
+    private val scheduledId = MutableStateFlow<String?>(null)
+
     /** Set once the saved theme is known; until then the system splash screen stays up. */
     @Volatile private var themeReady = false
 
@@ -61,7 +64,10 @@ class MainActivity : FragmentActivity() {
         // A cheap file-existence check, fine on the main thread.
         val hasWallet = seedVault.hasWallet()
         // Not again after the system recreates the activity: the link was handled the first time.
-        if (savedInstanceState == null) readPaymentLink(intent)
+        if (savedInstanceState == null) {
+            readPaymentLink(intent)
+            readScheduledId(intent)
+        }
         setContent {
             val themeMode by settings.themeMode.collectAsStateWithLifecycle(initialValue = null)
             val accentColor by settings.accentColor.collectAsStateWithLifecycle(initialValue = null)
@@ -92,6 +98,7 @@ class MainActivity : FragmentActivity() {
             GalliumTheme(darkTheme = dark, pureBlack = mode == ThemeMode.BLACK, accentSeed = accent.seed?.toInt()) {
                 val locked by appLock.locked.collectAsStateWithLifecycle()
                 val link by paymentLink.collectAsStateWithLifecycle()
+                val reminder by scheduledId.collectAsStateWithLifecycle()
                 Box(Modifier.fillMaxSize()) {
                     // The app stays composed under the lock so navigation state survives; it is hidden from
                     // accessibility services while locked.
@@ -101,6 +108,8 @@ class MainActivity : FragmentActivity() {
                             paymentLink = link,
                             locked = locked,
                             onPaymentLinkOpened = { paymentLink.value = null },
+                            scheduledId = reminder,
+                            onScheduledOpened = { scheduledId.value = null },
                         )
                     }
                     // Locking is instant, so the wallet never shows through; unlocking fades the lock away.
@@ -119,12 +128,26 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         readPaymentLink(intent)
+        readScheduledId(intent)
+    }
+
+    /** A tapped "time to send" reminder. Only a well-formed id, and only when there is a wallet; Send looks it up. */
+    private fun readScheduledId(intent: Intent?) {
+        if (!seedVault.hasWallet()) return
+        intent?.getStringExtra(EXTRA_SCHEDULED_ID)?.takeIf { SCHEDULED_ID.matches(it) }?.let { scheduledId.value = it }
     }
 
     /** Only a readable `ethereum:` link, and only when there is a wallet to pay from. */
     private fun readPaymentLink(intent: Intent?) {
         if (intent?.action != Intent.ACTION_VIEW || !seedVault.hasWallet()) return
         PaymentLink.accept(intent.dataString)?.let { paymentLink.value = it }
+    }
+
+    companion object {
+        /** Extra on the reminder's intent: which scheduled transfer to open in Send. */
+        const val EXTRA_SCHEDULED_ID = "app.gallium.wallet.scheduled_id"
+
+        private val SCHEDULED_ID = Regex("^[A-Za-z0-9-]{1,64}$")
     }
 
     private fun rememberNightMode(mode: ThemeMode) {

@@ -47,6 +47,7 @@ import app.gallium.wallet.feature.home.HomeRoute
 import app.gallium.wallet.feature.onboarding.OnboardingScreen
 import app.gallium.wallet.feature.permissions.PermissionsScreen
 import app.gallium.wallet.feature.receive.ReceiveScreen
+import app.gallium.wallet.feature.send.ScheduledRoute
 import app.gallium.wallet.feature.send.SendScreen
 import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.feature.send.SendViewModel
@@ -62,18 +63,26 @@ private object Routes {
     const val RECEIVE = "receive"
     const val SEND = "send?${SendViewModel.ASSET_ARG}={${SendViewModel.ASSET_ARG}}&${SendViewModel.TO_ARG}={${SendViewModel.TO_ARG}}" +
         "&${SendViewModel.AMOUNT_ARG}={${SendViewModel.AMOUNT_ARG}}&${SendViewModel.TUTORIAL_ARG}={${SendViewModel.TUTORIAL_ARG}}" +
-        "&${SendViewModel.REQUEST_ARG}={${SendViewModel.REQUEST_ARG}}"
+        "&${SendViewModel.REQUEST_ARG}={${SendViewModel.REQUEST_ARG}}&${SendViewModel.SCHEDULED_ARG}={${SendViewModel.SCHEDULED_ARG}}"
     const val SWAP = "swap"
     const val HISTORY = "history"
     const val ACTIVITY = "activity/{${ActivityDetailsViewModel.HASH_ARG}}"
 
-    fun send(asset: Asset?, to: EvmAddress? = null, amount: String? = null, tutorial: Boolean = false, request: String? = null): String {
+    fun send(
+        asset: Asset?,
+        to: EvmAddress? = null,
+        amount: String? = null,
+        tutorial: Boolean = false,
+        request: String? = null,
+        scheduled: String? = null,
+    ): String {
         val args = listOfNotNull(
             asset?.let { "${SendViewModel.ASSET_ARG}=${it.name}" },
             to?.let { "${SendViewModel.TO_ARG}=${it.checksummed}" },
             amount?.let { "${SendViewModel.AMOUNT_ARG}=$it" },
             "${SendViewModel.TUTORIAL_ARG}=true".takeIf { tutorial },
             request?.let { "${SendViewModel.REQUEST_ARG}=${PaymentLink.toArg(it)}" },
+            scheduled?.let { "${SendViewModel.SCHEDULED_ARG}=$it" },
         )
         return if (args.isEmpty()) "send" else "send?" + args.joinToString("&")
     }
@@ -82,6 +91,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val PERMISSIONS = "permissions"
     const val CONTACTS = "contacts"
+    const val SCHEDULED = "scheduled"
     const val BACKUP = "backup"
     const val TUTORIAL = "tutorial"
     const val TOKEN_CHECK = "token-check?${TokenCheckViewModel.TOKEN_ARG}={${TokenCheckViewModel.TOKEN_ARG}}" +
@@ -110,6 +120,9 @@ fun GalliumNavHost(
     paymentLink: String? = null,
     locked: Boolean = false,
     onPaymentLinkOpened: () -> Unit = {},
+    /** The id of a scheduled transfer whose reminder was tapped; Send opens with it once the app is unlocked. */
+    scheduledId: String? = null,
+    onScheduledOpened: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val offset = axisOffsetPx()
@@ -117,7 +130,7 @@ fun GalliumNavHost(
     // the window background (a wallpaper tone) showed through as a flash.
     SharedTransitionLayout(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-            GalliumNavGraph(navController, hasWallet, offset, paymentLink, locked, onPaymentLinkOpened)
+            GalliumNavGraph(navController, hasWallet, offset, paymentLink, locked, onPaymentLinkOpened, scheduledId, onScheduledOpened)
         }
     }
 }
@@ -130,6 +143,8 @@ private fun GalliumNavGraph(
     paymentLink: String?,
     locked: Boolean,
     onPaymentLinkOpened: () -> Unit,
+    scheduledId: String?,
+    onScheduledOpened: () -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -188,6 +203,13 @@ private fun GalliumNavGraph(
                 onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
                 onCheckToken = { navController.navigate(Routes.tokenCheck()) { launchSingleTop = true } },
                 onBackupCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
+                onScheduled = { navController.navigate(Routes.SCHEDULED) { launchSingleTop = true } },
+            )
+        }
+        screen(Routes.SCHEDULED) {
+            ScheduledRoute(
+                onBack = { navController.popBackStack() },
+                onSendNow = { id -> navController.navigate(Routes.send(asset = null, scheduled = id)) { launchSingleTop = true } },
             )
         }
         screen(Routes.BACKUP) {
@@ -232,6 +254,7 @@ private fun GalliumNavGraph(
                 navArgument(SendViewModel.AMOUNT_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument(SendViewModel.TUTORIAL_ARG) { type = NavType.BoolType; defaultValue = false },
                 navArgument(SendViewModel.REQUEST_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument(SendViewModel.SCHEDULED_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
             ),
         ) { entry ->
             HomeButtonContainer(entry, SharedKeys.SEND) { SendScreen(onClose = { navController.popBackStack() }) }
@@ -246,6 +269,12 @@ private fun GalliumNavGraph(
         if (paymentLink == null || locked) return@LaunchedEffect
         navController.navigate(Routes.send(asset = null, request = paymentLink))
         onPaymentLinkOpened()
+    }
+    // A reminder opens Send the same way, with the scheduled transfer filled in.
+    LaunchedEffect(scheduledId, locked) {
+        if (scheduledId == null || locked) return@LaunchedEffect
+        navController.navigate(Routes.send(asset = null, scheduled = scheduledId))
+        onScheduledOpened()
     }
 }
 
@@ -287,6 +316,7 @@ private fun NavBackStackEntry.fromHomeButton(): Boolean = when (destination.rout
             args.getString(SendViewModel.ASSET_ARG) == null &&
                 args.getString(SendViewModel.TO_ARG) == null &&
                 args.getString(SendViewModel.REQUEST_ARG) == null &&
+                args.getString(SendViewModel.SCHEDULED_ARG) == null &&
                 !args.getBoolean(SendViewModel.TUTORIAL_ARG)
             )
     }

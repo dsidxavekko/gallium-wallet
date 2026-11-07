@@ -52,6 +52,15 @@ internal abstract class DataModule {
             io = Dispatchers.IO,
         )
 
+        /** Transfers set for later: reminders only (no signatures), encrypted with their own Keystore key. */
+        @Provides
+        @Singleton
+        fun scheduledTransfers(@ApplicationContext context: Context): ScheduledTransfers = FileScheduledTransfers(
+            file = File(File(context.noBackupFilesDir, "wallet").apply { mkdirs() }, "scheduled.enc"),
+            sealer = KeystoreSealer("gallium_scheduled"),
+            io = Dispatchers.IO,
+        )
+
         /** History cache: encrypted like contacts, with its own key. */
         @Provides
         @Singleton

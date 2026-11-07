@@ -46,6 +46,24 @@
     <string name="send_countdown_hint">Changed your mind? Cancel now and nothing is sent.</string>
     <string name="send_countdown_cancel">Cancel</string>
 
+    <string name="send_later">Send later</string>
+    <string name="schedule_next">Next</string>
+    <string name="schedule_cancel">Cancel</string>
+    <string name="schedule_back">Back</string>
+    <string name="schedule_confirm">Schedule</string>
+    <string name="schedule_time_title">What time?</string>
+    <string name="schedule_too_soon">Pick a time at least a minute from now.</string>
+    <string name="scheduled_title">Scheduled</string>
+    <string name="scheduled_what">%1$s to %2$s</string>
+    <string name="scheduled_list_title">Scheduled transfers</string>
+    <string name="scheduled_empty">Nothing scheduled</string>
+    <string name="scheduled_empty_hint">On the last step of Send, choose Send later to pick a day and time. We remind you, and you confirm it then.</string>
+    <string name="scheduled_due">Ready to send · %1$s</string>
+    <string name="scheduled_send_now">Send now</string>
+    <string name="scheduled_cancel_transfer">Cancel transfer</string>
+    <string name="scheduled_note">We\'ll remind you then. Nothing is sent until you confirm it with your PIN or fingerprint. Phones can be a little late, for example in battery saver.</string>
+    <string name="scheduled_note_no_reminders">Notifications are off, so there will be no reminder. Nothing is sent until you confirm it. Find it in Settings → Scheduled transfers.</string>
+
     <string name="send_done_title">Sent %1$s</string>
     <string name="send_done_to">to %1$s</string>
     <string name="send_done_pending">The network accepted it. It will show in the recipient\'s balance in a moment.</string>

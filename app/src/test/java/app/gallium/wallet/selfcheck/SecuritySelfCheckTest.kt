@@ -189,7 +189,7 @@ class SecuritySelfCheckTest {
         val allowed = mapOf(
             "android.permission.INTERNET" to "talk to the Arc node and the explorer",
             "android.permission.CAMERA" to "scan QR codes (core:scan)",
-            "android.permission.POST_NOTIFICATIONS" to "incoming money and suspicious activity alerts, only if switched on in Settings",
+            "android.permission.POST_NOTIFICATIONS" to "incoming money and suspicious activity alerts (only if switched on in Settings) and reminders for payments the person scheduled",
         )
         val declared = repo.manifests().flatMap { manifest ->
             val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }.newDocumentBuilder().parse(manifest.text.byteInputStream())

@@ -1,0 +1,154 @@
+package app.gallium.wallet.core.data
+
+import androidx.core.util.AtomicFile
+import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.crypto.EvmAddress
+import java.io.File
+import java.math.BigInteger
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * A transfer the person asked to send later. It is only a reminder: it holds no signature and no key,
+ * and nothing leaves the wallet until the person confirms it in Send at [at] or later.
+ *
+ * [at] is when the reminder is due (epoch milliseconds). [amount] is in the asset's own units
+ * (18 decimals for USDC, which is native on Arc; 6 for EURC and USYC).
+ */
+data class ScheduledTransfer(
+    val id: String,
+    val chainId: Long,
+    val asset: Asset,
+    val to: EvmAddress,
+    val amount: TokenAmount,
+    val at: Long,
+)
+
+/** Transfers waiting for their time. Stored on the device only. */
+interface ScheduledTransfers {
+    /** Soonest first. Empty until the file is read (a few ms after start). */
+    val transfers: StateFlow<List<ScheduledTransfer>>
+
+    /** Returns once the file has been read, so an empty [transfers] can be told from "not loaded yet". */
+    suspend fun awaitLoaded()
+
+    /** The transfer with this id, or null if it was cancelled or sent. Waits until the file has been read. */
+    suspend fun get(id: String): ScheduledTransfer?
+
+    suspend fun add(transfer: ScheduledTransfer)
+
+    suspend fun remove(id: String)
+}
+
+/** One transfer per line: `id asset address units chainId at`. Plain tokens, so a damaged line can only be skipped. */
+internal object ScheduledCodec {
+    /** More lines than this are a damaged file, not a person's schedule. */
+    const val MAX_LINES = 200
+
+    private val ID = Regex("^[A-Za-z0-9-]{1,64}$")
+    private val DIGITS = Regex("^[0-9]{1,78}$")
+
+    fun encode(transfers: List<ScheduledTransfer>): ByteArray =
+        transfers.joinToString("\n") { t ->
+            "${t.id} ${t.asset.name} ${t.to.checksummed} ${t.amount.units} ${t.chainId} ${t.at}"
+        }.encodeToByteArray()
+
+    /** Skips lines it can't read rather than losing the whole list. */
+    fun decode(bytes: ByteArray): List<ScheduledTransfer> =
+        bytes.decodeToString().lineSequence().take(MAX_LINES).mapNotNull(::line).distinctBy { it.id }.toList()
+
+    private fun line(text: String): ScheduledTransfer? {
+        val parts = text.split(' ')
+        if (parts.size != 6) return null
+        return runCatching {
+            val asset = Asset.entries.first { it.name == parts[1] }
+            val units = parts[3].also { require(DIGITS.matches(it)) }.let(::BigInteger)
+            val chainId = parts[4].toLong().also { require(it > 0) }
+            val at = parts[5].toLong().also { require(it >= 0) }
+            ScheduledTransfer(
+                id = parts[0].also { require(ID.matches(it)) },
+                chainId = chainId,
+                asset = asset,
+                to = EvmAddress.fromAnyCase(parts[2]),
+                // TokenAmount refuses anything beyond uint256.
+                amount = TokenAmount(units, asset.decimals),
+                at = at,
+            )
+        }.getOrNull()
+    }
+}
+
+/** [ScheduledTransfers] in one encrypted file, rewritten atomically on every change. */
+class FileScheduledTransfers(
+    file: File,
+    private val sealer: Sealer,
+    private val io: CoroutineDispatcher,
+) : ScheduledTransfers {
+
+    private val file = AtomicFile(file)
+    private val mutex = Mutex()
+    private val loaded = CompletableDeferred<Unit>()
+    private val _transfers = MutableStateFlow<List<ScheduledTransfer>>(emptyList())
+    override val transfers: StateFlow<List<ScheduledTransfer>> = _transfers.asStateFlow()
+
+    init {
+        CoroutineScope(SupervisorJob() + io).launch {
+            try {
+                _transfers.value = sorted(read())
+            } finally {
+                loaded.complete(Unit)
+            }
+        }
+    }
+
+    override suspend fun awaitLoaded() = loaded.await()
+
+    override suspend fun get(id: String): ScheduledTransfer? {
+        awaitLoaded()
+        return _transfers.value.firstOrNull { it.id == id }
+    }
+
+    override suspend fun add(transfer: ScheduledTransfer) {
+        awaitLoaded()
+        mutex.withLock { write(_transfers.value.filter { it.id != transfer.id } + transfer) }
+    }
+
+    override suspend fun remove(id: String) {
+        awaitLoaded()
+        mutex.withLock {
+            val list = _transfers.value
+            if (list.any { it.id == id }) write(list.filter { it.id != id })
+        }
+    }
+
+    private suspend fun read(): List<ScheduledTransfer> = withContext(io) {
+        if (!file.baseFile.exists()) return@withContext emptyList()
+        runCatching { ScheduledCodec.decode(sealer.open(file.readFully())) }.getOrDefault(emptyList())
+    }
+
+    private suspend fun write(list: List<ScheduledTransfer>) {
+        withContext(io) {
+            val out = file.startWrite()
+            try {
+                out.write(sealer.seal(ScheduledCodec.encode(list)))
+                file.finishWrite(out)
+            } catch (e: Exception) {
+                file.failWrite(out)
+                throw e
+            }
+        }
+        _transfers.value = sorted(list)
+    }
+
+    private fun sorted(list: List<ScheduledTransfer>) = list.sortedWith(compareBy<ScheduledTransfer> { it.at }.thenBy { it.id })
+}
