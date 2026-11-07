@@ -38,6 +38,7 @@ import app.gallium.wallet.core.ui.motion.fadeThrough
 import app.gallium.wallet.core.ui.motion.forwardEnter
 import app.gallium.wallet.core.ui.motion.forwardExit
 import app.gallium.wallet.core.ui.motion.sharedContainerWith
+import app.gallium.wallet.feature.backup.BackupCheckRoute
 import app.gallium.wallet.feature.contacts.ContactsRoute
 import app.gallium.wallet.feature.history.ActivityDetailsRoute
 import app.gallium.wallet.feature.history.ActivityDetailsViewModel
@@ -81,6 +82,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val PERMISSIONS = "permissions"
     const val CONTACTS = "contacts"
+    const val BACKUP = "backup"
     const val TUTORIAL = "tutorial"
     const val TOKEN_CHECK = "token-check?${TokenCheckViewModel.TOKEN_ARG}={${TokenCheckViewModel.TOKEN_ARG}}" +
         "&${TokenCheckViewModel.HIDDEN_ARG}={${TokenCheckViewModel.HIDDEN_ARG}}"
@@ -168,6 +170,7 @@ private fun GalliumNavGraph(
                 onHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } },
                 onActivity = { hash -> navController.navigate(Routes.activity(hash)) { launchSingleTop = true } },
                 onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
+                onBackupCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
                 onToken = { token, hidden -> navController.navigate(Routes.tokenCheck(token, hidden)) { launchSingleTop = true } },
             )
         }
@@ -184,7 +187,11 @@ private fun GalliumNavGraph(
                 onContacts = { navController.navigate(Routes.CONTACTS) { launchSingleTop = true } },
                 onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
                 onCheckToken = { navController.navigate(Routes.tokenCheck()) { launchSingleTop = true } },
+                onBackupCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
             )
+        }
+        screen(Routes.BACKUP) {
+            BackupCheckRoute(onClose = { navController.popBackStack() })
         }
         screen(
             Routes.TOKEN_CHECK,

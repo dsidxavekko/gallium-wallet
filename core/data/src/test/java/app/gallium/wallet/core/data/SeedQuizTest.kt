@@ -1,4 +1,4 @@
-package app.gallium.wallet.feature.onboarding
+package app.gallium.wallet.core.data
 
 import kotlin.random.Random
 import org.junit.Assert.assertEquals

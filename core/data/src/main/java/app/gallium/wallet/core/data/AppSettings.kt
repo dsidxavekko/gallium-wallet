@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.gallium.wallet.core.chain.Fiat
@@ -56,6 +57,17 @@ interface AppSettings {
     val incomingAlerts: Flow<Boolean>
 
     suspend fun setIncomingAlerts(enabled: Boolean)
+
+    /** When the recovery phrase was last checked (see [BackupReminder]). */
+    val backupCheck: Flow<BackupCheckState>
+
+    /** Starts the reminder clock the first time it is called; later calls change nothing. */
+    suspend fun startBackupClock(now: Long)
+
+    /** The person passed the phrase check: the next reminder is [BackupReminder.REPEAT_AFTER_DAYS] away. */
+    suspend fun markBackupChecked(now: Long)
+
+    suspend fun snoozeBackupReminder(until: Long)
 }
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -101,7 +113,29 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
         store.edit { it[INCOMING_ALERTS] = enabled }
     }
 
+    override val backupCheck: Flow<BackupCheckState> = store.data
+        .map { BackupCheckState(startedAt = it[BACKUP_STARTED], checkedAt = it[BACKUP_CHECKED], snoozedUntil = it[BACKUP_SNOOZED]) }
+        .distinctUntilChanged()
+
+    override suspend fun startBackupClock(now: Long) {
+        store.edit { if (it[BACKUP_STARTED] == null) it[BACKUP_STARTED] = now }
+    }
+
+    override suspend fun markBackupChecked(now: Long) {
+        store.edit {
+            it[BACKUP_CHECKED] = now
+            it.remove(BACKUP_SNOOZED)
+        }
+    }
+
+    override suspend fun snoozeBackupReminder(until: Long) {
+        store.edit { it[BACKUP_SNOOZED] = until }
+    }
+
     private companion object {
+        val BACKUP_STARTED = longPreferencesKey("backup_started")
+        val BACKUP_CHECKED = longPreferencesKey("backup_checked")
+        val BACKUP_SNOOZED = longPreferencesKey("backup_snoozed")
         val INCOMING_ALERTS = booleanPreferencesKey("incoming_alerts")
         val TUTORIAL_DONE = booleanPreferencesKey("tutorial_done")
         val THEME = stringPreferencesKey("theme")

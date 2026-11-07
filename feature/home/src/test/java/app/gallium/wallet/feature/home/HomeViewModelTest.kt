@@ -7,6 +7,8 @@ import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.data.ExchangeRates
 import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.AppSettings
+import app.gallium.wallet.core.data.BackupCheckState
+import app.gallium.wallet.core.data.BackupReminder
 import app.gallium.wallet.core.data.ThemeMode
 import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.chain.ExplorerApi
@@ -63,7 +65,9 @@ class HomeViewModelTest {
         settings: AppSettings? = null,
         explorer: ExplorerApi? = null,
         visibility: TokenVisibility? = null,
-    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, rates, settings, dispatcher, explorer, visibility)
+    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, rates, settings, dispatcher, explorer, visibility) { clock }
+
+    private var clock = 1_000_000_000_000L
 
     private val moon = EvmAddress("0x6b64b4BE058d33Fc37f45a92Ff7A45DA41DbF12b")
     private val fake = EvmAddress("0x4F3b8005d6b3F4994a791D971bcD153E114D20c2")
@@ -269,6 +273,38 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun theBackupClockStartsWithTheFirstRunAndNoCardShowsYet() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        val vm = viewModel(Rpc { usdc("3") }, settings = settings)
+        advanceUntilIdle()
+        assertEquals(clock, settings.backup.value.startedAt)
+        assertEquals(false, vm.state.value.showBackupCheck)
+    }
+
+    @Test
+    fun theBackupCardShowsAfterTwoWeeksAndLaterHidesItForAWeek() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        val vm = viewModel(Rpc { usdc("3") }, settings = settings)
+        advanceUntilIdle()
+        // Two weeks pass: the saved start date is now that old (the screen re-reads it when settings change).
+        settings.backup.value = BackupCheckState(startedAt = clock - BackupReminder.FIRST_AFTER_DAYS * BackupReminder.DAY_MS)
+        advanceUntilIdle()
+        assertEquals(true, vm.state.value.showBackupCheck)
+
+        vm.snoozeBackupCheck()
+        advanceUntilIdle()
+        assertEquals(false, vm.state.value.showBackupCheck)
+    }
+
+    @Test
+    fun noWalletMeansNoBackupClock() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        viewModel(Rpc { usdc("3") }, vaultAddress = null, settings = settings)
+        advanceUntilIdle()
+        assertEquals(null, settings.backup.value.startedAt)
+    }
+
+    @Test
     fun inEurosWithoutARateOnlyTheEurosAreShown() = runTest(dispatcher) {
         val eurc = ArcNetwork.TESTNET.eurc
         val vm = viewModel(Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("3") }, rates = { null }, settings = Settings(Fiat.EUR))
@@ -336,6 +372,17 @@ class HomeViewModelTest {
         override suspend fun setTutorialDone(done: Boolean) = Unit
         override val incomingAlerts: Flow<Boolean> = flowOf(false)
         override suspend fun setIncomingAlerts(enabled: Boolean) = Unit
+        val backup = MutableStateFlow(BackupCheckState())
+        override val backupCheck: Flow<BackupCheckState> = backup
+        override suspend fun startBackupClock(now: Long) {
+            if (backup.value.startedAt == null) backup.value = backup.value.copy(startedAt = now)
+        }
+        override suspend fun markBackupChecked(now: Long) {
+            backup.value = backup.value.copy(checkedAt = now, snoozedUntil = null)
+        }
+        override suspend fun snoozeBackupReminder(until: Long) {
+            backup.value = backup.value.copy(snoozedUntil = until)
+        }
     }
 
     private class Rpc(

@@ -95,6 +95,7 @@ fun HomeRoute(
     onHistory: () -> Unit = {},
     onActivity: (String) -> Unit = {},
     onTutorial: () -> Unit = {},
+    onBackupCheck: () -> Unit = {},
     onToken: (EvmAddress, hidden: Boolean) -> Unit = { _, _ -> },
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -116,6 +117,8 @@ fun HomeRoute(
         onActivity = onActivity,
         onTutorial = onTutorial,
         onDismissTutorial = viewModel::dismissTutorial,
+        onBackupCheck = onBackupCheck,
+        onSnoozeBackupCheck = viewModel::snoozeBackupCheck,
     )
 }
 
@@ -139,6 +142,8 @@ fun HomeScreen(
     onActivity: (String) -> Unit = {},
     onTutorial: () -> Unit = {},
     onDismissTutorial: () -> Unit = {},
+    onBackupCheck: () -> Unit = {},
+    onSnoozeBackupCheck: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -173,6 +178,12 @@ fun HomeScreen(
                 BalanceCard(state)
                 SendReceiveButtons(onSend, onReceive)
                 if (state.swapAvailable) SwapButton(onSwap)
+                AnimatedVisibility(state.showBackupCheck, enter = sectionEnter, exit = sectionExit) {
+                    Column {
+                        Spacer(Modifier.height(8.dp))
+                        BackupCard(onBackupCheck, onSnoozeBackupCheck)
+                    }
+                }
                 AnimatedVisibility(state.showTutorial, enter = sectionEnter, exit = sectionExit) {
                     Column {
                         Spacer(Modifier.height(8.dp))
@@ -296,6 +307,47 @@ private fun SwapButton(onSwap: () -> Unit) {
         interactionSource = interaction,
     ) {
         ButtonLabel(CoreUiR.drawable.ic_currency_exchange, stringResource(R.string.home_swap))
+    }
+}
+
+/** Now and then: "do you still have your recovery phrase?". Cautionary amber, not an alarm. */
+@Composable
+private fun BackupCard(onCheck: () -> Unit, onLater: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = GalliumTheme.colors.warningContainer,
+            contentColor = GalliumTheme.colors.onWarningContainer,
+        ),
+    ) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(painterResource(CoreUiR.drawable.ic_key), contentDescription = null)
+                Text(stringResource(R.string.home_backup_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                stringResource(R.string.home_backup_body),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                TextButton(
+                    onClick = onLater,
+                    colors = ButtonDefaults.textButtonColors(contentColor = GalliumTheme.colors.onWarningContainer),
+                ) { Text(stringResource(R.string.home_backup_later)) }
+                Button(
+                    onClick = onCheck,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = GalliumTheme.colors.warning,
+                        contentColor = GalliumTheme.colors.onWarning,
+                    ),
+                ) { Text(stringResource(R.string.home_backup_check)) }
+            }
+        }
     }
 }
 

@@ -12,6 +12,7 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.SeedPhrase
 import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.AppSettings
+import app.gallium.wallet.core.data.BackupCheckState
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.ThemeMode
@@ -243,6 +244,10 @@ class TutorialViewModelTest {
         override suspend fun setTutorialDone(done: Boolean) { this.done.value = done }
         override val incomingAlerts: Flow<Boolean> = flowOf(false)
         override suspend fun setIncomingAlerts(enabled: Boolean) = Unit
+        override val backupCheck: Flow<BackupCheckState> = flowOf(BackupCheckState())
+        override suspend fun startBackupClock(now: Long) = Unit
+        override suspend fun markBackupChecked(now: Long) = Unit
+        override suspend fun snoozeBackupReminder(until: Long) = Unit
     }
 
     private class Vault(private val address: EvmAddress?) : SeedVault {

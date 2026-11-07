@@ -20,6 +20,8 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.ActivityState
 import app.gallium.wallet.core.data.AppSettings
+import app.gallium.wallet.core.data.BackupCheckState
+import app.gallium.wallet.core.data.BackupReminder
 import app.gallium.wallet.core.data.ContactBook
 import app.gallium.wallet.core.data.ExchangeRates
 import app.gallium.wallet.core.data.SeedVault
@@ -85,6 +87,8 @@ data class HomeUiState(
     val hiddenTokens: List<OtherTokenLine> = emptyList(),
     /** Offer the first-transfer tutorial: test networks only, until it's finished or dismissed. */
     val showTutorial: Boolean = false,
+    /** Gently ask the person to prove they still have their recovery phrase (see [BackupReminder]). */
+    val showBackupCheck: Boolean = false,
 )
 
 @HiltViewModel
@@ -99,6 +103,7 @@ class HomeViewModel internal constructor(
     private val io: CoroutineDispatcher,
     private val explorer: ExplorerApi? = null,
     visibility: TokenVisibility? = null,
+    private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
     @Inject constructor(
@@ -122,9 +127,9 @@ class HomeViewModel internal constructor(
         _state,
         history?.state ?: flowOf(ActivityState()),
         contactBook?.contacts ?: flowOf(emptyList()),
-        settings?.tutorialDone ?: flowOf(true),
+        combine(settings?.tutorialDone ?: flowOf(true), settings?.backupCheck ?: flowOf(BackupCheckState()), ::Pair),
         combine(others, visibility?.choices ?: flowOf(TokenChoices()), ::Pair),
-    ) { home, activity, contacts, tutorialDone, (held, choices) ->
+    ) { home, activity, contacts, (tutorialDone, backup), (held, choices) ->
         val (hidden, shown) = held.orEmpty().partition { OtherTokens.isHidden(it, choices.hidden, choices.shown) }
         home.copy(
             // Other tokens open the asset list even when Circle's money is just dollars.
@@ -136,6 +141,7 @@ class HomeViewModel internal constructor(
             recentUnavailable = activity.unavailable,
             names = activity.names + contacts.associate { it.address to it.name },
             showTutorial = rpc.network.faucetUrl != null && !tutorialDone,
+            showBackupCheck = BackupReminder.isDue(backup, now()),
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, _state.value)
     private var loading: Job? = null
@@ -149,6 +155,8 @@ class HomeViewModel internal constructor(
 
     init {
         settings?.let { prefs ->
+            // The backup reminder counts from the first time the app runs with a wallet.
+            if (seedVault.hasWallet()) viewModelScope.launch { prefs.startBackupClock(now()) }
             viewModelScope.launch {
                 prefs.totalCurrency.collect { chosen ->
                     currency = chosen
@@ -212,6 +220,11 @@ class HomeViewModel internal constructor(
     /** "Not now" on the tutorial card: it stays available in Settings. */
     fun dismissTutorial() {
         settings?.let { prefs -> viewModelScope.launch { prefs.setTutorialDone(true) } }
+    }
+
+    /** "Later" on the backup card: ask again in a week. */
+    fun snoozeBackupCheck() {
+        settings?.let { prefs -> viewModelScope.launch { prefs.snoozeBackupReminder(BackupReminder.snoozeUntil(now())) } }
     }
 
     private fun show(all: Map<Asset, TokenAmount>) = _state.update { homeBalance(it, all, eurUsd, currency) }

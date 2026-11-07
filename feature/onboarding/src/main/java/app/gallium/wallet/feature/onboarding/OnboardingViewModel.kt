@@ -7,6 +7,7 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.HdWalletFactory
 import app.gallium.wallet.core.crypto.SeedPhrase
 import app.gallium.wallet.core.data.PinRules
+import app.gallium.wallet.core.data.SeedQuiz
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.ui.canUseStrongBiometrics
 import app.gallium.wallet.core.data.PinBuffer

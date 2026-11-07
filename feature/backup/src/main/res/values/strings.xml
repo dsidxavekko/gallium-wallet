@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Check your backup</string>
+    <string name="backup_intro_title">Do you still have your phrase?</string>
+    <string name="backup_intro_body">Your recovery words are the only way to get your money back if you lose or break this phone. We\'ll ask for 3 of them. Have your paper copy ready.</string>
+    <string name="backup_intro_privacy">Gallium never shows the words here. You pick them out from four choices.</string>
+    <string name="backup_start">Start the check</string>
+    <string name="backup_progress">Question %1$d of %2$d</string>
+    <string name="backup_question">Which is word #%1$d?</string>
+    <string name="backup_passed_title">Your backup works</string>
+    <string name="backup_passed_body">We\'ll ask again in a few months. Keep the words safe and private.</string>
+    <string name="backup_done">Done</string>
+    <string name="backup_failed_title">That\'s not the right word</string>
+    <string name="backup_failed_body">Find your paper copy and compare. If you can\'t find it or the words are different, send your money to a new wallet before you lose this phone.</string>
+    <string name="backup_try_again">Try again</string>
+    <string name="backup_close">Close</string>
+    <string name="backup_pin_title">Enter your PIN</string>
+    <string name="backup_biometrics_title">Check your backup</string>
+    <string name="backup_biometrics_cancel">Use PIN</string>
+</resources>

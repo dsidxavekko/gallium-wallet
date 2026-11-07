@@ -85,6 +85,7 @@ fun SettingsRoute(
     onContacts: () -> Unit,
     onTutorial: () -> Unit = {},
     onCheckToken: () -> Unit = {},
+    onBackupCheck: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -132,6 +133,7 @@ fun SettingsRoute(
         onContacts = onContacts,
         onTutorial = if (viewModel.tutorialAvailable) onTutorial else null,
         onCheckToken = onCheckToken,
+        onBackupCheck = onBackupCheck,
         network = viewModel.network,
         onNetwork = { chosen ->
             viewModel.saveNetwork(chosen)
@@ -153,6 +155,7 @@ fun SettingsScreen(
     onTotalCurrency: (Fiat) -> Unit = {},
     onTutorial: (() -> Unit)? = null,
     onCheckToken: () -> Unit = {},
+    onBackupCheck: () -> Unit = {},
     accentColor: AccentColor? = AccentColor.WALLPAPER,
     onAccentColor: (AccentColor) -> Unit = {},
     network: ArcNetwork = ArcNetwork.TESTNET,
@@ -200,13 +203,14 @@ fun SettingsScreen(
                 SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts, Modifier.cascade(cascade, 0))
                 SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
                 SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken, Modifier.cascade(cascade, 2))
-                onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 3)) }
+                SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, onBackupCheck, Modifier.cascade(cascade, 3))
+                onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 4)) }
             }
             Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_alerts))
             ListGroup {
                 GroupedItem(
-                    modifier = Modifier.cascade(cascade, 4),
+                    modifier = Modifier.cascade(cascade, 5),
                     leading = { SettingsIcon(CoreUiR.drawable.ic_receive) },
                     headline = { Text(stringResource(R.string.settings_incoming_alerts)) },
                     supporting = { Text(stringResource(R.string.settings_incoming_alerts_hint)) },
@@ -220,16 +224,16 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_network))
             ListGroup {
-                GroupedTile(Modifier.cascade(cascade, 5)) {
+                GroupedTile(Modifier.cascade(cascade, 6)) {
                     NetworkChoice(network) { chosen -> if (chosen != network) switchingTo = chosen }
                 }
             }
             Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_appearance))
             ListGroup {
-                GroupedTile(Modifier.cascade(cascade, 6)) { ThemeChoice(themeMode, onThemeMode) }
-                GroupedTile(Modifier.cascade(cascade, 7)) { AccentChoice(accentColor, onAccentColor) }
-                GroupedTile(Modifier.cascade(cascade, 8)) { CurrencyChoice(totalCurrency, onTotalCurrency) }
+                GroupedTile(Modifier.cascade(cascade, 7)) { ThemeChoice(themeMode, onThemeMode) }
+                GroupedTile(Modifier.cascade(cascade, 8)) { AccentChoice(accentColor, onAccentColor) }
+                GroupedTile(Modifier.cascade(cascade, 9)) { CurrencyChoice(totalCurrency, onTotalCurrency) }
             }
         }
     }

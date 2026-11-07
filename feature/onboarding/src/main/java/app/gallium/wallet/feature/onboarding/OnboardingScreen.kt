@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.data.PinRules
+import app.gallium.wallet.core.data.SeedQuiz
 import app.gallium.wallet.core.ui.BadgeIcon
 import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.GroupedItem

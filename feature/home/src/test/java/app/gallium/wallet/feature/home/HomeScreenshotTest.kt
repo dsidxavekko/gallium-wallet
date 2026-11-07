@@ -62,6 +62,17 @@ class HomeScreenshotTest {
     }
 
     @Test
+    fun backupCard() = captureThemes("home_backup") {
+        HomeScreen(
+            state = HomeUiState(networkName = "Arc Testnet", balanceText = "$12.00", recent = emptyList(), showBackupCheck = true),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
+
+    @Test
     fun withOtherTokens() = captureThemes("home_other_tokens") {
         HomeScreen(
             state = HomeUiState(

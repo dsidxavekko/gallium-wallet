@@ -61,6 +61,7 @@ dependencies {
     implementation(project(":feature:receive"))
     implementation(project(":feature:send"))
     implementation(project(":feature:permissions"))
+    implementation(project(":feature:backup"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:contacts"))
     implementation(project(":feature:history"))

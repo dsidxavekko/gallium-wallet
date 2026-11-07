@@ -16,6 +16,8 @@
     <string name="settings_permissions_hint">See which apps can take your tokens and remove them</string>
     <string name="settings_check_token">Check a token</string>
     <string name="settings_check_token_hint">Is it really Circle\'s, and what can its owner do</string>
+    <string name="settings_backup">Check your backup</string>
+    <string name="settings_backup_hint">Make sure you still have your recovery phrase</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
