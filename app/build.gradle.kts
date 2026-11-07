@@ -66,6 +66,7 @@ dependencies {
     implementation(project(":feature:history"))
     implementation(project(":feature:tutorial"))
     implementation(project(":feature:tokens"))
+    implementation(project(":feature:swap"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

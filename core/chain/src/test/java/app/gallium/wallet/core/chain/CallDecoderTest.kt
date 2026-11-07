@@ -26,6 +26,23 @@ class CallDecoderTest {
     )
 
     @Test
+    fun permit2ApproveIsAnAllowance() {
+        val permit2 = app.gallium.wallet.core.chain.swap.SwapContracts.ARC.permit2
+        val call = app.gallium.wallet.core.chain.swap.SwapCalls.permit2Approve(token, spender, BigInteger.valueOf(5_000_000), 1_800_000_000L)
+        assertEquals(
+            listOf(TxEffect.GrantsAllowance(token, spender, BigInteger.valueOf(5_000_000))),
+            CallDecoder.decode(permit2, zero, call),
+        )
+    }
+
+    @Test
+    fun permit2ApproveOfZeroIsARevoke() {
+        val permit2 = app.gallium.wallet.core.chain.swap.SwapContracts.ARC.permit2
+        val call = app.gallium.wallet.core.chain.swap.SwapCalls.permit2Approve(token, spender, BigInteger.ZERO, 0L)
+        assertEquals(listOf(TxEffect.RevokesAllowance(token, spender)), CallDecoder.decode(permit2, zero, call))
+    }
+
+    @Test
     fun unlimitedApproval() {
         val effect = CallDecoder.decode(token, zero, Erc20.approve(spender, Abi.MAX_UINT256)).single() as TxEffect.GrantsAllowance
         assertTrue(effect.unlimited)

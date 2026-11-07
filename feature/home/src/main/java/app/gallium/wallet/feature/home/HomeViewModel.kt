@@ -62,6 +62,8 @@ enum class BalanceLabel { TOTAL, DOLLARS, EUROS }
  */
 data class HomeUiState(
     val networkName: String,
+    /** Show the Swap button (USDC ↔ EURC): the network has the swap contracts. */
+    val swapAvailable: Boolean = false,
     val balanceText: String? = null,
     val balanceLabel: BalanceLabel = BalanceLabel.TOTAL,
     val leftOut: Set<Asset> = emptySet(),
@@ -114,7 +116,7 @@ class HomeViewModel internal constructor(
     private val others = MutableStateFlow<List<OtherToken>?>(null)
 
     private val rpcNetwork = rpc.network
-    private val _state = MutableStateFlow(HomeUiState(networkName = rpc.network.name))
+    private val _state = MutableStateFlow(HomeUiState(networkName = rpc.network.name, swapAvailable = rpc.network.swap != null))
     val state: StateFlow<HomeUiState> = combine(
         _state,
         history?.state ?: flowOf(ActivityState()),

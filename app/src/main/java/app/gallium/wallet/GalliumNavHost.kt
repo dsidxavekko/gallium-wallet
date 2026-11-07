@@ -50,6 +50,7 @@ import app.gallium.wallet.feature.send.SendScreen
 import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.feature.send.SendViewModel
 import app.gallium.wallet.feature.settings.SettingsRoute
+import app.gallium.wallet.feature.swap.SwapScreen
 import app.gallium.wallet.feature.tokens.TokenCheckRoute
 import app.gallium.wallet.feature.tokens.TokenCheckViewModel
 import app.gallium.wallet.feature.tutorial.TutorialRoute
@@ -61,6 +62,7 @@ private object Routes {
     const val SEND = "send?${SendViewModel.ASSET_ARG}={${SendViewModel.ASSET_ARG}}&${SendViewModel.TO_ARG}={${SendViewModel.TO_ARG}}" +
         "&${SendViewModel.AMOUNT_ARG}={${SendViewModel.AMOUNT_ARG}}&${SendViewModel.TUTORIAL_ARG}={${SendViewModel.TUTORIAL_ARG}}" +
         "&${SendViewModel.REQUEST_ARG}={${SendViewModel.REQUEST_ARG}}"
+    const val SWAP = "swap"
     const val HISTORY = "history"
     const val ACTIVITY = "activity/{${ActivityDetailsViewModel.HASH_ARG}}"
 
@@ -161,6 +163,7 @@ private fun GalliumNavGraph(
             HomeRoute(
                 onSend = { asset -> navController.navigate(Routes.send(asset)) { launchSingleTop = true } },
                 onReceive = { navController.navigate(Routes.RECEIVE) { launchSingleTop = true } },
+                onSwap = { navController.navigate(Routes.SWAP) { launchSingleTop = true } },
                 onSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
                 onHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } },
                 onActivity = { hash -> navController.navigate(Routes.activity(hash)) { launchSingleTop = true } },
@@ -207,6 +210,9 @@ private fun GalliumNavGraph(
         }
         screen(Routes.CONTACTS) {
             ContactsRoute(onBack = { navController.popBackStack() })
+        }
+        screen(Routes.SWAP) {
+            SwapScreen(onClose = { navController.popBackStack() })
         }
         screen(Routes.PERMISSIONS) {
             PermissionsScreen(onClose = { navController.popBackStack() })

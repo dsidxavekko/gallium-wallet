@@ -91,6 +91,7 @@ fun HomeRoute(
     onSend: (Asset?) -> Unit,
     onReceive: () -> Unit,
     onSettings: () -> Unit,
+    onSwap: () -> Unit = {},
     onHistory: () -> Unit = {},
     onActivity: (String) -> Unit = {},
     onTutorial: () -> Unit = {},
@@ -110,6 +111,7 @@ fun HomeRoute(
         onToken = { token -> onToken(token, state.hiddenTokens.any { it.token == token }) },
         onReceive = onReceive,
         onSettings = onSettings,
+        onSwap = onSwap,
         onHistory = onHistory,
         onActivity = onActivity,
         onTutorial = onTutorial,
@@ -130,6 +132,7 @@ fun HomeScreen(
     onReceive: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onSwap: () -> Unit = {},
     onAsset: (Asset) -> Unit = {},
     onToken: (EvmAddress) -> Unit = {},
     onHistory: () -> Unit = {},
@@ -169,6 +172,7 @@ fun HomeScreen(
             ) {
                 BalanceCard(state)
                 SendReceiveButtons(onSend, onReceive)
+                if (state.swapAvailable) SwapButton(onSwap)
                 AnimatedVisibility(state.showTutorial, enter = sectionEnter, exit = sectionExit) {
                     Column {
                         Spacer(Modifier.height(8.dp))
@@ -279,6 +283,19 @@ private fun SendReceiveButtons(onSend: () -> Unit, onReceive: () -> Unit) {
         ) {
             ButtonLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive))
         }
+    }
+}
+
+/** Dollars to euros and back, under Send / Receive. */
+@Composable
+private fun SwapButton(onSwap: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    FilledTonalButton(
+        onClick = onSwap,
+        modifier = Modifier.fillMaxWidth().height(48.dp).pressScale(interaction, pressedScale = 0.97f),
+        interactionSource = interaction,
+    ) {
+        ButtonLabel(CoreUiR.drawable.ic_currency_exchange, stringResource(R.string.home_swap))
     }
 }
 

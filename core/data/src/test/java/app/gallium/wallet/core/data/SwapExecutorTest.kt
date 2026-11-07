@@ -1,0 +1,122 @@
+package app.gallium.wallet.core.data
+
+import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.ChainException
+import app.gallium.wallet.core.chain.ChainRpc
+import app.gallium.wallet.core.chain.FeeSuggestion
+import app.gallium.wallet.core.chain.ReceiptStatus
+import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.chain.TransactionPlanner
+import app.gallium.wallet.core.chain.swap.SwapPlan
+import app.gallium.wallet.core.chain.swap.SwapPlanner
+import app.gallium.wallet.core.chain.swap.SwapQuoter
+import app.gallium.wallet.core.chain.swap.SwapStep
+import app.gallium.wallet.core.crypto.Eip1559Transaction
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.SeedPhrase
+import app.gallium.wallet.core.crypto.SignedTransaction
+import app.gallium.wallet.core.crypto.TransactionSigner
+import java.math.BigInteger
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SwapExecutorTest {
+
+    private val owner = EvmAddress("0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266")
+    private val phrase = SeedPhrase.parse("test test test test test test test test test test test junk")!!
+    private val usdcToken = ArcNetwork.TESTNET.tokenOf(Asset.USDC)
+    private val units = BigInteger.valueOf(5_000_000)
+    private val quote = SwapQuoter.of(Asset.USDC, Asset.USDC.parse("5")!!, BigInteger.valueOf(4_480_000))
+    private val plan = SwapPlan(
+        quote,
+        listOf(SwapStep.ApprovePermit2(usdcToken, units), SwapStep.ApproveRouter(usdcToken, units), SwapStep.Swap),
+        TokenAmount.zero(18),
+    )
+
+    private class Signer : TransactionSigner {
+        var count = 0
+        override fun sign(phrase: SeedPhrase, expectedFrom: EvmAddress, tx: Eip1559Transaction): SignedTransaction {
+            count++
+            return SignedTransaction(byteArrayOf(0x02), "0x" + count.toString(16).padStart(64, '0'))
+        }
+    }
+
+    /** [estimateFails]: the step numbers (0-based) whose gas estimate reverts; [receipt] answers every receipt query. */
+    private class Rpc(val estimateFails: Set<Int> = emptySet(), val receipt: (String) -> ReceiptStatus? = { ReceiptStatus.Success }) : ChainRpc {
+        override val network = ArcNetwork.TESTNET
+        val sentTo = ArrayList<EvmAddress>()
+        private var estimates = 0
+        override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): BigInteger {
+            val n = estimates++
+            if (n in estimateFails) throw ChainException("execution reverted", rejectedByNode = true)
+            sentTo += to
+            return BigInteger.valueOf(100_000)
+        }
+        override suspend fun nonce(address: EvmAddress): BigInteger = BigInteger.valueOf(sentTo.size.toLong())
+        override suspend fun feeSuggestion() = FeeSuggestion(BigInteger.TEN.pow(9), BigInteger.ONE)
+        override suspend fun sendRawTransaction(raw: ByteArray) = "0x" + "00".repeat(32)
+        override suspend fun receiptStatus(hash: String) = receipt(hash)
+        override suspend fun code(address: EvmAddress): ByteArray = error("unused")
+        override suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray = error("unused")
+        override suspend fun nativeBalance(address: EvmAddress): TokenAmount = error("unused")
+        override suspend fun gasPrice(): BigInteger = error("unused")
+        override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray = error("unused")
+    }
+
+    private fun executor(rpc: Rpc, signer: Signer = Signer()) =
+        SwapExecutor(TransactionPlanner(rpc), SwapPlanner(rpc), TransactionSender(signer, rpc), rpc) to signer
+
+    @Test fun `all steps run in order and the swap goes to the router`() = runTest {
+        val rpc = Rpc()
+        val (executor, signer) = executor(rpc)
+        val steps = ArrayList<Int>()
+        val outcome = executor.execute(phrase, owner, plan, onStep = { steps += it }, nowSeconds = { 1_800_000_000L })
+        assertTrue(outcome is SwapOutcome.Done)
+        assertEquals(3, signer.count)
+        assertEquals(listOf(0, 1, 2), steps)
+        assertEquals(usdcToken, rpc.sentTo[0])
+        assertEquals(app.gallium.wallet.core.chain.swap.SwapContracts.ARC.permit2, rpc.sentTo[1])
+        assertEquals(app.gallium.wallet.core.chain.swap.SwapContracts.ARC.router, rpc.sentTo[2])
+    }
+
+    @Test fun `a swap that can't be priced sends nothing and says the approvals are done`() = runTest {
+        // Step 2 (the swap) reverts in the estimate, e.g. the price moved past the minimum.
+        val (executor, signer) = executor(Rpc(estimateFails = setOf(2)))
+        val outcome = executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L })
+        assertEquals(SwapOutcome.Failed(SendFailure.NotSent, null, step = 2, approvalsDone = true), outcome)
+        assertEquals(2, signer.count)
+    }
+
+    @Test fun `a failing first step stops everything before any money moves`() = runTest {
+        val (executor, signer) = executor(Rpc(estimateFails = setOf(0)))
+        val outcome = executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L })
+        assertEquals(SwapOutcome.Failed(SendFailure.NotSent, null, step = 0, approvalsDone = false), outcome)
+        assertEquals(0, signer.count)
+    }
+
+    @Test fun `a reverted approval stops the swap`() = runTest {
+        val (executor, signer) = executor(Rpc(receipt = { ReceiptStatus.Failed }))
+        val outcome = executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L }) as SwapOutcome.Failed
+        assertEquals(SendFailure.Reverted, outcome.reason)
+        assertEquals(0, outcome.step)
+        assertEquals(1, signer.count)
+    }
+
+    @Test fun `an approval that never reaches a block stops the swap as unknown`() = runTest {
+        val (executor, signer) = executor(Rpc(receipt = { null }))
+        val outcome = executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L }) as SwapOutcome.Failed
+        assertEquals(SendFailure.Unknown, outcome.reason)
+        assertEquals(1, signer.count)
+    }
+
+    @Test fun `with approvals already in place only the swap runs`() = runTest {
+        val (executor, signer) = executor(Rpc())
+        val swapOnly = plan.copy(steps = listOf(SwapStep.Swap))
+        val outcome = executor.execute(phrase, owner, swapOnly, nowSeconds = { 1_800_000_000L })
+        assertTrue(outcome is SwapOutcome.Done)
+        assertEquals(1, signer.count)
+    }
+}

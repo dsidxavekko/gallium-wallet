@@ -1,5 +1,6 @@
 package app.gallium.wallet.core.chain
 
+import app.gallium.wallet.core.chain.swap.SwapContracts
 import app.gallium.wallet.core.crypto.EvmAddress
 
 /**
@@ -19,6 +20,8 @@ data class ArcNetwork(
     val faucetUrl: String? = null,
     val isTestnet: Boolean = true,
     val explorerApiAvailable: Boolean = true,
+    /** Uniswap v4 and Permit2, for swapping USDC and EURC. Same deployments on both networks. */
+    val swap: SwapContracts? = SwapContracts.ARC,
 ) {
     /** The contract behind [asset]. For USDC it is the ERC-20 interface of the native balance. */
     fun tokenOf(asset: Asset): EvmAddress = when (asset) {

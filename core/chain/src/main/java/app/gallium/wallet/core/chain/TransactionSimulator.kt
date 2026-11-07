@@ -1,5 +1,6 @@
 package app.gallium.wallet.core.chain
 
+import app.gallium.wallet.core.chain.swap.SwapCalls
 import app.gallium.wallet.core.crypto.EvmAddress
 import java.math.BigInteger
 import javax.inject.Inject
@@ -68,6 +69,11 @@ object CallDecoder {
             Erc20.INCREASE_ALLOWANCE -> TxEffect.GrantsAllowance(to, address(0), uint(1))
             // permit(owner, spender, value, deadline, v, r, s)
             Erc20.PERMIT -> TxEffect.GrantsAllowance(to, address(1), uint(2))
+            // Permit2.approve(token, spender, amount, expiration): the same "spender may pull this much" as an ERC-20 approve.
+            SwapCalls.PERMIT2_APPROVE -> {
+                val amount = uint(2)
+                if (amount.signum() == 0) TxEffect.RevokesAllowance(address(0), address(1)) else TxEffect.GrantsAllowance(address(0), address(1), amount)
+            }
             Erc20.SET_APPROVAL_FOR_ALL -> TxEffect.GrantsAllItems(to, address(0), uint(1).signum() != 0)
             else -> null
         }

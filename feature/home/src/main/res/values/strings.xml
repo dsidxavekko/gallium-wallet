@@ -6,6 +6,7 @@
     <string name="home_balance_error">Couldn\'t update your balance. Pull down to try again.</string>
     <string name="home_send">Send</string>
     <string name="home_receive">Receive</string>
+    <string name="home_swap">Swap dollars and euros</string>
     <string name="home_settings">Settings</string>
     <string name="home_dollars">Dollars</string>
     <string name="home_euros">Euros</string>

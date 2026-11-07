@@ -40,6 +40,17 @@ class HomeScreenshotTest {
     @Test fun balance() = home(HomeUiState(networkName = "Arc Testnet", balanceText = "$1,284.50"))
 
     @Test
+    fun withSwapButton() = captureThemes("home_swap") {
+        HomeScreen(
+            state = HomeUiState(networkName = "Arc Mainnet", balanceText = "$1,284.50", swapAvailable = true),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
+
+    @Test
     fun tutorialCard() = captureThemes("home_tutorial") {
         HomeScreen(
             state = HomeUiState(networkName = "Arc Testnet", balanceText = "$0.00", recent = emptyList(), showTutorial = true),
