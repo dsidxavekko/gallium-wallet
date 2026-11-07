@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Only used if the person turns on incoming-money alerts in Settings. -->
+    <!-- Only used if the person turns on incoming-money or suspicious-activity alerts in Settings. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application

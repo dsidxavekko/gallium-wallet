@@ -244,6 +244,8 @@ class TutorialViewModelTest {
         override suspend fun setTutorialDone(done: Boolean) { this.done.value = done }
         override val incomingAlerts: Flow<Boolean> = flowOf(false)
         override suspend fun setIncomingAlerts(enabled: Boolean) = Unit
+        override val suspiciousAlerts: Flow<Boolean> = flowOf(false)
+        override suspend fun setSuspiciousAlerts(enabled: Boolean) = Unit
         override val backupCheck: Flow<BackupCheckState> = flowOf(BackupCheckState())
         override suspend fun startBackupClock(now: Long) = Unit
         override suspend fun markBackupChecked(now: Long) = Unit

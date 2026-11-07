@@ -7,6 +7,7 @@ import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.crypto.SeedPhrase
 import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.crypto.TransactionSigner
+import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -34,6 +35,7 @@ sealed interface SendResult {
 class TransactionSender @Inject constructor(
     private val signer: TransactionSigner,
     private val rpc: ChainRpc,
+    private val own: OwnTransactions,
 ) {
     suspend fun send(phrase: SeedPhrase, quote: TransactionQuote): SendResult {
         val signed = sign(phrase, quote) ?: return SendResult.Failed(SendFailure.NotSent, explorerUrl = null)
@@ -55,6 +57,13 @@ class TransactionSender @Inject constructor(
         val explorerUrl = "${rpc.network.explorerUrl}/tx/${signed.hash}"
         try {
             rpc.sendRawTransaction(signed.raw)
+            // Counted so the background watch can tell this payment from one made by someone else. A payment whose
+            // fate is unknown (connection dropped) is not counted: better a false alarm than a hidden one.
+            try {
+                own.recordSent()
+            } catch (_: IOException) {
+                // The count is only for alerts: a storage hiccup must not turn a sent payment into an error.
+            }
         } catch (e: ChainException) {
             // A JSON-RPC error means the node refused it; a dropped connection leaves it unknown.
             return if (e.rejectedByNode) {

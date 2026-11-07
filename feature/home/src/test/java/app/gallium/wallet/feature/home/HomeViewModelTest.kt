@@ -384,6 +384,8 @@ class HomeViewModelTest {
         override suspend fun setTutorialDone(done: Boolean) = Unit
         override val incomingAlerts: Flow<Boolean> = flowOf(false)
         override suspend fun setIncomingAlerts(enabled: Boolean) = Unit
+        override val suspiciousAlerts: Flow<Boolean> = flowOf(false)
+        override suspend fun setSuspiciousAlerts(enabled: Boolean) = Unit
         val backup = MutableStateFlow(BackupCheckState())
         override val backupCheck: Flow<BackupCheckState> = backup
         override suspend fun startBackupClock(now: Long) {

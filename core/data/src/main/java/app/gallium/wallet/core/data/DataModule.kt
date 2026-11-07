@@ -27,6 +27,12 @@ internal abstract class DataModule {
     abstract fun incomingStore(impl: DataStoreIncomingStore): IncomingStore
 
     @Binds
+    abstract fun watchStore(impl: DataStoreWatchStore): WatchStore
+
+    @Binds
+    abstract fun ownTransactions(impl: DataStoreWatchStore): OwnTransactions
+
+    @Binds
     abstract fun tokenVisibility(impl: DataStoreTokenVisibility): TokenVisibility
 
     companion object {

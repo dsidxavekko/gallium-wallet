@@ -67,7 +67,7 @@ class SwapExecutorTest {
     }
 
     private fun executor(rpc: Rpc, signer: Signer = Signer()) =
-        SwapExecutor(TransactionPlanner(rpc), SwapPlanner(rpc), TransactionSender(signer, rpc), rpc) to signer
+        SwapExecutor(TransactionPlanner(rpc), SwapPlanner(rpc), TransactionSender(signer, rpc, OwnTransactions { }), rpc) to signer
 
     @Test fun `all steps run in order and the swap goes to the router`() = runTest {
         val rpc = Rpc()

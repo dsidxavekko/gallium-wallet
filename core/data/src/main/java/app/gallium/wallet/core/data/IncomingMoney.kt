@@ -9,9 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
-import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.chain.TokenAmount
-import app.gallium.wallet.core.crypto.EvmAddress
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.math.BigInteger
 import javax.inject.Inject
@@ -61,35 +59,6 @@ interface IncomingStore {
 
     /** Forget everything (alerts turned off): the next look starts from scratch and reports nothing. */
     suspend fun clear()
-}
-
-/**
- * Looks at the wallet's balances in the background and says what arrived. The phone can't be pushed to
- * (no server in v1), so this is polled.
- *
- * If the person used the app since the previous look, the change is theirs (a swap, a test transfer to
- * themselves), or it is already on the Home screen: the balances are remembered but nothing is reported.
- */
-class IncomingMoneyWatcher internal constructor(
-    private val vault: SeedVault,
-    private val readBalances: suspend (EvmAddress) -> Map<Asset, TokenAmount>,
-    private val store: IncomingStore,
-    private val now: () -> Long,
-) {
-    @Inject constructor(vault: SeedVault, balances: AssetBalances, store: IncomingStore) :
-        this(vault, balances::of, store, System::currentTimeMillis)
-
-    /** Throws [app.gallium.wallet.core.chain.ChainException] when balances can't be read; nothing is saved then. */
-    suspend fun check(): List<Received> {
-        val owner = vault.address() ?: return emptyList()
-        val current = readBalances(owner)
-        val before = store.read()
-        store.saveBalances(current, now())
-        if (before.usedAt > before.checkedAt) return emptyList()
-        return IncomingMoney.detect(before.balances, current)
-    }
-
-    suspend fun markAppUsed() = store.markUsed(now())
 }
 
 private val Context.incomingStore: DataStore<Preferences> by preferencesDataStore(name = "incoming")

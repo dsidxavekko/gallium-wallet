@@ -12,6 +12,7 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.SeedPhrase
 import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.crypto.TransactionSigner
+import java.io.IOException
 import java.math.BigInteger
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -29,6 +30,20 @@ class TransactionSenderTest {
         5_042_002, from, to, TokenAmount(BigInteger.TEN.pow(18), 18), ByteArray(0),
         BigInteger.ZERO, BigInteger.valueOf(21_000), FeeSuggestion(BigInteger.ONE, BigInteger.ONE),
     )
+
+    private class Own(val fail: Boolean = false) : OwnTransactions {
+        var count = 0
+        override suspend fun recordSent() {
+            if (fail) throw IOException("disk full")
+            count++
+        }
+    }
+
+    private var own = Own()
+
+    /** Same name as the class on purpose: the tests below build a sender with the counter already plugged in. */
+    @Suppress("TestFunctionName")
+    private fun TransactionSender(signer: TransactionSigner, rpc: ChainRpc) = TransactionSender(signer, rpc, own)
 
     private class Signer(val fail: Boolean = false) : TransactionSigner {
         var signedFrom: EvmAddress? = null
@@ -110,5 +125,39 @@ class TransactionSenderTest {
     @Test
     fun signingFailureGivesNoTransaction() = runTest {
         assertNull(TransactionSender(Signer(fail = true), Rpc()).sign(phrase, quote))
+    }
+
+    // --- counting the app's own payments (for suspicious-activity alerts) ---
+
+    @Test
+    fun anAcceptedPaymentIsCounted() = runTest {
+        TransactionSender(Signer(), Rpc()).send(phrase, quote)
+        assertEquals(1, own.count)
+    }
+
+    @Test
+    fun aPaymentTheNodeRefusedIsNotCounted() = runTest {
+        TransactionSender(Signer(), Rpc(send = { throw ChainException("RPC error", rejectedByNode = true) })).send(phrase, quote)
+        assertEquals(0, own.count)
+    }
+
+    @Test
+    fun aPaymentWhoseFateIsUnknownIsNotCounted() = runTest {
+        // Better a false alarm later than a hidden one.
+        TransactionSender(Signer(), Rpc(send = { throw ChainException("Network error") })).send(phrase, quote)
+        assertEquals(0, own.count)
+    }
+
+    @Test
+    fun signingAndFailedSigningAreNotCounted() = runTest {
+        TransactionSender(Signer(), Rpc()).sign(phrase, quote)
+        TransactionSender(Signer(fail = true), Rpc()).send(phrase, quote)
+        assertEquals(0, own.count)
+    }
+
+    @Test
+    fun aStorageHiccupWhileCountingDoesNotSpoilASentPayment() = runTest {
+        own = Own(fail = true)
+        assertEquals(SendResult.Done(hash, explorer, confirmed = true), TransactionSender(Signer(), Rpc()).send(phrase, quote))
     }
 }

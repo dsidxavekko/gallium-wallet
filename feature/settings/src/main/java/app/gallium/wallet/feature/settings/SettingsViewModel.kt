@@ -60,6 +60,14 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settings.setIncomingAlerts(enabled) }
     }
 
+    /** Null until read, like [incomingAlerts]. */
+    val suspiciousAlerts: StateFlow<Boolean?> = settings.suspiciousAlerts
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
+
+    fun setSuspiciousAlerts(enabled: Boolean) {
+        viewModelScope.launch { settings.setSuspiciousAlerts(enabled) }
+    }
+
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }

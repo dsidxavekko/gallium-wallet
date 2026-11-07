@@ -92,11 +92,34 @@ fun SettingsRoute(
     val accentColor by viewModel.accentColor.collectAsStateWithLifecycle()
     val totalCurrency by viewModel.totalCurrency.collectAsStateWithLifecycle()
     val incomingAlerts by viewModel.incomingAlerts.collectAsStateWithLifecycle()
+    val suspiciousAlerts by viewModel.suspiciousAlerts.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // Android 13+ asks before an app may notify. Turning the switch on without it would do nothing.
     var notificationsBlocked by remember { mutableStateOf(false) }
+    // Which switch asked for the permission, so the answer turns on the right one.
+    var asking by remember { mutableStateOf(AlertSwitch.Incoming) }
+    val setAlert: (AlertSwitch, Boolean) -> Unit = { which, enabled ->
+        when (which) {
+            AlertSwitch.Incoming -> viewModel.setIncomingAlerts(enabled)
+            AlertSwitch.Suspicious -> viewModel.setSuspiciousAlerts(enabled)
+        }
+    }
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) viewModel.setIncomingAlerts(true) else notificationsBlocked = true
+        if (granted) setAlert(asking, true) else notificationsBlocked = true
+    }
+    val alertSwitch: (AlertSwitch) -> (Boolean) -> Unit = { which ->
+        { enabled ->
+            val allowed = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+            when {
+                !enabled -> setAlert(which, false)
+                allowed -> setAlert(which, true)
+                else -> {
+                    asking = which
+                    askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+        }
     }
     if (notificationsBlocked) {
         NotificationsBlockedDialog(
@@ -113,15 +136,9 @@ fun SettingsRoute(
     }
     SettingsScreen(
         incomingAlerts = incomingAlerts,
-        onIncomingAlerts = { enabled ->
-            val allowed = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-                PackageManager.PERMISSION_GRANTED
-            when {
-                !enabled -> viewModel.setIncomingAlerts(false)
-                allowed -> viewModel.setIncomingAlerts(true)
-                else -> askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        },
+        onIncomingAlerts = alertSwitch(AlertSwitch.Incoming),
+        suspiciousAlerts = suspiciousAlerts,
+        onSuspiciousAlerts = alertSwitch(AlertSwitch.Suspicious),
         themeMode = themeMode,
         onThemeMode = viewModel::setThemeMode,
         accentColor = accentColor,
@@ -162,6 +179,8 @@ fun SettingsScreen(
     onNetwork: (ArcNetwork) -> Unit = {},
     incomingAlerts: Boolean? = false,
     onIncomingAlerts: (Boolean) -> Unit = {},
+    suspiciousAlerts: Boolean? = false,
+    onSuspiciousAlerts: (Boolean) -> Unit = {},
 ) {
     // The network is only changed after a confirmation: mainnet is real money, and the app restarts.
     var switchingTo by remember { mutableStateOf<ArcNetwork?>(null) }
@@ -220,6 +239,16 @@ fun SettingsScreen(
                     },
                     onClick = { incomingAlerts?.let { onIncomingAlerts(!it) } },
                 )
+                GroupedItem(
+                    modifier = Modifier.cascade(cascade, 6),
+                    leading = { SettingsIcon(CoreUiR.drawable.ic_warning) },
+                    headline = { Text(stringResource(R.string.settings_suspicious_alerts)) },
+                    supporting = { Text(stringResource(R.string.settings_suspicious_alerts_hint)) },
+                    trailing = {
+                        Switch(checked = suspiciousAlerts == true, onCheckedChange = null, enabled = suspiciousAlerts != null)
+                    },
+                    onClick = { suspiciousAlerts?.let { onSuspiciousAlerts(!it) } },
+                )
             }
             Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_network))
@@ -265,6 +294,9 @@ private fun SettingsIcon(@DrawableRes icon: Int) {
         }
     }
 }
+
+/** The two alert switches in Settings → Notifications. */
+private enum class AlertSwitch { Incoming, Suspicious }
 
 @Composable
 private fun NotificationsBlockedDialog(onOpenSettings: () -> Unit, onDismiss: () -> Unit) {

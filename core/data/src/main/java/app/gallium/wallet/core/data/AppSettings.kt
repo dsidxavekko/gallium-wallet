@@ -58,6 +58,11 @@ interface AppSettings {
 
     suspend fun setIncomingAlerts(enabled: Boolean)
 
+    /** Warn about activity the person didn't start (see [SuspiciousActivity]). Off by default, like [incomingAlerts]. */
+    val suspiciousAlerts: Flow<Boolean>
+
+    suspend fun setSuspiciousAlerts(enabled: Boolean)
+
     /** When the recovery phrase was last checked (see [BackupReminder]). */
     val backupCheck: Flow<BackupCheckState>
 
@@ -113,6 +118,12 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
         store.edit { it[INCOMING_ALERTS] = enabled }
     }
 
+    override val suspiciousAlerts: Flow<Boolean> = store.data.map { it[SUSPICIOUS_ALERTS] ?: false }.distinctUntilChanged()
+
+    override suspend fun setSuspiciousAlerts(enabled: Boolean) {
+        store.edit { it[SUSPICIOUS_ALERTS] = enabled }
+    }
+
     override val backupCheck: Flow<BackupCheckState> = store.data
         .map { BackupCheckState(startedAt = it[BACKUP_STARTED], checkedAt = it[BACKUP_CHECKED], snoozedUntil = it[BACKUP_SNOOZED]) }
         .distinctUntilChanged()
@@ -137,6 +148,7 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
         val BACKUP_CHECKED = longPreferencesKey("backup_checked")
         val BACKUP_SNOOZED = longPreferencesKey("backup_snoozed")
         val INCOMING_ALERTS = booleanPreferencesKey("incoming_alerts")
+        val SUSPICIOUS_ALERTS = booleanPreferencesKey("suspicious_alerts")
         val TUTORIAL_DONE = booleanPreferencesKey("tutorial_done")
         val THEME = stringPreferencesKey("theme")
         val ACCENT = stringPreferencesKey("accent")

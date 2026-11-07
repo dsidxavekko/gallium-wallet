@@ -5,8 +5,10 @@
     <string name="settings_section_alerts">Notifications</string>
     <string name="settings_incoming_alerts">Money received</string>
     <string name="settings_incoming_alerts_hint">Get a notification when money arrives. Checked every 15 minutes or so; the amount is hidden while your phone is locked.</string>
+    <string name="settings_suspicious_alerts">Suspicious activity</string>
+    <string name="settings_suspicious_alerts_hint">Get a warning if your wallet sends a payment from somewhere else, money leaves without one, or a new app can spend your money. Checked every 15 minutes or so; details are hidden while your phone is locked.</string>
     <string name="settings_alerts_blocked_title">Notifications are off</string>
-    <string name="settings_alerts_blocked_text">Allow notifications for Gallium in your phone\'s settings to hear about money you receive.</string>
+    <string name="settings_alerts_blocked_text">Allow notifications for Gallium in your phone\'s settings to get its alerts.</string>
     <string name="settings_alerts_blocked_open">Open settings</string>
     <string name="settings_section_network">Network</string>
     <string name="settings_section_appearance">Appearance</string>

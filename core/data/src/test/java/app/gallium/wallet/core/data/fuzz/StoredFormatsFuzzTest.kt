@@ -5,7 +5,9 @@ import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.ContactCodec
 import app.gallium.wallet.core.data.ContactRules
 import app.gallium.wallet.core.data.DataStoreIncomingStore
+import app.gallium.wallet.core.data.DataStoreWatchStore
 import app.gallium.wallet.core.data.DeviceTime
+import app.gallium.wallet.core.data.PermissionKey
 import app.gallium.wallet.core.data.PinAttemptPolicy
 import app.gallium.wallet.core.data.PinAttempts
 import app.gallium.wallet.core.data.PinRules
@@ -53,6 +55,33 @@ class StoredFormatsFuzzTest {
         val text = if (random.nextBoolean()) Fuzz.text(random, 80) else Fuzz.mutate(random, "USDC:123,EURC:45,USYC:0")
         val balances = DataStoreIncomingStore.decode(text) ?: return@run
         assertTrue(balances.values.all { it.units.signum() >= 0 && it.units.bitLength() <= 256 })
+    }
+
+    private val usdcToken = "0x3600000000000000000000000000000000000000"
+    private val spender = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+
+    @Test
+    fun storedPermissionsWithAnyTextAreReadOrDropped() = Fuzz.run("watch-permissions-decode") { random ->
+        val text = if (random.nextBoolean()) Fuzz.text(random, 160) else Fuzz.mutate(random, "$usdcToken:$spender:U,$spender:$usdcToken:L")
+        val permissions = DataStoreWatchStore.decodePermissions(text) ?: return@run
+        // Whatever came through is a proper address pair and survives being written again.
+        assertEquals(permissions, DataStoreWatchStore.decodePermissions(DataStoreWatchStore.encodePermissions(permissions)))
+    }
+
+    @Test
+    fun permissionsRoundTripInAnyOrderAndWhenEmpty() = Fuzz.run("watch-permissions-roundtrip") { random ->
+        val permissions = (0 until random.nextInt(0, 6)).map {
+            fun address() = EvmAddress.fromAnyCase("0x" + random.nextBytes(20).joinToString("") { b -> "%02x".format(b) })
+            PermissionKey(address(), address(), random.nextBoolean())
+        }.toSet()
+        assertEquals(permissions, DataStoreWatchStore.decodePermissions(DataStoreWatchStore.encodePermissions(permissions)))
+    }
+
+    @Test
+    fun storedNonceWithAnyTextIsReadOrDropped() = Fuzz.run("watch-nonce-decode") { random ->
+        val text = if (random.nextBoolean()) Fuzz.text(random, 30, "0123456789-+ x") else Fuzz.mutate(random, "18446744073709551615")
+        val nonce = DataStoreWatchStore.decodeNonce(text) ?: return@run
+        assertTrue(nonce.signum() >= 0 && nonce.bitLength() <= 64)
     }
 
     @Test

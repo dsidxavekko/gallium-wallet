@@ -1,16 +1,9 @@
 package app.gallium.wallet.core.data
 
 import app.gallium.wallet.core.chain.Asset
-import app.gallium.wallet.core.chain.ChainException
-import app.gallium.wallet.core.chain.TokenAmount
-import app.gallium.wallet.core.crypto.EvmAddress
-import app.gallium.wallet.core.crypto.SeedPhrase
-import javax.crypto.Cipher
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 class IncomingMoneyTest {
@@ -64,93 +57,7 @@ class IncomingMoneyTest {
         assertEquals(Asset.EURC, found.single().asset)
     }
 
-    // --- the watcher ---
-
-    private class MemoryStore(var snapshot: IncomingSnapshot = IncomingSnapshot(null, 0, 0)) : IncomingStore {
-        override suspend fun read() = snapshot
-        override suspend fun saveBalances(balances: Map<Asset, TokenAmount>, now: Long) {
-            snapshot = snapshot.copy(balances = balances, checkedAt = now)
-        }
-        override suspend fun markUsed(now: Long) {
-            snapshot = snapshot.copy(usedAt = now)
-        }
-        override suspend fun clear() {
-            snapshot = IncomingSnapshot(null, 0, 0)
-        }
-    }
-
-    private val owner = EvmAddress("0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc")
-    private var clock = 1_000L
-    private var onChain = balances()
-    private var offline = false
-    private val store = MemoryStore()
-
-    private fun watcher(address: EvmAddress? = owner) = IncomingMoneyWatcher(
-        vault = Vault(address),
-        readBalances = {
-            if (offline) throw ChainException("offline")
-            onChain
-        },
-        store = store,
-        now = { clock },
-    )
-
-    @Test
-    fun theFirstCheckOnlyRemembersTheBalances() = runTest {
-        onChain = balances(usdc = "50")
-        assertTrue(watcher().check().isEmpty())
-        assertEquals(onChain, store.snapshot.balances)
-    }
-
-    @Test
-    fun laterChecksReportWhatArrivedOnce() = runTest {
-        val watcher = watcher()
-        onChain = balances(usdc = "50")
-        watcher.check()
-        clock += 900
-        onChain = balances(usdc = "75")
-        assertEquals(Asset.USDC, watcher.check().single().asset)
-        clock += 900
-        assertTrue("it was already announced", watcher.check().isEmpty())
-    }
-
-    @Test
-    fun changesMadeWhileUsingTheAppAreNotAnnounced() = runTest {
-        val watcher = watcher()
-        onChain = balances(eurc = "10")
-        watcher.check()
-        clock += 100
-        watcher.markAppUsed() // the person swapped dollars for euros in the app
-        clock += 100
-        onChain = balances(eurc = "20")
-        assertTrue(watcher.check().isEmpty())
-        // ...but the next look after that reports again.
-        clock += 900
-        onChain = balances(eurc = "27")
-        assertEquals(Asset.EURC, watcher.check().single().asset)
-    }
-
-    @Test
-    fun aFailedReadKeepsTheOldBalancesSoNothingIsLost() = runTest {
-        val watcher = watcher()
-        onChain = balances(usdc = "5")
-        watcher.check()
-        offline = true
-        try {
-            watcher.check()
-            fail("expected ChainException")
-        } catch (_: ChainException) {
-        }
-        offline = false
-        onChain = balances(usdc = "9")
-        assertEquals(1, watcher.check().size)
-    }
-
-    @Test
-    fun withoutAWalletThereIsNothingToWatch() = runTest {
-        assertTrue(watcher(address = null).check().isEmpty())
-        assertNull(store.snapshot.balances)
-    }
+    // The watcher that applies these rules is tested in WalletWatcherTest.
 
     // --- storage format ---
 
@@ -165,20 +72,5 @@ class IncomingMoneyTest {
         for (bad in listOf("USDC", "USDC:abc", "NOPE:1", "USDC:-5", "USDC:1,EURC", "USDC:1,,EURC:2")) {
             assertNull(bad, DataStoreIncomingStore.decode(bad))
         }
-    }
-
-    private class Vault(private val address: EvmAddress?) : SeedVault {
-        override fun hasWallet() = address != null
-        override fun address() = address
-        override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) = error("unused")
-        override fun verifyPin(pin: CharArray): PinCheck<Unit> = error("unused")
-        override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = error("unused")
-        override fun pinLockoutRemaining(): Long = error("unused")
-        override fun isBiometricsEnabled(): Boolean = error("unused")
-        override fun biometricCipherForEnroll(): Cipher = error("unused")
-        override fun enableBiometrics(cipher: Cipher, pin: CharArray): PinCheck<Unit> = error("unused")
-        override fun biometricCipherForUnlock(): Cipher? = error("unused")
-        override fun unlockWithBiometrics(cipher: Cipher): Boolean = error("unused")
-        override fun readPhraseWithBiometrics(cipher: Cipher): SeedPhrase? = error("unused")
     }
 }
