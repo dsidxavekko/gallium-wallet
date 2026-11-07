@@ -11,6 +11,7 @@ import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.chain.FiatFormat
 import app.gallium.wallet.core.chain.PortfolioValue
 import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.chain.swap.SwapContracts
 import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.ExplorerApi
 import app.gallium.wallet.core.chain.OtherToken
@@ -116,7 +117,7 @@ class HomeViewModel internal constructor(
     private val others = MutableStateFlow<List<OtherToken>?>(null)
 
     private val rpcNetwork = rpc.network
-    private val _state = MutableStateFlow(HomeUiState(networkName = rpc.network.name, swapAvailable = rpc.network.swap != null))
+    private val _state = MutableStateFlow(HomeUiState(networkName = rpc.network.name, swapAvailable = SwapContracts.ENABLED && rpc.network.swap != null))
     val state: StateFlow<HomeUiState> = combine(
         _state,
         history?.state ?: flowOf(ActivityState()),

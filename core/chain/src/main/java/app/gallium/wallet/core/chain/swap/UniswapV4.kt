@@ -15,6 +15,12 @@ data class SwapContracts(
     val permit2: EvmAddress,
 ) {
     companion object {
+        /**
+         * Swap is switched off in the app: its button isn't shown. The code stays so it can be fixed and turned
+         * back on here (it misbehaved on the first real run, 2026-11-07).
+         */
+        const val ENABLED = false
+
         val ARC = SwapContracts(
             router = EvmAddress("0x4fcA4a51Ab4F23A7447b3284fBd7D73289A89Fb1"),
             quoter = EvmAddress("0x8Dc178eFB8111BB0973Dd9d722ebeFF267c98F94"),
