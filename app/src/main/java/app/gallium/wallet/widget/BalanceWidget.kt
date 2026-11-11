@@ -58,7 +58,7 @@ import java.util.Date
  */
 class BalanceWidget : GlanceAppWidget() {
 
-    override val sizeMode = SizeMode.Responsive(setOf(COMPACT, FULL))
+    override val sizeMode = SizeMode.Responsive(setOf(COMPACT, FULL, TALL))
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
@@ -90,14 +90,18 @@ class BalanceWidget : GlanceAppWidget() {
 
         /** Two rows or more: the balance and the Send / Receive buttons. */
         val FULL = DpSize(180.dp, 110.dp)
+
+        /** Launchers with tall cells: the same widget with a bigger number, so the tile isn't mostly empty. */
+        val TALL = DpSize(180.dp, 220.dp)
     }
 }
 
 @Composable
 private fun WidgetContent(state: WidgetState, hasWallet: Boolean) {
     val context = LocalContext.current
-    val open = actionStartActivity(openApp(context, null))
+    val open = actionStartActivity(openApp(context, ACTION_OPEN_HOME))
     val roomy = LocalSize.current.height >= BalanceWidget.FULL.height
+    val tall = LocalSize.current.height >= BalanceWidget.TALL.height
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -118,7 +122,7 @@ private fun WidgetContent(state: WidgetState, hasWallet: Boolean) {
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
                     label(context, state),
-                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
+                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = if (tall) 14.sp else 12.sp),
                     maxLines = 1,
                 )
                 Text(
@@ -128,7 +132,11 @@ private fun WidgetContent(state: WidgetState, hasWallet: Boolean) {
                     },
                     style = TextStyle(
                         color = GlanceTheme.colors.onSurface,
-                        fontSize = if (roomy) 28.sp else 22.sp,
+                        fontSize = when {
+                            tall -> 40.sp
+                            roomy -> 28.sp
+                            else -> 22.sp
+                        },
                         fontWeight = FontWeight.Medium,
                     ),
                     maxLines = 1,
@@ -148,9 +156,9 @@ private fun WidgetContent(state: WidgetState, hasWallet: Boolean) {
         if (roomy) {
             Spacer(GlanceModifier.defaultWeight())
             Row(modifier = GlanceModifier.fillMaxWidth()) {
-                ShortcutButton(R.string.widget_send, R.drawable.ic_widget_send, actionStartActivity(openApp(context, MainActivity.OPEN_SEND)), GlanceModifier.defaultWeight())
+                ShortcutButton(R.string.widget_send, R.drawable.ic_widget_send, actionStartActivity(openApp(context, MainActivity.ACTION_OPEN_SEND)), GlanceModifier.defaultWeight())
                 Spacer(GlanceModifier.width(8.dp))
-                ShortcutButton(R.string.widget_receive, R.drawable.ic_widget_receive, actionStartActivity(openApp(context, MainActivity.OPEN_RECEIVE)), GlanceModifier.defaultWeight())
+                ShortcutButton(R.string.widget_receive, R.drawable.ic_widget_receive, actionStartActivity(openApp(context, MainActivity.ACTION_OPEN_RECEIVE)), GlanceModifier.defaultWeight())
             }
         }
     }
@@ -174,13 +182,11 @@ private fun label(context: Context, state: WidgetState): String {
     return context.getString(R.string.widget_total_at, title, DateFormat.getTimeFormat(context).format(Date(state.updatedAt)))
 }
 
-/** [screen] is [MainActivity.OPEN_SEND] / [MainActivity.OPEN_RECEIVE], or null for the home screen. */
-private fun openApp(context: Context, screen: String?): Intent =
+/** [action] says which screen the app opens: [MainActivity.ACTION_OPEN_SEND], [MainActivity.ACTION_OPEN_RECEIVE] or just the app. */
+private fun openApp(context: Context, action: String): Intent =
     Intent(context, MainActivity::class.java)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        // Each shortcut needs its own action, or the system reuses one pending intent (and one extra) for all three.
-        .setAction("app.gallium.wallet.widget.OPEN_" + (screen ?: "home"))
-        .apply { if (screen != null) putExtra(MainActivity.EXTRA_OPEN, screen) }
+        .setAction(action)
 
 /** The eye: dots instead of the number, for a screen other people can see. */
 class ToggleHiddenAction : ActionCallback {
@@ -205,5 +211,6 @@ class BalanceWidgetReceiver : GlanceAppWidgetReceiver() {
     }
 }
 
+private const val ACTION_OPEN_HOME = "app.gallium.wallet.widget.OPEN_HOME"
 private const val HIDDEN = "••••••"
 private const val LOADING = "…"

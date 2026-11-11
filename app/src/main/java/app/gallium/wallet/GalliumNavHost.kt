@@ -317,7 +317,11 @@ private fun GalliumNavGraph(
     LaunchedEffect(shortcut, locked) {
         if (shortcut == null || locked) return@LaunchedEffect
         val route = if (shortcut == MainActivity.OPEN_RECEIVE) Routes.RECEIVE else Routes.send(asset = null)
-        navController.navigate(route) { launchSingleTop = true }
+        navController.navigate(route) {
+            // Tapping Send, then Receive, then Send again must not pile the screens up: Back always leads home.
+            popUpTo(Routes.HOME)
+            launchSingleTop = true
+        }
         onShortcutOpened()
     }
 }

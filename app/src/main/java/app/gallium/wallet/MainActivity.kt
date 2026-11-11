@@ -142,7 +142,10 @@ class MainActivity : FragmentActivity() {
     /** A tapped Send / Receive button of the home-screen widget. Only the two known screens, and only when there is a wallet. */
     private fun readShortcut(intent: Intent?) {
         if (!seedVault.hasWallet()) return
-        intent?.getStringExtra(EXTRA_OPEN)?.takeIf { it == OPEN_SEND || it == OPEN_RECEIVE }?.let { shortcut.value = it }
+        when (intent?.action) {
+            ACTION_OPEN_SEND -> shortcut.value = OPEN_SEND
+            ACTION_OPEN_RECEIVE -> shortcut.value = OPEN_RECEIVE
+        }
     }
 
     /** A tapped "time to send" reminder. Only a well-formed id, and only when there is a wallet; Send looks it up. */
@@ -161,8 +164,13 @@ class MainActivity : FragmentActivity() {
         /** Extra on the reminder's intent: which scheduled transfer to open in Send. */
         const val EXTRA_SCHEDULED_ID = "app.gallium.wallet.scheduled_id"
 
-        /** Extra on the widget's intents: which screen to open after unlocking. */
-        const val EXTRA_OPEN = "app.gallium.wallet.open"
+        /**
+         * Actions of the widget's Send / Receive buttons: which screen to open after unlocking. The screen is told
+         * by the action, not by an extra: extras don't make two pending intents different, so the system may hand
+         * one button the other's.
+         */
+        const val ACTION_OPEN_SEND = "app.gallium.wallet.widget.OPEN_SEND"
+        const val ACTION_OPEN_RECEIVE = "app.gallium.wallet.widget.OPEN_RECEIVE"
         const val OPEN_SEND = "send"
         const val OPEN_RECEIVE = "receive"
 
