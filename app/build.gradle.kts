@@ -58,7 +58,7 @@ tasks.withType<Test>().configureEach {
     inputs.files(
         fileTree(rootDir) {
             include("**/src/main/**", "**/*.gradle.kts", "gradle/libs.versions.toml", "gradle.properties", ".github/**")
-            exclude("**/build/**", "docs/**", ".git/**", ".gradle/**")
+            exclude("**/build/**", "docs/**", ".git/**", ".gradle/**", ".claude/**")
         },
     ).withPropertyName("repositorySources").withPathSensitivity(PathSensitivity.RELATIVE)
 }
@@ -80,6 +80,7 @@ dependencies {
     implementation(project(":feature:tutorial"))
     implementation(project(":feature:tokens"))
     implementation(project(":feature:swap"))
+    implementation(project(":feature:split"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

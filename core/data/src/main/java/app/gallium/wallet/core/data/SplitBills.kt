@@ -1,0 +1,296 @@
+package app.gallium.wallet.core.data
+
+import androidx.core.util.AtomicFile
+import app.gallium.wallet.core.chain.Activity
+import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.crypto.EvmAddress
+import java.io.File
+import java.math.BigInteger
+import java.util.Base64
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/** How the wallet knows a share was paid. */
+sealed interface SharePaid {
+    /** The person ticked it off themselves (cash, another wallet, another amount). */
+    data object ByHand : SharePaid
+
+    /** An incoming transfer of exactly the share, from the friend's saved address. */
+    data class Transfer(val hash: String) : SharePaid
+}
+
+/**
+ * One friend's part of a bill. [name] is the contact name when the bill was made, kept so the row still reads
+ * well if the contact is renamed or deleted later. [paid] is null while the wallet is still waiting.
+ */
+data class BillShare(val person: EvmAddress, val name: String, val amount: TokenAmount, val paid: SharePaid? = null)
+
+/**
+ * A bill split between friends: what each of them was asked for, and who has paid. It is only a note for the
+ * person: nothing is signed or sent because of it. [total] and every share are in [asset]'s own units.
+ */
+data class SplitBill(
+    val id: String,
+    val chainId: Long,
+    val asset: Asset,
+    val total: TokenAmount,
+    /** Epoch milliseconds. Payments older than this can't be for this bill. */
+    val createdAt: Long,
+    val shares: List<BillShare>,
+) {
+    val paidCount: Int get() = shares.count { it.paid != null }
+    val settled: Boolean get() = paidCount == shares.size
+}
+
+/** Bills the person split. Stored on the device only. */
+interface SplitBills {
+    /** Newest first. Empty until the file is read (a few ms after start). */
+    val bills: StateFlow<List<SplitBill>>
+
+    /** Returns once the file has been read, so an empty [bills] can be told from "not loaded yet". */
+    suspend fun awaitLoaded()
+
+    /** Changes the list in one step: [change] always sees the latest saved bills. Nothing is written if it returns them unchanged. */
+    suspend fun update(change: (List<SplitBill>) -> List<SplitBill>)
+}
+
+suspend fun SplitBills.add(bill: SplitBill) = update { bills -> bills.filter { it.id != bill.id } + bill }
+
+suspend fun SplitBills.remove(id: String) = update { bills -> bills.filter { it.id != id } }
+
+/** Ticks [person]'s share of bill [id] as paid by hand, or (with [paid] = false) puts it back to waiting. */
+suspend fun SplitBills.markPaid(id: String, person: EvmAddress, paid: Boolean) = update { bills ->
+    bills.map { bill ->
+        if (bill.id != id) {
+            bill
+        } else {
+            bill.copy(shares = bill.shares.map { if (it.person == person) it.copy(paid = SharePaid.ByHand.takeIf { paid }) else it })
+        }
+    }
+}
+
+/** Matches incoming transfers to waiting shares. Pure: no network, no clock. */
+object BillSettlement {
+    /** A phone's clock and the chain's can disagree a little; a payment this much "before" the bill still counts. */
+    const val CLOCK_SLACK_SECONDS = 120L
+
+    /**
+     * Marks a share as paid when [history] has a transfer of exactly that amount of the bill's asset from the
+     * friend's address, made after the bill. One transfer pays one share: if a friend owes the same amount on
+     * two bills, the older bill is settled first. Shares ticked by hand, bills of other networks and tokens that
+     * only look like Circle's are left alone.
+     */
+    fun settle(bills: List<SplitBill>, history: List<Activity>, chainId: Long): List<SplitBill> {
+        val used = bills.flatMapTo(HashSet()) { bill -> bill.shares.mapNotNull { (it.paid as? SharePaid.Transfer)?.hash } }
+        val incoming = history
+            .filter { !it.failed && it.kind is Activity.Kind.Received }
+            .sortedWith(compareBy<Activity> { it.timestamp }.thenBy { it.hash })
+        val settled = HashMap<String, SplitBill>()
+        for (bill in bills.sortedWith(compareBy<SplitBill> { it.createdAt }.thenBy { it.id })) {
+            if (bill.chainId != chainId || bill.settled) continue
+            val notBefore = bill.createdAt / 1_000 - CLOCK_SLACK_SECONDS
+            val shares = bill.shares.map { share ->
+                if (share.paid != null) return@map share
+                val payment = incoming.firstOrNull { activity ->
+                    val received = activity.kind as Activity.Kind.Received
+                    val amount = received.money.amount
+                    activity.hash !in used &&
+                        activity.timestamp >= notBefore &&
+                        received.from == share.person &&
+                        received.money.asset == bill.asset &&
+                        // History reports USDC with 6 decimals and the bill keeps 18: compare the value, not the units.
+                        amount != null && amount.toBigDecimal().compareTo(share.amount.toBigDecimal()) == 0
+                } ?: return@map share
+                used += payment.hash
+                share.copy(paid = SharePaid.Transfer(payment.hash))
+            }
+            if (shares != bill.shares) settled[bill.id] = bill.copy(shares = shares)
+        }
+        return if (settled.isEmpty()) bills else bills.map { settled[it.id] ?: it }
+    }
+}
+
+/**
+ * One bill per block of lines: `B id asset totalUnits chainId createdAt`, then one `S address base64(name) units paid`
+ * per share, where `paid` is `-`, `hand` or the transaction hash. Plain tokens, so a damaged line can only be skipped.
+ */
+internal object SplitBillCodec {
+    /** More than this is a damaged file, not a person's bills. */
+    const val MAX_BILLS = 100
+    const val MAX_SHARES = 50
+    private const val MAX_LINES = MAX_BILLS * (MAX_SHARES + 1)
+
+    private val ID = Regex("^[A-Za-z0-9-]{1,64}$")
+    private val DIGITS = Regex("^[0-9]{1,78}$")
+    private val HASH = Regex("^0x[0-9a-fA-F]{64}$")
+
+    fun encode(bills: List<SplitBill>): ByteArray = buildString {
+        for (bill in bills) {
+            append("B ${bill.id} ${bill.asset.name} ${bill.total.units} ${bill.chainId} ${bill.createdAt}\n")
+            for (share in bill.shares) {
+                val name = Base64.getUrlEncoder().withoutPadding().encodeToString(share.name.encodeToByteArray())
+                val paid = when (val p = share.paid) {
+                    null -> "-"
+                    SharePaid.ByHand -> "hand"
+                    is SharePaid.Transfer -> p.hash
+                }
+                append("S ${share.person.checksummed} $name ${share.amount.units} $paid\n")
+            }
+        }
+    }.encodeToByteArray()
+
+    /** Skips what it can't read rather than losing every bill. A bill left without shares is dropped. */
+    fun decode(bytes: ByteArray): List<SplitBill> {
+        val bills = ArrayList<SplitBill>()
+        var current: SplitBill? = null
+        fun close() {
+            current?.takeIf { it.shares.isNotEmpty() }?.let { bills += it }
+            current = null
+        }
+        for (text in bytes.decodeToString().lineSequence().take(MAX_LINES)) {
+            val parts = text.split(' ')
+            when (parts[0]) {
+                "B" -> {
+                    close()
+                    current = bill(parts)
+                }
+                "S" -> current?.let { bill ->
+                    val share = share(parts, bill.asset) ?: return@let
+                    if (bill.shares.size < MAX_SHARES && bill.shares.none { it.person == share.person }) {
+                        current = bill.copy(shares = bill.shares + share)
+                    }
+                }
+                // Anything else is damage: the shares after it must not be glued to the bill before it.
+                else -> close()
+            }
+        }
+        close()
+        return bills.distinctBy { it.id }.take(MAX_BILLS)
+    }
+
+    private fun bill(parts: List<String>): SplitBill? {
+        if (parts.size != 6) return null
+        return runCatching {
+            val asset = Asset.entries.first { it.name == parts[2] }
+            SplitBill(
+                id = parts[1].also { require(ID.matches(it)) },
+                chainId = parts[4].toLong().also { require(it > 0) },
+                asset = asset,
+                // TokenAmount refuses anything beyond uint256.
+                total = TokenAmount(parts[3].also { require(DIGITS.matches(it)) }.let(::BigInteger), asset.decimals),
+                createdAt = parts[5].toLong().also { require(it >= 0) },
+                shares = emptyList(),
+            )
+        }.getOrNull()
+    }
+
+    private fun share(parts: List<String>, asset: Asset): BillShare? {
+        if (parts.size != 5) return null
+        return runCatching {
+            val amount = TokenAmount(parts[3].also { require(DIGITS.matches(it)) }.let(::BigInteger), asset.decimals)
+            require(!amount.isZero)
+            BillShare(
+                person = EvmAddress.fromAnyCase(parts[1]),
+                // The same rules as contact names: a damaged file can't bring in an empty, huge or control-character name.
+                name = ContactRules.clean(Base64.getUrlDecoder().decode(parts[2]).decodeToString())!!,
+                amount = amount,
+                paid = when (val paid = parts[4]) {
+                    "-" -> null
+                    "hand" -> SharePaid.ByHand
+                    else -> SharePaid.Transfer(paid.also { require(HASH.matches(it)) })
+                },
+            )
+        }.getOrNull()
+    }
+}
+
+/** [SplitBills] in one encrypted file, rewritten atomically on every change. */
+class FileSplitBills(
+    file: File,
+    private val sealer: Sealer,
+    private val io: CoroutineDispatcher,
+) : SplitBills {
+
+    private val file = AtomicFile(file)
+    private val mutex = Mutex()
+    private val loaded = CompletableDeferred<Unit>()
+    private val _bills = MutableStateFlow<List<SplitBill>>(emptyList())
+    override val bills: StateFlow<List<SplitBill>> = _bills.asStateFlow()
+
+    init {
+        CoroutineScope(SupervisorJob() + io).launch {
+            try {
+                _bills.value = sorted(read())
+            } finally {
+                loaded.complete(Unit)
+            }
+        }
+    }
+
+    override suspend fun awaitLoaded() = loaded.await()
+
+    override suspend fun update(change: (List<SplitBill>) -> List<SplitBill>) {
+        awaitLoaded()
+        mutex.withLock {
+            val before = _bills.value
+            val after = sorted(change(before))
+            if (after != before) write(after)
+        }
+    }
+
+    private suspend fun read(): List<SplitBill> = withContext(io) {
+        if (!file.baseFile.exists()) return@withContext emptyList()
+        runCatching { SplitBillCodec.decode(sealer.open(file.readFully())) }.getOrDefault(emptyList())
+    }
+
+    private suspend fun write(list: List<SplitBill>) {
+        withContext(io) {
+            val out = file.startWrite()
+            try {
+                out.write(sealer.seal(SplitBillCodec.encode(list)))
+                file.finishWrite(out)
+            } catch (e: Exception) {
+                file.failWrite(out)
+                throw e
+            }
+        }
+        _bills.value = list
+    }
+
+    private fun sorted(list: List<SplitBill>) = list.sortedWith(compareByDescending<SplitBill> { it.createdAt }.thenBy { it.id })
+}
+
+/** Looks at fresh history and ticks off the shares that were paid. */
+@Singleton
+class SplitBillChecker @Inject constructor(
+    private val bills: SplitBills,
+    private val history: ActivityRepository,
+    private val network: ArcNetwork,
+) {
+    /** False on a network whose history the wallet can't read: shares can only be ticked by hand there. */
+    val automatic: Boolean get() = network.explorerApiAvailable
+
+    /** [force] (pull-to-refresh) asks the explorer even if it was asked a moment ago. */
+    suspend fun check(force: Boolean = false) {
+        if (!automatic) return
+        bills.awaitLoaded()
+        // Nothing waiting: don't spend the explorer's small request allowance.
+        if (bills.bills.value.none { it.chainId == network.chainId && !it.settled }) return
+        history.refresh(force)
+        val items = history.state.value.items ?: return
+        bills.update { BillSettlement.settle(it, items, network.chainId) }
+    }
+}

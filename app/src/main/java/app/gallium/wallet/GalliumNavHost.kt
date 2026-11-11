@@ -52,6 +52,10 @@ import app.gallium.wallet.feature.send.SendScreen
 import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.feature.send.SendViewModel
 import app.gallium.wallet.feature.settings.SettingsRoute
+import app.gallium.wallet.feature.split.NewSplitRoute
+import app.gallium.wallet.feature.split.SplitBillRoute
+import app.gallium.wallet.feature.split.SplitBillViewModel
+import app.gallium.wallet.feature.split.SplitListRoute
 import app.gallium.wallet.feature.swap.SwapScreen
 import app.gallium.wallet.feature.tokens.TokenCheckRoute
 import app.gallium.wallet.feature.tokens.TokenCheckViewModel
@@ -93,6 +97,11 @@ private object Routes {
     const val CONTACTS = "contacts"
     const val SCHEDULED = "scheduled"
     const val BACKUP = "backup"
+    const val SPLIT = "split"
+    const val SPLIT_NEW = "split/new"
+    const val SPLIT_BILL = "split/bill/{${SplitBillViewModel.ID_ARG}}"
+
+    fun splitBill(id: String) = "split/bill/$id"
     const val TUTORIAL = "tutorial"
     const val TOKEN_CHECK = "token-check?${TokenCheckViewModel.TOKEN_ARG}={${TokenCheckViewModel.TOKEN_ARG}}" +
         "&${TokenCheckViewModel.HIDDEN_ARG}={${TokenCheckViewModel.HIDDEN_ARG}}"
@@ -260,7 +269,30 @@ private fun GalliumNavGraph(
             HomeButtonContainer(entry, SharedKeys.SEND) { SendScreen(onClose = { navController.popBackStack() }) }
         }
         screen(Routes.RECEIVE) { entry ->
-            HomeButtonContainer(entry, SharedKeys.RECEIVE) { ReceiveScreen(onBack = { navController.popBackStack() }) }
+            HomeButtonContainer(entry, SharedKeys.RECEIVE) {
+                ReceiveScreen(
+                    onBack = { navController.popBackStack() },
+                    onSplit = { navController.navigate(Routes.SPLIT) { launchSingleTop = true } },
+                )
+            }
+        }
+        screen(Routes.SPLIT) {
+            SplitListRoute(
+                onBack = { navController.popBackStack() },
+                onNew = { navController.navigate(Routes.SPLIT_NEW) { launchSingleTop = true } },
+                onBill = { id -> navController.navigate(Routes.splitBill(id)) { launchSingleTop = true } },
+            )
+        }
+        screen(Routes.SPLIT_NEW) {
+            NewSplitRoute(
+                onClose = { navController.popBackStack() },
+                // The finished bill takes the place of the form: Back from it goes to the list.
+                onCreated = { id -> navController.navigate(Routes.splitBill(id)) { popUpTo(Routes.SPLIT_NEW) { inclusive = true } } },
+                onContacts = { navController.navigate(Routes.CONTACTS) { launchSingleTop = true } },
+            )
+        }
+        screen(Routes.SPLIT_BILL, arguments = listOf(navArgument(SplitBillViewModel.ID_ARG) { type = NavType.StringType })) {
+            SplitBillRoute(onBack = { navController.popBackStack() })
         }
     }
 

@@ -10,6 +10,7 @@
     <string name="receive_hint">Only send USDC, EURC and other tokens on the Arc network to this address. Money sent from another network may be lost.</string>
     <string name="receive_clip_label">Wallet address</string>
     <string name="receive_request">Request an amount</string>
+    <string name="receive_split">Split a bill</string>
     <string name="receive_request_question">How much do you want to receive?</string>
     <string name="receive_request_show">Show QR code</string>
     <string name="receive_requesting">Requesting %1$s</string>

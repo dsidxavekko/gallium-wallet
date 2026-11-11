@@ -8,6 +8,7 @@ import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.PaymentRequest
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.ui.qr.QrMatrix
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.ui.amount.AmountKeys
 import dagger.hilt.android.lifecycle.HiltViewModel

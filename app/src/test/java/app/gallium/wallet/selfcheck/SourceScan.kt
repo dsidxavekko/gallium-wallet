@@ -14,7 +14,8 @@ class Repo(val root: File) {
         val lines: List<String> get() = text.lines()
     }
 
-    private val skipped = setOf("build", ".git", ".gradle", ".idea", "docs", ".kotlin", "node_modules")
+    // ".claude" may hold whole copies of the repository (worktrees of a coding tool): they are not this app's sources.
+    private val skipped = setOf("build", ".git", ".gradle", ".idea", ".claude", "docs", ".kotlin", "node_modules")
 
     private val all: List<File> by lazy {
         root.walkTopDown().onEnter { it.name !in skipped }.filter { it.isFile }.toList()

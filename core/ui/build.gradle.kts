@@ -26,6 +26,8 @@ dependencies {
     implementation(libs.androidx.biometric)
     // MaterialColors.harmonize: tints the success green towards the wallpaper palette.
     implementation(libs.material)
+    // QR codes of addresses and payment requests.
+    implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
 }

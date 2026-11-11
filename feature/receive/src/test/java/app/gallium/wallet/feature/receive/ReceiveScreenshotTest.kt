@@ -3,6 +3,7 @@ package app.gallium.wallet.feature.receive
 import androidx.compose.material3.SnackbarHostState
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.ui.qr.QrMatrix
 import app.gallium.wallet.core.screenshot.PHONE
 import app.gallium.wallet.core.screenshot.captureThemes
 import org.junit.Test

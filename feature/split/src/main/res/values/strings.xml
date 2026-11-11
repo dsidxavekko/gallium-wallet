@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Split a bill</string>
+    <string name="split_new">New bill</string>
+    <string name="split_empty">No bills yet</string>
+    <string name="split_empty_hint">Paid for pizza, rent or tickets? Enter the amount, pick your friends, and each of them gets a request for their part.</string>
+    <string name="split_row_paid">%1$d of %2$d paid</string>
+    <string name="split_row_all_paid">Everyone paid</string>
+
+    <string name="split_amount_question">How much was the bill?</string>
+    <string name="split_continue">Continue</string>
+    <string name="split_people_question">Who shares this %1$s?</string>
+    <string name="split_include_me">I pay a part too</string>
+    <string name="split_no_contacts">You have no contacts yet</string>
+    <string name="split_no_contacts_hint">A bill is split between people from your contacts. Save your friends\' addresses first.</string>
+    <string name="split_add_contacts">Add contacts</string>
+    <string name="split_friends">Friends</string>
+    <string name="split_share_custom">%1$s · set by you</string>
+    <string name="split_change">Change</string>
+    <string name="split_change_description">Change the amount for %1$s</string>
+    <string name="split_my_part">Your part</string>
+    <string name="split_pick_someone">Pick at least one friend.</string>
+    <string name="split_too_much">These amounts are more than the bill, or someone is left with nothing.</string>
+    <string name="split_create">Create requests</string>
+
+    <string name="split_share_question">How much does %1$s pay?</string>
+    <string name="split_share_done">Done</string>
+    <string name="split_share_equal">Split equally</string>
+    <string name="split_share_too_much">This is more than the bill allows.</string>
+
+    <string name="split_bill_title">Bill</string>
+    <string name="split_bill_date">Split on %1$s</string>
+    <string name="split_bill_manual_note">On this network the wallet can\'t see who paid yet. Tap a friend to tick them off yourself.</string>
+    <string name="split_status_waiting">Waiting</string>
+    <string name="split_status_paid">Paid</string>
+    <string name="split_status_paid_by_hand">Paid · ticked by you</string>
+    <string name="split_send_all">Send requests</string>
+    <string name="split_delete">Delete bill</string>
+    <string name="split_delete_title">Delete this bill?</string>
+    <string name="split_delete_text">Only your note is deleted. Requests you already sent keep working.</string>
+    <string name="split_delete_confirm">Delete</string>
+    <string name="split_cancel">Cancel</string>
+    <string name="split_gone">This bill was deleted.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s can scan this code to pay.</string>
+    <string name="split_person_qr_description">QR code of a payment request</string>
+    <string name="split_person_send">Send request</string>
+    <string name="split_person_mark_paid">Mark as paid</string>
+    <string name="split_person_mark_unpaid">Mark as not paid</string>
+    <string name="split_person_paid_seen">The wallet saw this payment arrive.</string>
+    <string name="split_person_paid_by_hand">You ticked this off yourself.</string>
+    <string name="split_close">Close</string>
+
+    <string name="split_message_one">Hi %1$s! Your part of our bill is %2$s. Please send it to me on %3$s.\n\nAddress: %4$s\nPayment link: %5$s</string>
+    <string name="split_message_all_header">I split our bill of %1$s. Please send me your part on %2$s.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">My address: %1$s</string>
+</resources>

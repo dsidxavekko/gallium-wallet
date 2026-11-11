@@ -8,7 +8,6 @@ import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,15 +45,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -66,13 +59,15 @@ import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.ui.NetworkLabel
 import app.gallium.wallet.core.ui.groupTileColor
+import app.gallium.wallet.core.ui.qr.QrCode
+import app.gallium.wallet.core.ui.qr.QrMatrix
 import androidx.compose.ui.draw.clip
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import kotlinx.coroutines.launch
 import app.gallium.wallet.core.ui.R as CoreUiR
 
 @Composable
-fun ReceiveScreen(onBack: () -> Unit, viewModel: ReceiveViewModel = hiltViewModel()) {
+fun ReceiveScreen(onBack: () -> Unit, onSplit: () -> Unit, viewModel: ReceiveViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -111,6 +106,7 @@ fun ReceiveScreen(onBack: () -> Unit, viewModel: ReceiveViewModel = hiltViewMode
         },
         onShareLink = { request -> state.address?.let { shareText(context, requestMessage(request, it)) } },
         onClearRequest = viewModel::clearRequest,
+        onSplit = onSplit,
     )
 }
 
@@ -131,6 +127,7 @@ internal fun ReceiveContent(
     onCopyLink: (PaymentRequestState) -> Unit = {},
     onShareLink: (PaymentRequestState) -> Unit = {},
     onClearRequest: () -> Unit = {},
+    onSplit: () -> Unit = {},
 ) {
     val entry = state.entry
     Scaffold(
@@ -252,6 +249,10 @@ internal fun ReceiveContent(
                 FilledTonalButton(onClick = onStartRequest, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Text(stringResource(R.string.receive_request), style = MaterialTheme.typography.titleMedium)
                 }
+                // A bill shared with friends is several requests at once: it has its own screen.
+                OutlinedButton(onClick = onSplit, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Text(stringResource(R.string.receive_split), style = MaterialTheme.typography.titleMedium)
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(
@@ -275,27 +276,6 @@ private fun ButtonLabel(@DrawableRes icon: Int, text: String) {
     Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
     Text(text, style = MaterialTheme.typography.titleMedium)
-}
-
-/** Always black on white, also in dark theme: many scanners can't read inverted codes. */
-@Composable
-private fun QrCode(qr: QrMatrix, description: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier.aspectRatio(1f).semantics { contentDescription = description },
-        shape = MaterialTheme.shapes.large,
-        color = Color.White,
-    ) {
-        Canvas(Modifier.fillMaxSize().padding(8.dp)) {
-            val cell = size.minDimension / qr.size
-            // Whole cells overlap by a hair so no seams show between neighbouring dark modules.
-            val cellSize = Size(cell + 0.5f, cell + 0.5f)
-            for (y in 0 until qr.size) {
-                for (x in 0 until qr.size) {
-                    if (qr.isDark(x, y)) drawRect(Color.Black, Offset(x * cell, y * cell), cellSize)
-                }
-            }
-        }
-    }
 }
 
 private fun copyText(context: Context, label: String, text: String) {

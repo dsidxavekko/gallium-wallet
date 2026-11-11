@@ -61,6 +61,15 @@ internal abstract class DataModule {
             io = Dispatchers.IO,
         )
 
+        /** Split bills: who was asked for how much. Notes only, encrypted with their own Keystore key. */
+        @Provides
+        @Singleton
+        fun splitBills(@ApplicationContext context: Context): SplitBills = FileSplitBills(
+            file = File(File(context.noBackupFilesDir, "wallet").apply { mkdirs() }, "bills.enc"),
+            sealer = KeystoreSealer("gallium_bills"),
+            io = Dispatchers.IO,
+        )
+
         /** History cache: encrypted like contacts, with its own key. */
         @Provides
         @Singleton

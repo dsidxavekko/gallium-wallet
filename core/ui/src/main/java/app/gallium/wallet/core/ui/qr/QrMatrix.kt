@@ -1,4 +1,4 @@
-package app.gallium.wallet.feature.receive
+package app.gallium.wallet.core.ui.qr
 
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
