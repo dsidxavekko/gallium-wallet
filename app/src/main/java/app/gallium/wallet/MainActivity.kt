@@ -53,6 +53,9 @@ class MainActivity : FragmentActivity() {
     /** The id of a scheduled transfer whose reminder was tapped, waiting for the app to be unlocked. */
     private val scheduledId = MutableStateFlow<String?>(null)
 
+    /** A widget shortcut ([OPEN_SEND] / [OPEN_RECEIVE]) waiting for the app to be unlocked. */
+    private val shortcut = MutableStateFlow<String?>(null)
+
     /** Set once the saved theme is known; until then the system splash screen stays up. */
     @Volatile private var themeReady = false
 
@@ -67,6 +70,7 @@ class MainActivity : FragmentActivity() {
         if (savedInstanceState == null) {
             readPaymentLink(intent)
             readScheduledId(intent)
+            readShortcut(intent)
         }
         setContent {
             val themeMode by settings.themeMode.collectAsStateWithLifecycle(initialValue = null)
@@ -99,6 +103,7 @@ class MainActivity : FragmentActivity() {
                 val locked by appLock.locked.collectAsStateWithLifecycle()
                 val link by paymentLink.collectAsStateWithLifecycle()
                 val reminder by scheduledId.collectAsStateWithLifecycle()
+                val open by shortcut.collectAsStateWithLifecycle()
                 Box(Modifier.fillMaxSize()) {
                     // The app stays composed under the lock so navigation state survives; it is hidden from
                     // accessibility services while locked.
@@ -110,6 +115,8 @@ class MainActivity : FragmentActivity() {
                             onPaymentLinkOpened = { paymentLink.value = null },
                             scheduledId = reminder,
                             onScheduledOpened = { scheduledId.value = null },
+                            shortcut = open,
+                            onShortcutOpened = { shortcut.value = null },
                         )
                     }
                     // Locking is instant, so the wallet never shows through; unlocking fades the lock away.
@@ -129,6 +136,13 @@ class MainActivity : FragmentActivity() {
         setIntent(intent)
         readPaymentLink(intent)
         readScheduledId(intent)
+        readShortcut(intent)
+    }
+
+    /** A tapped Send / Receive button of the home-screen widget. Only the two known screens, and only when there is a wallet. */
+    private fun readShortcut(intent: Intent?) {
+        if (!seedVault.hasWallet()) return
+        intent?.getStringExtra(EXTRA_OPEN)?.takeIf { it == OPEN_SEND || it == OPEN_RECEIVE }?.let { shortcut.value = it }
     }
 
     /** A tapped "time to send" reminder. Only a well-formed id, and only when there is a wallet; Send looks it up. */
@@ -146,6 +160,11 @@ class MainActivity : FragmentActivity() {
     companion object {
         /** Extra on the reminder's intent: which scheduled transfer to open in Send. */
         const val EXTRA_SCHEDULED_ID = "app.gallium.wallet.scheduled_id"
+
+        /** Extra on the widget's intents: which screen to open after unlocking. */
+        const val EXTRA_OPEN = "app.gallium.wallet.open"
+        const val OPEN_SEND = "send"
+        const val OPEN_RECEIVE = "receive"
 
         private val SCHEDULED_ID = Regex("^[A-Za-z0-9-]{1,64}$")
     }

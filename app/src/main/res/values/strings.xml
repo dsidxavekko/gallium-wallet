@@ -18,4 +18,15 @@
     <string name="scheduled_channel_name">Scheduled payments</string>
     <string name="scheduled_alert_title">Time to send a payment</string>
     <string name="scheduled_alert_text">%1$s to %2$s. Tap to review and confirm.</string>
+
+    <string name="widget_name">Balance</string>
+    <string name="widget_description">Your total balance, with shortcuts to send and receive.</string>
+    <string name="widget_total">Total balance</string>
+    <string name="widget_total_at">%1$s · %2$s</string>
+    <string name="widget_preview_balance" translatable="false">$1,234.56</string>
+    <string name="widget_no_wallet">Open Gallium Wallet to set up your wallet.</string>
+    <string name="widget_hide_balance">Hide balance</string>
+    <string name="widget_show_balance">Show balance</string>
+    <string name="widget_send">Send</string>
+    <string name="widget_receive">Receive</string>
 </resources>

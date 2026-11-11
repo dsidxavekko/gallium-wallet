@@ -162,6 +162,14 @@ class SecuritySelfCheckTest {
     private val android = "http://schemas.android.com/apk/res/android"
 
     @Test
+    fun theBalanceWidgetStaysOffTheLockScreen() {
+        // A widget on the lock screen would show the balance to anyone holding the locked phone.
+        val info = repo.file("app/src/main/res/xml/balance_widget_info.xml").text
+        val category = Regex("""android:widgetCategory="([^"]*)"""").find(info)?.groupValues?.get(1)
+        assertEquals("the widget may only be placed on the home screen", "home_screen", category)
+    }
+
+    @Test
     fun onlyTheMainActivityCanBeStartedByOtherApps() {
         val exported = repo.manifests().flatMap { manifest ->
             components(manifest).filter { element ->
@@ -270,6 +278,9 @@ class SecuritySelfCheckTest {
         "androidx.compose.material3:material3", "com.google.android.material:material", "androidx.hilt:hilt-lifecycle-viewmodel-compose",
         // background work for the optional incoming-money alerts: reads balances, holds no keys
         "androidx.work:work-runtime-ktx",
+        // the home-screen widget: draws the balance text the app hands it, holds no keys. It adds its own
+        // non-exported helper components, plus a RemoteViews service only the system may bind (BIND_REMOTEVIEWS)
+        "androidx.glance:glance-appwidget", "androidx.glance:glance-material3",
         // injection, coroutines, JSON, HTTP, QR
         "com.google.dagger:hilt-android", "com.google.dagger:hilt-android-compiler", "org.jetbrains.kotlinx:kotlinx-coroutines-core",
         "org.jetbrains.kotlinx:kotlinx-serialization-json", "com.squareup.okhttp3:okhttp", "com.google.zxing:core",

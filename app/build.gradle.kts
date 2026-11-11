@@ -89,6 +89,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.datastore.preferences)
+    // The home-screen widget.
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

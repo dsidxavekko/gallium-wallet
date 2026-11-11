@@ -132,6 +132,9 @@ fun GalliumNavHost(
     /** The id of a scheduled transfer whose reminder was tapped; Send opens with it once the app is unlocked. */
     scheduledId: String? = null,
     onScheduledOpened: () -> Unit = {},
+    /** A widget shortcut (`MainActivity.OPEN_SEND` / `OPEN_RECEIVE`); its screen opens once the app is unlocked. */
+    shortcut: String? = null,
+    onShortcutOpened: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val offset = axisOffsetPx()
@@ -139,7 +142,7 @@ fun GalliumNavHost(
     // the window background (a wallpaper tone) showed through as a flash.
     SharedTransitionLayout(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-            GalliumNavGraph(navController, hasWallet, offset, paymentLink, locked, onPaymentLinkOpened, scheduledId, onScheduledOpened)
+            GalliumNavGraph(navController, hasWallet, offset, paymentLink, locked, onPaymentLinkOpened, scheduledId, onScheduledOpened, shortcut, onShortcutOpened)
         }
     }
 }
@@ -154,6 +157,8 @@ private fun GalliumNavGraph(
     onPaymentLinkOpened: () -> Unit,
     scheduledId: String?,
     onScheduledOpened: () -> Unit,
+    shortcut: String?,
+    onShortcutOpened: () -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -307,6 +312,13 @@ private fun GalliumNavGraph(
         if (scheduledId == null || locked) return@LaunchedEffect
         navController.navigate(Routes.send(asset = null, scheduled = scheduledId))
         onScheduledOpened()
+    }
+    // A widget button opens its screen the same way: never before the PIN.
+    LaunchedEffect(shortcut, locked) {
+        if (shortcut == null || locked) return@LaunchedEffect
+        val route = if (shortcut == MainActivity.OPEN_RECEIVE) Routes.RECEIVE else Routes.send(asset = null)
+        navController.navigate(route) { launchSingleTop = true }
+        onShortcutOpened()
     }
 }
 

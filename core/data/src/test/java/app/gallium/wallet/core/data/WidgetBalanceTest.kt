@@ -1,0 +1,51 @@
+package app.gallium.wallet.core.data
+
+import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.Fiat
+import java.math.BigDecimal
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class WidgetBalanceTest {
+
+    private fun holding(usdc: String = "0", eurc: String = "0", usyc: String = "0") = mapOf(
+        Asset.USDC to Asset.USDC.parse(usdc)!!,
+        Asset.EURC to Asset.EURC.parse(eurc)!!,
+        Asset.USYC to Asset.USYC.parse(usyc)!!,
+    )
+
+    private val rate = BigDecimal("1.10")
+
+    @Test
+    fun dollarsOnlyNeedNoRate() {
+        assertEquals("$1,234.56", WidgetBalance.text(holding(usdc = "1234.567"), null, Fiat.USD))
+        assertEquals("$0.00", WidgetBalance.text(holding(), null, Fiat.USD))
+    }
+
+    @Test
+    fun eurosAreAddedAtTheRate() {
+        assertEquals("$210.00", WidgetBalance.text(holding(usdc = "100", eurc = "100"), rate, Fiat.USD))
+        // 110 dollars are 100 euros.
+        assertEquals("€200.00", WidgetBalance.text(holding(usdc = "110", eurc = "100"), rate, Fiat.EUR))
+    }
+
+    @Test
+    fun theTotalIsRoundedDown() {
+        assertEquals("$0.99", WidgetBalance.text(holding(usdc = "0.999999"), null, Fiat.USD))
+    }
+
+    @Test
+    fun withoutARateOnlyTheCertainPartIsShown() {
+        // Never a guess: the dollars alone, not dollars plus unpriced euros.
+        assertEquals("$100.00", WidgetBalance.text(holding(usdc = "100", eurc = "50"), null, Fiat.USD))
+        // In euros: the euros that are held…
+        assertEquals("€50.00", WidgetBalance.text(holding(usdc = "100", eurc = "50"), null, Fiat.EUR))
+        // …or, with no euros at all, the dollars in dollars.
+        assertEquals("$100.00", WidgetBalance.text(holding(usdc = "100"), null, Fiat.EUR))
+    }
+
+    @Test
+    fun usycIsNeverCounted() {
+        assertEquals("$100.00", WidgetBalance.text(holding(usdc = "100", usyc = "500"), rate, Fiat.USD))
+    }
+}

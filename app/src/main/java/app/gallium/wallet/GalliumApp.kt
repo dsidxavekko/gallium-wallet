@@ -7,6 +7,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import app.gallium.wallet.alerts.IncomingAlertScheduler
 import app.gallium.wallet.alerts.ScheduledSendScheduler
 import app.gallium.wallet.core.data.AppLock
+import app.gallium.wallet.widget.WidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -16,6 +17,7 @@ class GalliumApp : Application() {
     @Inject lateinit var appLock: AppLock
     @Inject lateinit var incomingAlerts: IncomingAlertScheduler
     @Inject lateinit var scheduledSends: ScheduledSendScheduler
+    @Inject lateinit var widget: WidgetUpdater
 
     override fun onCreate() {
         super.onCreate()
@@ -29,6 +31,8 @@ class GalliumApp : Application() {
             override fun onStop(owner: LifecycleOwner) {
                 appLock.onBackground()
                 incomingAlerts.appUsed()
+                // Whatever was sent or received in the app shows on the home-screen widget right away.
+                widget.refreshSoon()
             }
         })
         incomingAlerts.start()
