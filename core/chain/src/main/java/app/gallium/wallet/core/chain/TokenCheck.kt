@@ -3,6 +3,7 @@ package app.gallium.wallet.core.chain
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.Keccak256
 import java.math.BigInteger
+import java.text.Normalizer
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -152,7 +153,8 @@ object TokenRisk {
 
     /** Upper-case letters and digits only, with common look-alike letters (Cyrillic, Greek, full-width) mapped to Latin. */
     internal fun fold(text: String): String = buildString {
-        for (c in text) {
+        // NFKC first: mathematical (𝐔𝐒𝐃𝐂), circled (Ⓤ), full-width and other compatibility letters become plain ones.
+        for (c in Normalizer.normalize(text, Normalizer.Form.NFKC)) {
             val mapped = LOOK_ALIKES[c] ?: c
             val upper = mapped.uppercaseChar()
             when {
@@ -164,7 +166,12 @@ object TokenRisk {
         }
     }
 
-    private val CIRCLE_NAMES = setOf("USDC", "EURC", "USYC", "USDCOIN", "EUROCOIN", "USYIELDCOIN", "CIRCLEUSDC", "CIRCLEEURC")
+    // Also the names the app itself shows for Circle's tokens ("US Dollar", "Euro"): a stranger's token called that
+    // would look like the real thing on Home.
+    private val CIRCLE_NAMES = setOf(
+        "USDC", "EURC", "USYC", "USDCOIN", "EUROCOIN", "USYIELDCOIN", "CIRCLEUSDC", "CIRCLEEURC",
+        "USDOLLAR", "USDOLLARS", "DOLLAR", "DOLLARS", "USD", "EURO", "EUROS", "EUR",
+    )
     private val CIRCLE_WORDS = listOf("USDC", "EURC", "USYC", "CIRCLE")
     private val LINK = Regex("""https?:|www\.|t\.me/|\.(com|io|xyz|org|net|app|finance|site|online|top|vip|club|cc|gift|to|me|ly|link|claims?)\b""")
     private val SCAM_WORDS = listOf("claim", "reward", "airdrop", "visit", "voucher", "bonus", "gift", "free ")

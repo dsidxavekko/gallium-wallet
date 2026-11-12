@@ -68,6 +68,12 @@ class TokenCheckTest {
         assertTrue(TokenRisk.imitatesCircle(null, "uѕdc"))
         assertTrue(TokenRisk.imitatesCircle("EURC", null))
         assertFalse(TokenRisk.imitatesCircle("Wrapped USDC", "WUSDC"))
+        // The names Home shows for Circle's own tokens.
+        assertTrue(TokenRisk.imitatesCircle("US Dollar", "USD"))
+        assertTrue(TokenRisk.imitatesCircle("Euro", "EUR"))
+        // Mathematical bold and circled letters.
+        assertTrue(TokenRisk.imitatesCircle(null, "\uD835\uDC14\uD835\uDC12\uD835\uDC03\uD835\uDC02"))
+        assertTrue(TokenRisk.imitatesCircle(null, "ⓊⓈⒹⒸ"))
         assertTrue(TokenRisk.mentionsCircle("Wrapped USDC", "WUSDC"))
         assertTrue(TokenRisk.mentionsCircle("Circle Wrapped Bitcoin", "cirBTC"))
         assertFalse(TokenRisk.mentionsCircle("Moon Token", "MOON"))
