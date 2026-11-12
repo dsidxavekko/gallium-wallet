@@ -31,8 +31,9 @@ class ScheduledSendWorker(context: Context, params: WorkerParameters) : Coroutin
         val deps = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java)
         // Cancelled or already sent since this run was queued.
         val transfer = deps.scheduledTransfers().get(id) ?: return Result.success()
-        // A transfer made on the other network can't be sent from this one: it waits in the list instead.
-        if (transfer.chainId != deps.scheduledNetwork().chainId) return Result.success()
+        // A transfer made on the other network can't be sent from this one. The reminder is kept (retried with a
+        // back-off) rather than used up, so it still comes once the person switches back to that network.
+        if (transfer.chainId != deps.scheduledNetwork().chainId) return Result.retry()
         // In a freshly started process the address book loads a moment later; wait briefly so the name shows.
         withTimeoutOrNull(NAMES_WAIT_MILLIS) { deps.scheduledContacts().contacts.first { it.isNotEmpty() } }
         deps.scheduledNotifier().show(transfer, deps.scheduledContacts().nameOf(transfer.to))

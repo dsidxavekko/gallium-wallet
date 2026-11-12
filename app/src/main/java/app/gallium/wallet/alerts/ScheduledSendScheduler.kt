@@ -2,6 +2,7 @@ package app.gallium.wallet.alerts
 
 import android.content.Context
 import androidx.work.ExistingWorkPolicy
+import androidx.work.BackoffPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
@@ -47,9 +48,15 @@ class ScheduledSendScheduler @Inject constructor(
         val request = OneTimeWorkRequestBuilder<ScheduledSendWorker>()
             .setInitialDelay((transfer.at - now).coerceAtLeast(0), TimeUnit.MILLISECONDS)
             .setInputData(workDataOf(ScheduledSendWorker.KEY_ID to transfer.id))
+            // Only used while the app is on the other network (see ScheduledSendWorker).
+            .setBackoffCriteria(BackoffPolicy.LINEAR, RETRY_MINUTES, TimeUnit.MINUTES)
             .build()
         work.enqueueUniqueWork(workName(transfer.id), ExistingWorkPolicy.KEEP, request)
     }
 
     private fun workName(id: String) = "scheduled_send_$id"
+
+    private companion object {
+        const val RETRY_MINUTES = 30L
+    }
 }
