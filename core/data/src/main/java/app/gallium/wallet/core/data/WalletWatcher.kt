@@ -98,7 +98,9 @@ class WalletWatcher internal constructor(
 
     private companion object {
         fun permissionReader(scanner: AllowanceScanner): suspend (EvmAddress) -> Set<PermissionKey> = { owner ->
-            scanner.scan(owner).map { PermissionKey(it.token, it.spender, it.unlimited) }.toSet()
+            // Only Circle's tokens: any contract can emit an Approval naming this wallet, and an alert for it would
+            // be a free way to scare the person into "fixing" it on a phishing site.
+            scanner.scan(owner).filter { it.official != null }.map { PermissionKey(it.token, it.spender, it.unlimited) }.toSet()
         }
     }
 }

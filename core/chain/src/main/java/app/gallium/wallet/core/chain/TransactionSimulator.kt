@@ -92,7 +92,7 @@ class TransactionSimulator @Inject constructor(private val rpc: ChainRpc) {
             rpc.call(to, data, from = from, value = value)
             DryRun.Succeeds
         } catch (e: ChainException) {
-            if (e.rejectedByNode) DryRun.Fails(e.revertData?.let(Abi::revertReason)) else DryRun.Unchecked
+            if (e.rejectedByNode) DryRun.Fails(e.revertData?.let(Abi::revertReason)?.let { ForeignText.clean(it, ForeignText.MESSAGE_LENGTH) }) else DryRun.Unchecked
         }
         return Simulation(effects, dryRun)
     }

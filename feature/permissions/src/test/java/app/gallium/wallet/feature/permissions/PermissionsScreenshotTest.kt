@@ -1,6 +1,7 @@
 package app.gallium.wallet.feature.permissions
 
 import app.gallium.wallet.core.chain.Abi
+import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.DryRun
 import app.gallium.wallet.core.chain.Erc20
 import app.gallium.wallet.core.chain.FeeSuggestion
@@ -35,12 +36,18 @@ class PermissionsScreenshotTest {
     // Noon UTC on Oct 31, 2026: the same date in any CI time zone.
     private val given = 1_793_448_000L
 
-    private val unlimited = TokenAllowance(Usdc.ERC20_ADDRESS, usdcInfo, router, "XyloRouter", Abi.MAX_UINT256, given)
-    private val limited = TokenAllowance(Usdc.ERC20_ADDRESS, usdcInfo, bridge, null, BigInteger.valueOf(50_000_000), given)
+    private val unlimited = TokenAllowance(Usdc.ERC20_ADDRESS, usdcInfo, router, "XyloRouter", Abi.MAX_UINT256, given, Asset.USDC)
+    private val limited = TokenAllowance(Usdc.ERC20_ADDRESS, usdcInfo, bridge, null, BigInteger.valueOf(50_000_000), given, Asset.USDC)
+
+    /** A stranger's contract that calls itself "USDC" and claims an unlimited permission. */
+    private val foreign = TokenAllowance(
+        EvmAddress.fromAnyCase("0x4f3b7c2ce5d1a52a6e6a0dd1e1b1f2c2c0a320c2"),
+        usdcInfo, router, null, Abi.MAX_UINT256, given,
+    )
 
     @Test
     fun list() = captureThemes("permissions_list") {
-        PermissionList(PermissionsState.Loaded(listOf(unlimited, limited)), onRemove = {})
+        PermissionList(PermissionsState.Loaded(listOf(unlimited, limited, foreign)), onRemove = {})
     }
 
     @Test

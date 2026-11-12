@@ -188,7 +188,11 @@ internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllo
 
 @Composable
 private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> Unit, modifier: Modifier = Modifier) {
-    val symbol = item.tokenInfo.symbol ?: stringResource(CoreUiR.string.preview_unknown_token)
+    // The symbol a contract reports is whatever it likes ("USDC"): only Circle's own address names the token.
+    val official = item.official
+    val symbol = official?.symbol ?: stringResource(CoreUiR.string.preview_unknown_token)
+    // A stranger's token can't take the person's dollars or euros: no red alarm for it, just what it is.
+    val danger = official != null && item.unlimited
     val scheme = MaterialTheme.colorScheme
     GroupedTile(modifier) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -196,8 +200,16 @@ private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> U
             Surface(
                 modifier = Modifier.size(40.dp),
                 shape = CircleShape,
-                color = if (item.unlimited) scheme.errorContainer else GalliumTheme.colors.warningContainer,
-                contentColor = if (item.unlimited) scheme.onErrorContainer else GalliumTheme.colors.onWarningContainer,
+                color = when {
+                    official == null -> scheme.surfaceVariant
+                    danger -> scheme.errorContainer
+                    else -> GalliumTheme.colors.warningContainer
+                },
+                contentColor = when {
+                    official == null -> scheme.onSurfaceVariant
+                    danger -> scheme.onErrorContainer
+                    else -> GalliumTheme.colors.onWarningContainer
+                },
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(painterResource(CoreUiR.drawable.ic_key), contentDescription = null, modifier = Modifier.size(24.dp))
@@ -212,14 +224,18 @@ private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> U
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    if (item.unlimited) {
-                        stringResource(R.string.permissions_unlimited, symbol)
-                    } else {
-                        stringResource(R.string.permissions_limited, tokenAmount(item.amount, item.tokenInfo.decimals, symbol))
+                    when {
+                        official == null -> stringResource(R.string.permissions_foreign_token)
+                        item.unlimited -> stringResource(R.string.permissions_unlimited, symbol)
+                        else -> stringResource(R.string.permissions_limited, tokenAmount(item.amount, item.tokenInfo.decimals, symbol))
                     },
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (item.unlimited) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                    fontWeight = if (item.unlimited) FontWeight.SemiBold else null,
+                    color = when {
+                        official == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                        danger -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
+                    fontWeight = if (danger) FontWeight.SemiBold else null,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(

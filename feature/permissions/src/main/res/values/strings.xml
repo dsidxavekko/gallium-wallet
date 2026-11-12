@@ -10,6 +10,7 @@
     <string name="permissions_unknown_app">Unknown app</string>
     <string name="permissions_unlimited">Can take ALL your %1$s</string>
     <string name="permissions_limited">Can take up to %1$s</string>
+    <string name="permissions_foreign_token">A token not from Circle. This can\'t take your dollars or euros.</string>
     <string name="permissions_given">Given %1$s</string>
     <string name="permissions_revoke">Remove</string>
     <string name="permissions_confirm_title">Remove this permission?</string>

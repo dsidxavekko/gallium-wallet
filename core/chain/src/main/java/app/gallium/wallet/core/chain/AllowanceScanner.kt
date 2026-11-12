@@ -19,6 +19,11 @@ data class TokenAllowance(
     val amount: BigInteger,
     /** Unix seconds of the latest approval, if known. */
     val lastApprovedAt: Long?,
+    /**
+     * Circle's own token at this address, or null for any other contract. Anyone can emit an Approval naming any
+     * owner and answer `allowance()` and `symbol()` as it likes ("USDC", unlimited), so only this says whose money it is.
+     */
+    val official: Asset? = null,
 ) {
     val unlimited: Boolean get() = Erc20.isUnlimited(amount)
 }
@@ -51,12 +56,18 @@ class AllowanceScanner @Inject constructor(
                         spenderName = runCatching { explorer.contractName(spender) }.getOrNull(),
                         amount = amount,
                         lastApprovedAt = lastApprovedAt,
+                        official = rpc.network.assetOf(token),
                     )
                 }
             }
         }.awaitAll()
             .filterNotNull()
-            .sortedWith(compareByDescending<TokenAllowance> { it.unlimited }.thenByDescending { it.lastApprovedAt ?: 0 })
+            // Circle's tokens first: a stranger's token can't take the person's money, whatever it claims.
+            .sortedWith(
+                compareByDescending<TokenAllowance> { it.official != null }
+                    .thenByDescending { it.unlimited }
+                    .thenByDescending { it.lastApprovedAt ?: 0 },
+            )
     }
 
     private companion object {

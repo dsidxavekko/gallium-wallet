@@ -109,6 +109,52 @@ class ExplorerAndScannerTest {
         assertEquals(TokenInfo("USDC", 6), allowance.tokenInfo)
         assertEquals(200L, allowance.lastApprovedAt)
         assertTrue(allowance.unlimited)
+        assertEquals(Asset.USDC, allowance.official)
+    }
+
+    /** Any contract can emit Approval(owner = this wallet) and call itself "USDC": it is not Circle's token. */
+    @Test
+    fun aStrangerTokenCallingItselfUsdcIsNotOfficial() = runTest {
+        val fake = EvmAddress.fromAnyCase("0x4f3b7c2ce5d1a52a6e6a0dd1e1b1f2c2c0a320c2")
+        val explorer = object : ExplorerApi {
+            override suspend fun approvalEvents(owner: EvmAddress) = listOf(
+                ApprovalEvent(fake, spender, 1, 900),
+                ApprovalEvent(Usdc.ERC20_ADDRESS, other, 2, 100),
+            )
+            override suspend fun contractName(address: EvmAddress) = null
+            override suspend fun transactions(address: EvmAddress) = emptyList<ExplorerTx>()
+            override suspend fun tokenTransfers(address: EvmAddress) = emptyList<ExplorerTokenTransfer>()
+            override suspend fun tokenHolders(token: EvmAddress): List<app.gallium.wallet.core.chain.TokenHolder> = error("unused")
+            override suspend fun isVerified(contract: EvmAddress): Boolean = error("unused")
+            override suspend fun tokenBalances(owner: EvmAddress): List<app.gallium.wallet.core.chain.ExplorerTokenBalance> = error("unused")
+        }
+        val rpc = object : FakeChainRpc() {
+            override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+                when (Abi.selector(data)) {
+                    // The fake claims an unlimited permission; the real USDC one is limited.
+                    Erc20.ALLOWANCE -> Abi.word(if (to == fake) Abi.MAX_UINT256 else BigInteger.valueOf(5_000_000))
+                    Erc20.SYMBOL -> Hex.decode("0x" + "00".repeat(31) + "20" + "00".repeat(31) + "04" + "55534443" + "00".repeat(28))
+                    Erc20.DECIMALS -> Abi.word(BigInteger.valueOf(6))
+                    else -> ByteArray(0)
+                }
+        }
+        val found = AllowanceScanner(explorer, rpc, TokenReader(rpc)).scan(owner)
+        assertEquals(listOf(Usdc.ERC20_ADDRESS, fake), found.map { it.token })
+        assertEquals(Asset.USDC, found[0].official)
+        assertEquals(null, found[1].official)
+        assertEquals("USDC", found[1].tokenInfo.symbol) // what it claims, which the screen doesn't trust
+    }
+
+    @Test
+    fun aRevertReasonWithALinkIsNotShown() = runTest {
+        val message = "Visit claim-usdc.xyz now".toByteArray()
+        val padded = message + ByteArray(32 - message.size)
+        val rpc = object : FakeChainRpc() {
+            override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+                throw ChainException("RPC error", rejectedByNode = true, revertData = Hex.decode("0x08c379a0" + "00".repeat(31) + "20" + "00".repeat(31) + "%02x".format(message.size)) + padded)
+        }
+        val result = TransactionSimulator(rpc).simulate(owner, Usdc.ERC20_ADDRESS, TokenAmount.zero(18), Erc20.approve(spender, BigInteger.ZERO))
+        assertEquals(DryRun.Fails(null), result.dryRun)
     }
 
     @Test

@@ -119,7 +119,8 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
             ?: return null
         if ((info["is_contract"] as? JsonPrimitive)?.booleanOrNull != true) return null
         val implementation = (info["implementations"] as? JsonArray)?.firstOrNull()?.let { it as? JsonObject }?.text("name")
-        return implementation ?: info.text("name")
+        // Anyone can name a contract anything: the name is cleaned and cut before it is shown as "the app".
+        return ForeignText.clean(implementation ?: info.text("name"), ForeignText.NAME_LENGTH)
     }
 
     override suspend fun transactions(address: EvmAddress): List<ExplorerTx> {
