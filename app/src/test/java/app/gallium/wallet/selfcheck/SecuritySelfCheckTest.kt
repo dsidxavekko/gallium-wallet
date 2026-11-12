@@ -197,6 +197,7 @@ class SecuritySelfCheckTest {
         val allowed = mapOf(
             "android.permission.INTERNET" to "talk to the Arc node and the explorer",
             "android.permission.CAMERA" to "scan QR codes (core:scan)",
+            "android.permission.HIDE_OVERLAY_WINDOWS" to "hide other apps' overlays over the wallet (tapjacking); a normal permission, no prompt",
             "android.permission.POST_NOTIFICATIONS" to "incoming money and suspicious activity alerts (only if switched on in Settings) and reminders for payments the person scheduled",
         )
         val declared = repo.manifests().flatMap { manifest ->

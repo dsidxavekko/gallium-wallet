@@ -23,8 +23,11 @@ fun SecureWindow(content: @Composable () -> Unit) {
     content()
 }
 
-/** Main thread only, like all composition effects. */
-private object SecureFlag {
+/**
+ * FLAG_SECURE with a count per window, so independent holders (screens, the activity while it pauses) never clear
+ * each other's flag. Main thread only, like all composition effects.
+ */
+object SecureFlag {
     private val holders = WeakHashMap<Window, Int>()
 
     fun acquire(window: Window) {

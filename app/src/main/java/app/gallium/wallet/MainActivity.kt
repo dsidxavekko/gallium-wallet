@@ -29,6 +29,7 @@ import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.ThemeMode
 import app.gallium.wallet.core.scan.PaymentLink
+import app.gallium.wallet.core.ui.SecureFlag
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.feature.lock.LockOverlay
 import dagger.hilt.android.AndroidEntryPoint
@@ -58,8 +59,10 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         keepSplashUntil { themeReady }
-        // Keep the balance out of the Recents thumbnail.
+        // Keep the balance out of the Recents thumbnail. Before Android 13 see onPause / onResume.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
+        // No other app's overlay can sit over the wallet and trick a tap (tapjacking).
+        window.setHideOverlayWindows(true)
         // A cheap file-existence check, fine on the main thread.
         val hasWallet = seedVault.hasWallet()
         // Not again after the system recreates the activity: the link was handled the first time.
@@ -129,6 +132,28 @@ class MainActivity : FragmentActivity() {
             }
         }
     }
+
+    /**
+     * Android 12 / 12L have no setRecentsScreenshotEnabled: the Recents thumbnail is taken as the app leaves the
+     * screen, so the window is made secure for that moment and freed again on return.
+     */
+    override fun onPause() {
+        super.onPause()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && !securedForRecents) {
+            SecureFlag.acquire(window)
+            securedForRecents = true
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (securedForRecents) {
+            SecureFlag.release(window)
+            securedForRecents = false
+        }
+    }
+
+    private var securedForRecents = false
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

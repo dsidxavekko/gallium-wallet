@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Only used for incoming-money and suspicious-activity alerts (if switched on in Settings) and for reminders of payments the person scheduled. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Lets the wallet hide other apps' overlay windows over its screens (tapjacking). Normal permission, no prompt. -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
 
     <application
         android:name=".GalliumApp"
