@@ -1,6 +1,8 @@
 package app.gallium.wallet.core.data
 
+import android.app.KeyguardManager
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
@@ -46,6 +48,7 @@ class KeystoreSeedVault internal constructor(
 
     @Inject constructor(@ApplicationContext context: Context) : this(context, { deviceTime(context) })
 
+    private val keyguard: KeyguardManager? = context.getSystemService(KeyguardManager::class.java)
     private val dir = File(context.noBackupFilesDir, "wallet").apply { mkdirs() }
     private val seedFile = AtomicFile(File(dir, "seed.enc"))
     private val pinFile = AtomicFile(File(dir, "pin.slot"))
@@ -70,7 +73,7 @@ class KeystoreSeedVault internal constructor(
         val plain = phrase.reveal().encodeToByteArray()
         try {
             val seed = gcmEncrypt(walletKey, plain)
-            val pinSlot = sealWithPin(walletKey, pin)
+            val pinSlot = sealWithPin(walletKey, pin, createKey(PIN_WRAP_KEY_ALIAS, biometricBound = false))
             write(seedFile) { out ->
                 out.writeByte(FORMAT_VERSION)
                 out.writeBlob(seed)
@@ -93,10 +96,33 @@ class KeystoreSeedVault internal constructor(
 
     override fun isBiometricsEnabled(): Boolean = bioFile.baseFile.exists()
 
-    override fun biometricCipherForEnroll(): Cipher =
-        Cipher.getInstance(TRANSFORMATION).apply {
+    /** Only while biometrics are off: making a new key replaces the old one, and a working slot would break. */
+    @Synchronized
+    override fun biometricCipherForEnroll(): Cipher {
+        check(!isBiometricsEnabled()) { "Biometrics are already on" }
+        return Cipher.getInstance(TRANSFORMATION).apply {
             init(Cipher.ENCRYPT_MODE, createKey(BIO_KEY_ALIAS, biometricBound = true))
         }
+    }
+
+    @Synchronized
+    override fun disableBiometrics() {
+        bioFile.delete()
+        deleteKey(BIO_KEY_ALIAS)
+    }
+
+    /**
+     * Re-seals the wallet key under [newPin]. The Keystore key that wraps the PIN slot is kept, not replaced: the new
+     * slot is written in one atomic step, so a failure at any point leaves the old PIN working.
+     */
+    override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> {
+        require(PinRules.isWellFormed(newPin)) { "PIN must be ${PinRules.LENGTH} digits" }
+        return withPin(oldPin) { walletKey ->
+            val wrapKey = checkNotNull(existingKey(PIN_WRAP_KEY_ALIAS)) { "PIN key is missing" }
+            val slot = sealWithPin(walletKey, newPin, wrapKey)
+            write(pinFile) { out -> slot.writeTo(out) }
+        }
+    }
 
     override fun enableBiometrics(cipher: Cipher, pin: CharArray): PinCheck<Unit> = withPin(pin) { walletKey ->
         val encrypted = cipher.doFinal(walletKey)
@@ -161,13 +187,13 @@ class KeystoreSeedVault internal constructor(
         }
     }
 
-    private fun sealWithPin(walletKey: ByteArray, pin: CharArray): PinSlot {
+    private fun sealWithPin(walletKey: ByteArray, pin: CharArray, wrapKey: SecretKey): PinSlot {
         val salt = ByteArray(PinKdf.SALT_BYTES).also(random::nextBytes)
         val pinKey = PinKdf.derive(pin, salt)
         try {
             val inner = gcmEncrypt(pinKey, walletKey)
             val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(Cipher.ENCRYPT_MODE, createKey(PIN_WRAP_KEY_ALIAS, biometricBound = false))
+            cipher.init(Cipher.ENCRYPT_MODE, wrapKey)
             return PinSlot(salt, PinKdf.ITERATIONS, cipher.iv + cipher.doFinal(inner))
         } finally {
             pinKey.fill(0)
@@ -274,11 +300,6 @@ class KeystoreSeedVault internal constructor(
         input.readBlob()
     }
 
-    private fun disableBiometrics() {
-        bioFile.delete()
-        deleteKey(BIO_KEY_ALIAS)
-    }
-
     /** Removes files and keys left by an unfinished setup or an older format. */
     private fun clearLeftovers() {
         listOf(seedFile, pinFile, bioFile, attemptsFile, addressFile).forEach { it.delete() }
@@ -326,6 +347,12 @@ class KeystoreSeedVault internal constructor(
             .setKeySize(256)
             .setIsStrongBoxBacked(strongBox)
             .apply {
+                // The PIN key works only while the phone is unlocked: with the phone locked, even someone who can
+                // run code as the app can't try PINs. Only when the phone has a screen lock, and from Android 13
+                // (checked on 16; Keystore on 12 is less predictable here). Wallets made before keep their key.
+                if (!biometricBound && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && keyguard?.isDeviceSecure == true) {
+                    setUnlockedDeviceRequired(true)
+                }
                 if (biometricBound) {
                     setUserAuthenticationRequired(true)
                     // 0 = every use needs its own biometric check via BiometricPrompt.CryptoObject.

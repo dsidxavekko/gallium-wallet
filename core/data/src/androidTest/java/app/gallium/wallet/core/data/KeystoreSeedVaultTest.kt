@@ -58,6 +58,24 @@ class KeystoreSeedVaultTest {
     }
 
     @Test
+    fun changingThePinKeepsTheWalletAndRetiresTheOldPin() {
+        vault().save(phrase, address, pin.toCharArray())
+        assertEquals(PinCheck.Ok(Unit), vault().changePin(pin.toCharArray(), "730264".toCharArray()))
+
+        val reopened = vault()
+        assertEquals(PinCheck.Ok(phrase), reopened.readPhrase("730264".toCharArray()))
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), reopened.verifyPin(pin.toCharArray()))
+    }
+
+    @Test
+    fun aWrongOldPinChangesNothingAndCounts() {
+        val vault = vault().apply { save(phrase, address, pin.toCharArray()) }
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), vault.changePin("000001".toCharArray(), "730264".toCharArray()))
+        assertEquals(PinCheck.Ok(phrase), vault.readPhrase(pin.toCharArray()))
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), vault.verifyPin("730264".toCharArray()))
+    }
+
+    @Test
     fun storedFilesDoNotContainPlainWordsOrPin() {
         vault().save(phrase, address, pin.toCharArray())
         File(context.noBackupFilesDir, "wallet").listFiles()!!.forEach { file ->

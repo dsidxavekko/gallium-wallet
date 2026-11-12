@@ -426,6 +426,8 @@ class HomeViewModelTest {
         override fun pinLockoutRemaining(): Long = error("unused")
         override fun isBiometricsEnabled(): Boolean = error("unused")
         override fun biometricCipherForEnroll(): Cipher = error("unused")
+        override fun disableBiometrics() = Unit
+        override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> = error("unused")
         override fun enableBiometrics(cipher: Cipher, pin: CharArray): PinCheck<Unit> = error("unused")
         override fun biometricCipherForUnlock(): Cipher? = error("unused")
         override fun unlockWithBiometrics(cipher: Cipher): Boolean = error("unused")

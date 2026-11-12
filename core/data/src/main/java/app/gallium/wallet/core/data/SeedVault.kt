@@ -41,8 +41,14 @@ interface SeedVault {
 
     fun isBiometricsEnabled(): Boolean
 
-    /** A fresh cipher to hand to BiometricPrompt when turning biometrics on. */
+    /** A fresh cipher to hand to BiometricPrompt when turning biometrics on. Only while they are off. */
     fun biometricCipherForEnroll(): Cipher
+
+    /** Turns biometric unlock off; the PIN keeps working. */
+    fun disableBiometrics()
+
+    /** Replaces the PIN. [oldPin] is checked (and counted) like any PIN entry; the wallet key itself is unchanged. */
+    fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit>
 
     /** Stores the wallet key under the biometric key. [cipher] must be the one BiometricPrompt authenticated. */
     fun enableBiometrics(cipher: Cipher, pin: CharArray): PinCheck<Unit>

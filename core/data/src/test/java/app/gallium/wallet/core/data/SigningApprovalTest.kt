@@ -29,6 +29,8 @@ class SigningApprovalTest {
         override fun pinLockoutRemaining() = 0L
         override fun isBiometricsEnabled() = false
         override fun biometricCipherForEnroll(): Cipher = error("unused")
+        override fun disableBiometrics() = Unit
+        override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> = error("unused")
         override fun enableBiometrics(cipher: Cipher, pin: CharArray): PinCheck<Unit> = error("unused")
         override fun biometricCipherForUnlock(): Cipher? = null
         override fun unlockWithBiometrics(cipher: Cipher) = false
