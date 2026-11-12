@@ -28,11 +28,13 @@ object PinAttemptPolicy {
         val last = attempts.lastFailure ?: return 0
         if (delay == 0L) return 0
         // Same boot: the monotonic clock can't be moved by changing the system time.
-        // After a reboot only the wall clock is left; if it went backwards, the full pause applies.
+        // After a reboot only the wall clock is left, and it can be set forward in the phone's settings. So no more
+        // time counts than has certainly passed since this boot; if the wall clock went backwards, the full pause applies.
         val passed = if (last.bootCount == now.bootCount) {
             now.elapsedMillis - last.elapsedMillis
         } else {
-            now.wallMillis - last.wallMillis
+            val wall = now.wallMillis - last.wallMillis
+            if (wall < 0) wall else minOf(wall, now.elapsedMillis)
         }
         return if (passed < 0) delay else maxOf(0, delay - passed)
     }

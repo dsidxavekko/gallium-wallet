@@ -54,8 +54,18 @@ class PinAttemptPolicyTest {
     fun afterRebootTheWallClockIsUsed() {
         val failedAt = time(1_000_000, 5_000, boot = 1)
         val attempts = failures(5, failedAt)
-        val afterReboot = time(1_010_000, 2_000, boot = 2)
+        // Up a minute since the reboot, 10 s by the wall clock: the wall clock is believed.
+        val afterReboot = time(1_010_000, 60_000, boot = 2)
         assertEquals(20_000L, PinAttemptPolicy.remainingLockout(attempts, afterReboot))
+    }
+
+    @Test
+    fun clockSetForwardAndARebootDoNotSkipThePause() {
+        val failedAt = time(1_000_000, 5_000, boot = 1)
+        val attempts = failures(9, failedAt) // a one-hour pause
+        // Clock set two hours ahead, then a reboot: the phone has only been up for a minute.
+        val cheated = time(1_000_000 + 2 * 3_600_000L, 60_000, boot = 2)
+        assertEquals(3_600_000L - 60_000L, PinAttemptPolicy.remainingLockout(attempts, cheated))
     }
 
     @Test
