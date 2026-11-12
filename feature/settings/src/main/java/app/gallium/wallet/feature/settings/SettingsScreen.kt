@@ -87,6 +87,7 @@ fun SettingsRoute(
     onCheckToken: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
     onScheduled: () -> Unit = {},
+    onSecurity: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -153,6 +154,7 @@ fun SettingsRoute(
         onCheckToken = onCheckToken,
         onBackupCheck = onBackupCheck,
         onScheduled = onScheduled,
+        onSecurity = onSecurity,
         network = viewModel.network,
         onNetwork = { chosen ->
             viewModel.saveNetwork(chosen)
@@ -161,7 +163,7 @@ fun SettingsRoute(
     )
 }
 
-/** Settings list. The biometrics switch joins here when that feature lands. */
+/** Settings list. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -185,6 +187,8 @@ fun SettingsScreen(
     onSuspiciousAlerts: (Boolean) -> Unit = {},
     /** The "Scheduled transfers" link; null hides it (previews, screenshots). */
     onScheduled: (() -> Unit)? = null,
+    /** The "PIN and fingerprint" link; null hides it (previews, screenshots). */
+    onSecurity: (() -> Unit)? = null,
 ) {
     // The network is only changed after a confirmation: mainnet is real money, and the app restarts.
     var switchingTo by remember { mutableStateOf<ArcNetwork?>(null) }
@@ -227,6 +231,7 @@ fun SettingsScreen(
                 SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
                 SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken, Modifier.cascade(cascade, 2))
                 SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, onBackupCheck, Modifier.cascade(cascade, 3))
+                onSecurity?.let { SettingsLink(CoreUiR.drawable.ic_lock, R.string.settings_security, R.string.settings_security_hint, it, Modifier.cascade(cascade, 3)) }
                 onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 4)) }
                 onScheduled?.let { SettingsLink(CoreUiR.drawable.ic_schedule, R.string.settings_scheduled, R.string.settings_scheduled_hint, it, Modifier.cascade(cascade, 4)) }
             }

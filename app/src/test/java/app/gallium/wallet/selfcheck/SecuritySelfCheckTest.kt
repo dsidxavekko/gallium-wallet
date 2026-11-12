@@ -136,6 +136,7 @@ class SecuritySelfCheckTest {
         for (path in listOf(
             "core/ui/src/main/java/app/gallium/wallet/core/ui/pin/PinApproval.kt",
             "feature/lock/src/main/java/app/gallium/wallet/feature/lock/LockScreen.kt",
+            "feature/settings/src/main/java/app/gallium/wallet/feature/settings/SecurityScreen.kt",
         )) {
             assertTrue("$path takes a PIN and must use SecureWindow", "SecureWindow" in repo.file(path).text)
         }

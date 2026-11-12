@@ -51,6 +51,7 @@ import app.gallium.wallet.feature.send.ScheduledRoute
 import app.gallium.wallet.feature.send.SendScreen
 import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.feature.send.SendViewModel
+import app.gallium.wallet.feature.settings.SecurityRoute
 import app.gallium.wallet.feature.settings.SettingsRoute
 import app.gallium.wallet.feature.split.NewSplitRoute
 import app.gallium.wallet.feature.split.SplitBillRoute
@@ -93,6 +94,7 @@ private object Routes {
 
     fun activity(hash: String) = "activity/$hash"
     const val SETTINGS = "settings"
+    const val SECURITY = "security"
     const val PERMISSIONS = "permissions"
     const val CONTACTS = "contacts"
     const val SCHEDULED = "scheduled"
@@ -218,7 +220,11 @@ private fun GalliumNavGraph(
                 onCheckToken = { navController.navigate(Routes.tokenCheck()) { launchSingleTop = true } },
                 onBackupCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
                 onScheduled = { navController.navigate(Routes.SCHEDULED) { launchSingleTop = true } },
+                onSecurity = { navController.navigate(Routes.SECURITY) { launchSingleTop = true } },
             )
+        }
+        screen(Routes.SECURITY) {
+            SecurityRoute(onBack = { navController.popBackStack() })
         }
         screen(Routes.SCHEDULED) {
             ScheduledRoute(
