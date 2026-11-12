@@ -5,6 +5,7 @@ import android.security.keystore.KeyProperties
 import androidx.core.util.AtomicFile
 import app.gallium.wallet.core.crypto.EvmAddress
 import java.io.File
+import java.io.IOException
 import java.security.KeyStore
 import java.util.Base64
 import javax.crypto.Cipher
@@ -104,12 +105,32 @@ class FileContactBook(
     override val contacts: StateFlow<List<Contact>> = _contacts.asStateFlow()
 
     init {
-        backgroundScope(io).launch { mutex.withLock { _contacts.value = sorted(read()) } }
+        backgroundScope(io).launch {
+            mutex.withLock {
+                val list = read()
+                unreadable = list == null
+                _contacts.value = sorted(list.orEmpty())
+            }
+        }
+    }
+
+    /**
+     * True when the file is there but couldn't be read (a Keystore hiccup, say). Writing the empty list then would
+     * wipe what the person saved, so every change first reads the file again and refuses if it still can't.
+     */
+    private var unreadable = false
+
+    private suspend fun ensureReadable() {
+        if (!unreadable) return
+        val again = read() ?: throw IOException("Saved file can't be read; not overwriting it")
+        unreadable = false
+        _contacts.value = sorted(again)
     }
 
     override suspend fun save(name: String, address: EvmAddress): SaveContact {
         val clean = ContactRules.clean(name) ?: return SaveContact.BadName
         return mutex.withLock {
+            ensureReadable()
             val list = _contacts.value
             list.firstOrNull { it.address != address && it.name.equals(clean, ignoreCase = true) }?.let { return@withLock SaveContact.NameTaken(it.address) }
             val existing = list.firstOrNull { it.address == address }
@@ -120,18 +141,21 @@ class FileContactBook(
     }
 
     override suspend fun remove(address: EvmAddress) = mutex.withLock {
+        ensureReadable()
         write(_contacts.value.filter { it.address != address })
     }
 
     override suspend fun markUsed(address: EvmAddress) = mutex.withLock {
+        ensureReadable()
         val list = _contacts.value
         if (list.none { it.address == address }) return@withLock
         write(list.map { if (it.address == address) it.copy(lastUsedAt = now()) else it })
     }
 
-    private suspend fun read(): List<Contact> = withContext(io) {
+    /** Null when the file exists but can't be opened. */
+    private suspend fun read(): List<Contact>? = withContext(io) {
         if (!file.baseFile.exists()) return@withContext emptyList()
-        runCatching { ContactCodec.decode(sealer.open(file.readFully())) }.getOrDefault(emptyList())
+        runCatching { ContactCodec.decode(sealer.open(file.readFully())) }.getOrNull()
     }
 
     private suspend fun write(list: List<Contact>) {

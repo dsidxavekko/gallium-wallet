@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -39,6 +40,33 @@ class ContactBookTest {
         assertEquals(listOf(Contact("Anna", anna)), book.contacts.value)
         book.remove(anna)
         assertNull(book.nameOf(anna))
+    }
+
+    /** A sealer whose Keystore key is briefly unavailable. */
+    private class FlakySealer(var broken: Boolean) : Sealer {
+        override fun seal(plain: ByteArray) = XorSealer.seal(plain)
+        override fun open(sealed: ByteArray): ByteArray = if (broken) throw java.security.GeneralSecurityException("Keystore busy") else XorSealer.open(sealed)
+    }
+
+    @Test
+    fun aFileThatCantBeReadIsNotOverwritten() = runTest {
+        book().save("Anna", anna)
+        val sealer = FlakySealer(broken = true)
+        val book = FileContactBook(file, sealer, { clock }, StandardTestDispatcher(testScheduler)).also { advanceUntilIdle() }
+        assertEquals(emptyList<Contact>(), book.contacts.value)
+
+        // Writing now would replace Anna with just Mom: refused.
+        val refused = try {
+            book.save("Mom", mom)
+            false
+        } catch (_: java.io.IOException) {
+            true
+        }
+        assertTrue(refused)
+        // Once the file opens again, the change goes on top of what was there.
+        sealer.broken = false
+        assertEquals(SaveContact.Saved, book.save("Mom", mom))
+        assertEquals(setOf("Anna", "Mom"), book.contacts.value.map { it.name }.toSet())
     }
 
     @Test

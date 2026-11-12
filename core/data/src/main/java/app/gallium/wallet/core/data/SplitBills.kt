@@ -7,6 +7,7 @@ import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.crypto.EvmAddress
 import java.io.File
+import java.io.IOException
 import java.math.BigInteger
 import java.util.Base64
 import javax.inject.Inject
@@ -231,11 +232,26 @@ class FileSplitBills(
     init {
         backgroundScope(io).launch {
             try {
-                _bills.value = sorted(read())
+                val list = read()
+                unreadable = list == null
+                _bills.value = sorted(list.orEmpty())
             } finally {
                 loaded.complete(Unit)
             }
         }
+    }
+
+    /**
+     * True when the file is there but couldn't be read (a Keystore hiccup, say). Writing the empty list then would
+     * wipe what the person saved, so every change first reads the file again and refuses if it still can't.
+     */
+    private var unreadable = false
+
+    private suspend fun ensureReadable() {
+        if (!unreadable) return
+        val again = read() ?: throw IOException("Saved file can't be read; not overwriting it")
+        unreadable = false
+        _bills.value = sorted(again)
     }
 
     override suspend fun awaitLoaded() = loaded.await()
@@ -243,15 +259,17 @@ class FileSplitBills(
     override suspend fun update(change: (List<SplitBill>) -> List<SplitBill>) {
         awaitLoaded()
         mutex.withLock {
+            ensureReadable()
             val before = _bills.value
             val after = sorted(change(before))
             if (after != before) write(after)
         }
     }
 
-    private suspend fun read(): List<SplitBill> = withContext(io) {
+    /** Null when the file exists but can't be opened. */
+    private suspend fun read(): List<SplitBill>? = withContext(io) {
         if (!file.baseFile.exists()) return@withContext emptyList()
-        runCatching { SplitBillCodec.decode(sealer.open(file.readFully())) }.getOrDefault(emptyList())
+        runCatching { SplitBillCodec.decode(sealer.open(file.readFully())) }.getOrNull()
     }
 
     private suspend fun write(list: List<SplitBill>) {

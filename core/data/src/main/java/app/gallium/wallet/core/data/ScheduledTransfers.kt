@@ -5,6 +5,7 @@ import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.crypto.EvmAddress
 import java.io.File
+import java.io.IOException
 import java.math.BigInteger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -102,11 +103,26 @@ class FileScheduledTransfers(
     init {
         backgroundScope(io).launch {
             try {
-                _transfers.value = sorted(read())
+                val list = read()
+                unreadable = list == null
+                _transfers.value = sorted(list.orEmpty())
             } finally {
                 loaded.complete(Unit)
             }
         }
+    }
+
+    /**
+     * True when the file is there but couldn't be read (a Keystore hiccup, say). Writing the empty list then would
+     * wipe what the person saved, so every change first reads the file again and refuses if it still can't.
+     */
+    private var unreadable = false
+
+    private suspend fun ensureReadable() {
+        if (!unreadable) return
+        val again = read() ?: throw IOException("Saved file can't be read; not overwriting it")
+        unreadable = false
+        _transfers.value = sorted(again)
     }
 
     override suspend fun awaitLoaded() = loaded.await()
@@ -118,20 +134,25 @@ class FileScheduledTransfers(
 
     override suspend fun add(transfer: ScheduledTransfer) {
         awaitLoaded()
-        mutex.withLock { write(_transfers.value.filter { it.id != transfer.id } + transfer) }
+        mutex.withLock {
+            ensureReadable()
+            write(_transfers.value.filter { it.id != transfer.id } + transfer)
+        }
     }
 
     override suspend fun remove(id: String) {
         awaitLoaded()
         mutex.withLock {
+            ensureReadable()
             val list = _transfers.value
             if (list.any { it.id == id }) write(list.filter { it.id != id })
         }
     }
 
-    private suspend fun read(): List<ScheduledTransfer> = withContext(io) {
+    /** Null when the file exists but can't be opened. */
+    private suspend fun read(): List<ScheduledTransfer>? = withContext(io) {
         if (!file.baseFile.exists()) return@withContext emptyList()
-        runCatching { ScheduledCodec.decode(sealer.open(file.readFully())) }.getOrDefault(emptyList())
+        runCatching { ScheduledCodec.decode(sealer.open(file.readFully())) }.getOrNull()
     }
 
     private suspend fun write(list: List<ScheduledTransfer>) {
