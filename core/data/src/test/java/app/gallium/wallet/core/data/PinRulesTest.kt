@@ -28,8 +28,15 @@ class PinRulesTest {
 
     @Test
     fun ordinaryPinsAreNotWeak() {
-        listOf("482915", "112233", "135790", "121212", "890123").forEach {
+        listOf("482915", "135790", "890123", "112234", "121213").forEach {
             assertFalse(it, weak(it))
+        }
+    }
+
+    @Test
+    fun repeatedPairsTriplesAndDoubledDigitsAreWeak() {
+        listOf("121212", "909090", "123123", "580580", "112233", "998877", "001100").forEach {
+            assertTrue(it, weak(it))
         }
     }
 

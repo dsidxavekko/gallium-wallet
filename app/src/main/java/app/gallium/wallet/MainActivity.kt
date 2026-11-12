@@ -175,7 +175,13 @@ class MainActivity : FragmentActivity() {
     /** A tapped "time to send" reminder. Only a well-formed id, and only when there is a wallet; Send looks it up. */
     private fun readScheduledId(intent: Intent?) {
         if (!seedVault.hasWallet()) return
-        intent?.getStringExtra(EXTRA_SCHEDULED_ID)?.takeIf { SCHEDULED_ID.matches(it) }?.let { scheduledId.value = it }
+        // Guarded: reading extras unparcels them, and a malformed parcel from another app must not crash the wallet.
+        val id = try {
+            intent?.getStringExtra(EXTRA_SCHEDULED_ID)
+        } catch (_: RuntimeException) {
+            null
+        }
+        id?.takeIf { SCHEDULED_ID.matches(it) }?.let { scheduledId.value = it }
     }
 
     /** Only a readable `ethereum:` link, and only when there is a wallet to pay from. */

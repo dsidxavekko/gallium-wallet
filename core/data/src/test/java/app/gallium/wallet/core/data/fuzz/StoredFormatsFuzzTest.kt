@@ -92,14 +92,17 @@ class StoredFormatsFuzzTest {
     }
 
     @Test
-    fun everySixDigitPinIsWeakExactlyWhenItIsARepeatOrARun() {
+    fun everySixDigitPinIsWeakExactlyWhenItIsARepeatOrARunOrAPattern() {
         val weak = mutableSetOf<String>()
         for (n in 0..999_999) {
             val pin = n.toString().padStart(6, '0')
             if (PinRules.isWeak(pin.toCharArray())) weak += pin
         }
-        val expected = ("0123456789".map { d -> d.toString().repeat(6) } +
-            "0123456789".windowed(6) + "9876543210".windowed(6)).toSet()
+        val digits = "0123456789"
+        val pairs = digits.flatMap { a -> digits.map { b -> "$a$b".repeat(3) } }
+        val triples = digits.flatMap { a -> digits.flatMap { b -> digits.map { c -> "$a$b$c".repeat(2) } } }
+        val doubled = digits.flatMap { a -> digits.flatMap { b -> digits.map { c -> "$a$a$b$b$c$c" } } }
+        val expected = (digits.windowed(6) + "9876543210".windowed(6) + pairs + triples + doubled).toSet()
         assertEquals(expected, weak)
     }
 

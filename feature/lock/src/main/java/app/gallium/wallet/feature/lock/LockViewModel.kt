@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.lock
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.data.AppLock
@@ -126,12 +127,13 @@ class LockViewModel @Inject constructor(
     private fun startCountdown(millis: Long) {
         countdown?.cancel()
         countdown = viewModelScope.launch {
-            var left = millis
-            while (left > 0) {
+            // Measured against the monotonic clock, not summed delays: after the phone slept, the count is still right.
+            val end = SystemClock.elapsedRealtime() + millis
+            while (true) {
+                val left = end - SystemClock.elapsedRealtime()
+                if (left <= 0) break
                 _state.update { it.copy(message = LockMessage.Wait(secondsCeil(left))) }
-                val step = left % 1000 + if (left % 1000 == 0L) 1000 else 0
-                delay(step)
-                left -= step
+                delay(left % 1000 + if (left % 1000 == 0L) 1000 else 0)
             }
             _state.update { it.copy(message = null) }
         }

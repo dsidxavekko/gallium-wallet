@@ -217,8 +217,14 @@ class SendViewModel @Inject constructor(
 
     val networkName: String get() = rpc.network.name
 
-    /** Opened from the first-transfer tutorial: each step shows a tip. */
-    val tutorial: Boolean = savedState.get<Boolean>(TUTORIAL_ARG) ?: false
+    /**
+     * Opened from the first-transfer tutorial: each step shows a tip. Only when the recipient is really the own
+     * address, since the tips say so.
+     */
+    val tutorial: Boolean by lazy {
+        savedState.get<Boolean>(TUTORIAL_ARG) == true &&
+            savedState.get<String>(TO_ARG)?.let { (Eip55.check(it) as? Eip55.Result.Valid)?.address } == owner
+    }
 
     val owner: EvmAddress by lazy { checkNotNull(seedVault.address()) { "No wallet" } }
 
