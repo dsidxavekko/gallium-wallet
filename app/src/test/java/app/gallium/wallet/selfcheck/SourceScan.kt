@@ -77,9 +77,9 @@ object Rules {
         "a recovery phrase" to Regex("""["'](\w+ ){11,23}\w+["']"""),
     )
 
-    /** Analytics, ads and crash services that would send data about people off the device. Sentry is allowed: it is opt-in. */
+    /** Analytics, ads and crash services that would send data about people off the device. None are used. */
     val TRACKERS = listOf(
-        "firebase", "crashlytics", "appsflyer", "adjust.sdk", "amplitude", "mixpanel", "segment", "flurry",
+        "sentry", "firebase", "crashlytics", "appsflyer", "adjust.sdk", "amplitude", "mixpanel", "segment", "flurry",
         "play-services-ads", "com.facebook", "branch.io", "onesignal", "bugsnag", "datadog", "newrelic",
     )
 

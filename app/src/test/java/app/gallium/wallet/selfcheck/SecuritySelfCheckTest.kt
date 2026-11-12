@@ -265,7 +265,7 @@ class SecuritySelfCheckTest {
                 if (hit != null && !Rules.isComment(line) && !line.trim().startsWith("#")) Finding("${file.path}:${i + 1}", "mentions '$hit'") else null
             }
         }
-        assertNone("tracking libraries (only opt-in Sentry crash reports are planned)", findings)
+        assertNone("tracking or crash-reporting libraries (none are used)", findings)
     }
 
     /** Every library in the version catalog, each looked at once. A new line here is a decision, so it shows up in review. */
