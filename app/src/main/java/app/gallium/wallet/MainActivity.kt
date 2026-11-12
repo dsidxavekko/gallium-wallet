@@ -10,11 +10,6 @@ import android.view.ViewTreeObserver
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +18,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,9 +29,8 @@ import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.ThemeMode
 import app.gallium.wallet.core.scan.PaymentLink
-import app.gallium.wallet.core.ui.motion.Motion
 import app.gallium.wallet.core.ui.theme.GalliumTheme
-import app.gallium.wallet.feature.lock.LockScreen
+import app.gallium.wallet.feature.lock.LockOverlay
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -104,10 +100,19 @@ class MainActivity : FragmentActivity() {
                 val link by paymentLink.collectAsStateWithLifecycle()
                 val reminder by scheduledId.collectAsStateWithLifecycle()
                 val open by shortcut.collectAsStateWithLifecycle()
+                val focusManager = LocalFocusManager.current
+                LaunchedEffect(locked) { if (locked) focusManager.clearFocus(force = true) }
                 Box(Modifier.fillMaxSize()) {
-                    // The app stays composed under the lock so navigation state survives; it is hidden from
-                    // accessibility services while locked.
-                    Box(if (locked) Modifier.clearAndSetSemantics { } else Modifier) {
+                    // The app stays composed under the lock so navigation state survives. While locked it is
+                    // hidden from accessibility services and takes no keys: the lock's own window has the focus,
+                    // this is a second line of defence.
+                    Box(
+                        if (locked) {
+                            Modifier.clearAndSetSemantics { }.onPreviewKeyEvent { true }
+                        } else {
+                            Modifier
+                        },
+                    ) {
                         GalliumNavHost(
                             hasWallet = hasWallet,
                             paymentLink = link,
@@ -119,13 +124,7 @@ class MainActivity : FragmentActivity() {
                             onShortcutOpened = { shortcut.value = null },
                         )
                     }
-                    // Locking is instant, so the wallet never shows through; unlocking fades the lock away.
-                    AnimatedVisibility(
-                        visible = locked,
-                        enter = EnterTransition.None,
-                        exit = fadeOut(tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate)) +
-                            scaleOut(tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate), targetScale = 1.06f),
-                    ) { LockScreen() }
+                    LockOverlay(locked)
                 }
             }
         }
