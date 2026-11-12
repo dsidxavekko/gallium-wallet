@@ -179,7 +179,7 @@ class HomeViewModel internal constructor(
     fun refresh(manual: Boolean = false) {
         if (manual) _state.update { it.copy(refreshing = true) }
         history?.let { repository -> viewModelScope.launch { repository.refresh(force = manual) } }
-        loadOtherTokens()
+        loadOtherTokens(force = manual)
         if (loading?.isActive == true) return
         loading = viewModelScope.launch {
             try {
@@ -205,10 +205,19 @@ class HomeViewModel internal constructor(
 
     private var loadingOthers: Job? = null
 
-    /** Other tokens come from the explorer; if it's busy or down, the last list stays and Circle's assets still show. */
-    private fun loadOtherTokens() {
+    /** When other tokens were last asked for; 0 = never. */
+    private var othersLoadedAt = 0L
+
+    /**
+     * Other tokens come from the explorer; if it's busy or down, the last list stays and Circle's assets still show.
+     * The explorer allows only about ten requests in a few minutes, so coming back to Home asks again at most every
+     * [OTHERS_INTERVAL_MS]; pull-to-refresh ([force]) always asks.
+     */
+    private fun loadOtherTokens(force: Boolean = false) {
         val api = explorer ?: return
         if (loadingOthers?.isActive == true) return
+        if (!force && othersLoadedAt != 0L && now() - othersLoadedAt in 0 until OTHERS_INTERVAL_MS) return
+        othersLoadedAt = now()
         loadingOthers = viewModelScope.launch {
             val owner = withContext(io) { seedVault.address() } ?: return@launch
             val balances = try {
@@ -248,6 +257,7 @@ class HomeViewModel internal constructor(
 
     private companion object {
         const val RECENT = 3
+        const val OTHERS_INTERVAL_MS = 60_000L
     }
 }
 
