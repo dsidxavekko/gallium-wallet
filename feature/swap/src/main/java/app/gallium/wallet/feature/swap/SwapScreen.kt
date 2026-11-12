@@ -77,12 +77,13 @@ fun SwapScreen(onClose: () -> Unit, viewModel: SwapViewModel = hiltViewModel()) 
     val authenticator = rememberBiometricAuthenticator(
         title = stringResource(R.string.swap_biometrics_title),
         cancelLabel = stringResource(R.string.swap_biometrics_cancel),
+        confirmPayment = true,
     )
     val approval = viewModel.approval
     val approve: () -> Unit = {
         if (approval.biometricsEnabled) {
             approval.biometricCipher()?.let { cipher ->
-                authenticator.authenticate(cipher, approval::onBiometricAuthenticated, onCancel = {})
+                authenticator.authenticate(cipher, approval::onBiometricAuthenticated, onCancel = {}, onUsePin = approval::startPin)
             }
         } else {
             approval.startPin()

@@ -134,7 +134,7 @@ fun OnboardingScreen(
                         busy = s.busy,
                         onEnable = {
                             viewModel.biometricCipher()?.let { cipher ->
-                                authenticator.authenticate(cipher, viewModel::onBiometricAuthenticated, onCancel = {})
+                                authenticator.authenticate(cipher, viewModel::onBiometricAuthenticated, onCancel = {}, onUsePin = null)
                             }
                         },
                         onSkip = viewModel::onSkipBiometrics,

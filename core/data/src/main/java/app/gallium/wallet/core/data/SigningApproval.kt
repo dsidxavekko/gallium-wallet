@@ -38,6 +38,12 @@ class SigningApproval(
     /** True while a PIN or biometric check runs; input is ignored so only one check (and approval) happens. */
     private var checking = false
 
+    /**
+     * Bumped by [startPin] and [cancel]. A check that finishes after the person cancelled (or started over) belongs
+     * to an old session: it must not approve anything.
+     */
+    private var session = 0
+
     val biometricsEnabled: Boolean get() = vault.isBiometricsEnabled()
 
     /** Cipher for the biometric sheet; null (and the PIN pad opens) when biometrics are off or were reset. */
@@ -50,9 +56,11 @@ class SigningApproval(
     fun onBiometricAuthenticated(cipher: Cipher) {
         if (checking) return
         checking = true
+        val started = session
         scope.launch {
             try {
                 val phrase = withContext(io) { runCatching { vault.readPhraseWithBiometrics(cipher) }.getOrNull() }
+                if (session != started) return@launch
                 if (phrase == null) startPin() else approved(phrase)
             } finally {
                 checking = false
@@ -61,12 +69,14 @@ class SigningApproval(
     }
 
     fun startPin() {
+        session++
         pin.clear()
         _state.value = State.Pin(entered = 0)
     }
 
-    /** Leaves PIN entry without signing. */
+    /** Leaves PIN entry without signing, also when the last digit is already being checked. */
     fun cancel() {
+        session++
         pin.clear()
         _state.value = State.Idle
     }
@@ -81,6 +91,7 @@ class SigningApproval(
         val typed = pin.copy()
         pin.clear()
         checking = true
+        val started = session
         scope.launch {
             val lockedOut = try {
                 val result = withContext(io) {
@@ -95,6 +106,9 @@ class SigningApproval(
                         typed.fill('0')
                     }
                 }
+                // Cancelled (or started over) while the PIN was being checked: nothing is approved, and the screen
+                // stays as the person left it. A wrong PIN still counted in the vault, as it should.
+                if (session != started) return@launch
                 when (result) {
                     null -> cancel()
                     is PinCheck.Ok -> approved(result.value)

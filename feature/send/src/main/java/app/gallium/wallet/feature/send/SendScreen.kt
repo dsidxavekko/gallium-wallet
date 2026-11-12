@@ -196,12 +196,14 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
     val authenticator = rememberBiometricAuthenticator(
         title = stringResource(R.string.send_biometrics_title),
         cancelLabel = stringResource(R.string.send_biometrics_cancel),
+        confirmPayment = true,
     )
     val approval = viewModel.approval
-    val approve: () -> Unit = {
+    val approve: () -> Unit = approve@{
+        if (!viewModel.onApprove()) return@approve
         if (approval.biometricsEnabled) {
             approval.biometricCipher()?.let { cipher ->
-                authenticator.authenticate(cipher, approval::onBiometricAuthenticated, onCancel = {})
+                authenticator.authenticate(cipher, approval::onBiometricAuthenticated, onCancel = {}, onUsePin = approval::startPin)
             }
         } else {
             approval.startPin()
@@ -273,7 +275,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         owner = viewModel.owner,
                         biometrics = approval.biometricsEnabled,
                         onSend = approve,
-                        onUsePin = approval::startPin,
+                        onUsePin = { if (viewModel.onApprove()) approval.startPin() },
                         onTestFirst = viewModel::onSendTestFirst,
                         // Not for the small test transfer, and not in the tutorial (its steps are fixed).
                         onSendLater = if (tutorial || s.isTest) {
@@ -582,8 +584,8 @@ internal fun ReviewStep(
 ) {
     val amount = AssetFormat.amount(step.asset, step.amount)
     val failing = step.preview?.simulation?.dryRun is DryRun.Fails
-    // Nothing to sign until the person has seen what the transaction will do.
-    val ready = step.preview != null && !failing
+    // Nothing to sign until the person has seen what the transaction will do, nor while the test transfer is prepared.
+    val ready = step.preview != null && !failing && !step.quoting
     StepLayout(
         bottom = {
             BigButton(stringResource(R.string.send_confirm, amount), onSend, enabled = ready)

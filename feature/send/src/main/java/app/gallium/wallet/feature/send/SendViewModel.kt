@@ -224,7 +224,10 @@ class SendViewModel @Inject constructor(
 
     /** PIN / biometric approval; on success the transaction under review is signed and sent. */
     val approval = SigningApproval(seedVault, viewModelScope) { phrase ->
-        val review = _step.value as? SendStep.Review ?: return@SigningApproval
+        // Exactly the review whose button was pressed: if the screen moved on meanwhile (the test transfer got ready),
+        // nothing is signed.
+        val review = approving?.takeIf { it === _step.value } ?: return@SigningApproval
+        approving = null
         _step.value = SendStep.Sending
         // Only signs: the phrase is dropped right here, and the signed bytes wait out the countdown.
         val signed = sender.sign(phrase, review.quote)
@@ -245,6 +248,20 @@ class SendViewModel @Inject constructor(
     }
 
     private val countdown = Countdown(viewModelScope)
+
+    /** The review whose "Send" button started PIN / biometrics; see [onApprove]. */
+    private var approving: SendStep.Review? = null
+
+    /**
+     * The "Send" button: remembers what is being approved. False (and nothing should be asked) while the review
+     * isn't ready to sign.
+     */
+    fun onApprove(): Boolean {
+        val review = _step.value as? SendStep.Review ?: return false
+        if (review.quoting || review.preview == null) return false
+        approving = review
+        return true
+    }
 
     private suspend fun finish(review: SendStep.Review, result: SendResult) {
         _step.value = when (result) {

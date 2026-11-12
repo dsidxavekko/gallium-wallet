@@ -73,10 +73,11 @@ fun PermissionsScreen(onClose: () -> Unit, viewModel: PermissionsViewModel = hil
     val authenticator = rememberBiometricAuthenticator(
         title = stringResource(R.string.permissions_biometrics_title),
         cancelLabel = stringResource(R.string.permissions_biometrics_cancel),
+        confirmPayment = true,
     )
     val approve: () -> Unit = {
         if (approval.biometricsEnabled) {
-            approval.biometricCipher()?.let { authenticator.authenticate(it, approval::onBiometricAuthenticated, onCancel = {}) }
+            approval.biometricCipher()?.let { authenticator.authenticate(it, approval::onBiometricAuthenticated, onCancel = {}, onUsePin = approval::startPin) }
         } else {
             approval.startPin()
         }

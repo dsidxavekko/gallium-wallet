@@ -59,7 +59,7 @@ fun LockScreen(viewModel: LockViewModel = hiltViewModel()) {
     )
     val startBiometrics = {
         viewModel.biometricCipher()?.let { cipher ->
-            authenticator.authenticate(cipher, viewModel::onBiometricAuthenticated, onCancel = {})
+            authenticator.authenticate(cipher, viewModel::onBiometricAuthenticated, onCancel = {}, onUsePin = null)
         }
     }
 

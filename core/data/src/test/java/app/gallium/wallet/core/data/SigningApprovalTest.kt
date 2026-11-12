@@ -54,6 +54,21 @@ class SigningApprovalTest {
     }
 
     @Test
+    fun cancellingWhileThePinIsCheckedSignsNothing() = runTest {
+        val vault = FakeVault { PinCheck.Ok(phrase) }
+        val approved = mutableListOf<SeedPhrase>()
+        val approval = approval(vault, approved)
+
+        approval.startPin()
+        "482915".forEach(approval::onDigit) // the check starts...
+        approval.cancel() // ...and Back is pressed before it ends
+        advanceUntilIdle()
+
+        assertEquals(emptyList<SeedPhrase>(), approved)
+        assertEquals(SigningApproval.State.Idle, approval.state.value)
+    }
+
+    @Test
     fun digitsAreAcceptedAgainAfterAWrongPin() = runTest {
         val vault = FakeVault { PinCheck.Wrong(freeAttemptsLeft = 4) }
         val approval = approval(vault, mutableListOf())

@@ -52,7 +52,7 @@ fun BackupCheckRoute(onClose: () -> Unit, viewModel: BackupCheckViewModel = hilt
     )
     val approve: () -> Unit = {
         if (approval.biometricsEnabled) {
-            approval.biometricCipher()?.let { authenticator.authenticate(it, approval::onBiometricAuthenticated, onCancel = {}) }
+            approval.biometricCipher()?.let { authenticator.authenticate(it, approval::onBiometricAuthenticated, onCancel = {}, onUsePin = approval::startPin) }
         } else {
             approval.startPin()
         }
