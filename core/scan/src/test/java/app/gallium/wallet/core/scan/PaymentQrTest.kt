@@ -103,6 +103,41 @@ class PaymentQrTest {
         assertNull(PaymentQr.parse("https://link.trustwallet.com/send?address=$to&amount=0.0000001")!!.amount)
     }
 
+    /** Tiny exponents used to make the parser compute 10^20000000 and freeze the app (ANR) on a crafted link. */
+    @Test(timeout = 2_000)
+    fun tinyExponentsAreRefusedAtOnce() {
+        for (value in listOf("1e-20000000", "1e-2147483647", "1e20000000", "1e2147483647", "1.5e-999999999")) {
+            val p = PaymentQr.parse("ethereum:$to@5042002?value=$value")!!
+            assertEquals(to, p.address)
+            assertNull(value, p.amount)
+        }
+        assertNull(PaymentQr.parse("ethereum:$usdc@5042002/transfer?address=$to&uint256=1e-20000000")!!.amount)
+    }
+
+    @Test
+    fun exponentFormsThatAreWholeNumbersStillWork() {
+        assertEquals(BigInteger.valueOf(5), units(PaymentQr.parse("ethereum:$to?value=0.5e1")))
+        assertEquals(BigInteger.valueOf(150), units(PaymentQr.parse("ethereum:$to?value=1.50e2")))
+        assertEquals(BigInteger.TEN.pow(18) * BigInteger.valueOf(15) / BigInteger.TEN, units(PaymentQr.parse("ethereum:$to?value=1.5e18")))
+    }
+
+    /** A payment URI that was refused is not read again as "text with one address": that address is a contract. */
+    @Test
+    fun refusedPaymentUrisDoNotFallBackToTheirAddress() {
+        assertNull(PaymentQr.parse("ethereum:$usdc@5042002/transfer?uint256=1"))
+        assertNull(PaymentQr.parse("ethereum:$usdc@5042002/approve?address=$to&uint256=1"))
+        assertNull(PaymentQr.parse("https://metamask.app.link/send/$usdc@5042002/approve?address=$to"))
+        assertNull(PaymentQr.parse("eip155:abc:$to"))
+    }
+
+    @Test
+    fun unreadableChainIdIsRefusedNotIgnored() {
+        assertNull(PaymentQr.parse("ethereum:$to@arc?value=1"))
+        assertNull(PaymentQr.parse("ethereum:$to@-5?value=1"))
+        assertEquals(5_042_002L, PaymentQr.parse("ethereum:$to@5042002")!!.chainId)
+        assertNull(PaymentQr.parse("ethereum:$to")!!.chainId)
+    }
+
     /** A crafted code with an amount beyond uint256 must give the address without an amount, never crash. */
     @Test
     fun valueBeyondUint256IsDropped() {

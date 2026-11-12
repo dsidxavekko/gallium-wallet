@@ -43,13 +43,15 @@ object PaymentQr {
         val text = raw.trim()
         if (EXACT_ADDRESS.matches(text)) return ScannedPayment(text)
         val lower = text.lowercase()
+        // A payment URI that was read and refused (a call to some other function, a transfer without a recipient)
+        // stays refused: guessing "the one address in the text" would make the token or contract the recipient.
         return when {
             lower.startsWith("ethereum:") -> eip681(text.substringAfter(':'))
             lower.startsWith("eip155:") -> caip10(text)
             lower.startsWith("https://metamask.app.link/send/") -> eip681(text.substringAfter("/send/"))
-            lower.contains("://") -> walletLink(text)
-            else -> null
-        } ?: singleAddressIn(text)
+            lower.contains("://") -> walletLink(text) ?: singleAddressIn(text)
+            else -> singleAddressIn(text)
+        }
     }
 
     private fun eip681(body: String): ScannedPayment? {
@@ -58,7 +60,9 @@ object PaymentQr {
         val params = query(target)
         val address = path.substringBefore('@').substringBefore('/')
         if (!EXACT_ADDRESS.matches(address)) return null
-        val chainId = path.substringAfter('@', "").substringBefore('/').toLongOrNull()
+        // A chain id that is there but unreadable is not "no network named": the code is refused.
+        val chainText = path.substringAfter('@', "").substringBefore('/')
+        val chainId = if (chainText.isEmpty()) null else chainText.toLongOrNull()?.takeIf { it > 0 } ?: return null
         val function = path.substringAfter('/', "")
 
         if (function.equals("transfer", ignoreCase = true)) {
@@ -78,7 +82,8 @@ object PaymentQr {
     private fun caip10(text: String): ScannedPayment? {
         val parts = text.split(':')
         if (parts.size != 3 || !EXACT_ADDRESS.matches(parts[2])) return null
-        return ScannedPayment(parts[2], chainId = parts[1].toLongOrNull())
+        val chainId = parts[1].toLongOrNull()?.takeIf { it > 0 } ?: return null
+        return ScannedPayment(parts[2], chainId = chainId)
     }
 
     /** Trust Wallet and similar links: the recipient is `address` (or `to`), the amount is in whole tokens. */
@@ -107,8 +112,10 @@ object PaymentQr {
 
     /** "1000000", "1e18", "1.5e18" → an exact non-negative integer, or null (fractions aren't valid base units). */
     private fun integer(text: String): BigInteger? = runCatching {
-        val value = BigDecimal(text)
-        if (value.signum() < 0 || value.precision() - value.scale() > 80) null else value.toBigIntegerExact()
+        // Both checks before any arithmetic: "1e-20000000" would otherwise make toBigIntegerExact() compute 10^20000000
+        // and freeze the app; "1e20000000" likewise. A fraction is refused, a huge number too.
+        val value = BigDecimal(text).stripTrailingZeros()
+        if (value.signum() < 0 || value.scale() > 0 || value.precision() - value.scale() > 80) null else value.toBigIntegerExact()
     }.getOrNull()?.takeIf { it.bitLength() <= 256 }
 
     /** An amount that doesn't fit in uint256 is no amount at all — a crafted code must never crash the scanner. */
