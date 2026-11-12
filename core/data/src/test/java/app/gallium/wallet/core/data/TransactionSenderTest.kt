@@ -14,9 +14,13 @@ import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.crypto.TransactionSigner
 import java.io.IOException
 import java.math.BigInteger
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TransactionSenderTest {
@@ -101,8 +105,54 @@ class TransactionSenderTest {
 
     @Test
     fun droppedConnectionIsUnknown() = runTest {
-        val rpc = Rpc(send = { throw ChainException("Network error") })
+        val rpc = Rpc(send = { throw ChainException("Network error") }, receipts = mutableListOf(null))
         assertEquals(SendResult.Failed(SendFailure.Unknown, explorer), TransactionSender(Signer(), rpc).send(phrase, quote))
+    }
+
+    @Test
+    fun droppedConnectionButTheReceiptIsThere() = runTest {
+        // The request reached the node, only the reply was lost: the receipt by the known hash tells the truth.
+        val rpc = Rpc(send = { throw ChainException("Network error") }, receipts = mutableListOf(null, ReceiptStatus.Success))
+        assertEquals(SendResult.Done(hash, explorer, confirmed = true), TransactionSender(Signer(), rpc).send(phrase, quote))
+        assertEquals(1, own.count)
+    }
+
+    @Test
+    fun alreadyKnownWithAReceiptIsDone() = runTest {
+        // OkHttp retried after a lost reply; the first attempt went through.
+        val rpc = Rpc(send = { throw ChainException("RPC error in eth_sendRawTransaction: already known", rejectedByNode = true) })
+        assertEquals(SendResult.Done(hash, explorer, confirmed = true), TransactionSender(Signer(), rpc).send(phrase, quote))
+    }
+
+    @Test
+    fun nonceTooLowWithoutAReceiptIsUnknownNotNotSent() = runTest {
+        val rpc = Rpc(send = { throw ChainException("RPC error in eth_sendRawTransaction: nonce too low", rejectedByNode = true) }, receipts = mutableListOf(null))
+        assertEquals(SendResult.Failed(SendFailure.Unknown, explorer), TransactionSender(Signer(), rpc).send(phrase, quote))
+    }
+
+    @Test
+    fun waitingForTheReceiptIsCappedAtFiveSeconds() = runTest {
+        val rpc = object : ChainRpc by Rpc() {
+            override suspend fun receiptStatus(hash: String): ReceiptStatus? {
+                delay(30_000) // a request hanging until the network timeout
+                return ReceiptStatus.Success
+            }
+        }
+        val start = testScheduler.currentTime
+        assertEquals(SendResult.Done(hash, explorer, confirmed = false), TransactionSender(Signer(), rpc).send(phrase, quote))
+        assertTrue(testScheduler.currentTime - start <= 5_000)
+    }
+
+    @Test
+    fun closingTheScreenDoesNotCutTheSendingShort() = runTest {
+        val sender = TransactionSender(Signer(), Rpc(receipts = mutableListOf(null, null, ReceiptStatus.Success)))
+        val signed = sender.sign(phrase, quote)!!
+        val job = launch { sender.broadcast(signed) }
+        runCurrent()
+        job.cancel()
+        job.join()
+        // The payment went out, so it is counted even though nobody waits for the result any more.
+        assertEquals(1, own.count)
     }
 
     @Test
@@ -144,7 +194,7 @@ class TransactionSenderTest {
     @Test
     fun aPaymentWhoseFateIsUnknownIsNotCounted() = runTest {
         // Better a false alarm later than a hidden one.
-        TransactionSender(Signer(), Rpc(send = { throw ChainException("Network error") })).send(phrase, quote)
+        TransactionSender(Signer(), Rpc(send = { throw ChainException("Network error") }, receipts = mutableListOf(null))).send(phrase, quote)
         assertEquals(0, own.count)
     }
 

@@ -9,9 +9,12 @@ import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.crypto.TransactionSigner
 import java.io.IOException
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 enum class SendFailure {
     /** The node refused it, or signing failed: nothing left the wallet. */
@@ -52,44 +55,67 @@ class TransactionSender @Inject constructor(
         null
     }
 
-    /** Sends an already signed transaction and waits briefly for its receipt. */
-    suspend fun broadcast(signed: SignedTransaction): SendResult {
+    /**
+     * Sends an already signed transaction and waits briefly for its receipt.
+     *
+     * Runs to the end even if the caller is cancelled (the screen closed): once the bytes may have left, the
+     * bookkeeping (the own-payment count) must happen, and the person must not be told it wasn't sent.
+     */
+    suspend fun broadcast(signed: SignedTransaction): SendResult = withContext(NonCancellable) {
         val explorerUrl = "${rpc.network.explorerUrl}/tx/${signed.hash}"
-        try {
+        val failure = try {
             rpc.sendRawTransaction(signed.raw)
-            // Counted so the background watch can tell this payment from one made by someone else. A payment whose
-            // fate is unknown (connection dropped) is not counted: better a false alarm than a hidden one.
-            try {
-                own.recordSent()
-            } catch (_: IOException) {
-                // The count is only for alerts: a storage hiccup must not turn a sent payment into an error.
-            }
+            null
         } catch (e: ChainException) {
-            // A JSON-RPC error means the node refused it; a dropped connection leaves it unknown.
-            return if (e.rejectedByNode) {
-                SendResult.Failed(SendFailure.NotSent, explorerUrl = null)
-            } else {
-                SendResult.Failed(SendFailure.Unknown, explorerUrl)
-            }
+            e
         }
-        return when (waitForReceipt(signed.hash)) {
+        // A plain refusal ("insufficient funds", "fee too low"): the node never took it, nothing left the wallet.
+        if (failure != null && failure.rejectedByNode && !mayAlreadyBeKnown(failure)) {
+            return@withContext SendResult.Failed(SendFailure.NotSent, explorerUrl = null)
+        }
+        // The hash is known before sending, so the receipt tells the truth even when the reply was lost, or a
+        // retried request found the transaction already there ("already known", "nonce too low").
+        val status = waitForReceipt(signed.hash)
+        if (failure != null && status == null) return@withContext SendResult.Failed(SendFailure.Unknown, explorerUrl)
+        // Counted so the background watch can tell this payment from one made by someone else. A payment whose
+        // fate is unknown is not counted: better a false alarm than a hidden one.
+        try {
+            own.recordSent()
+        } catch (_: IOException) {
+            // The count is only for alerts: a storage hiccup must not turn a sent payment into an error.
+        }
+        when (status) {
             ReceiptStatus.Failed -> SendResult.Failed(SendFailure.Reverted, explorerUrl)
             ReceiptStatus.Success -> SendResult.Done(signed.hash, explorerUrl, confirmed = true)
             null -> SendResult.Done(signed.hash, explorerUrl, confirmed = false)
         }
     }
 
-    private suspend fun waitForReceipt(hash: String): ReceiptStatus? {
-        repeat(RECEIPT_POLLS) {
-            val status = runCatching { rpc.receiptStatus(hash) }.getOrNull()
-            if (status != null) return status
-            delay(RECEIPT_POLL_MILLIS)
+    /** Errors a node gives for a transaction it already has: the first attempt may have got through. */
+    private fun mayAlreadyBeKnown(e: ChainException): Boolean {
+        val message = e.message.orEmpty().lowercase()
+        return ALREADY_KNOWN.any { it in message }
+    }
+
+    /** At most [RECEIPT_WAIT_MILLIS] in all, however slow each request is. */
+    private suspend fun waitForReceipt(hash: String): ReceiptStatus? = withTimeoutOrNull(RECEIPT_WAIT_MILLIS) {
+        var status: ReceiptStatus? = null
+        while (status == null) {
+            status = try {
+                rpc.receiptStatus(hash)
+            } catch (e: CancellationException) {
+                throw e // the time is up
+            } catch (_: Exception) {
+                null
+            }
+            if (status == null) delay(RECEIPT_POLL_MILLIS)
         }
-        return null
+        status
     }
 
     private companion object {
-        const val RECEIPT_POLLS = 10
+        const val RECEIPT_WAIT_MILLIS = 5_000L
         const val RECEIPT_POLL_MILLIS = 500L
+        val ALREADY_KNOWN = listOf("already known", "known transaction", "nonce too low", "already imported")
     }
 }

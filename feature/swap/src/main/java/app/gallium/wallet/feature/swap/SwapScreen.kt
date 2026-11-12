@@ -71,7 +71,8 @@ fun SwapScreen(onClose: () -> Unit, viewModel: SwapViewModel = hiltViewModel()) 
     val step by viewModel.step.collectAsStateWithLifecycle()
     val approvalState by viewModel.approval.state.collectAsStateWithLifecycle()
     val back = { if (!viewModel.onBack()) onClose() }
-    BackHandler(enabled = step !is SwapStep.Swapping) { back() }
+    // Always on: while swapping Back must do nothing (the view model ignores it), not fall through and close Swap.
+    BackHandler { back() }
 
     val authenticator = rememberBiometricAuthenticator(
         title = stringResource(R.string.swap_biometrics_title),

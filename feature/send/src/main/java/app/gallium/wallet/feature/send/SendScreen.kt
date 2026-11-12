@@ -131,7 +131,8 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
             !viewModel.onBack() -> onClose()
         }
     }
-    BackHandler(enabled = step != SendStep.Sending) { back() }
+    // Always on: during "Sending…" Back must do nothing (the view model ignores it), not fall through and close Send.
+    BackHandler { back() }
     // Leaving the app (or locking it) during the countdown stops the payment: nothing goes out unseen.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onCancelCountdown() }
 

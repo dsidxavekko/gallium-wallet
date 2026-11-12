@@ -35,12 +35,15 @@ import app.gallium.wallet.core.data.TransactionSender
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** What the address field currently says about its text. */
 enum class RecipientCheck {
@@ -233,7 +236,9 @@ class SendViewModel @Inject constructor(
             onTick = { left -> _step.value = SendStep.Countdown(review, signed, left) },
             onElapsed = {
                 _step.value = SendStep.Sending
-                finish(review, sender.broadcast(signed))
+                // Past this point the payment may be on its way: closing the screen must not cut short the sending
+                // or the bookkeeping after it.
+                withContext(NonCancellable) { finish(review, sender.broadcast(signed)) }
             },
         )
     }
@@ -243,12 +248,13 @@ class SendViewModel @Inject constructor(
     private suspend fun finish(review: SendStep.Review, result: SendResult) {
         _step.value = when (result) {
             is SendResult.Done -> {
-                contactBook.markUsed(review.recipient)
-                history.invalidate()
+                // The money is gone: a storage hiccup in the bookkeeping must not hide "Done" (the person might pay again).
+                quietly { contactBook.markUsed(review.recipient) }
+                quietly { history.invalidate() }
                 // The reminder this Send was opened for is done. Only for the same payment: if the person changed
                 // the recipient or the token on the way, the reminder is still waiting.
                 scheduled?.takeIf { !review.isTest && it.to == review.recipient && it.asset == review.asset }?.let {
-                    scheduledTransfers.remove(it.id)
+                    quietly { scheduledTransfers.remove(it.id) }
                     scheduled = null
                 }
                 val pending = pendingTest.takeIf { review.isTest }
@@ -264,6 +270,16 @@ class SendViewModel @Inject constructor(
                 pendingTest = null
                 SendStep.Failed(result)
             }
+        }
+    }
+
+    private inline fun quietly(block: () -> Unit) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Bookkeeping only; the result shown does not depend on it.
         }
     }
 
