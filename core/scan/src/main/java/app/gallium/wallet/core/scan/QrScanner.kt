@@ -161,8 +161,15 @@ private fun CameraPreview(onResult: (String) -> Unit, modifier: Modifier) {
         val delivered = AtomicBoolean(false)
         val mainExecutor = ContextCompat.getMainExecutor(context)
         val providerFuture = ProcessCameraProvider.getInstance(context)
+        // Closed before the camera was ready: it must not be bound after the scanner is gone.
+        val disposed = AtomicBoolean(false)
         providerFuture.addListener({
-            val provider = providerFuture.get()
+            if (disposed.get()) return@addListener
+            val provider = try {
+                providerFuture.get()
+            } catch (_: Exception) {
+                return@addListener // no camera service: the frame just stays empty
+            }
             val preview = Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
             val analysis = ImageAnalysis.Builder()
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -171,10 +178,16 @@ private fun CameraPreview(onResult: (String) -> Unit, modifier: Modifier) {
                 if (delivered.compareAndSet(false, true)) mainExecutor.execute { latestOnResult(text) }
             })
             provider.unbindAll()
-            provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+            try {
+                provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+            } catch (_: Exception) {
+                // No back camera (some tablets, Chromebooks) or it is busy: no preview rather than a crash.
+                // The address can still be pasted.
+            }
         }, mainExecutor)
         onDispose {
-            if (providerFuture.isDone) providerFuture.get().unbindAll()
+            disposed.set(true)
+            if (providerFuture.isDone) runCatching { providerFuture.get().unbindAll() }
             analysisExecutor.shutdown()
         }
     }
@@ -214,6 +227,9 @@ internal class QrAnalyzer(private val onText: (String) -> Unit) : ImageAnalysis.
         return try {
             reader.decodeWithState(BinaryBitmap(HybridBinarizer(source))).text
         } catch (_: ReaderException) {
+            null
+        } catch (_: RuntimeException) {
+            // ZXing sometimes throws plain runtime exceptions (array bounds) on odd frames: just the next frame then.
             null
         } finally {
             reader.reset()
