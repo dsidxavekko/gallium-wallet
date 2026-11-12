@@ -16,6 +16,7 @@ import java.io.DataOutputStream
 import java.io.File
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
 import java.security.SecureRandom
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
@@ -310,6 +311,10 @@ class KeystoreSeedVault internal constructor(
         return try {
             generateKey(alias, biometricBound, strongBox = true)
         } catch (_: StrongBoxUnavailableException) {
+            generateKey(alias, biometricBound, strongBox = false)
+        } catch (_: ProviderException) {
+            // Some devices report a missing or broken StrongBox with a plain ProviderException instead.
+            deleteKey(alias)
             generateKey(alias, biometricBound, strongBox = false)
         }
     }
