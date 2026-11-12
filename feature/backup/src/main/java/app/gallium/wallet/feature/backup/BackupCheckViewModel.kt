@@ -2,6 +2,7 @@ package app.gallium.wallet.feature.backup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.gallium.wallet.core.crypto.HdWalletFactory
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.SeedQuiz
 import app.gallium.wallet.core.data.SeedVault
@@ -37,10 +38,12 @@ class BackupCheckViewModel internal constructor(
     private val markChecked: suspend (now: Long) -> Unit,
     private val now: () -> Long,
     io: CoroutineDispatcher,
+    /** Wordlist words not to be confused with the phrase: the wrong choices. */
+    decoys: () -> List<String>,
 ) : ViewModel() {
 
-    @Inject constructor(seedVault: SeedVault, settings: AppSettings) :
-        this(seedVault, settings::markBackupChecked, System::currentTimeMillis, Dispatchers.IO)
+    @Inject constructor(seedVault: SeedVault, settings: AppSettings, walletFactory: HdWalletFactory) :
+        this(seedVault, settings::markBackupChecked, System::currentTimeMillis, Dispatchers.IO, { SeedQuiz.decoysFrom(walletFactory) })
 
     private val _step = MutableStateFlow<BackupStep>(BackupStep.Intro)
     val step: StateFlow<BackupStep> = _step.asStateFlow()
@@ -49,7 +52,7 @@ class BackupCheckViewModel internal constructor(
     private var questionIndex = 0
 
     val approval = SigningApproval(seedVault, viewModelScope, io) { phrase ->
-        quiz = SeedQuiz(phrase.words)
+        quiz = SeedQuiz(phrase.words, decoys())
         questionIndex = 0
         showQuestion()
     }

@@ -28,7 +28,10 @@ sealed interface OnboardingStep {
     data object Warning : OnboardingStep
 
     /** [retry] is true after a wrong quiz answer sent the user back to the phrase. */
-    data class ShowPhrase(val words: List<String>, val retry: Boolean = false) : OnboardingStep
+    data class ShowPhrase(val words: List<String>, val retry: Boolean = false) : OnboardingStep {
+        /** No words: a step must never end up in a log or a crash report. */
+        override fun toString(): String = "ShowPhrase(words=${words.size}, retry=$retry)"
+    }
 
     data class Verify(val question: SeedQuiz.Question, val number: Int, val total: Int) : OnboardingStep
 
@@ -100,7 +103,7 @@ class OnboardingViewModel @Inject constructor(
 
     fun onPhraseWrittenDown() {
         val words = phrase?.words ?: return
-        quiz = SeedQuiz(words)
+        quiz = SeedQuiz(words, SeedQuiz.decoysFrom(walletFactory))
         questionIndex = 0
         showQuestion()
     }

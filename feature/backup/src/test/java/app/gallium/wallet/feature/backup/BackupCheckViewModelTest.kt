@@ -49,7 +49,7 @@ class BackupCheckViewModelTest {
     private fun TestScope.viewModel(): BackupCheckViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
-        return BackupCheckViewModel(Vault(phrase), { marks += it }, { 1_234L }, dispatcher)
+        return BackupCheckViewModel(Vault(phrase), { marks += it }, { 1_234L }, dispatcher, { DECOYS })
     }
 
     private fun TestScope.unlock(viewModel: BackupCheckViewModel, pin: String = "482915") {
@@ -116,5 +116,9 @@ class BackupCheckViewModelTest {
         unlock(vm)
         assertTrue(vm.onBack())
         assertEquals(BackupStep.Intro, vm.step.value)
+    }
+
+    private companion object {
+        val DECOYS = listOf("ocean", "pilot", "frost", "ladder", "bamboo", "nephew", "quantum", "salmon", "turtle", "uncle", "wagon", "zebra")
     }
 }
