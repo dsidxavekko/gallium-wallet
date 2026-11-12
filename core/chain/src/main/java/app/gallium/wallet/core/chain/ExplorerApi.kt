@@ -131,15 +131,16 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
             runCatching {
                 val to = tx["to"] as? JsonObject
                 ExplorerTx(
-                    hash = tx.text("hash")!!,
+                    hash = txHash(tx.text("hash")),
                     from = EvmAddress.fromAnyCase((tx["from"] as JsonObject).text("hash")!!),
                     to = to?.text("hash")?.let(EvmAddress::fromAnyCase),
-                    value = TokenAmount(BigInteger(tx.text("value") ?: "0"), Usdc.NATIVE_DECIMALS),
+                    value = TokenAmount(uint256(tx.text("value") ?: "0"), Usdc.NATIVE_DECIMALS),
                     input = tx.text("raw_input")?.let(Hex::decode) ?: ByteArray(0),
-                    fee = TokenAmount(BigInteger((tx["fee"] as? JsonObject)?.text("value") ?: "0"), Usdc.NATIVE_DECIMALS),
+                    fee = TokenAmount(uint256((tx["fee"] as? JsonObject)?.text("value") ?: "0"), Usdc.NATIVE_DECIMALS),
                     failed = tx.text("status") == "error",
                     timestamp = timestamp(tx.text("timestamp")!!),
-                    toName = to?.let { (it["implementations"] as? JsonArray)?.firstOrNull()?.let { i -> (i as? JsonObject)?.text("name") } ?: it.text("name") },
+                    toName = to?.let { (it["implementations"] as? JsonArray)?.firstOrNull()?.let { i -> (i as? JsonObject)?.text("name") } ?: it.text("name") }
+                        ?.let { ForeignText.clean(it, ForeignText.NAME_LENGTH) },
                 )
             }.getOrNull()
         }
@@ -153,13 +154,13 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
             runCatching {
                 val token = t["token"] as JsonObject
                 ExplorerTokenTransfer(
-                    hash = t.text("transaction_hash")!!,
+                    hash = txHash(t.text("transaction_hash")),
                     from = EvmAddress.fromAnyCase((t["from"] as JsonObject).text("hash")!!),
                     to = EvmAddress.fromAnyCase((t["to"] as JsonObject).text("hash")!!),
                     token = EvmAddress.fromAnyCase(token.text("address_hash") ?: token.text("address")!!),
                     symbol = token.text("symbol"),
                     decimals = token.text("decimals")?.toIntOrNull(),
-                    units = BigInteger((t["total"] as JsonObject).text("value")!!),
+                    units = uint256((t["total"] as JsonObject).text("value")!!),
                     timestamp = timestamp(t.text("timestamp")!!),
                 )
             }.getOrNull()
@@ -176,7 +177,7 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
                 TokenHolder(
                     address = EvmAddress.fromAnyCase(address.text("hash")!!),
                     isContract = (address["is_contract"] as? JsonPrimitive)?.booleanOrNull == true,
-                    units = BigInteger(h.text("value")!!),
+                    units = uint256(h.text("value")!!),
                 )
             }.getOrNull()
         }
@@ -195,7 +196,7 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
                     name = token.text("name"),
                     symbol = token.text("symbol"),
                     decimals = token.text("decimals")?.toIntOrNull()?.takeIf { it in 0..TokenAmount.MAX_DECIMALS },
-                    units = BigInteger(b.text("value")!!),
+                    units = uint256(b.text("value")!!),
                     flaggedAsScam = token.text("reputation") == "scam",
                 )
             }.getOrNull()
@@ -206,6 +207,22 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
         // An unverified contract still gets a reply, just without "is_verified".
         val info = getJson("$baseUrl/api/v2/smart-contracts/${contract.checksummed}") as? JsonObject ?: return false
         return (info["is_verified"] as? JsonPrimitive)?.booleanOrNull == true
+    }
+
+    /**
+     * A token amount as the explorer writes it, only if it can be one: 0 ≤ x < 2²⁵⁶. Otherwise it throws, and the
+     * `runCatching` around each item drops that item instead of letting the number crash the history or Home.
+     */
+    private fun uint256(text: String): BigInteger {
+        val value = BigInteger(text)
+        require(value.signum() >= 0 && value.bitLength() <= 256) { "Not a uint256" }
+        return value
+    }
+
+    /** A transaction hash goes into a screen route (`activity/<hash>`): only exactly 0x + 64 hex digits. */
+    private fun txHash(text: String?): String {
+        require(text != null && TX_HASH.matches(text)) { "Not a transaction hash" }
+        return text
     }
 
     /** "2026-10-31T10:55:00.000000Z" → Unix seconds. */
@@ -253,5 +270,6 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
         const val PAGE_SIZE = 1000
         const val HTTP_TOO_MANY_REQUESTS = 429
         const val MAX_PAGES = 20
+        val TX_HASH = Regex("^0x[0-9a-fA-F]{64}$")
     }
 }

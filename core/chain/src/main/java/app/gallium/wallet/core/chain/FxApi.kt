@@ -4,8 +4,8 @@ import java.math.BigDecimal
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -38,8 +38,9 @@ class FrankfurterApi(private val http: OkHttpClient, private val baseUrl: String
         } catch (e: SerializationException) {
             throw ChainException("Malformed exchange rate reply", e)
         } ?: throw ChainException("Malformed exchange rate reply")
-        val rate = (json["rates"] as? JsonObject)?.get("USD")?.jsonPrimitive?.contentOrNull?.toBigDecimalOrNull()
-        val date = json["date"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        // `as?` rather than `.jsonPrimitive`: an object or array where a value should be is a broken reply, not a crash.
+        val rate = ((json["rates"] as? JsonObject)?.get("USD") as? JsonPrimitive)?.contentOrNull?.toBigDecimalOrNull()
+        val date = (json["date"] as? JsonPrimitive)?.contentOrNull.orEmpty()
         // A euro has stayed between $0.80 and $1.60 for decades: anything outside a wide band is a broken reply.
         if (rate == null || rate < MIN_SANE || rate > MAX_SANE) throw ChainException("Implausible EUR/USD rate: $rate")
         return FxQuote(rate, date)

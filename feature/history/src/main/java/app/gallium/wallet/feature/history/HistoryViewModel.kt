@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.savingOrNull
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.ActivityState
 import app.gallium.wallet.core.data.ContactBook
@@ -107,7 +108,7 @@ class ActivityDetailsViewModel @Inject constructor(
     fun saveContact(name: String) {
         val address = activity?.counterparty ?: return
         viewModelScope.launch {
-            val result = contactBook.save(name, address)
+            val result = savingOrNull { contactBook.save(name, address) } ?: return@launch
             _saveProblem.value = result.takeIf { it != SaveContact.Saved }
             _saved.value = result == SaveContact.Saved
         }

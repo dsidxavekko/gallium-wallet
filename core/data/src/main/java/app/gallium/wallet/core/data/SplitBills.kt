@@ -13,8 +13,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -231,7 +229,7 @@ class FileSplitBills(
     override val bills: StateFlow<List<SplitBill>> = _bills.asStateFlow()
 
     init {
-        CoroutineScope(SupervisorJob() + io).launch {
+        backgroundScope(io).launch {
             try {
                 _bills.value = sorted(read())
             } finally {

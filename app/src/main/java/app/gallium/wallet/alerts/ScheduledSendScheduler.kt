@@ -11,9 +11,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineScope
+import app.gallium.wallet.core.data.backgroundScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
@@ -26,7 +25,7 @@ class ScheduledSendScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
     private val transfers: ScheduledTransfers,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = backgroundScope(Dispatchers.Default)
 
     fun start() {
         scope.launch {

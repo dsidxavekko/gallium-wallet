@@ -3,6 +3,7 @@ package app.gallium.wallet.feature.contacts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.crypto.Eip55
+import app.gallium.wallet.core.data.savingOrNull
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.ContactBook
 import app.gallium.wallet.core.data.SaveContact
@@ -69,7 +70,8 @@ class ContactsViewModel @Inject constructor(private val book: ContactBook) : Vie
         }
         if (book.nameOf(address) != null) return _adding.update { it?.copy(addressProblem = AddressProblem.AlreadySaved) }
         viewModelScope.launch {
-            when (val result = book.save(form.name, address)) {
+            when (val result = savingOrNull { book.save(form.name, address) }) {
+                null -> Unit // not saved; the form stays open to try again
                 SaveContact.Saved -> _adding.value = null
                 else -> _adding.update { it?.copy(nameProblem = result) }
             }
@@ -89,7 +91,8 @@ class ContactsViewModel @Inject constructor(private val book: ContactBook) : Vie
     fun rename(name: String) {
         val edit = _editing.value ?: return
         viewModelScope.launch {
-            when (val result = book.save(name, edit.contact.address)) {
+            when (val result = savingOrNull { book.save(name, edit.contact.address) }) {
+                null -> Unit
                 SaveContact.Saved -> _editing.value = null
                 else -> _editing.update { it?.copy(problem = result) }
             }
@@ -99,8 +102,7 @@ class ContactsViewModel @Inject constructor(private val book: ContactBook) : Vie
     fun delete() {
         val edit = _editing.value ?: return
         viewModelScope.launch {
-            book.remove(edit.contact.address)
-            _editing.value = null
+            if (savingOrNull { book.remove(edit.contact.address) } != null) _editing.value = null
         }
     }
 }

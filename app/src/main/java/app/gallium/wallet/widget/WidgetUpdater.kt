@@ -11,7 +11,6 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.gallium.wallet.core.chain.ArcNetwork
-import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.data.WidgetBalance
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -21,9 +20,9 @@ import dagger.hilt.components.SingletonComponent
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineScope
+import app.gallium.wallet.core.data.backgroundScope
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /** What the widget's own classes (created by the system, not by Hilt) need from the app. */
@@ -50,15 +49,17 @@ class WidgetUpdater @Inject constructor(
     private val store: WidgetStore,
     private val network: ArcNetwork,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = backgroundScope(Dispatchers.Default)
 
     /** Reads the balance and redraws every widget. Offline, the last number stays with its time. */
     suspend fun refresh() {
         if (!anyPlaced()) return
         try {
             balance.load()?.let { store.save(network.chainId, it, System.currentTimeMillis()) }
-        } catch (_: ChainException) {
-            // Keep what was shown; the time next to it tells how old it is.
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // A network or storage problem: keep what was shown; the time next to it tells how old it is.
         }
         BalanceWidget().updateAll(context)
     }

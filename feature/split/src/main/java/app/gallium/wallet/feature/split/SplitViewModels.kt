@@ -8,6 +8,7 @@ import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.PaymentRequest
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.savingOrNull
 import app.gallium.wallet.core.data.BillShare
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.ContactBook
@@ -134,11 +135,11 @@ class SplitBillViewModel @Inject constructor(
     }
 
     fun markPaid(person: EvmAddress, paid: Boolean) {
-        viewModelScope.launch { bills.markPaid(id, person, paid) }
+        viewModelScope.launch { savingOrNull { bills.markPaid(id, person, paid) } }
     }
 
     fun delete() {
-        viewModelScope.launch { bills.remove(id) }
+        viewModelScope.launch { savingOrNull { bills.remove(id) } }
     }
 
     companion object {
@@ -186,8 +187,7 @@ class NewSplitViewModel @Inject constructor(
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
             try {
-                bills.add(bill)
-                onCreated(bill.id)
+                if (savingOrNull { bills.add(bill) } != null) onCreated(bill.id)
             } finally {
                 _state.update { it.copy(saving = false) }
             }

@@ -3,6 +3,7 @@ package app.gallium.wallet.feature.send
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.chain.ChainRpc
+import app.gallium.wallet.core.data.savingOrNull
 import app.gallium.wallet.core.data.ContactBook
 import app.gallium.wallet.core.data.ScheduledTransfer
 import app.gallium.wallet.core.data.ScheduledTransfers
@@ -41,6 +42,6 @@ class ScheduledViewModel @Inject constructor(
 
     /** "Cancel transfer": the reminder is dropped too (the app watches this list). Nothing was ever signed. */
     fun cancel(id: String) {
-        viewModelScope.launch { scheduled.remove(id) }
+        viewModelScope.launch { savingOrNull { scheduled.remove(id) } }
     }
 }

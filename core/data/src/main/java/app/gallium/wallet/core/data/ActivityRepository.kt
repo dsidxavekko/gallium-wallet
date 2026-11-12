@@ -9,6 +9,7 @@ import app.gallium.wallet.core.chain.ExplorerApi
 import app.gallium.wallet.core.chain.HistoryBuilder
 import app.gallium.wallet.core.crypto.EvmAddress
 import java.io.File
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -88,6 +89,14 @@ class ActivityRepository(
             } catch (e: ChainException) {
                 val problem = if (e.rateLimited) ActivityState.Problem.Busy else ActivityState.Problem.Offline
                 _state.update { it.copy(refreshing = false, problem = problem, items = it.items) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // An explorer reply nothing above expected: the last list stays, like when offline.
+                _state.update { it.copy(refreshing = false, problem = ActivityState.Problem.Offline) }
+            } finally {
+                // Also when the refresh was cancelled half-way: the spinner must not stay forever.
+                _state.update { if (it.refreshing) it.copy(refreshing = false) else it }
             }
         }
     }
@@ -117,7 +126,11 @@ class ActivityRepository(
     }
 
     private suspend fun writeCache(items: List<Activity>, names: Map<EvmAddress, String>) = withContext(io) {
-        val out = file.startWrite()
+        val out = try {
+            file.startWrite()
+        } catch (_: Exception) {
+            return@withContext // only a cache
+        }
         try {
             out.write(sealer.seal(ActivityCodec.encode(items.take(CACHE_SIZE), names).encodeToByteArray()))
             file.finishWrite(out)

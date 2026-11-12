@@ -8,8 +8,6 @@ import java.io.File
 import java.math.BigInteger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -102,7 +100,7 @@ class FileScheduledTransfers(
     override val transfers: StateFlow<List<ScheduledTransfer>> = _transfers.asStateFlow()
 
     init {
-        CoroutineScope(SupervisorJob() + io).launch {
+        backgroundScope(io).launch {
             try {
                 _transfers.value = sorted(read())
             } finally {

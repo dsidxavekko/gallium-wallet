@@ -4,6 +4,9 @@ import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.ArcRpc
 import app.gallium.wallet.core.chain.ArcscanApi
 import app.gallium.wallet.core.chain.ChainException
+import app.gallium.wallet.core.chain.FrankfurterApi
+import app.gallium.wallet.core.chain.HistoryBuilder
+import app.gallium.wallet.core.chain.OtherTokens
 import app.gallium.wallet.core.chain.JsonRpcClient
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.Usdc
@@ -38,8 +41,10 @@ class HostileServerFuzzTest {
         """{"jsonrpc":"2.0","id":1,"result":{"baseFeePerGas":"0x5","number":"0x2"}}""",
         """{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"Blocked address","data":"0x08c379a0"}}""",
         """{"status":"1","message":"OK","result":[{"address":"0x73742278c31a76dBb0D2587d03ef92E6E2141023","topics":["0x8c5be1e5","0x01","0x02"],"data":"0x01","blockNumber":"0x10","transactionHash":"0xab","logIndex":"0x0"}]}""",
-        """{"items":[{"hash":"0xab","from":{"hash":"0x73742278c31a76dBb0D2587d03ef92E6E2141023"},"to":null,"value":"5","timestamp":"2026-11-01T10:00:00.000000Z","raw_input":"0x"}],"next_page_params":null}""",
+        """{"items":[{"hash":"0xabababababababababababababababababababababababababababababababab","from":{"hash":"0x73742278c31a76dBb0D2587d03ef92E6E2141023"},"to":null,"value":"5","timestamp":"2026-11-01T10:00:00.000000Z","raw_input":"0x"}],"next_page_params":null}""",
         """{"is_contract":true,"name":"X","implementations":[{"name":"Y"}],"is_verified":true,"reputation":"scam"}""",
+        """{"items":[{"transaction_hash":"0xabababababababababababababababababababababababababababababababab","from":{"hash":"0x73742278c31a76dBb0D2587d03ef92E6E2141023"},"to":{"hash":"0x9858EfFD232B4033E47d90003D41EC34EcaEda94"},"token":{"address_hash":"0x3600000000000000000000000000000000000000","symbol":"USDC","decimals":"6"},"total":{"value":"1000000"},"timestamp":"2026-11-01T10:00:00.000000Z"}]}""",
+        """{"amount":1.0,"base":"EUR","date":"2026-11-11","rates":{"USD":1.08}}""",
         """[{"token":{"address_hash":"0x6b64b4BE058d33Fc37f45a92Ff7A45DA41DbF12b","decimals":"18","symbol":"MOON","type":"ERC-20"},"value":"10000000000000000000"}]""",
     )
 
@@ -114,6 +119,41 @@ class HostileServerFuzzTest {
             mustBeResultOrChainException("tokenHolders") { api.tokenHolders(other) }
             mustBeResultOrChainException("tokenBalances") { api.tokenBalances(owner) }
             mustBeResultOrChainException("isVerified") { api.isVerified(other) }
+            // Further than the parser: what the screens build from the replies must not crash either.
+            mustBeResultOrChainException("history") {
+                val txs = api.transactions(owner)
+                val transfers = runCatching { api.tokenTransfers(owner) }.getOrDefault(emptyList())
+                HistoryBuilder.build(owner, ArcNetwork.TESTNET, txs, transfers)
+            }
+            mustBeResultOrChainException("other tokens") { OtherTokens.from(api.tokenBalances(owner), ArcNetwork.TESTNET) }
         }
+    }
+
+    @Test
+    fun exchangeRateAnswersAreEitherUsableOrAChainException() = Fuzz.run("hostile-fx", Fuzz.iterations(600)) { random ->
+        body = hostileBody(random)
+        chainIdBody = null
+        runBlocking { mustBeResultOrChainException("eurToUsd") { FrankfurterApi(http, "http://fx.test").eurToUsd() } }
+    }
+
+    /** Numbers and hashes a broken explorer could send; each item is dropped, the rest of the list stays. */
+    @Test
+    fun outOfRangeExplorerValuesDropOnlyTheirItem() {
+        val good = "0xabababababababababababababababababababababababababababababababab"
+        val tooBig = java.math.BigInteger.ONE.shiftLeft(256).toString()
+        fun tx(hash: String, value: String) =
+            """{"hash":"$hash","from":{"hash":"0x73742278c31a76dBb0D2587d03ef92E6E2141023"},"to":null,"value":"$value","timestamp":"2026-11-01T10:00:00.000000Z","raw_input":"0x"}"""
+        body = """{"items":[${tx(good, "5")},${tx(good, "-5")},${tx(good, tooBig)},${tx("0xab/../settings", "5")}]}"""
+        chainIdBody = null
+        val txs = runBlocking { ArcscanApi(http, "http://explorer.test").transactions(owner) }
+        org.junit.Assert.assertEquals(1, txs.size)
+        HistoryBuilder.build(owner, ArcNetwork.TESTNET, txs, emptyList())
+    }
+
+    @Test
+    fun anObjectWhereTheRateShouldBeIsAChainException() {
+        body = """{"date":{"x":1},"rates":{"USD":{"value":1.08}}}"""
+        chainIdBody = null
+        mustBeResultOrChainException("eurToUsd") { runBlocking { FrankfurterApi(http, "http://fx.test").eurToUsd() } }
     }
 }

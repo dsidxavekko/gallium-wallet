@@ -100,7 +100,9 @@ object HistoryBuilder {
                 null -> decimals
                 else -> asset.decimals
             }
-            val amount = if (units != null && knownDecimals != null && knownDecimals in 0..TokenAmount.MAX_DECIMALS) TokenAmount(units, knownDecimals) else null
+            // The explorer's numbers are checked when read; checked again here, since this must never crash the history.
+            val fits = units != null && units.signum() >= 0 && units.bitLength() <= 256
+            val amount = if (fits && knownDecimals != null && knownDecimals in 0..TokenAmount.MAX_DECIMALS) TokenAmount(units!!, knownDecimals) else null
             return Money(token, asset, symbol ?: asset?.symbol, amount)
         }
 

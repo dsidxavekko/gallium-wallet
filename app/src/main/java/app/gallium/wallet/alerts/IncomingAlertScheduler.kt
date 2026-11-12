@@ -14,9 +14,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineScope
+import app.gallium.wallet.core.data.backgroundScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -33,7 +32,7 @@ class IncomingAlertScheduler @Inject constructor(
     private val watchStore: WatchStore,
     private val watcher: WalletWatcher,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = backgroundScope(Dispatchers.Default)
 
     fun start() {
         scope.launch {

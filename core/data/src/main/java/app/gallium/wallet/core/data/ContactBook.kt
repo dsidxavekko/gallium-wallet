@@ -12,8 +12,6 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -106,7 +104,7 @@ class FileContactBook(
     override val contacts: StateFlow<List<Contact>> = _contacts.asStateFlow()
 
     init {
-        CoroutineScope(SupervisorJob() + io).launch { mutex.withLock { _contacts.value = sorted(read()) } }
+        backgroundScope(io).launch { mutex.withLock { _contacts.value = sorted(read()) } }
     }
 
     override suspend fun save(name: String, address: EvmAddress): SaveContact {

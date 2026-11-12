@@ -39,7 +39,7 @@ object OtherTokens {
      */
     fun from(balances: List<ExplorerTokenBalance>, network: ArcNetwork): List<OtherToken> =
         balances
-            .filter { it.units.signum() > 0 && network.assetOf(it.token) == null }
+            .filter { it.units.signum() > 0 && it.units.bitLength() <= 256 && network.assetOf(it.token) == null }
             .distinctBy { it.token }
             .map { b ->
                 val name = b.name?.let(::clean)

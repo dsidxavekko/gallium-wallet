@@ -10,6 +10,7 @@ import app.gallium.wallet.core.data.PinBuffer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.crypto.Cipher
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -92,11 +93,17 @@ class LockViewModel @Inject constructor(
             val result = withContext(Dispatchers.IO) {
                 try {
                     seedVault.verifyPin(typed)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // A Keystore or file hiccup: say nothing about the PIN, just let the person try again.
+                    null
                 } finally {
                     typed.fill('0')
                 }
             }
             when (result) {
+                null -> _state.update { it.copy(entered = 0, checking = false) }
                 is PinCheck.Ok -> unlocked()
                 is PinCheck.Wrong -> _state.update {
                     it.copy(entered = 0, checking = false, message = LockMessage.WrongPin(result.freeAttemptsLeft))

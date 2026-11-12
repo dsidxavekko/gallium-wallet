@@ -19,6 +19,7 @@ import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.crypto.Eip55
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.SignedTransaction
+import app.gallium.wallet.core.data.savingOrNull
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.ContactBook
@@ -294,11 +295,15 @@ class SendViewModel @Inject constructor(
         val review = _step.value as? SendStep.Review ?: return
         if (review.isTest || review.quoting) return
         viewModelScope.launch {
-            scheduledTransfers.add(
-                ScheduledTransfer(UUID.randomUUID().toString(), rpc.network.chainId, review.asset, review.recipient, review.amount, at),
-            )
+            val saved = savingOrNull {
+                scheduledTransfers.add(
+                    ScheduledTransfer(UUID.randomUUID().toString(), rpc.network.chainId, review.asset, review.recipient, review.amount, at),
+                )
+            }
+            // Not saved: stay on the review, nothing is promised.
+            if (saved == null) return@launch
             // Moving a transfer to another time replaces the old reminder.
-            scheduled?.let { scheduledTransfers.remove(it.id) }
+            scheduled?.let { old -> savingOrNull { scheduledTransfers.remove(old.id) } }
             scheduled = null
             pendingTest = null
             _step.value = SendStep.Scheduled(review.amount, review.asset, review.recipient, review.recipientName, at, remindersOn)
@@ -589,7 +594,7 @@ class SendViewModel @Inject constructor(
     fun onSaveContact(name: String) {
         val done = _step.value as? SendStep.Done ?: return
         viewModelScope.launch {
-            val result = contactBook.save(name, done.to)
+            val result = savingOrNull { contactBook.save(name, done.to) } ?: return@launch
             _step.update {
                 if (it !is SendStep.Done) return@update it
                 if (result == SaveContact.Saved) it.copy(recipientName = contactBook.nameOf(done.to), saveProblem = null) else it.copy(saveProblem = result)
