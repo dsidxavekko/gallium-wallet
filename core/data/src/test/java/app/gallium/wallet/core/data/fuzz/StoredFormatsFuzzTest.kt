@@ -92,7 +92,7 @@ class StoredFormatsFuzzTest {
     }
 
     @Test
-    fun everySixDigitPinIsWeakExactlyWhenItIsARepeatOrARunOrAPattern() {
+    fun everySixDigitPinIsWeakExactlyWhenItIsARepeatOrARunOrAPatternOrADate() {
         val weak = mutableSetOf<String>()
         for (n in 0..999_999) {
             val pin = n.toString().padStart(6, '0')
@@ -102,7 +102,26 @@ class StoredFormatsFuzzTest {
         val pairs = digits.flatMap { a -> digits.map { b -> "$a$b".repeat(3) } }
         val triples = digits.flatMap { a -> digits.flatMap { b -> digits.map { c -> "$a$b$c".repeat(2) } } }
         val doubled = digits.flatMap { a -> digits.flatMap { b -> digits.map { c -> "$a$a$b$b$c$c" } } }
-        val expected = (digits.windowed(6) + "9876543210".windowed(6) + pairs + triples + doubled).toSet()
+        // Every real calendar day, counting 29 February (the two-digit year could be a leap year), from the calendar
+        // itself rather than from the rule's own arithmetic.
+        val days = (1..12).flatMap { month -> (1..java.time.YearMonth.of(2000, month).lengthOfMonth()).map { day -> month to day } }
+        fun two(n: Int) = n.toString().padStart(2, '0')
+        val dates = buildList {
+            for ((month, day) in days) {
+                for (year in 0..99) {
+                    add(two(day) + two(month) + two(year)) // DDMMYY
+                    add(two(month) + two(day) + two(year)) // MMDDYY
+                    add(two(year) + two(month) + two(day)) // YYMMDD
+                }
+            }
+            for (month in 1..12) {
+                for (year in 1900..2100) {
+                    add(two(month) + year) // MMYYYY
+                    add(year.toString() + two(month)) // YYYYMM
+                }
+            }
+        }
+        val expected = (digits.windowed(6) + "9876543210".windowed(6) + pairs + triples + doubled + dates).toSet()
         assertEquals(expected, weak)
     }
 

@@ -39,7 +39,7 @@
     <string name="onboarding_pin_create_title">Create a PIN</string>
     <string name="onboarding_pin_create_body">6 digits. You\'ll use it to open your wallet and approve payments.</string>
     <string name="onboarding_pin_confirm_title">Enter the PIN again</string>
-    <string name="onboarding_pin_weak">This PIN is too easy to guess. Try one without repeats or runs like 123456.</string>
+    <string name="onboarding_pin_weak">This PIN is too easy to guess. Try one without repeats, runs like 123456 or dates.</string>
     <string name="onboarding_pin_mismatch">The PINs didn\'t match. Create your PIN again.</string>
 
     <string name="onboarding_biometrics_title">Unlock with your fingerprint?</string>

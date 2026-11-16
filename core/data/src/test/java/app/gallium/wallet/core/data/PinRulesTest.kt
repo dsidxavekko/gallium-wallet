@@ -28,7 +28,7 @@ class PinRulesTest {
 
     @Test
     fun ordinaryPinsAreNotWeak() {
-        listOf("482915", "135790", "890123", "112234", "121213").forEach {
+        listOf("482915", "135790", "829461", "573920", "718204").forEach {
             assertFalse(it, weak(it))
         }
     }
@@ -43,5 +43,30 @@ class PinRulesTest {
     @Test
     fun malformedPinIsWeak() {
         assertTrue(weak("12"))
+    }
+
+    @Test
+    fun datesInAnyCommonOrderAreWeak() {
+        listOf(
+            "311290", // DDMMYY
+            "122590", // MMDDYY
+            "901231", // YYMMDD
+            "121990", // MMYYYY
+            "199012", // YYYYMM
+            "290200", // 29 February: the two-digit year might be a leap year
+            "010101",
+        ).forEach { assertTrue(it, weak(it)) }
+    }
+
+    @Test
+    fun numbersThatAreNotDatesAreNotWeak() {
+        listOf(
+            "321290", // day 32
+            "311390", // month 13
+            "300290", // 30 February
+            "301890", // month 18, day 90
+            "881990", // YYMMDD month 19
+            "781905", // month 19 in every reading, and 7819 is not a year
+        ).forEach { assertFalse(it, weak(it)) }
     }
 }

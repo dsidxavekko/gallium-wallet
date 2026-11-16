@@ -34,7 +34,7 @@
     <string name="security_pin_for_biometrics">Enter your PIN to turn on fingerprint or face</string>
     <string name="security_new_pin">Choose a new PIN</string>
     <string name="security_confirm_pin">Enter the new PIN again</string>
-    <string name="security_pin_weak">This PIN is too easy to guess. Try one without repeats or runs like 123456.</string>
+    <string name="security_pin_weak">This PIN is too easy to guess. Try one without repeats, runs like 123456 or dates.</string>
     <string name="security_pin_mismatch">The PINs didn\'t match. Choose your new PIN again.</string>
     <string name="security_biometrics_prompt_title">Turn on fingerprint or face</string>
     <string name="security_biometrics_prompt_cancel">Cancel</string>
