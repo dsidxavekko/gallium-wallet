@@ -58,6 +58,10 @@ class TransactionPlanner @Inject constructor(private val rpc: ChainRpc) {
         data: ByteArray = ByteArray(0),
     ): TransactionQuote {
         val estimate = rpc.estimateGas(from, to, value, data)
+        val gasLimit = gasLimitFor(estimate)
+        val fees = rpc.feeSuggestion()
+        // Checked here as well as in ArcRpc: any other ChainRpc (a future own server) gets the same ceiling.
+        Fees.ensureReasonable(gasLimit, fees)
         return TransactionQuote(
             chainId = rpc.network.chainId,
             from = from,
@@ -65,8 +69,8 @@ class TransactionPlanner @Inject constructor(private val rpc: ChainRpc) {
             value = value,
             data = data,
             nonce = rpc.nonce(from),
-            gasLimit = gasLimitFor(estimate),
-            fees = rpc.feeSuggestion(),
+            gasLimit = gasLimit,
+            fees = fees,
         )
     }
 

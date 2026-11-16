@@ -15,14 +15,16 @@ class TransactionPlannerTest {
     private fun usdc(text: String) = Usdc.erc20ToNative(TokenAmount.parse(text, 6)!!)
     private val gwei = BigInteger.TEN.pow(9)
 
-    private class FakeRpc(var gas: BigInteger = BigInteger.valueOf(21_000)) : ChainRpc {
+    private class FakeRpc(
+        var gas: BigInteger = BigInteger.valueOf(21_000),
+        var fees: FeeSuggestion = FeeSuggestion(BigInteger.valueOf(20).multiply(BigInteger.TEN.pow(9)), BigInteger.valueOf(5).multiply(BigInteger.TEN.pow(9))),
+    ) : ChainRpc {
         override val network = ArcNetwork.TESTNET
         override suspend fun nativeBalance(address: EvmAddress) = TokenAmount.zero(18)
         override suspend fun gasPrice(): BigInteger = BigInteger.ZERO
         override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray) = gas
         override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?) = ByteArray(0)
-        override suspend fun feeSuggestion() =
-            FeeSuggestion(BigInteger.valueOf(20).multiply(BigInteger.TEN.pow(9)), BigInteger.valueOf(5).multiply(BigInteger.TEN.pow(9)))
+        override suspend fun feeSuggestion() = fees
         override suspend fun nonce(address: EvmAddress): BigInteger = BigInteger.valueOf(4)
         override suspend fun sendRawTransaction(raw: ByteArray) = "0x" + "00".repeat(32)
         override suspend fun receiptStatus(hash: String): ReceiptStatus? = null
@@ -90,5 +92,50 @@ class TransactionPlannerTest {
     fun erc20UnitsAreRejected() {
         TransactionQuote(5_042_002, from, to, TokenAmount.parse("1", 6)!!, ByteArray(0), BigInteger.ZERO, BigInteger.ONE,
             FeeSuggestion(BigInteger.ONE, BigInteger.ONE))
+    }
+
+    @Test
+    fun aTipAboveTheCeilingIsRefused() = runTest {
+        val rpc = FakeRpc(fees = FeeSuggestion(BigInteger.valueOf(20) * gwei, Fees.MAX_PRICE_PER_GAS + BigInteger.ONE))
+        assertRefused { TransactionPlanner(rpc).quote(from, to, usdc("1")) }
+    }
+
+    @Test
+    fun aBaseFeeAboveTheCeilingIsRefused() = runTest {
+        val rpc = FakeRpc(fees = FeeSuggestion(Fees.MAX_PRICE_PER_GAS + BigInteger.ONE, gwei))
+        assertRefused { TransactionPlanner(rpc).quote(from, to, usdc("1")) }
+    }
+
+    @Test
+    fun aHugeGasEstimateIsRefused() = runTest {
+        val rpc = FakeRpc(gas = Fees.MAX_GAS_LIMIT)
+        // 2M gas × 1.2 headroom is over the gas ceiling.
+        assertRefused { TransactionPlanner(rpc).quote(from, Usdc.ERC20_ADDRESS, TokenAmount.zero(18), Erc20.approve(to, BigInteger.ZERO)) }
+    }
+
+    @Test
+    fun aFeeOverOneDollarIsRefusedEvenWhenEachPartIsWithinItsCeiling() = runTest {
+        // Each part is allowed, but 1.5M gas at (2 × 400 + 400) gwei = 1.8 USDC.
+        val rpc = FakeRpc(gas = BigInteger.valueOf(1_250_000), fees = FeeSuggestion(BigInteger.valueOf(400) * gwei, BigInteger.valueOf(400) * gwei))
+        assertRefused { TransactionPlanner(rpc).quote(from, Usdc.ERC20_ADDRESS, TokenAmount.zero(18), Erc20.approve(to, BigInteger.ZERO)) }
+    }
+
+    @Test
+    fun theCeilingsAreInclusiveAndFarAboveNormalFees() = runTest {
+        // Normal Arc fee: 20 + 5 gwei. The ceiling is 40 times the whole price.
+        val atCeiling = FakeRpc(fees = FeeSuggestion(Fees.MAX_PRICE_PER_GAS, Fees.MAX_PRICE_PER_GAS))
+        val quote = TransactionPlanner(atCeiling).quote(from, to, usdc("1"))
+        // A plain transfer at the highest accepted prices still costs about 6 cents.
+        assertTrue(quote.maxFee.units < BigInteger.TEN.pow(17))
+        Fees.ensureReasonable(BigInteger.valueOf(21_000), FeeSuggestion(BigInteger.valueOf(20) * gwei, BigInteger.valueOf(5) * gwei))
+    }
+
+    private suspend fun assertRefused(block: suspend () -> Unit) {
+        try {
+            block()
+            org.junit.Assert.fail("Expected the fee to be refused")
+        } catch (_: ChainException) {
+            // expected
+        }
     }
 }

@@ -77,7 +77,9 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
         val block = rpc.call("eth_getBlockByNumber", buildJsonArray { add("latest"); add(JsonPrimitive(false)) })
         val baseFee = (block as? JsonObject)?.get("baseFeePerGas") ?: throw ChainException("Block has no base fee")
         val tip = rpc.call("eth_maxPriorityFeePerGas", buildJsonArray { })
-        return FeeSuggestion(quantity(baseFee), quantity(tip))
+        val fees = FeeSuggestion(quantity(baseFee), quantity(tip))
+        Fees.ensureReasonable(fees)
+        return fees
     }
 
     override suspend fun nonce(address: EvmAddress): BigInteger {

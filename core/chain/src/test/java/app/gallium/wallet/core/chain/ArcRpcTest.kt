@@ -125,6 +125,19 @@ class ArcRpcTest {
     }
 
     @Test
+    fun feeSuggestionRefusesAHostileTip() = runTest {
+        chainIdOk()
+        reply("""{"jsonrpc":"2.0","id":2,"result":{"number":"0x1","baseFeePerGas":"0x4a817c800"}}""")
+        result("0x" + BigInteger.TEN.pow(15).toString(16)) // a million gwei
+        try {
+            rpc.feeSuggestion()
+            fail("Expected the tip to be refused")
+        } catch (_: ChainException) {
+            // expected
+        }
+    }
+
+    @Test
     fun nonceCountsPendingTransactions() = runTest {
         chainIdOk()
         result("0x7")
