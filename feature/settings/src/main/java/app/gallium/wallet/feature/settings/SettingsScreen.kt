@@ -96,6 +96,7 @@ fun SettingsRoute(
     val totalCurrency by viewModel.totalCurrency.collectAsStateWithLifecycle()
     val incomingAlerts by viewModel.incomingAlerts.collectAsStateWithLifecycle()
     val suspiciousAlerts by viewModel.suspiciousAlerts.collectAsStateWithLifecycle()
+    val simpleMode by viewModel.simpleMode.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // Android 13+ asks before an app may notify. Turning the switch on without it would do nothing.
     var notificationsBlocked by remember { mutableStateOf(false) }
@@ -142,6 +143,8 @@ fun SettingsRoute(
         onIncomingAlerts = alertSwitch(AlertSwitch.Incoming),
         suspiciousAlerts = suspiciousAlerts,
         onSuspiciousAlerts = alertSwitch(AlertSwitch.Suspicious),
+        simpleMode = simpleMode,
+        onSimpleMode = viewModel::setSimpleMode,
         themeMode = themeMode,
         onThemeMode = viewModel::setThemeMode,
         accentColor = accentColor,
@@ -187,6 +190,9 @@ fun SettingsScreen(
     onIncomingAlerts: (Boolean) -> Unit = {},
     suspiciousAlerts: Boolean? = false,
     onSuspiciousAlerts: (Boolean) -> Unit = {},
+    /** Simple mode hides the advanced rows (permissions, token check, scheduled transfers). Null until read. */
+    simpleMode: Boolean? = false,
+    onSimpleMode: (Boolean) -> Unit = {},
     /** The "Scheduled transfers" link; null hides it (previews, screenshots). */
     onScheduled: (() -> Unit)? = null,
     /** The "PIN and fingerprint" link; null hides it (previews, screenshots). */
@@ -229,15 +235,26 @@ fun SettingsScreen(
         ) {
             // Every tile cascades in once, top to bottom across both groups.
             val cascade = rememberCascade()
+            ListGroup {
+                GroupedItem(
+                    modifier = Modifier.cascade(cascade, 0),
+                    leading = { SettingsIcon(CoreUiR.drawable.ic_lightbulb) },
+                    headline = { Text(stringResource(R.string.settings_simple_mode)) },
+                    supporting = { Text(stringResource(R.string.settings_simple_mode_hint)) },
+                    trailing = { Switch(checked = simpleMode == true, onCheckedChange = null, enabled = simpleMode != null) },
+                    onClick = { simpleMode?.let { onSimpleMode(!it) } },
+                )
+            }
+            Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_wallet))
             ListGroup {
                 SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts, Modifier.cascade(cascade, 0))
-                SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
-                SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken, Modifier.cascade(cascade, 2))
+                if (simpleMode != true) SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
+                if (simpleMode != true) SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken, Modifier.cascade(cascade, 2))
                 SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, onBackupCheck, Modifier.cascade(cascade, 3))
                 onSecurity?.let { SettingsLink(CoreUiR.drawable.ic_lock, R.string.settings_security, R.string.settings_security_hint, it, Modifier.cascade(cascade, 3)) }
                 onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 4)) }
-                onScheduled?.let { SettingsLink(CoreUiR.drawable.ic_schedule, R.string.settings_scheduled, R.string.settings_scheduled_hint, it, Modifier.cascade(cascade, 4)) }
+                onScheduled?.takeIf { simpleMode != true }?.let { SettingsLink(CoreUiR.drawable.ic_schedule, R.string.settings_scheduled, R.string.settings_scheduled_hint, it, Modifier.cascade(cascade, 4)) }
                 onGlossary?.let { SettingsLink(CoreUiR.drawable.ic_info, R.string.settings_glossary, R.string.settings_glossary_hint, it, Modifier.cascade(cascade, 4)) }
             }
             Spacer(Modifier.height(8.dp))

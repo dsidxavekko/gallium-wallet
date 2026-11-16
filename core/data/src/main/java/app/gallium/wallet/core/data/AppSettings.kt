@@ -63,6 +63,14 @@ interface AppSettings {
 
     suspend fun setSuspiciousAlerts(enabled: Boolean)
 
+    /**
+     * Simple mode: the app shows only what a beginner needs (dollars, Send, Receive) and tucks the rest away.
+     * It only hides screens and rows; every safety check and warning stays. Off by default.
+     */
+    val simpleMode: Flow<Boolean>
+
+    suspend fun setSimpleMode(enabled: Boolean)
+
     /** When the recovery phrase was last checked (see [BackupReminder]). */
     val backupCheck: Flow<BackupCheckState>
 
@@ -124,6 +132,12 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
         store.edit { it[SUSPICIOUS_ALERTS] = enabled }
     }
 
+    override val simpleMode: Flow<Boolean> = store.data.map { it[SIMPLE_MODE] ?: false }.distinctUntilChanged()
+
+    override suspend fun setSimpleMode(enabled: Boolean) {
+        store.edit { it[SIMPLE_MODE] = enabled }
+    }
+
     override val backupCheck: Flow<BackupCheckState> = store.data
         .map { BackupCheckState(startedAt = it[BACKUP_STARTED], checkedAt = it[BACKUP_CHECKED], snoozedUntil = it[BACKUP_SNOOZED]) }
         .distinctUntilChanged()
@@ -149,6 +163,7 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
         val BACKUP_SNOOZED = longPreferencesKey("backup_snoozed")
         val INCOMING_ALERTS = booleanPreferencesKey("incoming_alerts")
         val SUSPICIOUS_ALERTS = booleanPreferencesKey("suspicious_alerts")
+        val SIMPLE_MODE = booleanPreferencesKey("simple_mode")
         val TUTORIAL_DONE = booleanPreferencesKey("tutorial_done")
         val THEME = stringPreferencesKey("theme")
         val ACCENT = stringPreferencesKey("accent")

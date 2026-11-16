@@ -26,4 +26,18 @@ class SettingsScreenshotTest {
     fun settingsOnMainnet() = captureThemes("settings_mainnet") {
         SettingsScreen(themeMode = ThemeMode.SYSTEM, onThemeMode = {}, onBack = {}, onPermissions = {}, network = ArcNetwork.MAINNET)
     }
+
+    @Test
+    fun settingsInSimpleMode() = captureThemes("settings_simple") {
+        SettingsScreen(
+            themeMode = ThemeMode.SYSTEM,
+            onThemeMode = {},
+            onBack = {},
+            onPermissions = {},
+            simpleMode = true,
+            // The advanced links are passed on purpose: simple mode is what hides them.
+            onScheduled = {},
+            onGlossary = {},
+        )
+    }
 }

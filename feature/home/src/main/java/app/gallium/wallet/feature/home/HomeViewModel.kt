@@ -90,6 +90,8 @@ data class HomeUiState(
     val showTutorial: Boolean = false,
     /** Gently ask the person to prove they still have their recovery phrase (see [BackupReminder]). */
     val showBackupCheck: Boolean = false,
+    /** Simple mode: no swap button and no third-party tokens. Money the wallet holds is never hidden (see [AppSettings.simpleMode]). */
+    val simple: Boolean = false,
 )
 
 @HiltViewModel
@@ -130,11 +132,15 @@ class HomeViewModel internal constructor(
         _state,
         history?.state ?: flowOf(ActivityState()),
         contactBook?.contacts ?: flowOf(emptyList()),
-        combine(settings?.tutorialDone ?: flowOf(true), settings?.backupCheck ?: flowOf(BackupCheckState()), ::Pair),
+        combine(settings?.tutorialDone ?: flowOf(true), settings?.backupCheck ?: flowOf(BackupCheckState()), settings?.simpleMode ?: flowOf(false), ::Triple),
         combine(others, visibility?.choices ?: flowOf(TokenChoices()), ::Pair),
-    ) { home, activity, contacts, (tutorialDone, backup), (held, choices) ->
+    ) { home, activity, contacts, (tutorialDone, backup, simple), (heldTokens, choices) ->
+        // Simple mode ignores third-party tokens altogether: nothing to sort, nothing to show.
+        val held = if (simple) emptyList() else heldTokens
         val (hidden, shown) = held.orEmpty().partition { OtherTokens.isHidden(it, choices.hidden, choices.shown) }
         home.copy(
+            simple = simple,
+            swapAvailable = home.swapAvailable && !simple,
             // Other tokens open the asset list even when Circle's money is just dollars.
             assets = if (home.assets.isEmpty() && held.orEmpty().isNotEmpty()) listOfNotNull(home.dollarsLine) else home.assets,
             otherTokens = shown.map(::otherLine),

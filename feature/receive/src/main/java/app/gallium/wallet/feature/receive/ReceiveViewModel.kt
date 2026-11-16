@@ -9,6 +9,7 @@ import app.gallium.wallet.core.chain.PaymentRequest
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.ui.qr.QrMatrix
+import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.ui.amount.AmountKeys
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -48,22 +49,29 @@ data class ReceiveUiState(
     val entry: RequestEntry? = null,
     /** Set once an amount has been confirmed: the QR then asks for exactly that. */
     val request: PaymentRequestState? = null,
+    /** Simple mode hides "Split a bill". */
+    val simple: Boolean = false,
 )
 
 @HiltViewModel
-class ReceiveViewModel @Inject constructor(seedVault: SeedVault, private val network: ArcNetwork) : ViewModel() {
+class ReceiveViewModel @Inject constructor(
+    seedVault: SeedVault,
+    private val network: ArcNetwork,
+    settings: AppSettings,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(ReceiveUiState(network.name))
     val state: StateFlow<ReceiveUiState> = _state.asStateFlow()
 
     init {
+        viewModelScope.launch { settings.simpleMode.collect { simple -> _state.update { it.copy(simple = simple) } } }
         viewModelScope.launch {
             val loaded = withContext(Dispatchers.Default) {
                 val address = seedVault.address()
                 // Without an amount: the plain address, not an EIP-681 link, since every wallet and exchange scanner reads it.
                 ReceiveUiState(network.name, address, address?.let { QrMatrix.encode(it.checksummed) })
             }
-            _state.update { loaded.copy(entry = it.entry, request = it.request) }
+            _state.update { loaded.copy(entry = it.entry, request = it.request, simple = it.simple) }
         }
     }
 

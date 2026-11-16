@@ -68,6 +68,14 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settings.setSuspiciousAlerts(enabled) }
     }
 
+    /** Null until read, like [themeMode]. */
+    val simpleMode: StateFlow<Boolean?> = settings.simpleMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
+
+    fun setSimpleMode(enabled: Boolean) {
+        viewModelScope.launch { settings.setSimpleMode(enabled) }
+    }
+
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }

@@ -250,7 +250,7 @@ internal fun ReceiveContent(
                     Text(stringResource(R.string.receive_request), style = MaterialTheme.typography.titleMedium)
                 }
                 // A bill shared with friends is several requests at once: it has its own screen.
-                OutlinedButton(onClick = onSplit, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                if (!state.simple) OutlinedButton(onClick = onSplit, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Text(stringResource(R.string.receive_split), style = MaterialTheme.typography.titleMedium)
                 }
             }

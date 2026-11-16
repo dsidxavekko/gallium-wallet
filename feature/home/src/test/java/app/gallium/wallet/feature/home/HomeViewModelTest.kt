@@ -103,6 +103,31 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun simpleModeHidesOtherTokensAndTheSwapButtonButNotCirclesMoney() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        val vm = viewModel(
+            Rpc(tokens = mapOf(ArcNetwork.TESTNET.eurc to BigInteger("250000000"))) { usdc("3") },
+            explorer = Explorer(held),
+            settings = settings,
+        )
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(1, vm.state.value.otherTokens.size)
+        settings.setSimpleMode(true)
+        advanceUntilIdle()
+        val simple = vm.state.value
+        assertTrue(simple.simple)
+        assertTrue(simple.otherTokens.isEmpty())
+        assertTrue(simple.hiddenTokens.isEmpty())
+        assertFalse(simple.swapAvailable)
+        // The euros the wallet holds are still listed.
+        assertTrue(simple.assets.any { it.asset == Asset.EURC })
+        settings.setSimpleMode(false)
+        advanceUntilIdle()
+        assertEquals(1, vm.state.value.otherTokens.size)
+    }
+
+    @Test
     fun userChoicesMoveTokensBetweenLists() = runTest(dispatcher) {
         val visibility = Visibility()
         val vm = viewModel(Rpc { usdc("3") }, explorer = Explorer(held), visibility = visibility)
@@ -386,6 +411,9 @@ class HomeViewModelTest {
         override suspend fun setIncomingAlerts(enabled: Boolean) = Unit
         override val suspiciousAlerts: Flow<Boolean> = flowOf(false)
         override suspend fun setSuspiciousAlerts(enabled: Boolean) = Unit
+        val simple = MutableStateFlow(false)
+        override val simpleMode: Flow<Boolean> = simple
+        override suspend fun setSimpleMode(enabled: Boolean) { simple.value = enabled }
         val backup = MutableStateFlow(BackupCheckState())
         override val backupCheck: Flow<BackupCheckState> = backup
         override suspend fun startBackupClock(now: Long) {
