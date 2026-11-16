@@ -51,6 +51,17 @@ class HomeScreenshotTest {
     }
 
     @Test
+    fun simpleMode() = captureThemes("home_simple") {
+        HomeScreen(
+            state = HomeUiState(networkName = "Arc Testnet", balanceText = "$1,284.50", recent = emptyList(), simple = true, hint = HomeAction.RECEIVE),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
+
+    @Test
     fun tutorialCard() = captureThemes("home_tutorial") {
         HomeScreen(
             state = HomeUiState(networkName = "Arc Testnet", balanceText = "$0.00", recent = emptyList(), showTutorial = true),

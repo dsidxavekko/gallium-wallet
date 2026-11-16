@@ -25,6 +25,9 @@
     <string name="home_backup_body">It\'s the only way to get your money back if you lose this phone. A quick check takes a minute.</string>
     <string name="home_backup_check">Check</string>
     <string name="home_backup_later">Later</string>
+    <string name="home_hint_receive">Tap Receive to show your address and QR code. Anyone can send you money with it.</string>
+    <string name="home_hint_send">Tap Send to pay someone. You check everything and confirm with your PIN before any money moves.</string>
+    <string name="home_hint_dismiss">Got it</string>
     <string name="home_tutorial_title">Try your first transfer</string>
     <string name="home_tutorial_body">Get free test dollars and send $1. It takes about a minute.</string>
     <string name="home_tutorial_start">Start</string>

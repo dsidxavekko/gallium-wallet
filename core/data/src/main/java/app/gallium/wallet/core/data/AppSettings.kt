@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.gallium.wallet.core.chain.Fiat
@@ -70,6 +71,14 @@ interface AppSettings {
     val simpleMode: Flow<Boolean>
 
     suspend fun setSimpleMode(enabled: Boolean)
+
+    /**
+     * Actions the person has already tried (their [SimpleHints] keys): Simple mode explains each one once.
+     * Kept even while Simple mode is off, so turning it on later doesn't repeat what they already know.
+     */
+    val usedActions: Flow<Set<String>>
+
+    suspend fun markActionUsed(action: String)
 
     /** When the recovery phrase was last checked (see [BackupReminder]). */
     val backupCheck: Flow<BackupCheckState>
@@ -138,6 +147,12 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
         store.edit { it[SIMPLE_MODE] = enabled }
     }
 
+    override val usedActions: Flow<Set<String>> = store.data.map { it[USED_ACTIONS] ?: emptySet() }.distinctUntilChanged()
+
+    override suspend fun markActionUsed(action: String) {
+        store.edit { it[USED_ACTIONS] = (it[USED_ACTIONS] ?: emptySet()) + action }
+    }
+
     override val backupCheck: Flow<BackupCheckState> = store.data
         .map { BackupCheckState(startedAt = it[BACKUP_STARTED], checkedAt = it[BACKUP_CHECKED], snoozedUntil = it[BACKUP_SNOOZED]) }
         .distinctUntilChanged()
@@ -164,6 +179,7 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
         val INCOMING_ALERTS = booleanPreferencesKey("incoming_alerts")
         val SUSPICIOUS_ALERTS = booleanPreferencesKey("suspicious_alerts")
         val SIMPLE_MODE = booleanPreferencesKey("simple_mode")
+        val USED_ACTIONS = stringSetPreferencesKey("used_actions")
         val TUTORIAL_DONE = booleanPreferencesKey("tutorial_done")
         val THEME = stringPreferencesKey("theme")
         val ACCENT = stringPreferencesKey("accent")

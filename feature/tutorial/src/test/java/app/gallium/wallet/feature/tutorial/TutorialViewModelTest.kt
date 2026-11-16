@@ -246,6 +246,8 @@ class TutorialViewModelTest {
         override suspend fun setIncomingAlerts(enabled: Boolean) = Unit
         override val suspiciousAlerts: Flow<Boolean> = flowOf(false)
         override suspend fun setSuspiciousAlerts(enabled: Boolean) = Unit
+        override val usedActions: Flow<Set<String>> = flowOf(emptySet())
+        override suspend fun markActionUsed(action: String) = Unit
         override val simpleMode: Flow<Boolean> = flowOf(false)
         override suspend fun setSimpleMode(enabled: Boolean) = Unit
         override val backupCheck: Flow<BackupCheckState> = flowOf(BackupCheckState())

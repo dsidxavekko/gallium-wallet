@@ -44,6 +44,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -125,6 +126,47 @@ class HomeViewModelTest {
         settings.setSimpleMode(false)
         advanceUntilIdle()
         assertEquals(1, vm.state.value.otherTokens.size)
+    }
+
+    @Test
+    fun simpleModeShowsOneNumberWhenItIsTheWholeTruth() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        settings.simple.value = true
+        val euros = mapOf(ArcNetwork.TESTNET.eurc to BigInteger("250000000"))
+        // With a euro rate the total covers everything: no token list, just the number.
+        val priced = viewModel(Rpc(tokens = euros) { usdc("3") }, rates = { BigDecimal("1.10") }, settings = settings)
+        priced.refresh()
+        advanceUntilIdle()
+        assertEquals(BalanceLabel.TOTAL, priced.state.value.balanceLabel)
+        assertTrue(priced.state.value.assets.isEmpty())
+        // Without one the number is only part of the money, so the list stays to show the rest.
+        val unpriced = viewModel(Rpc(tokens = euros) { usdc("3") }, rates = { null }, settings = settings)
+        unpriced.refresh()
+        advanceUntilIdle()
+        assertTrue(unpriced.state.value.assets.any { it.asset == Asset.EURC })
+    }
+
+    @Test
+    fun simpleModeExplainsReceiveThenSendOnceEach() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        val vm = viewModel(Rpc { usdc("3") }, settings = settings)
+        advanceUntilIdle()
+        // Full mode never shows hints.
+        assertNull(vm.state.value.hint)
+        settings.setSimpleMode(true)
+        advanceUntilIdle()
+        assertEquals(HomeAction.RECEIVE, vm.state.value.hint)
+        vm.actionUsed(HomeAction.RECEIVE)
+        advanceUntilIdle()
+        assertEquals(HomeAction.SEND, vm.state.value.hint)
+        vm.dismissHint()
+        advanceUntilIdle()
+        assertNull(vm.state.value.hint)
+        // Turning the mode off and on again doesn't repeat what was already explained.
+        settings.setSimpleMode(false)
+        settings.setSimpleMode(true)
+        advanceUntilIdle()
+        assertNull(vm.state.value.hint)
     }
 
     @Test
@@ -411,6 +453,9 @@ class HomeViewModelTest {
         override suspend fun setIncomingAlerts(enabled: Boolean) = Unit
         override val suspiciousAlerts: Flow<Boolean> = flowOf(false)
         override suspend fun setSuspiciousAlerts(enabled: Boolean) = Unit
+        val used = MutableStateFlow(emptySet<String>())
+        override val usedActions: Flow<Set<String>> = used
+        override suspend fun markActionUsed(action: String) { used.value = used.value + action }
         val simple = MutableStateFlow(false)
         override val simpleMode: Flow<Boolean> = simple
         override suspend fun setSimpleMode(enabled: Boolean) { simple.value = enabled }

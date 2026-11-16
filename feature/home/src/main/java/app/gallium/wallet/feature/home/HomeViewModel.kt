@@ -56,6 +56,9 @@ data class OtherTokenLine(val token: EvmAddress, val title: String, val symbol: 
  */
 enum class BalanceLabel { TOTAL, DOLLARS, EUROS }
 
+/** The two actions Simple mode explains the first time: [key] is what [AppSettings.usedActions] remembers. */
+enum class HomeAction(val key: String) { RECEIVE("receive"), SEND("send") }
+
 /**
  * [balanceText] is the big number, null until balances first arrive; on errors the last known values stay.
  * It is the total in the currency chosen in Settings ("$1,563.80" / "€1,399.74"),
@@ -92,6 +95,8 @@ data class HomeUiState(
     val showBackupCheck: Boolean = false,
     /** Simple mode: no swap button and no third-party tokens. Money the wallet holds is never hidden (see [AppSettings.simpleMode]). */
     val simple: Boolean = false,
+    /** Simple mode: the action to explain right now (Receive first, then Send), null once both were tried. */
+    val hint: HomeAction? = null,
 )
 
 @HiltViewModel
@@ -133,16 +138,23 @@ class HomeViewModel internal constructor(
         history?.state ?: flowOf(ActivityState()),
         contactBook?.contacts ?: flowOf(emptyList()),
         combine(settings?.tutorialDone ?: flowOf(true), settings?.backupCheck ?: flowOf(BackupCheckState()), settings?.simpleMode ?: flowOf(false), ::Triple),
-        combine(others, visibility?.choices ?: flowOf(TokenChoices()), ::Pair),
-    ) { home, activity, contacts, (tutorialDone, backup, simple), (heldTokens, choices) ->
+        combine(others, visibility?.choices ?: flowOf(TokenChoices()), settings?.usedActions ?: flowOf(emptySet()), ::Triple),
+    ) { home, activity, contacts, (tutorialDone, backup, simple), (heldTokens, choices, used) ->
         // Simple mode ignores third-party tokens altogether: nothing to sort, nothing to show.
         val held = if (simple) emptyList() else heldTokens
         val (hidden, shown) = held.orEmpty().partition { OtherTokens.isHidden(it, choices.hidden, choices.shown) }
         home.copy(
             simple = simple,
+            hint = if (simple) HomeAction.entries.firstOrNull { it.key !in used } else null,
             swapAvailable = home.swapAvailable && !simple,
-            // Other tokens open the asset list even when Circle's money is just dollars.
-            assets = if (home.assets.isEmpty() && held.orEmpty().isNotEmpty()) listOfNotNull(home.dollarsLine) else home.assets,
+            // Simple mode shows one number and no token names, but only while that number is the whole truth:
+            // a partial total (no euro rate yet) or a token left out of it (USYC) keeps its list.
+            assets = when {
+                simple && home.balanceLabel == BalanceLabel.TOTAL && home.leftOut.isEmpty() -> emptyList()
+                // Other tokens open the asset list even when Circle's money is just dollars.
+                home.assets.isEmpty() && held.orEmpty().isNotEmpty() -> listOfNotNull(home.dollarsLine)
+                else -> home.assets
+            },
             otherTokens = shown.map(::otherLine),
             hiddenTokens = hidden.map(::otherLine),
             recent = activity.items?.take(RECENT),
@@ -243,6 +255,16 @@ class HomeViewModel internal constructor(
     /** "Not now" on the tutorial card: it stays available in Settings. */
     fun dismissTutorial() {
         settings?.let { prefs -> viewModelScope.launch { prefs.setTutorialDone(true) } }
+    }
+
+    /** The person opened [action]: Simple mode has no need to explain it any more. */
+    fun actionUsed(action: HomeAction) {
+        settings?.let { prefs -> viewModelScope.launch { prefs.markActionUsed(action.key) } }
+    }
+
+    /** "Got it" on the hint card. */
+    fun dismissHint() {
+        state.value.hint?.let(::actionUsed)
     }
 
     /** "Later" on the backup card: ask again in a week. */

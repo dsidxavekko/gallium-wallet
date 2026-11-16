@@ -108,10 +108,16 @@ fun HomeRoute(
     HomeScreen(
         state = state,
         onRefresh = { viewModel.refresh(manual = true) },
-        onSend = { onSend(null) },
+        onSend = {
+            viewModel.actionUsed(HomeAction.SEND)
+            onSend(null)
+        },
         onAsset = onSend,
         onToken = { token -> onToken(token, state.hiddenTokens.any { it.token == token }) },
-        onReceive = onReceive,
+        onReceive = {
+            viewModel.actionUsed(HomeAction.RECEIVE)
+            onReceive()
+        },
         onSettings = onSettings,
         onSwap = onSwap,
         onHistory = onHistory,
@@ -121,6 +127,7 @@ fun HomeRoute(
         onBackupCheck = onBackupCheck,
         onSnoozeBackupCheck = viewModel::snoozeBackupCheck,
         onLock = viewModel::lockNow,
+        onDismissHint = viewModel::dismissHint,
     )
 }
 
@@ -147,6 +154,7 @@ fun HomeScreen(
     onBackupCheck: () -> Unit = {},
     onSnoozeBackupCheck: () -> Unit = {},
     onLock: () -> Unit = {},
+    onDismissHint: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -189,7 +197,12 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 BalanceCard(state)
-                SendReceiveButtons(onSend, onReceive)
+                SendReceiveButtons(onSend, onReceive, big = state.simple)
+                AnimatedVisibility(state.hint != null, enter = sectionEnter, exit = sectionExit) {
+                    // Keeps the last hint while the card fades out.
+                    val hint = rememberLast(state.hint)
+                    if (hint != null) HintCard(hint, onDismissHint)
+                }
                 if (state.swapAvailable) SwapButton(onSwap)
                 AnimatedVisibility(state.showBackupCheck, enter = sectionEnter, exit = sectionExit) {
                     Column {
@@ -285,7 +298,8 @@ private fun BalanceCard(state: HomeUiState) {
  * (like cards in Google Pay) while the buttons stay put.
  */
 @Composable
-private fun SendReceiveButtons(onSend: () -> Unit, onReceive: () -> Unit) {
+private fun SendReceiveButtons(onSend: () -> Unit, onReceive: () -> Unit, big: Boolean = false) {
+    val height = if (big) 80.dp else 56.dp
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -295,17 +309,45 @@ private fun SendReceiveButtons(onSend: () -> Unit, onReceive: () -> Unit) {
         // Each button grows into the screen it opens (see GalliumNavHost).
         Button(
             onClick = onSend,
-            modifier = Modifier.weight(1f).height(56.dp).sharedContainerWith(SharedKeys.SEND).pressScale(send, pressedScale = 0.96f),
+            modifier = Modifier.weight(1f).height(height).sharedContainerWith(SharedKeys.SEND).pressScale(send, pressedScale = 0.96f),
             interactionSource = send,
         ) {
             ButtonLabel(CoreUiR.drawable.ic_send, stringResource(R.string.home_send))
         }
         FilledTonalButton(
             onClick = onReceive,
-            modifier = Modifier.weight(1f).height(56.dp).sharedContainerWith(SharedKeys.RECEIVE).pressScale(receive, pressedScale = 0.96f),
+            modifier = Modifier.weight(1f).height(height).sharedContainerWith(SharedKeys.RECEIVE).pressScale(receive, pressedScale = 0.96f),
             interactionSource = receive,
         ) {
             ButtonLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive))
+        }
+    }
+}
+
+/** Simple mode: one sentence about the action to try next, gone once it was tried or dismissed. */
+@Composable
+private fun HintCard(action: HomeAction, onDismiss: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(painterResource(CoreUiR.drawable.ic_lightbulb), contentDescription = null)
+                Text(
+                    stringResource(if (action == HomeAction.RECEIVE) R.string.home_hint_receive else R.string.home_hint_send),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.align(Alignment.End),
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
+            ) { Text(stringResource(R.string.home_hint_dismiss)) }
         }
     }
 }
