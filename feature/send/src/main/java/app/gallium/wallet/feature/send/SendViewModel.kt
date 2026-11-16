@@ -141,8 +141,8 @@ sealed interface SendStep {
         val note: String = "",
         val noteAvailability: NoteAvailability = NoteAvailability.Unavailable,
     ) : SendStep {
-        /** The note can be written: USDC goes as a plain transfer, which can carry it; tokens go through their contract. */
-        val canNote: Boolean get() = asset == Asset.USDC && noteAvailability == NoteAvailability.Ready
+        /** The note can be written (any asset: it rides in the transfer's data). */
+        val canNote: Boolean get() = noteAvailability == NoteAvailability.Ready
         val balance: TokenAmount? get() = balances?.get(asset)
         val choices: List<Asset>
             get() = Asset.entries.filter { it == Asset.USDC || it == asset || balances?.get(it)?.isZero == false }
@@ -584,11 +584,11 @@ class SendViewModel @Inject constructor(
         updateAmount { it.copy(quoting = true, error = null) }
         viewModelScope.launch {
             try {
-                // A note rides in the data of the plain USDC transfer; it makes the transaction a little bigger, so it is
-                // sealed before the fee is measured.
+                // A note rides in the transfer's data; it makes the transaction a little bigger, so it is sealed before the
+                // fee is measured.
                 val note = current.note.trim().takeIf { current.canNote && it.isNotEmpty() }
                 val sealed = noteData(current.to, note)
-                val quote = if (sealed != null) planner.quote(owner, current.to, amount, sealed) else planner.quoteTransfer(owner, current.to, current.asset, amount)
+                val quote = planner.quoteTransfer(owner, current.to, current.asset, amount, sealed)
                 // For USDC the balance covers amount + fee; for EURC / USYC the USDC balance covers the fee.
                 if (!quote.isAffordable(usdc)) {
                     val error = if (current.asset == Asset.USDC) AmountError.NotEnoughForFee else AmountError.NoUsdcForFee
@@ -660,8 +660,8 @@ class SendViewModel @Inject constructor(
                     return@launch
                 }
                 // The note waited for the rest: the small test went without it.
-                val sealed = if (done.asset == Asset.USDC) noteData(done.to, pending.note) else null
-                val quote = if (sealed != null) planner.quote(owner, done.to, rest, sealed) else planner.quoteTransfer(owner, done.to, done.asset, rest)
+                val sealed = noteData(done.to, pending.note)
+                val quote = planner.quoteTransfer(owner, done.to, done.asset, rest, sealed)
                 if (!quote.isAffordable(usdc)) {
                     val failure = if (done.asset == Asset.USDC) AmountError.NotEnoughForFee else AmountError.NoUsdcForFee
                     _step.update { if (it is SendStep.Done) it.copy(quotingRest = false, restError = failure) else it }

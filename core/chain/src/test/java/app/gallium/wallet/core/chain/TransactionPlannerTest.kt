@@ -138,4 +138,14 @@ class TransactionPlannerTest {
             // expected
         }
     }
+
+    @Test
+    fun aNoteGoesAfterTheTokenCallAndAloneForUsdc() = runTest {
+        val note = byteArrayOf(0x47, 0x4e, 1, 9, 9)
+        val eurc = TransactionPlanner(FakeRpc()).quoteTransfer(from, to, Asset.EURC, TokenAmount.parse("1", 6)!!, note)
+        assertEquals(Erc20.transfer(to, java.math.BigInteger("1000000")).toList() + note.toList(), eurc.data.toList())
+        val usdc = TransactionPlanner(FakeRpc()).quoteTransfer(from, to, Asset.USDC, usdc("1"), note)
+        assertEquals(note.toList(), usdc.data.toList())
+        assertEquals(0, TransactionPlanner(FakeRpc()).quoteTransfer(from, to, Asset.USDC, usdc("1")).data.size)
+    }
 }

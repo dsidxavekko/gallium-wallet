@@ -66,4 +66,37 @@ class HistoryNoteTest {
         assertEquals(1, effects.size)
         assertTrue(effects.single() is TxEffect.SendsUsdc)
     }
+
+    private val eurc = network.eurc
+
+    @Test
+    fun aTokenTransferCarriesItsNoteAfterTheCall() {
+        val call = Erc20.transfer(friend, java.math.BigInteger("2500000"))
+        assertEquals(Hex.encode(note), Hex.encode(PaymentNote.inCallData(call + note)!!))
+        assertNull(PaymentNote.inCallData(call))
+        assertNull(PaymentNote.inCallData(call + byteArrayOf(1, 2, 3)))
+        // another call with the same tail is not a transfer carrying a note
+        assertNull(PaymentNote.inCallData(Erc20.balanceOf(friend) + ByteArray(32) + note))
+        assertEquals(Hex.encode(note), Hex.encode(PaymentNote.inCallData(note)!!))
+    }
+
+    @Test
+    fun aSentTokenTransferWithANoteIsStillASendOfThatToken() {
+        val h = "0x" + "dd".repeat(32)
+        val input = Erc20.transfer(friend, java.math.BigInteger("2500000")) + note
+        val sentTx = ExplorerTx(h, me, eurc, TokenAmount.zero(18), input, usdc(0), false, 1_700_000_000, null)
+        val item = HistoryBuilder.build(me, network, listOf(sentTx), emptyList()).single()
+        val kind = item.kind as Activity.Kind.Sent
+        assertEquals(Asset.EURC, kind.money.asset)
+        assertEquals(friend, kind.to)
+        assertEquals(Hex.encode(note), item.note)
+    }
+
+    @Test
+    fun theDecoderStillReadsATransferWithANoteBehindIt() {
+        val effects = CallDecoder.decode(eurc, TokenAmount.zero(18), Erc20.transfer(friend, java.math.BigInteger("2500000")) + note)
+        val effect = effects.single() as TxEffect.SendsToken
+        assertEquals(friend, effect.to)
+        assertEquals(java.math.BigInteger("2500000"), effect.amount)
+    }
 }

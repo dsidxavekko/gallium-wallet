@@ -86,6 +86,20 @@ data class Activity(
         }
 }
 
+/** Finds a payment note in a transaction's call data: on its own (native USDC) or after an ERC-20 `transfer` call. */
+object PaymentNote {
+    private const val TRANSFER_CALL_BYTES = 4 + 2 * Abi.WORD
+
+    /** The sealed note bytes in [input], or null if there are none. */
+    fun inCallData(input: ByteArray): ByteArray? = when {
+        input.isEmpty() -> null
+        NoteCipher.looksLikeNote(input) -> input
+        input.size > TRANSFER_CALL_BYTES && Abi.selector(input) == Erc20.TRANSFER ->
+            input.copyOfRange(TRANSFER_CALL_BYTES, input.size).takeIf(NoteCipher::looksLikeNote)
+        else -> null
+    }
+}
+
 /** Turns explorer records into [Activity]. Pure: no network. */
 object HistoryBuilder {
 
@@ -114,11 +128,11 @@ object HistoryBuilder {
 
         val activities = ArrayList<Activity>()
         val sent = txs.filter { it.from == owner }
-        fun noteOf(tx: ExplorerTx?): String? = tx?.input?.takeIf { it.isNotEmpty() && NoteCipher.looksLikeNote(it) }?.let(Hex::encode)
+        fun noteOf(tx: ExplorerTx?): String? = tx?.input?.let(PaymentNote::inCallData)?.let(Hex::encode)
         for (tx in sent) {
             val to = tx.to ?: continue
             val note = noteOf(tx)
-            val kind: Activity.Kind = if (tx.input.isEmpty() || note != null) {
+            val kind: Activity.Kind = if (tx.input.isEmpty() || (note != null && NoteCipher.looksLikeNote(tx.input))) {
                 Activity.Kind.Sent(Money(Usdc.ERC20_ADDRESS, Asset.USDC, Asset.USDC.symbol, tx.value), to)
             } else {
                 when (val effect = CallDecoder.decode(to, TokenAmount.zero(Usdc.NATIVE_DECIMALS), tx.input).firstOrNull()) {

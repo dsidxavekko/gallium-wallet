@@ -4,7 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.chain.Activity
+import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.ChainRpc
+import app.gallium.wallet.core.chain.PaymentNote
 import app.gallium.wallet.core.chain.ForeignText
 import app.gallium.wallet.core.chain.Hex
 import app.gallium.wallet.core.crypto.EvmAddress
@@ -112,6 +115,7 @@ class ActivityDetailsViewModel @Inject constructor(
     seedVault: SeedVault,
     private val noteReader: NoteReader,
     private val paymentNotes: PaymentNotes,
+    private val rpc: ChainRpc,
 ) : ViewModel() {
 
     val activity: Activity? = savedState.get<String>(HASH_ARG)?.let(repository::find)
@@ -120,10 +124,30 @@ class ActivityDetailsViewModel @Inject constructor(
     private val opened = MutableStateFlow<String?>(null)
     private val openFailed = MutableStateFlow(false)
 
+    /**
+     * The note of a received token transfer (EURC / USYC). The explorer's list of the wallet's transactions only holds the
+     * ones the wallet is a direct party to, and a token transfer to it goes through the token's contract, so the call data
+     * is read from the chain when the details open.
+     */
+    private val fetched = MutableStateFlow<String?>(null)
+
+    init {
+        val item = activity
+        val received = item?.kind as? Activity.Kind.Received
+        if (item != null && item.note == null && received != null && received.money.asset.let { it != null && it != Asset.USDC }) {
+            viewModelScope.launch {
+                val hex = runCatching { rpc.signedTransaction(item.hash)?.data?.let(PaymentNote::inCallData)?.let(Hex::encode) }.getOrNull()
+                if (hex != null) fetched.value = hex
+            }
+        }
+    }
+
+    private fun noteHex(): String? = activity?.note ?: fetched.value
+
     /** The payment's note: what was kept on the device, or sealed until the person approves with PIN or fingerprint. */
-    val note: StateFlow<NoteUi> = combine(paymentNotes.notes, opened, openFailed) { kept, text, failed ->
+    val note: StateFlow<NoteUi> = combine(paymentNotes.notes, opened, openFailed, fetched) { kept, text, failed, fetchedNote ->
         val item = activity ?: return@combine NoteUi.None
-        val payload = item.note ?: return@combine NoteUi.None
+        val payload = item.note ?: fetchedNote ?: return@combine NoteUi.None
         val known = text ?: kept[item.hash]
         when {
             known != null -> ForeignText.clean(known, NoteCipher.MAX_CHARS * 2)?.let { NoteUi.Text(it) } ?: NoteUi.Hidden
@@ -137,7 +161,7 @@ class ActivityDetailsViewModel @Inject constructor(
     /** PIN / fingerprint approval that opens a received note. The phrase is used for this one reading and dropped. */
     val approval = SigningApproval(seedVault, viewModelScope) { phrase ->
         val item = activity ?: return@SigningApproval
-        val payload = item.note?.let { runCatching { Hex.decode(it) }.getOrNull() } ?: return@SigningApproval
+        val payload = noteHex()?.let { runCatching { Hex.decode(it) }.getOrNull() } ?: return@SigningApproval
         val text = noteReader.read(phrase, payload)
         if (text == null) {
             openFailed.value = true
