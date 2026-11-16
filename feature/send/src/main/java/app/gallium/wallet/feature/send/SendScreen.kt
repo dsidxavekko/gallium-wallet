@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
@@ -61,6 +62,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -479,21 +484,23 @@ internal fun AmountStep(
     onRecipient: () -> Unit = {},
     onNote: (String) -> Unit = {},
 ) {
-    var noteDialog by rememberSaveable { mutableStateOf(false) }
-    if (noteDialog) {
-        NoteDialog(initial = step.note, onSave = { onNote(it); noteDialog = false }, onDismiss = { noteDialog = false })
-    }
+    val who = recipientName ?: shortAddress(step.to)
+    val focusManager = LocalFocusManager.current
+    // While the note is being written the system keyboard is up, so our own keypad makes room for it.
+    var writingNote by remember { mutableStateOf(false) }
     StepLayout(
         bottom = {
             // Our own keypad: it stays in place under the amount, and can only type an amount.
-            NumberPad(
-                onKey = { onChange(AmountKeys.type(step.text, it)) },
-                onBackspace = { onChange(AmountKeys.backspace(step.text)) },
-                enabled = !step.quoting,
-                decimalPoint = true,
-                keyHeight = 56.dp,
-            )
-            Spacer(Modifier.height(8.dp))
+            if (!writingNote) {
+                NumberPad(
+                    onKey = { onChange(AmountKeys.type(step.text, it)) },
+                    onBackspace = { onChange(AmountKeys.backspace(step.text)) },
+                    enabled = !step.quoting,
+                    decimalPoint = true,
+                    keyHeight = 56.dp,
+                )
+                Spacer(Modifier.height(8.dp))
+            }
             BigButton(
                 stringResource(R.string.send_continue),
                 onContinue,
@@ -508,6 +515,8 @@ internal fun AmountStep(
         // Only when there's something to choose: most people hold just dollars.
         if (step.choices.size > 1) AssetChoice(step.choices, step.asset, enabled = !step.quoting, onAsset)
         Surface(
+            // Tapping the amount goes back to typing it.
+            onClick = { focusManager.clearFocus() },
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
             color = groupTileColor(),
@@ -540,7 +549,7 @@ internal fun AmountStep(
                 }
             }
         }
-        NoteField(step, onEdit = { noteDialog = true }, onClear = { onNote("") })
+        NoteField(step, who, onNote = onNote, onFocus = { writingNote = it })
         if (step.asset == Asset.USYC) {
             Text(
                 stringResource(R.string.send_usyc_note),
@@ -552,58 +561,54 @@ internal fun AmountStep(
 }
 
 /**
- * "Add a note" under the amount. Only for USDC to someone whose key could be found; for someone who can't get notes yet
- * it says so in one line, and in every other case (own address, no connection) it isn't there.
+ * The note: a plain text field right under the amount ("Add a note — only Anna can read it"). Only for USDC to someone
+ * whose key could be found; for someone who can't get notes yet it says so, and in every other case (own address, no
+ * connection, still looking) it isn't there.
  */
 @Composable
-private fun NoteField(step: SendStep.Amount, onEdit: () -> Unit, onClear: () -> Unit) {
-    if (step.asset != Asset.USDC) return
+private fun NoteField(step: SendStep.Amount, who: String, onNote: (String) -> Unit, onFocus: (Boolean) -> Unit) {
+    val focusManager = LocalFocusManager.current
+    var focused by remember { mutableStateOf(false) }
     when {
-        step.canNote && step.note.isBlank() -> AssistChip(onClick = onEdit, label = { Text(stringResource(R.string.send_note_add)) })
-        step.canNote -> InputChip(
-            selected = false,
-            onClick = onEdit,
-            label = { Text(step.note, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            trailingIcon = {
-                IconButton(onClick = onClear, modifier = Modifier.size(InputChipDefaults.IconSize)) {
-                    Icon(
-                        painterResource(CoreUiR.drawable.ic_remove_circle),
-                        contentDescription = stringResource(R.string.send_note_remove),
-                        modifier = Modifier.size(InputChipDefaults.IconSize),
-                    )
+        step.canNote -> OutlinedTextField(
+            value = step.note,
+            onValueChange = onNote,
+            modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused; onFocus(it.isFocused) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.large,
+            label = { Text(stringResource(R.string.send_note_add)) },
+            leadingIcon = { Icon(painterResource(CoreUiR.drawable.ic_note), contentDescription = null) },
+            trailingIcon = if (step.note.isNotEmpty()) {
+                {
+                    IconButton(onClick = { onNote("") }) {
+                        Icon(painterResource(CoreUiR.drawable.ic_remove_circle), contentDescription = stringResource(R.string.send_note_remove))
+                    }
                 }
+            } else {
+                null
             },
+            supportingText = {
+                val count = step.note.codePointCount(0, step.note.length)
+                Text(
+                    if (focused) stringResource(R.string.send_note_only_they_count, who, count, NoteCipher.MAX_CHARS)
+                    else stringResource(R.string.send_note_only_they, who),
+                )
+            },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
         )
-        step.noteAvailability == NoteAvailability.NotYet -> Text(
-            stringResource(R.string.send_note_not_yet),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        step.noteAvailability == NoteAvailability.NotYet -> Row(
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(painterResource(CoreUiR.drawable.ic_note), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column {
+                Text(stringResource(R.string.send_note_not_yet), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.send_note_not_yet_why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
-}
-
-/** A short text for one payment: [NoteCipher.MAX_CHARS] characters, one line, readable only by the recipient. */
-@Composable
-private fun NoteDialog(initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf(initial) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.send_note_title)) },
-        text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it.take(NoteCipher.MAX_CHARS * 2) },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.send_note_label)) },
-                supportingText = { Text(stringResource(R.string.send_note_private, text.codePointCount(0, text.length).coerceAtMost(NoteCipher.MAX_CHARS), NoteCipher.MAX_CHARS)) },
-                minLines = 2,
-                maxLines = 4,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-            )
-        },
-        confirmButton = { TextButton(onClick = { onSave(text) }) { Text(stringResource(R.string.send_note_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.send_note_cancel)) } },
-    )
 }
 
 /**
@@ -706,6 +711,7 @@ internal fun ReviewStep(
             )
             step.note?.let { note ->
                 GroupedItem(
+                    leading = { Icon(painterResource(CoreUiR.drawable.ic_note), contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                     overline = { Text(stringResource(R.string.send_review_note)) },
                     headline = { Text(note) },
                     supporting = { Text(stringResource(R.string.send_review_note_private)) },

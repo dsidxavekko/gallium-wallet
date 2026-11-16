@@ -19,12 +19,10 @@
     <string name="send_max">Max</string>
     <string name="send_note_add">Add a note</string>
     <string name="send_note_remove">Remove the note</string>
-    <string name="send_note_not_yet">This person can\'t get notes yet.</string>
-    <string name="send_note_title">Add a note</string>
-    <string name="send_note_label">Note</string>
-    <string name="send_note_private">Only they can read it. %1$d / %2$d</string>
-    <string name="send_note_save">Save</string>
-    <string name="send_note_cancel">Cancel</string>
+    <string name="send_note_not_yet">This person can\'t get notes yet</string>
+    <string name="send_note_not_yet_why">Notes work once they have sent a payment from this wallet.</string>
+    <string name="send_note_only_they">Only %1$s can read it</string>
+    <string name="send_note_only_they_count">Only %1$s can read it · %2$d / %3$d</string>
     <string name="send_review_note">Note</string>
     <string name="send_review_note_private">Only the person you send it to can read this.</string>
     <string name="send_amount_not_a_number">Enter an amount like 12.50 (up to 6 decimals).</string>
