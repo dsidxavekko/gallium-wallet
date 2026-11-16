@@ -40,6 +40,8 @@ import app.gallium.wallet.core.ui.motion.forwardExit
 import app.gallium.wallet.core.ui.motion.sharedContainerWith
 import app.gallium.wallet.feature.backup.BackupCheckRoute
 import app.gallium.wallet.feature.contacts.ContactsRoute
+import app.gallium.wallet.feature.glossary.GlossaryScreen
+import app.gallium.wallet.feature.glossary.GlossaryTerm
 import app.gallium.wallet.feature.history.ActivityDetailsRoute
 import app.gallium.wallet.feature.history.ActivityDetailsViewModel
 import app.gallium.wallet.feature.history.HistoryRoute
@@ -95,6 +97,10 @@ private object Routes {
     fun activity(hash: String) = "activity/$hash"
     const val SETTINGS = "settings"
     const val SECURITY = "security"
+    const val GLOSSARY = "glossary?${GlossaryTerm.ARG}={${GlossaryTerm.ARG}}"
+
+    /** The glossary; with [term] it opens that term. */
+    fun glossary(term: GlossaryTerm? = null) = if (term == null) "glossary" else "glossary?${GlossaryTerm.ARG}=${term.id}"
     const val PERMISSIONS = "permissions"
     const val CONTACTS = "contacts"
     const val SCHEDULED = "scheduled"
@@ -221,6 +227,16 @@ private fun GalliumNavGraph(
                 onBackupCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
                 onScheduled = { navController.navigate(Routes.SCHEDULED) { launchSingleTop = true } },
                 onSecurity = { navController.navigate(Routes.SECURITY) { launchSingleTop = true } },
+                onGlossary = { navController.navigate(Routes.glossary()) { launchSingleTop = true } },
+            )
+        }
+        screen(
+            Routes.GLOSSARY,
+            arguments = listOf(navArgument(GlossaryTerm.ARG) { type = NavType.StringType; nullable = true; defaultValue = null }),
+        ) { entry ->
+            GlossaryScreen(
+                onBack = { navController.popBackStack() },
+                open = GlossaryTerm.byId(entry.arguments?.getString(GlossaryTerm.ARG)),
             )
         }
         screen(Routes.SECURITY) {

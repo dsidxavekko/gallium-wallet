@@ -88,6 +88,7 @@ fun SettingsRoute(
     onBackupCheck: () -> Unit = {},
     onScheduled: () -> Unit = {},
     onSecurity: () -> Unit = {},
+    onGlossary: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -155,6 +156,7 @@ fun SettingsRoute(
         onBackupCheck = onBackupCheck,
         onScheduled = onScheduled,
         onSecurity = onSecurity,
+        onGlossary = onGlossary,
         network = viewModel.network,
         onNetwork = { chosen ->
             viewModel.saveNetwork(chosen)
@@ -189,6 +191,8 @@ fun SettingsScreen(
     onScheduled: (() -> Unit)? = null,
     /** The "PIN and fingerprint" link; null hides it (previews, screenshots). */
     onSecurity: (() -> Unit)? = null,
+    /** The "Glossary" link; null hides it (previews, screenshots). */
+    onGlossary: (() -> Unit)? = null,
 ) {
     // The network is only changed after a confirmation: mainnet is real money, and the app restarts.
     var switchingTo by remember { mutableStateOf<ArcNetwork?>(null) }
@@ -234,6 +238,7 @@ fun SettingsScreen(
                 onSecurity?.let { SettingsLink(CoreUiR.drawable.ic_lock, R.string.settings_security, R.string.settings_security_hint, it, Modifier.cascade(cascade, 3)) }
                 onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 4)) }
                 onScheduled?.let { SettingsLink(CoreUiR.drawable.ic_schedule, R.string.settings_scheduled, R.string.settings_scheduled_hint, it, Modifier.cascade(cascade, 4)) }
+                onGlossary?.let { SettingsLink(CoreUiR.drawable.ic_info, R.string.settings_glossary, R.string.settings_glossary_hint, it, Modifier.cascade(cascade, 4)) }
             }
             Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_alerts))

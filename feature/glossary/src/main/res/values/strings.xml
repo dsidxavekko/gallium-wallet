@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Glossary</string>
+    <string name="glossary_intro">Plain words for the terms you will meet in the app.</string>
+    <string name="glossary_expand">Show meaning</string>
+    <string name="glossary_collapse">Hide meaning</string>
+
+    <string name="term_wallet">Wallet</string>
+    <string name="term_wallet_meaning">An app that holds the keys to your money and lets you send and receive it. Your money itself lives on the network, not on your phone.</string>
+    <string name="term_recovery_phrase">Recovery phrase</string>
+    <string name="term_recovery_phrase_meaning">12 or 24 words that are the master key to your wallet. Anyone who has them can take your money, so never share them. If you lose your phone, they bring the wallet back on a new one.</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">The 6 digits that unlock the app and approve payments. It stays on your phone. If you forget it, you can restore the wallet from the recovery phrase.</string>
+    <string name="term_address">Address</string>
+    <string name="term_address_meaning">Your wallet\'s number, like a bank account number. Share it so people can send you money. It starts with 0x and is safe to show to anyone.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">A digital dollar issued by Circle. One USDC is always worth one US dollar. It also pays the network fee.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">A digital euro issued by Circle. One EURC is always worth one euro.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">A token that earns interest. Only addresses approved by Circle can hold it. It is not counted in your total balance.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">The network this wallet works on. It was built by Circle for digital dollars: payments are confirmed in under a second and cost a fraction of a cent.</string>
+    <string name="term_network_fee">Network fee</string>
+    <string name="term_network_fee_meaning">A tiny charge for processing your payment. On Arc you pay it in USDC, so you never need a second coin. It goes to the network, not to us.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">A practice version of the network. Its money is free and has no value, so you can try things safely.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">The real network. Its money is real and a payment can\'t be taken back.</string>
+    <string name="term_token">Token</string>
+    <string name="term_token_meaning">A kind of digital money or asset on the network, such as USDC or EURC. Anyone can create a token, so a name alone doesn\'t prove it is genuine.</string>
+    <string name="term_permission">Permission (approval)</string>
+    <string name="term_permission_meaning">When you let an app spend your tokens, for example to swap them. Some permissions have no limit. You can remove them at any time in Settings.</string>
+    <string name="term_transaction">Transaction</string>
+    <string name="term_transaction_meaning">One action on the network, such as a payment. Once it is confirmed, it can\'t be changed or taken back.</string>
+    <string name="term_contract">Contract</string>
+    <string name="term_contract_meaning">A small program that lives on the network and runs by itself, for example an app that swaps money. Sending to a contract is different from sending to a person.</string>
+    <string name="term_faucet">Faucet</string>
+    <string name="term_faucet_meaning">A website that gives out free test money on the testnet, so you can practice.</string>
+    <string name="term_look_alike">Look-alike address</string>
+    <string name="term_look_alike_meaning">A trick where a scammer makes an address that starts and ends like one you know, hoping you copy the wrong one. Always check every character before you send.</string>
+</resources>

@@ -22,6 +22,8 @@
     <string name="settings_check_token_hint">Is it really Circle\'s, and what can its owner do</string>
     <string name="settings_backup">Check your backup</string>
     <string name="settings_backup_hint">Make sure you still have your recovery phrase</string>
+    <string name="settings_glossary">Glossary</string>
+    <string name="settings_glossary_hint">What the words in the app mean, in plain language</string>
     <string name="settings_security">PIN and fingerprint</string>
     <string name="settings_security_hint">Change your PIN, unlock with your fingerprint or face</string>
     <string name="security_title">PIN and fingerprint</string>

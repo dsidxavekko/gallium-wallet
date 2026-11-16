@@ -81,6 +81,7 @@ dependencies {
     implementation(project(":feature:tokens"))
     implementation(project(":feature:swap"))
     implementation(project(":feature:split"))
+    implementation(project(":feature:glossary"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
