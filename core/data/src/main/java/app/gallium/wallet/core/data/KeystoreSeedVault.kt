@@ -21,7 +21,9 @@ import java.security.KeyStore
 import java.security.ProviderException
 import java.security.SecureRandom
 import javax.crypto.AEADBadTagException
+import javax.crypto.BadPaddingException
 import javax.crypto.Cipher
+import javax.crypto.IllegalBlockSizeException
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
@@ -37,6 +39,10 @@ import javax.inject.Singleton
  *   only work here, where [PinAttemptPolicy] slows them down.
  * - **Biometric slot** (optional): wallet key → AES-GCM with a Keystore key that only works right after
  *   a strong biometric check, and is destroyed by the system when a new fingerprint or face is enrolled.
+ *
+ * The wallet's address is kept next to them, sealed with its own Keystore key: it has to be readable without the PIN
+ * (Receive and balances show it), but a changed or damaged file must not pass for the real one. If the file doesn't
+ * verify, the vault reports no wallet rather than show an address nobody can vouch for.
  *
  * Files live in noBackupFilesDir, and app backup is disabled.
  */
@@ -56,12 +62,46 @@ class KeystoreSeedVault internal constructor(
     private val attemptsFile = AtomicFile(File(dir, "attempts"))
     private val addressFile = AtomicFile(File(dir, "address"))
     private val random = SecureRandom()
+    private val addressSealer: Sealer = KeystoreSealer(ADDRESS_KEY_ALIAS)
 
-    override fun hasWallet(): Boolean =
-        seedFile.baseFile.exists() && pinFile.baseFile.exists() && addressFile.baseFile.exists()
+    /** The address once it has been read and verified (or just saved); the file is only trusted, never re-checked. */
+    @Volatile
+    private var verifiedAddress: EvmAddress? = null
+
+    override fun hasWallet(): Boolean {
+        if (!(seedFile.baseFile.exists() && pinFile.baseFile.exists() && addressFile.baseFile.exists())) return false
+        // Only a file that is provably not ours means "no wallet". A Keystore or disk hiccup must not look like one:
+        // the person would be offered a fresh start over a wallet that is fine.
+        return try {
+            readAddress() != null
+        } catch (_: Exception) {
+            true
+        }
+    }
 
     override fun address(): EvmAddress? =
-        if (hasWallet()) EvmAddress(addressFile.readFully().decodeToString()) else null
+        if (seedFile.baseFile.exists() && pinFile.baseFile.exists() && addressFile.baseFile.exists()) readAddress() else null
+
+    /**
+     * The sealed address, or null if the file isn't a valid one: tampered, truncated, left in the old plain-text
+     * format, sealed by another key, or not a checksummed address. Other failures (Keystore, disk) are thrown.
+     */
+    private fun readAddress(): EvmAddress? {
+        verifiedAddress?.let { return it }
+        val address = try {
+            EvmAddress(addressSealer.open(addressFile.readFully()).decodeToString())
+        } catch (_: BadPaddingException) { // includes AEADBadTagException: the seal doesn't match
+            null
+        } catch (_: IllegalBlockSizeException) {
+            null
+        } catch (_: IllegalArgumentException) { // unknown format, or not a checksummed address
+            null
+        } catch (_: IndexOutOfBoundsException) { // truncated
+            null
+        }
+        verifiedAddress = address
+        return address
+    }
 
     @Synchronized
     override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) {
@@ -80,7 +120,8 @@ class KeystoreSeedVault internal constructor(
             }
             write(pinFile) { out -> pinSlot.writeTo(out) }
             // Written last: hasWallet() becomes true only when everything else is in place.
-            write(addressFile) { it.write(address.checksummed.encodeToByteArray()) }
+            write(addressFile) { it.write(addressSealer.seal(address.checksummed.encodeToByteArray())) }
+            verifiedAddress = address
         } finally {
             plain.fill(0)
             walletKey.fill(0)
@@ -303,7 +344,8 @@ class KeystoreSeedVault internal constructor(
     /** Removes files and keys left by an unfinished setup or an older format. */
     private fun clearLeftovers() {
         listOf(seedFile, pinFile, bioFile, attemptsFile, addressFile).forEach { it.delete() }
-        listOf(BIO_KEY_ALIAS, PIN_WRAP_KEY_ALIAS, LEGACY_KEY_ALIAS).forEach(::deleteKey)
+        verifiedAddress = null
+        listOf(BIO_KEY_ALIAS, PIN_WRAP_KEY_ALIAS, ADDRESS_KEY_ALIAS, LEGACY_KEY_ALIAS).forEach(::deleteKey)
     }
 
     private fun gcmEncrypt(key: ByteArray, plain: ByteArray): ByteArray {
@@ -383,6 +425,7 @@ class KeystoreSeedVault internal constructor(
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val PIN_WRAP_KEY_ALIAS = "gallium_pin_wrap"
         const val BIO_KEY_ALIAS = "gallium_bio_key"
+        const val ADDRESS_KEY_ALIAS = "gallium_address"
         /** Key of format 1 (seed encrypted directly, no PIN). Deleted on the next save. */
         const val LEGACY_KEY_ALIAS = "gallium_seed_key"
         const val TRANSFORMATION = "AES/GCM/NoPadding"

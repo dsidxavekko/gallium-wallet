@@ -57,6 +57,57 @@ class KeystoreSeedVaultTest {
         assertEquals(PinCheck.Ok(Unit), reopened.verifyPin(pin.toCharArray()))
     }
 
+    private val addressFile get() = File(context.noBackupFilesDir, "wallet/address")
+
+    @Test
+    fun theAddressFileIsSealedNotPlainText() {
+        vault().save(phrase, address, pin.toCharArray())
+        assertFalse(addressFile.readBytes().decodeToString().contains(address.checksummed))
+    }
+
+    @Test
+    fun aPlainTextAddressFileMeansNoWallet() {
+        vault().save(phrase, address, pin.toCharArray())
+        addressFile.writeText(address.checksummed) // the old format, or someone writing the file by hand
+
+        val reopened = vault()
+        assertFalse(reopened.hasWallet())
+        assertNull(reopened.address())
+    }
+
+    @Test
+    fun aChangedAddressFileMeansNoWallet() {
+        vault().save(phrase, address, pin.toCharArray())
+        val sealed = addressFile.readBytes()
+        sealed[sealed.size - 1] = (sealed[sealed.size - 1].toInt() xor 1).toByte()
+        addressFile.writeBytes(sealed)
+
+        val reopened = vault()
+        assertFalse(reopened.hasWallet())
+        assertNull(reopened.address())
+    }
+
+    @Test
+    fun aTruncatedAddressFileMeansNoWallet() {
+        vault().save(phrase, address, pin.toCharArray())
+        addressFile.writeBytes(addressFile.readBytes().copyOf(5))
+
+        val reopened = vault()
+        assertFalse(reopened.hasWallet())
+        assertNull(reopened.address())
+    }
+
+    @Test
+    fun anotherSealedFileCantStandInForTheAddress() {
+        vault().save(phrase, address, pin.toCharArray())
+        // Sealed by a different Keystore key (the contacts one), so the vault's key can't open it.
+        addressFile.writeBytes(KeystoreSealer("gallium_test_other").seal(address.checksummed.encodeToByteArray()))
+
+        val reopened = vault()
+        assertFalse(reopened.hasWallet())
+        assertNull(reopened.address())
+    }
+
     @Test
     fun changingThePinKeepsTheWalletAndRetiresTheOldPin() {
         vault().save(phrase, address, pin.toCharArray())
