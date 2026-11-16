@@ -18,4 +18,12 @@
     <string name="history_send_again">Send again</string>
     <string name="history_view_explorer">View on Arcscan</string>
     <string name="history_unknown_token">This token calls itself %1$s, but it isn\'t from Circle. Tokens like this are often worthless or part of a scam: don\'t try to sell or send it, and don\'t visit links in its name.</string>
+    <string name="history_note">Note</string>
+    <string name="history_note_locked">Tap to read the note</string>
+    <string name="history_note_unreadable">This note couldn\'t be opened.</string>
+    <string name="history_note_hidden">This note is hidden because it contains a link or unusual characters.</string>
+    <string name="history_note_not_kept">You added a note. Only the person you sent it to can read it.</string>
+    <string name="history_note_biometrics_title">Read the note</string>
+    <string name="history_note_biometrics_cancel">Use PIN</string>
+    <string name="history_note_pin_title">Enter your PIN to read the note</string>
 </resources>

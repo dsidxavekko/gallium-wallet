@@ -1,6 +1,7 @@
 package app.gallium.wallet.core.chain
 
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.SignedTransactionFields
 import java.math.BigInteger
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -99,6 +100,36 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
         if (receipt is JsonNull) return null
         val status = (receipt as? JsonObject)?.get("status") ?: throw ChainException("Receipt has no status")
         return if (quantity(status) == BigInteger.ONE) ReceiptStatus.Success else ReceiptStatus.Failed
+    }
+
+    override suspend fun signedTransaction(hash: String): SignedTransactionFields? {
+        require(HASH.matches(hash)) { "Not a transaction hash" }
+        verifyChain()
+        val tx = rpc.call("eth_getTransactionByHash", buildJsonArray { add(hash) }) as? JsonObject ?: return null
+        return try {
+            fun field(name: String) = tx[name]?.takeIf { it !is JsonNull }
+            fun number(name: String) = field(name)?.let(::quantity)
+            val type = number("type")?.toInt() ?: 0
+            SignedTransactionFields(
+                type = type,
+                chainId = number("chainId") ?: BigInteger.valueOf(network.chainId),
+                nonce = number("nonce") ?: return null,
+                maxPriorityFeePerGas = number("maxPriorityFeePerGas"),
+                maxFeePerGas = number("maxFeePerGas"),
+                gasPrice = number("gasPrice"),
+                gasLimit = number("gas") ?: return null,
+                to = field("to")?.let(::bytes) ?: ByteArray(0),
+                value = number("value") ?: return null,
+                data = field("input")?.let(::bytes) ?: ByteArray(0),
+                hasAccessList = (field("accessList") as? kotlinx.serialization.json.JsonArray)?.isNotEmpty() == true,
+                // Type 2 reports the parity as `yParity` and `v`; legacy only `v`.
+                v = number("v") ?: number("yParity") ?: return null,
+                r = number("r") ?: return null,
+                s = number("s") ?: return null,
+            )
+        } catch (_: ChainException) {
+            null
+        }
     }
 
     private fun bytes(result: JsonElement): ByteArray {

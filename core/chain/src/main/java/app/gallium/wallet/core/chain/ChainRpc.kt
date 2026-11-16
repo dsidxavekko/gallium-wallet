@@ -1,6 +1,7 @@
 package app.gallium.wallet.core.chain
 
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.SignedTransactionFields
 import java.math.BigInteger
 
 /**
@@ -42,6 +43,12 @@ interface ChainRpc {
 
     /** Outcome of a sent transaction, or null while it isn't in a block yet. */
     suspend fun receiptStatus(hash: String): ReceiptStatus?
+
+    /**
+     * A mined transaction with its signature, or null if the node doesn't know it (or it isn't a shape whose signer can be
+     * recovered). Only used to find a wallet's public key; sources that can't answer simply don't override this.
+     */
+    suspend fun signedTransaction(hash: String): SignedTransactionFields? = null
 }
 
 enum class ReceiptStatus { Success, Failed }

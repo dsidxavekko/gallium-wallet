@@ -19,6 +19,8 @@ android {
 
 dependencies {
     implementation(libs.trustwallet.wallet.core)
+    // secp256k1 key agreement and public-key recovery for payment notes (Android has neither for this curve)
+    implementation(libs.bouncycastle)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 

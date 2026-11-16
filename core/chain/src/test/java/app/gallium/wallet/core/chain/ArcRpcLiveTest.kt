@@ -116,4 +116,15 @@ class ArcRpcLiveTest {
         println("Live fee for a plain transfer: $gas gas → ${DollarFormat.fee(fee)} (${fee.toBigDecimal().toPlainString()} USDC)")
         assertTrue(fee < TokenAmount.parse("0.01", Usdc.NATIVE_DECIMALS)!!)
     }
+
+    /** The key of a real wallet comes out of its real transactions, and a never-used address has none. */
+    @Test
+    fun liveNoteKeyIsRecoveredFromARealTransaction() = runTest {
+        val finder = NoteRecipients(rpc, ArcscanApi(OkHttpClient(), ArcNetwork.TESTNET.explorerUrl), ArcNetwork.TESTNET)
+        val testWallet = EvmAddress("0x862655293f07C9C4cf3B7eCbd33D4553D1E733C9")
+        val found = finder.keyOf(testWallet)
+        println("Live note key: $found")
+        assertTrue(found is NoteKey.Ready && found.key.size == 33)
+        assertEquals(NoteKey.NotYet, finder.keyOf(EvmAddress.fromAnyCase("0x" + "5a".repeat(20))))
+    }
 }

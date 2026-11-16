@@ -86,9 +86,9 @@ class TransactionPlanner @Inject constructor(private val rpc: ChainRpc) {
         }
     }
 
-    /** For a plain USDC transfer: the whole balance minus the most the fee can cost; zero if the fee alone doesn't fit. */
-    suspend fun maxSendable(from: EvmAddress, to: EvmAddress, balance: TokenAmount): TokenAmount {
-        val probe = quote(from, to, TokenAmount.zero(Usdc.NATIVE_DECIMALS))
+    /** For a plain USDC transfer (with [data], such as a note, if it carries any): the whole balance minus the most the fee can cost; zero if the fee alone doesn't fit. */
+    suspend fun maxSendable(from: EvmAddress, to: EvmAddress, balance: TokenAmount, data: ByteArray = ByteArray(0)): TokenAmount {
+        val probe = quote(from, to, TokenAmount.zero(Usdc.NATIVE_DECIMALS), data)
         val rest = balance.units - probe.maxFee.units
         return TokenAmount(rest.max(BigInteger.ZERO), Usdc.NATIVE_DECIMALS)
     }

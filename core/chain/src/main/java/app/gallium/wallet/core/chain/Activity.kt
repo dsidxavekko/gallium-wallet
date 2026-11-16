@@ -1,6 +1,7 @@
 package app.gallium.wallet.core.chain
 
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.NoteCipher
 import java.math.BigInteger
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -58,6 +59,8 @@ data class Activity(
     val kind: Kind,
     val fee: TokenAmount? = null,
     val failed: Boolean = false,
+    /** The encrypted payment note riding in this transfer, as 0x-hex (see `NoteCipher`), if it carried one. */
+    val note: String? = null,
 ) {
     sealed interface Kind {
         data class Sent(val money: Money, val to: EvmAddress) : Kind
@@ -111,9 +114,11 @@ object HistoryBuilder {
 
         val activities = ArrayList<Activity>()
         val sent = txs.filter { it.from == owner }
+        fun noteOf(tx: ExplorerTx?): String? = tx?.input?.takeIf { it.isNotEmpty() && NoteCipher.looksLikeNote(it) }?.let(Hex::encode)
         for (tx in sent) {
             val to = tx.to ?: continue
-            val kind: Activity.Kind = if (tx.input.isEmpty()) {
+            val note = noteOf(tx)
+            val kind: Activity.Kind = if (tx.input.isEmpty() || note != null) {
                 Activity.Kind.Sent(Money(Usdc.ERC20_ADDRESS, Asset.USDC, Asset.USDC.symbol, tx.value), to)
             } else {
                 when (val effect = CallDecoder.decode(to, TokenAmount.zero(Usdc.NATIVE_DECIMALS), tx.input).firstOrNull()) {
@@ -132,7 +137,7 @@ object HistoryBuilder {
                     else -> Activity.Kind.Called(to)
                 }
             }
-            activities += Activity(tx.hash, tx.timestamp, kind, fee = tx.fee, failed = tx.failed)
+            activities += Activity(tx.hash, tx.timestamp, kind, fee = tx.fee, failed = tx.failed, note = note)
         }
 
         val sentHashes = sent.map { it.hash }.toSet()
@@ -141,12 +146,14 @@ object HistoryBuilder {
             // Zero-value transfers are the usual address-poisoning trick: never shown.
             if (t.to != owner || t.from == owner || t.hash in sentHashes || t.units.signum() == 0) continue
             receivedHashes += t.hash
-            activities += Activity(t.hash, t.timestamp, Activity.Kind.Received(money(t.token, t.units, t.decimals, t.symbol), t.from))
+            // The note, if any, rides in the transaction itself; only from the sender of this very transfer.
+            val note = noteOf(txs.firstOrNull { it.hash == t.hash && it.from == t.from })
+            activities += Activity(t.hash, t.timestamp, Activity.Kind.Received(money(t.token, t.units, t.decimals, t.symbol), t.from), note = note)
         }
         // Native USDC that came without a Transfer event (shouldn't happen on Arc, but don't lose money from view).
         for (tx in txs) {
             if (tx.to != owner || tx.from == owner || tx.failed || tx.value.isZero || tx.hash in receivedHashes) continue
-            activities += Activity(tx.hash, tx.timestamp, Activity.Kind.Received(Money(Usdc.ERC20_ADDRESS, Asset.USDC, Asset.USDC.symbol, tx.value), tx.from))
+            activities += Activity(tx.hash, tx.timestamp, Activity.Kind.Received(Money(Usdc.ERC20_ADDRESS, Asset.USDC, Asset.USDC.symbol, tx.value), tx.from), note = noteOf(tx))
         }
         return activities.sortedWith(compareByDescending<Activity> { it.timestamp }.thenBy { it.hash })
     }
@@ -175,6 +182,7 @@ object ActivityCodec {
         put("time", a.timestamp)
         a.fee?.let { put("fee", it.units.toString()) }
         put("failed", a.failed)
+        a.note?.let { put("note", it) }
         when (val k = a.kind) {
             is Activity.Kind.Sent -> { put("k", "sent"); money(k.money); put("who", k.to.checksummed) }
             is Activity.Kind.Received -> { put("k", "received"); money(k.money); put("who", k.from.checksummed) }
@@ -213,6 +221,8 @@ object ActivityCodec {
             kind = kind,
             fee = text("fee")?.let { TokenAmount(BigInteger(it), Usdc.NATIVE_DECIMALS) },
             failed = (o["failed"] as? JsonPrimitive)?.booleanOrNull == true,
+            // Kept only if it still looks like a note: a damaged cache must not carry anything else into the screen.
+            note = text("note")?.takeIf { runCatching { NoteCipher.looksLikeNote(Hex.decode(it)) }.getOrDefault(false) },
         )
     }
 }

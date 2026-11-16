@@ -288,6 +288,8 @@ class SecuritySelfCheckTest {
         "org.jetbrains.kotlinx:kotlinx-serialization-json", "com.squareup.okhttp3:okhttp", "com.google.zxing:core",
         // keys and signing: changing this one needs a talk first (CLAUDE.md)
         "com.trustwallet:wallet-core",
+        // payment notes: secp256k1 ECDH and public-key recovery inside core:crypto only (Android's providers lack the curve)
+        "org.bouncycastle:bcprov-jdk18on",
         // tests only
         "junit:junit", "org.jetbrains.kotlinx:kotlinx-coroutines-test", "com.squareup.okhttp3:mockwebserver3",
         "androidx.test:runner", "androidx.test.ext:junit", "androidx.compose.ui:ui-test-junit4", "androidx.compose.ui:ui-test-manifest",

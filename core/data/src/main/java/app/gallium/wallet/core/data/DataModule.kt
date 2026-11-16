@@ -70,6 +70,15 @@ internal abstract class DataModule {
             io = Dispatchers.IO,
         )
 
+        /** The text of payment notes: what was sent, and what was opened with the PIN. Encrypted with its own Keystore key. */
+        @Provides
+        @Singleton
+        fun paymentNotes(@ApplicationContext context: Context): PaymentNotes = FilePaymentNotes(
+            file = File(File(context.noBackupFilesDir, "wallet").apply { mkdirs() }, "notes.enc"),
+            sealer = KeystoreSealer("gallium_notes"),
+            io = Dispatchers.IO,
+        )
+
         /** History cache: encrypted like contacts, with its own key. */
         @Provides
         @Singleton

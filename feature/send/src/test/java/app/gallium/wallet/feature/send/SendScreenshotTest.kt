@@ -100,6 +100,60 @@ class SendScreenshotTest {
     }
 
     @Test
+    fun amountWithNote() = captureThemes("send_amount_note") {
+        AmountStep(
+            step = SendStep.Amount(
+                to = to, text = "25", balances = mapOf(Asset.USDC to usdc("1284.5")),
+                note = "Pizza last night 🍕", noteAvailability = NoteAvailability.Ready,
+            ),
+            recipientName = "Anna",
+            onAsset = {},
+            onChange = {},
+            onMax = {},
+            onContinue = {},
+        )
+    }
+
+    @Test
+    fun amountCanAddNote() = captureThemes("send_amount_add_note") {
+        AmountStep(
+            step = SendStep.Amount(to = to, text = "25", balances = mapOf(Asset.USDC to usdc("1284.5")), noteAvailability = NoteAvailability.Ready),
+            recipientName = "Anna",
+            onAsset = {},
+            onChange = {},
+            onMax = {},
+            onContinue = {},
+        )
+    }
+
+    @Test
+    fun amountNoteNotYet() = captureThemes("send_amount_note_not_yet") {
+        AmountStep(
+            step = SendStep.Amount(to = to, text = "25", balances = mapOf(Asset.USDC to usdc("1284.5")), noteAvailability = NoteAvailability.NotYet),
+            recipientName = "Anna",
+            onAsset = {},
+            onChange = {},
+            onMax = {},
+            onContinue = {},
+        )
+    }
+
+    @Test
+    fun reviewWithNote() {
+        val quote = reviewQuote(usdc("25"))
+        captureThemes("send_review_note") {
+            ReviewStep(
+                step = SendStep.Review(quote, Asset.USDC, usdc("25"), to, recipientName = "Anna", preview = reviewPreview(quote), note = "Pizza last night 🍕"),
+                networkName = "Arc Testnet",
+                owner = owner,
+                biometrics = true,
+                onSend = {},
+                onUsePin = {},
+            )
+        }
+    }
+
+    @Test
     fun amountInEuros() = captureThemes("send_amount_eurc") {
         AmountStep(
             step = SendStep.Amount(

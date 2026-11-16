@@ -10,6 +10,8 @@ import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.KnownAddress
 import app.gallium.wallet.core.chain.LookAlike
 import app.gallium.wallet.core.chain.LookAlikes
+import app.gallium.wallet.core.chain.NoteKey
+import app.gallium.wallet.core.chain.NoteRecipients
 import app.gallium.wallet.core.chain.TestTransfer
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.TransactionPlanner
@@ -18,11 +20,13 @@ import app.gallium.wallet.core.chain.TransactionPreviewer
 import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.crypto.Eip55
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.NoteCipher
 import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.data.savingOrNull
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.ContactBook
+import app.gallium.wallet.core.data.PaymentNotes
 import app.gallium.wallet.core.data.SaveContact
 import app.gallium.wallet.core.data.ScheduledTransfer
 import app.gallium.wallet.core.data.ScheduledTransfers
@@ -91,6 +95,21 @@ enum class AmountError {
     Network,
 }
 
+/** Whether a note can go with this payment: asked while the amount step is open. */
+enum class NoteAvailability {
+    /** Looking up the recipient's key. */
+    Checking,
+
+    /** The recipient's key is known: a note can be added. */
+    Ready,
+
+    /** The recipient has never signed a transaction, so there is no key to write to yet. */
+    NotYet,
+
+    /** Not possible here (own address, mainnet without an explorer, no connection): the field is simply not offered. */
+    Unavailable,
+}
+
 sealed interface SendStep {
     /**
      * [lookAlike]: the address only looks like one the user knows (address poisoning). Continuing then needs
@@ -118,7 +137,12 @@ sealed interface SendStep {
         val balances: Map<Asset, TokenAmount>? = null,
         val error: AmountError? = null,
         val quoting: Boolean = false,
+        /** What the person wrote to go with the payment (USDC only); the recipient alone can read it. */
+        val note: String = "",
+        val noteAvailability: NoteAvailability = NoteAvailability.Unavailable,
     ) : SendStep {
+        /** The note can be written: USDC goes as a plain transfer, which can carry it; tokens go through their contract. */
+        val canNote: Boolean get() = asset == Asset.USDC && noteAvailability == NoteAvailability.Ready
         val balance: TokenAmount? get() = balances?.get(asset)
         val choices: List<Asset>
             get() = Asset.entries.filter { it == Asset.USDC || it == asset || balances?.get(it)?.isZero == false }
@@ -145,6 +169,8 @@ sealed interface SendStep {
         val quoting: Boolean = false,
         /** The test transfer couldn't be prepared: no connection, or not enough USDC for the fee. */
         val problem: Boolean = false,
+        /** The note that travels with this transfer, encrypted for the recipient; shown here in plain text. */
+        val note: String? = null,
     ) : SendStep
 
     /**
@@ -204,6 +230,8 @@ class SendViewModel @Inject constructor(
     private val contactBook: ContactBook,
     private val history: ActivityRepository,
     private val scheduledTransfers: ScheduledTransfers,
+    private val noteRecipients: NoteRecipients,
+    private val paymentNotes: PaymentNotes,
 ) : ViewModel() {
 
     /** Saved contacts, recent first; the recipient step lists them under the address field. */
@@ -275,6 +303,8 @@ class SendViewModel @Inject constructor(
                 // The money is gone: a storage hiccup in the bookkeeping must not hide "Done" (the person might pay again).
                 quietly { contactBook.markUsed(review.recipient) }
                 quietly { history.invalidate() }
+                // The note on the chain is sealed for the recipient, so the sender keeps the text to read it later.
+                review.note?.let { note -> quietly { paymentNotes.save(result.hash, note) } }
                 // The reminder this Send was opened for is done. Only for the same payment: if the person changed
                 // the recipient or the token on the way, the reminder is still waiting.
                 scheduled?.takeIf { !review.isTest && it.to == review.recipient && it.asset == review.asset }?.let {
@@ -343,7 +373,7 @@ class SendViewModel @Inject constructor(
     }
 
     /** The whole sum while its small test transfer is under way. */
-    private data class PendingTest(val full: TokenAmount, val wasMax: Boolean)
+    private data class PendingTest(val full: TokenAmount, val wasMax: Boolean, val note: String? = null)
 
     private var pendingTest: PendingTest? = null
 
@@ -411,6 +441,7 @@ class SendViewModel @Inject constructor(
         maxAmount = null
         _step.update { SendStep.Amount(to = to, text = scannedAmount?.let(asset::plainText).orEmpty(), asset = asset) }
         loadBalances()
+        loadNoteKey(to)
     }
 
     private fun tokenAsset(token: String): Asset? {
@@ -446,6 +477,57 @@ class SendViewModel @Inject constructor(
         }
     }
 
+    // --- Note ---
+
+    /** The recipient's public key for the note, once found (see [NoteRecipients]); only for [noteKeyOf]. */
+    private var noteKey: ByteArray? = null
+    private var noteKeyOf: EvmAddress? = null
+
+    /**
+     * Looks up the key to write the note to. Nothing for the person to do: the key comes from the recipient's own past
+     * transactions. Not offered for the own address (nothing to tell yourself) or the tutorial's fixed steps.
+     */
+    private fun loadNoteKey(to: EvmAddress) {
+        noteKey = null
+        noteKeyOf = null
+        if (to == owner || tutorial) {
+            updateAmount { it.copy(noteAvailability = NoteAvailability.Unavailable) }
+            return
+        }
+        updateAmount { it.copy(noteAvailability = NoteAvailability.Checking) }
+        viewModelScope.launch {
+            val found = noteRecipients.keyOf(to)
+            if (found is NoteKey.Ready) {
+                noteKey = found.key
+                noteKeyOf = to
+            }
+            val availability = when (found) {
+                is NoteKey.Ready -> NoteAvailability.Ready
+                NoteKey.NotYet -> NoteAvailability.NotYet
+                NoteKey.Unavailable -> NoteAvailability.Unavailable
+            }
+            _step.update { if (it is SendStep.Amount && it.to == to) it.copy(noteAvailability = availability) else it }
+        }
+    }
+
+    fun onNoteChanged(text: String) {
+        // Cut to the limit by characters (an emoji is one), and no line breaks: it is one short line.
+        val cleaned = text.replace(Regex("\\s+"), " ").trimStart()
+        val limited = if (cleaned.codePointCount(0, cleaned.length) > NoteCipher.MAX_CHARS) {
+            cleaned.substring(0, cleaned.offsetByCodePoints(0, NoteCipher.MAX_CHARS))
+        } else {
+            cleaned
+        }
+        updateAmount { it.copy(note = limited) }
+    }
+
+    /** The data field for a note to [to] (null if there is no note or no key): the note, sealed for that address. */
+    private fun noteData(to: EvmAddress, note: String?): ByteArray? {
+        val key = noteKey?.takeIf { noteKeyOf == to } ?: return null
+        val text = note?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return NoteCipher.encrypt(text, key)
+    }
+
     // --- Amount ---
 
     fun onAmountChanged(text: String) {
@@ -474,7 +556,7 @@ class SendViewModel @Inject constructor(
         updateAmount { it.copy(quoting = true, error = null) }
         viewModelScope.launch {
             try {
-                val max = planner.maxSendable(owner, current.to, balance)
+                val max = planner.maxSendable(owner, current.to, balance, noteData(current.to, current.note.takeIf { current.canNote }) ?: ByteArray(0))
                 maxAmount = max
                 updateAmount { it.copy(text = Asset.USDC.plainText(max), quoting = false, error = if (max.isZero) AmountError.NotEnoughForFee else null) }
             } catch (_: ChainException) {
@@ -502,7 +584,11 @@ class SendViewModel @Inject constructor(
         updateAmount { it.copy(quoting = true, error = null) }
         viewModelScope.launch {
             try {
-                val quote = planner.quoteTransfer(owner, current.to, current.asset, amount)
+                // A note rides in the data of the plain USDC transfer; it makes the transaction a little bigger, so it is
+                // sealed before the fee is measured.
+                val note = current.note.trim().takeIf { current.canNote && it.isNotEmpty() }
+                val sealed = noteData(current.to, note)
+                val quote = if (sealed != null) planner.quote(owner, current.to, amount, sealed) else planner.quoteTransfer(owner, current.to, current.asset, amount)
                 // For USDC the balance covers amount + fee; for EURC / USYC the USDC balance covers the fee.
                 if (!quote.isAffordable(usdc)) {
                     val error = if (current.asset == Asset.USDC) AmountError.NotEnoughForFee else AmountError.NoUsdcForFee
@@ -513,6 +599,7 @@ class SendViewModel @Inject constructor(
                         SendStep.Review(
                             quote, current.asset, amount, current.to, contactBook.nameOf(current.to),
                             lookAlike = findLookAlike(current.to), testOffer = testOffer,
+                            note = note.takeIf { sealed != null },
                         ),
                     )
                 }
@@ -539,7 +626,7 @@ class SendViewModel @Inject constructor(
                     _step.update { if (it is SendStep.Review && !it.isTest) it.copy(quoting = false, problem = true) else it }
                     return@launch
                 }
-                pendingTest = PendingTest(review.amount, wasMax = maxAmount != null)
+                pendingTest = PendingTest(review.amount, wasMax = maxAmount != null, note = review.note)
                 showReview(SendStep.Review(quote, review.asset, test, review.recipient, review.recipientName, lookAlike = review.lookAlike, isTest = true))
             } catch (_: ChainException) {
                 _step.update { if (it is SendStep.Review && it.quote === review.quote) it.copy(quoting = false, problem = true) else it }
@@ -558,7 +645,7 @@ class SendViewModel @Inject constructor(
                 val all = balances.of(owner)
                 val usdc = all[Asset.USDC] ?: Asset.USDC.zero()
                 val rest = if (pending.wasMax && done.asset == Asset.USDC) {
-                    planner.maxSendable(owner, done.to, usdc)
+                    planner.maxSendable(owner, done.to, usdc, noteData(done.to, pending.note) ?: ByteArray(0))
                 } else {
                     TestTransfer.rest(pending.full, TestTransfer.amount(done.asset))
                 }
@@ -572,7 +659,9 @@ class SendViewModel @Inject constructor(
                     _step.update { if (it is SendStep.Done) it.copy(quotingRest = false, restError = error) else it }
                     return@launch
                 }
-                val quote = planner.quoteTransfer(owner, done.to, done.asset, rest)
+                // The note waited for the rest: the small test went without it.
+                val sealed = if (done.asset == Asset.USDC) noteData(done.to, pending.note) else null
+                val quote = if (sealed != null) planner.quote(owner, done.to, rest, sealed) else planner.quoteTransfer(owner, done.to, done.asset, rest)
                 if (!quote.isAffordable(usdc)) {
                     val failure = if (done.asset == Asset.USDC) AmountError.NotEnoughForFee else AmountError.NoUsdcForFee
                     _step.update { if (it is SendStep.Done) it.copy(quotingRest = false, restError = failure) else it }
@@ -580,7 +669,9 @@ class SendViewModel @Inject constructor(
                 }
                 pendingTest = null
                 maxAmount = if (pending.wasMax) rest else null
-                showReview(SendStep.Review(quote, done.asset, rest, done.to, contactBook.nameOf(done.to), lookAlike = findLookAlike(done.to)))
+                showReview(
+                    SendStep.Review(quote, done.asset, rest, done.to, contactBook.nameOf(done.to), lookAlike = findLookAlike(done.to), note = pending.note.takeIf { sealed != null }),
+                )
             } catch (_: ChainException) {
                 _step.update { if (it is SendStep.Done) it.copy(quotingRest = false, restError = AmountError.Network) else it }
             }
@@ -641,8 +732,9 @@ class SendViewModel @Inject constructor(
                 // Backing out of the test goes back to the whole sum.
                 val amount = pendingTest?.full?.takeIf { current.isTest } ?: current.amount
                 pendingTest = null
-                _step.update { SendStep.Amount(current.recipient, current.asset.plainText(amount), current.asset) }
+                _step.update { SendStep.Amount(current.recipient, current.asset.plainText(amount), current.asset, note = current.note.orEmpty()) }
                 loadBalances()
+                loadNoteKey(current.recipient)
             }
             is SendStep.Countdown -> onCancelCountdown()
             SendStep.Sending -> Unit

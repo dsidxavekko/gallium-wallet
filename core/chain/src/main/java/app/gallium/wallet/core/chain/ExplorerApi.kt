@@ -51,6 +51,9 @@ interface ExplorerApi {
     /** The latest transactions from or to [address] (one page, newest first). */
     suspend fun transactions(address: EvmAddress): List<ExplorerTx>
 
+    /** The latest transactions [address] itself signed (one page, newest first). */
+    suspend fun sentTransactions(address: EvmAddress): List<ExplorerTx> = transactions(address).filter { it.from == address }
+
     /** The latest ERC-20 transfers from or to [address] (one page, newest first). */
     suspend fun tokenTransfers(address: EvmAddress): List<ExplorerTokenTransfer>
 
@@ -123,8 +126,13 @@ class ArcscanApi(private val http: OkHttpClient, private val baseUrl: String) : 
         return ForeignText.clean(implementation ?: info.text("name"), ForeignText.NAME_LENGTH)
     }
 
-    override suspend fun transactions(address: EvmAddress): List<ExplorerTx> {
-        val page = getJson("$baseUrl/api/v2/addresses/${address.checksummed}/transactions") as? JsonObject
+    override suspend fun transactions(address: EvmAddress): List<ExplorerTx> = transactionPage(address, "")
+
+    override suspend fun sentTransactions(address: EvmAddress): List<ExplorerTx> =
+        transactionPage(address, "?filter=from").filter { it.from == address }
+
+    private suspend fun transactionPage(address: EvmAddress, query: String): List<ExplorerTx> {
+        val page = getJson("$baseUrl/api/v2/addresses/${address.checksummed}/transactions$query") as? JsonObject
             ?: throw ChainException("Malformed explorer reply")
         return (page["items"] as? JsonArray).orEmpty().mapNotNull { item ->
             val tx = item as? JsonObject ?: return@mapNotNull null

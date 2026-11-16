@@ -1,0 +1,36 @@
+package app.gallium.wallet.core.crypto
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import wallet.core.jni.CoinType
+import wallet.core.jni.HDWallet
+
+/** Opens payment notes addressed to this wallet. Needs the phrase, so callers get it from a PIN / biometric approval. */
+interface NoteReader {
+    /** The text of [payload] if it is a note for the wallet of [phrase], else null (never throws for hostile data). */
+    fun read(phrase: SeedPhrase, payload: ByteArray): String?
+}
+
+/** [NoteReader] over Trust Wallet Core: the private key exists only inside this call and is wiped afterwards. */
+@Singleton
+class TrustWalletCoreNoteReader @Inject constructor() : NoteReader {
+
+    init {
+        NativeLibrary.ensureLoaded()
+    }
+
+    override fun read(phrase: SeedPhrase, payload: ByteArray): String? {
+        if (!NoteCipher.looksLikeNote(payload)) return null
+        val key = HDWallet(phrase.reveal(), NO_PASSPHRASE).getKeyForCoin(CoinType.ETHEREUM).data()
+        try {
+            return NoteCipher.decrypt(payload, key)
+        } finally {
+            key.fill(0)
+        }
+    }
+
+    private companion object {
+        /** No BIP-39 passphrase, as everywhere else, so the key is the one that signs. */
+        const val NO_PASSPHRASE = ""
+    }
+}

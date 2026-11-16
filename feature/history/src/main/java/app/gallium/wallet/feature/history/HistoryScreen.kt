@@ -3,6 +3,7 @@ package app.gallium.wallet.feature.history
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -47,6 +48,9 @@ import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.DollarFormat
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.ActivityState
+import app.gallium.wallet.core.data.PinCheck
+import app.gallium.wallet.core.data.PinRules
+import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.data.SaveContact
 import app.gallium.wallet.core.ui.ActivityDates
 import app.gallium.wallet.core.ui.ActivityIcon
@@ -69,6 +73,8 @@ import app.gallium.wallet.core.ui.activityMoney
 import app.gallium.wallet.core.ui.activityTitle
 import app.gallium.wallet.core.ui.dayLabel
 import app.gallium.wallet.core.ui.groupedAddress
+import app.gallium.wallet.core.ui.pin.PinApproval
+import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 import app.gallium.wallet.core.ui.motion.SharedKeys
 import app.gallium.wallet.core.ui.motion.cascade
 import app.gallium.wallet.core.ui.motion.rememberCascade
@@ -197,7 +203,39 @@ fun ActivityDetailsRoute(
         LaunchedEffect(Unit) { onBack() }
         return
     }
+    val note by viewModel.note.collectAsStateWithLifecycle()
+    val approval = viewModel.approval
+    val approvalState by approval.state.collectAsStateWithLifecycle()
+    // Back from the PIN pad returns to the details, not out of them.
+    BackHandler(enabled = approvalState is SigningApproval.State.Pin) { approval.cancel() }
+    val authenticator = rememberBiometricAuthenticator(
+        title = stringResource(R.string.history_note_biometrics_title),
+        cancelLabel = stringResource(R.string.history_note_biometrics_cancel),
+        confirmPayment = false,
+    )
+    val readNote: () -> Unit = {
+        if (approval.biometricsEnabled) {
+            approval.biometricCipher()?.let { authenticator.authenticate(it, approval::onBiometricAuthenticated, onCancel = {}, onUsePin = approval::startPin) }
+                ?: approval.startPin()
+        } else {
+            approval.startPin()
+        }
+    }
+    (approvalState as? SigningApproval.State.Pin)?.let { pin ->
+        PinApproval(
+            title = stringResource(R.string.history_note_pin_title),
+            entered = pin.entered,
+            length = PinRules.LENGTH,
+            wrongTriesLeft = (pin.message as? PinCheck.Wrong)?.freeAttemptsLeft,
+            lockedOut = pin.message is PinCheck.LockedOut,
+            onDigit = approval::onDigit,
+            onBackspace = approval::onBackspace,
+        )
+        return
+    }
     ActivityDetailsScreen(
+        note = note,
+        onReadNote = readNote,
         activity = activity,
         state = state,
         explorerUrl = viewModel.explorerUrl,
@@ -223,6 +261,8 @@ internal fun ActivityDetailsScreen(
     onDialogClosed: () -> Unit = {},
     onSendAgain: (Asset, EvmAddress) -> Unit = { _, _ -> },
     onCheckToken: (EvmAddress) -> Unit = {},
+    note: NoteUi = NoteUi.None,
+    onReadNote: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var naming by rememberSaveable { mutableStateOf(false) }
@@ -320,6 +360,7 @@ internal fun ActivityDetailsScreen(
                     leading = name?.let { { ContactAvatar(it) } },
                 )
             }
+            NoteTile(note, onReadNote)
             // Short facts in one tile: label on the left, value on the right.
             ListGroup {
                 DetailRows {
@@ -339,6 +380,35 @@ internal fun ActivityDetailsScreen(
                 }
             }
         }
+    }
+}
+
+/** The payment note, if there was one: the text, or a tap to open it (a received note is sealed until PIN or fingerprint). */
+@Composable
+private fun NoteTile(note: NoteUi, onRead: () -> Unit) {
+    if (note == NoteUi.None) return
+    ListGroup {
+        GroupedItem(
+            overline = { Text(stringResource(R.string.history_note)) },
+            headline = {
+                Text(
+                    when (note) {
+                        is NoteUi.Text -> note.text
+                        NoteUi.Locked -> stringResource(R.string.history_note_locked)
+                        NoteUi.Unreadable -> stringResource(R.string.history_note_unreadable)
+                        NoteUi.Hidden -> stringResource(R.string.history_note_hidden)
+                        NoteUi.NotKept -> stringResource(R.string.history_note_not_kept)
+                        NoteUi.None -> ""
+                    },
+                )
+            },
+            leading = if (note == NoteUi.Locked) {
+                { Icon(painterResource(CoreUiR.drawable.ic_lock), contentDescription = null) }
+            } else {
+                null
+            },
+            onClick = if (note == NoteUi.Locked) onRead else null,
+        )
     }
 }
 

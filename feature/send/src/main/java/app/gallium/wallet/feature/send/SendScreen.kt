@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -65,6 +66,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -88,6 +90,7 @@ import app.gallium.wallet.core.data.SaveContact
 import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.scan.QrScanner
+import app.gallium.wallet.core.crypto.NoteCipher
 import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.ContactAvatar
 import app.gallium.wallet.core.ui.ContactNameDialog
@@ -265,6 +268,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         onAsset = viewModel::onAssetSelected,
                         onChange = viewModel::onAmountChanged,
                         onMax = viewModel::onMax,
+                        onNote = viewModel::onNoteChanged,
                         onContinue = viewModel::onAmountContinue,
                         onRecipient = back,
                     )
@@ -278,7 +282,8 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         onUsePin = { if (viewModel.onApprove()) approval.startPin() },
                         onTestFirst = viewModel::onSendTestFirst,
                         // Not for the small test transfer, and not in the tutorial (its steps are fixed).
-                        onSendLater = if (tutorial || s.isTest) {
+                        // A note is sealed for one payment now; a reminder carries no note, so it isn't offered then.
+                        onSendLater = if (tutorial || s.isTest || s.note != null) {
                             null
                         } else {
                             {
@@ -472,7 +477,12 @@ internal fun AmountStep(
     recipientName: String? = null,
     hint: String? = null,
     onRecipient: () -> Unit = {},
+    onNote: (String) -> Unit = {},
 ) {
+    var noteDialog by rememberSaveable { mutableStateOf(false) }
+    if (noteDialog) {
+        NoteDialog(initial = step.note, onSave = { onNote(it); noteDialog = false }, onDismiss = { noteDialog = false })
+    }
     StepLayout(
         bottom = {
             // Our own keypad: it stays in place under the amount, and can only type an amount.
@@ -530,6 +540,7 @@ internal fun AmountStep(
                 }
             }
         }
+        NoteField(step, onEdit = { noteDialog = true }, onClear = { onNote("") })
         if (step.asset == Asset.USYC) {
             Text(
                 stringResource(R.string.send_usyc_note),
@@ -538,6 +549,61 @@ internal fun AmountStep(
             )
         }
     }
+}
+
+/**
+ * "Add a note" under the amount. Only for USDC to someone whose key could be found; for someone who can't get notes yet
+ * it says so in one line, and in every other case (own address, no connection) it isn't there.
+ */
+@Composable
+private fun NoteField(step: SendStep.Amount, onEdit: () -> Unit, onClear: () -> Unit) {
+    if (step.asset != Asset.USDC) return
+    when {
+        step.canNote && step.note.isBlank() -> AssistChip(onClick = onEdit, label = { Text(stringResource(R.string.send_note_add)) })
+        step.canNote -> InputChip(
+            selected = false,
+            onClick = onEdit,
+            label = { Text(step.note, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            trailingIcon = {
+                IconButton(onClick = onClear, modifier = Modifier.size(InputChipDefaults.IconSize)) {
+                    Icon(
+                        painterResource(CoreUiR.drawable.ic_remove_circle),
+                        contentDescription = stringResource(R.string.send_note_remove),
+                        modifier = Modifier.size(InputChipDefaults.IconSize),
+                    )
+                }
+            },
+        )
+        step.noteAvailability == NoteAvailability.NotYet -> Text(
+            stringResource(R.string.send_note_not_yet),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** A short text for one payment: [NoteCipher.MAX_CHARS] characters, one line, readable only by the recipient. */
+@Composable
+private fun NoteDialog(initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.send_note_title)) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it.take(NoteCipher.MAX_CHARS * 2) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.send_note_label)) },
+                supportingText = { Text(stringResource(R.string.send_note_private, text.codePointCount(0, text.length).coerceAtMost(NoteCipher.MAX_CHARS), NoteCipher.MAX_CHARS)) },
+                minLines = 2,
+                maxLines = 4,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+            )
+        },
+        confirmButton = { TextButton(onClick = { onSave(text) }) { Text(stringResource(R.string.send_note_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.send_note_cancel)) } },
+    )
 }
 
 /**
@@ -638,6 +704,13 @@ internal fun ReviewStep(
                 overline = { Text(stringResource(R.string.send_review_address)) },
                 headline = { Text(groupedAddress(step.recipient), fontFamily = FontFamily.Monospace) },
             )
+            step.note?.let { note ->
+                GroupedItem(
+                    overline = { Text(stringResource(R.string.send_review_note)) },
+                    headline = { Text(note) },
+                    supporting = { Text(stringResource(R.string.send_review_note_private)) },
+                )
+            }
             DetailRows {
                 DetailRow(
                     label = stringResource(R.string.send_review_fee),

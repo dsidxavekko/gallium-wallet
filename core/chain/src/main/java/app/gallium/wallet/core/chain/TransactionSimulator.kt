@@ -2,6 +2,7 @@ package app.gallium.wallet.core.chain
 
 import app.gallium.wallet.core.chain.swap.SwapCalls
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.NoteCipher
 import java.math.BigInteger
 import javax.inject.Inject
 
@@ -50,6 +51,8 @@ object CallDecoder {
     fun decode(to: EvmAddress, value: TokenAmount, data: ByteArray): List<TxEffect> {
         val effects = ArrayList<TxEffect>()
         if (!value.isZero) effects += TxEffect.SendsUsdc(value, to)
+        // A payment note rides in the data of a plain transfer; it is not a call to anything.
+        if (NoteCipher.looksLikeNote(data)) return effects
         val selector = Abi.selector(data) ?: return effects
         val effect = runCatching { decodeCall(to, selector, data) }.getOrNull()
         effects += effect ?: TxEffect.CallsUnknownFunction(to, selector)

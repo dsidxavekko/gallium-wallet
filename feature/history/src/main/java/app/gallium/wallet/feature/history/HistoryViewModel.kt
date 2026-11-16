@@ -5,12 +5,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.ForeignText
+import app.gallium.wallet.core.chain.Hex
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.NoteCipher
+import app.gallium.wallet.core.crypto.NoteReader
 import app.gallium.wallet.core.data.savingOrNull
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.ActivityState
 import app.gallium.wallet.core.data.ContactBook
+import app.gallium.wallet.core.data.PaymentNotes
 import app.gallium.wallet.core.data.SaveContact
+import app.gallium.wallet.core.data.SeedVault
+import app.gallium.wallet.core.data.SigningApproval
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,6 +81,27 @@ class HistoryViewModel @Inject constructor(
     }
 }
 
+/** What the details show about a payment note. */
+sealed interface NoteUi {
+    /** This payment had no note. */
+    data object None : NoteUi
+
+    /** The note, readable. */
+    data class Text(val text: String) : NoteUi
+
+    /** A note came with this payment and is still sealed: a tap with PIN or fingerprint opens it. */
+    data object Locked : NoteUi
+
+    /** It couldn't be opened: not written for this wallet, or damaged. */
+    data object Unreadable : NoteUi
+
+    /** It was opened but isn't shown: it holds a link or hidden characters, the usual tools of a scam message. */
+    data object Hidden : NoteUi
+
+    /** This wallet sent a note, but its text isn't on this device (the app was reinstalled): it can't be read again. */
+    data object NotKept : NoteUi
+}
+
 /** One activity in detail, with "Save as contact" for the people (not contracts) involved. */
 @HiltViewModel
 class ActivityDetailsViewModel @Inject constructor(
@@ -81,9 +109,46 @@ class ActivityDetailsViewModel @Inject constructor(
     repository: ActivityRepository,
     private val contactBook: ContactBook,
     network: ArcNetwork,
+    seedVault: SeedVault,
+    private val noteReader: NoteReader,
+    private val paymentNotes: PaymentNotes,
 ) : ViewModel() {
 
     val activity: Activity? = savedState.get<String>(HASH_ARG)?.let(repository::find)
+
+    /** The text just opened (shown even if keeping it on the device failed) and whether opening failed. */
+    private val opened = MutableStateFlow<String?>(null)
+    private val openFailed = MutableStateFlow(false)
+
+    /** The payment's note: what was kept on the device, or sealed until the person approves with PIN or fingerprint. */
+    val note: StateFlow<NoteUi> = combine(paymentNotes.notes, opened, openFailed) { kept, text, failed ->
+        val item = activity ?: return@combine NoteUi.None
+        val payload = item.note ?: return@combine NoteUi.None
+        val known = text ?: kept[item.hash]
+        when {
+            known != null -> ForeignText.clean(known, NoteCipher.MAX_CHARS * 2)?.let { NoteUi.Text(it) } ?: NoteUi.Hidden
+            failed -> NoteUi.Unreadable
+            item.kind is Activity.Kind.Sent -> NoteUi.NotKept
+            payload.isNotEmpty() -> NoteUi.Locked
+            else -> NoteUi.None
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NoteUi.None)
+
+    /** PIN / fingerprint approval that opens a received note. The phrase is used for this one reading and dropped. */
+    val approval = SigningApproval(seedVault, viewModelScope) { phrase ->
+        val item = activity ?: return@SigningApproval
+        val payload = item.note?.let { runCatching { Hex.decode(it) }.getOrNull() } ?: return@SigningApproval
+        val text = noteReader.read(phrase, payload)
+        if (text == null) {
+            openFailed.value = true
+            return@SigningApproval
+        }
+        opened.value = text
+        // So it won't ask again. If the file can't be written the text is still shown now.
+        savingOrNull { paymentNotes.save(item.hash, text) }
+    }
+
+    override fun onCleared() = approval.clear()
 
     val explorerUrl: String? = activity?.let { "${network.explorerUrl}/tx/${it.hash}" }
 

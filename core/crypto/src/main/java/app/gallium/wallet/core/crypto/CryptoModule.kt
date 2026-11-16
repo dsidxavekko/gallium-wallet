@@ -13,4 +13,7 @@ internal abstract class CryptoModule {
 
     @Binds
     abstract fun transactionSigner(impl: TrustWalletCoreSigner): TransactionSigner
+
+    @Binds
+    abstract fun noteReader(impl: TrustWalletCoreNoteReader): NoteReader
 }
