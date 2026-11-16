@@ -24,7 +24,7 @@ class TrustWalletCoreSigner @Inject constructor() : TransactionSigner {
 
     override fun sign(phrase: SeedPhrase, expectedFrom: EvmAddress, tx: Eip1559Transaction): SignedTransaction {
         val wallet = HDWallet(phrase.reveal(), NO_PASSPHRASE)
-        val from = EvmAddress(wallet.getAddressForCoin(CoinType.ETHEREUM))
+        val from = EvmAddress.fromAnyCase(wallet.getAddressForCoin(CoinType.ETHEREUM))
         check(from == expectedFrom) { "The stored phrase doesn't belong to this wallet's address" }
 
         val key = wallet.getKeyForCoin(CoinType.ETHEREUM).data()

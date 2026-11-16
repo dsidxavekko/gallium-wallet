@@ -41,7 +41,7 @@ class TrustWalletCoreHdWalletFactory @Inject constructor() : HdWalletFactory {
         require(isValid(phrase)) { "Invalid seed phrase" }
         // ETHEREUM uses the standard EVM path m/44'/60'/0'/0/0, which Arc shares.
         val address = HDWallet(phrase.reveal(), NO_PASSPHRASE).getAddressForCoin(CoinType.ETHEREUM)
-        return EvmAddress(address)
+        return EvmAddress.fromAnyCase(address)
     }
 
     private companion object {

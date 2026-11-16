@@ -30,7 +30,7 @@ class PermissionsScreenshotTest {
 
     private val owner = EvmAddress("0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
     private val router = EvmAddress("0x73742278c31a76dBb0D2587d03ef92E6E2141023")
-    private val bridge = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79c8")
+    private val bridge = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
     private val usdcInfo = TokenInfo("USDC", 6)
 
     // Noon UTC on Oct 31, 2026: the same date in any CI time zone.

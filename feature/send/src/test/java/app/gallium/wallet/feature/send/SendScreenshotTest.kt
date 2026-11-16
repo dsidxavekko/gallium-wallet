@@ -31,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 class SendScreenshotTest {
 
     private val owner = EvmAddress("0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
-    private val to = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79c8")
+    private val to = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
     private fun usdc(text: String) = TokenAmount.parse(text, Usdc.NATIVE_DECIMALS)!!
     private val explorer = "https://testnet.arcscan.app/tx/0x34"
 
