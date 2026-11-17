@@ -32,6 +32,8 @@ data class ActivityState(
     val problem: Problem? = null,
     /** The network's explorer can't be queried, so there is no history to show (not "no activity yet"). */
     val unavailable: Boolean = false,
+    /** The wallet's own address, once a load has found it (to spot look-alikes of it). */
+    val owner: EvmAddress? = null,
 ) {
     enum class Problem {
         /** No connection: the cached list is shown. */
@@ -84,7 +86,7 @@ class ActivityRepository(
             try {
                 val (items, names) = load(owner)
                 lastLoad = now()
-                _state.value = ActivityState(items, names)
+                _state.value = ActivityState(items, names, owner = owner)
                 writeCache(items, names)
             } catch (e: ChainException) {
                 val problem = if (e.rateLimited) ActivityState.Problem.Busy else ActivityState.Problem.Offline

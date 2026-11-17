@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.chain.Activity
+import app.gallium.wallet.core.chain.HistoryLookAlikes
+import app.gallium.wallet.core.chain.LookAlike
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.ChainRpc
@@ -40,10 +42,13 @@ data class HistoryUiState(
     val problem: ActivityState.Problem? = null,
     /** The network's explorer can't be queried: there is no history to show, which is not the same as none yet. */
     val unavailable: Boolean = false,
+    /** Entries from an address that imitates one the person knows (address poisoning), by transaction hash. */
+    val lookAlikes: Map<String, LookAlike> = emptyMap(),
 )
 
 internal fun historyState(activity: ActivityState, contacts: Map<EvmAddress, String>) = HistoryUiState(
     items = activity.items,
+    lookAlikes = activity.items?.let { HistoryLookAlikes.find(it, activity.owner, contacts) }.orEmpty(),
     names = activity.names + contacts,
     contacts = contacts.keys,
     refreshing = activity.refreshing,

@@ -57,6 +57,7 @@ import app.gallium.wallet.core.ui.ActivityIcon
 import app.gallium.wallet.core.ui.ActivityRow
 import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.ContactAvatar
+import app.gallium.wallet.core.ui.LookAlikeCard
 import app.gallium.wallet.core.ui.ContactNameDialog
 import app.gallium.wallet.core.ui.DetailRow
 import app.gallium.wallet.core.ui.DetailRows
@@ -146,6 +147,7 @@ internal fun HistoryScreen(
                                             state.names,
                                             onClick = { onActivity(activity.hash) },
                                             timeOnly = true,
+                                            lookAlike = activity.hash in state.lookAlikes,
                                             modifier = Modifier.cascade(cascade, position[activity.hash] ?: 0),
                                         )
                                     }
@@ -266,6 +268,7 @@ internal fun ActivityDetailsScreen(
     onReadNote: () -> Unit = {},
     onRevealNote: () -> Unit = {},
 ) {
+    val lookAlike = state.lookAlikes[activity.hash]
     val context = LocalContext.current
     var naming by rememberSaveable { mutableStateOf(false) }
     if (naming && !saved) {
@@ -290,10 +293,10 @@ internal fun ActivityDetailsScreen(
             modifier = Modifier.padding(padding),
             bottom = {
                 val asset = money?.asset
-                if (kind is Activity.Kind.Sent && asset != null && !activity.failed) {
+                if (kind is Activity.Kind.Sent && asset != null && !activity.failed && lookAlike == null) {
                     BigButton(stringResource(R.string.history_send_again), onClick = { onSendAgain(asset, kind.to) })
                 }
-                if (person && activity.counterparty !in state.contacts) {
+                if (person && lookAlike == null && activity.counterparty !in state.contacts) {
                     OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Text(stringResource(CoreUiR.string.contact_save_title))
                     }
@@ -328,6 +331,8 @@ internal fun ActivityDetailsScreen(
                     )
                 }
             }
+            // The bait of address poisoning: show both addresses with the different characters marked, and offer no way to reuse it.
+            lookAlike?.let { LookAlikeCard(it) }
             if (money != null && money.asset == null) {
                 Card(
                     shape = MaterialTheme.shapes.large,

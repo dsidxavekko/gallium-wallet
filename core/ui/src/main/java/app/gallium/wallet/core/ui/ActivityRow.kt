@@ -36,6 +36,8 @@ fun ActivityRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     timeOnly: Boolean = false,
+    /** The entry comes from an address that imitates one the person knows: it says so instead of the date. */
+    lookAlike: Boolean = false,
 ) {
     val (amount, color) = activityAmount(activity)
     GroupedItem(
@@ -53,11 +55,12 @@ fun ActivityRow(
             val unknown = activityMoney(activity)?.let { it.asset == null } == true
             Text(
                 when {
+                    lookAlike -> stringResource(R.string.activity_look_alike)
                     unknown -> stringResource(R.string.activity_unknown_token)
                     timeOnly -> activityTime(activity.timestamp)
                     else -> activityDate(activity.timestamp)
                 },
-                color = if (unknown) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (unknown || lookAlike) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
         trailing = amount?.let {

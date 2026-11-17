@@ -54,6 +54,7 @@
     <string name="date_yesterday">Yesterday</string>
     <string name="date_and_time">%1$s, %2$s</string>
     <string name="section_see_all">See all</string>
+    <string name="activity_look_alike">Fake? Looks like an address you use</string>
     <string name="look_alike_title">This address only looks familiar</string>
     <string name="look_alike_body">Scammers create addresses with the same start and end as one you know, then send you a tiny amount so the fake shows up in your history. The underlined characters are different.</string>
     <string name="look_alike_this">This address</string>

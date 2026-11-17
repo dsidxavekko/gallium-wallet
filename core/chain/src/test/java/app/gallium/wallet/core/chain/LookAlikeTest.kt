@@ -92,4 +92,34 @@ class LookAlikeTest {
             LookAlikes.fromHistory(items),
         )
     }
+
+    private val realUsdc = Money(Usdc.ERC20_ADDRESS, Asset.USDC, "USDC", TokenAmount(BigInteger.ONE, 18))
+    private val fakeUsdc = Money(stranger, null, "USDC", TokenAmount(BigInteger.ONE, 18))
+
+    @Test fun `history marks the twin of a real sender and only the twin`() {
+        // Anna really paid; later a twin of her address "sends" a fake USDC with the same look.
+        val items = listOf(
+            Activity("0xreal", 1, Activity.Kind.Received(realUsdc, anna)),
+            Activity("0xbait", 2, Activity.Kind.Received(fakeUsdc, fakeAnna)),
+        )
+        val found = HistoryLookAlikes.find(items, own = null, contacts = emptyMap())
+        assertEquals(setOf("0xbait"), found.keys)
+        assertEquals(anna, found.getValue("0xbait").known.address)
+    }
+
+    @Test fun `history compares with contacts and with the own address`() {
+        val bait = listOf(Activity("0xbait", 2, Activity.Kind.Received(fakeUsdc, fakeAnna)))
+        assertEquals(setOf("0xbait"), HistoryLookAlikes.find(bait, null, mapOf(anna to "Anna")).keys)
+        assertEquals(setOf("0xbait"), HistoryLookAlikes.find(bait, anna, emptyMap()).keys)
+        // Nothing known, nothing to imitate.
+        assertEquals(emptySet<String>(), HistoryLookAlikes.find(bait, null, emptyMap()).keys)
+    }
+
+    @Test fun `history leaves permissions and calls alone`() {
+        val items = listOf(
+            Activity("0x1", 1, Activity.Kind.Called(fakeAnna)),
+            Activity("0x2", 2, Activity.Kind.Received(realUsdc, anna)),
+        )
+        assertEquals(emptySet<String>(), HistoryLookAlikes.find(items, null, emptyMap()).keys)
+    }
 }

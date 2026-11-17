@@ -3,6 +3,8 @@ package app.gallium.wallet.feature.history
 import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.KnownAddress
+import app.gallium.wallet.core.chain.LookAlikes
 import app.gallium.wallet.core.chain.Money
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.Usdc
@@ -45,6 +47,16 @@ class HistoryScreenshotTest {
     )
     private val state = HistoryUiState(items, names = mapOf(anna to "Anna", mom to "Mom", xylo to "XyloRouter"), contacts = setOf(anna, mom))
 
+    // A twin of Mom's address (same start and end) "sending" a fake USDC: the bait of address poisoning.
+    private val momTwin = EvmAddress.fromAnyCase("0x58a5" + "0".repeat(32) + "1b25")
+    private val bait = Activity("0x07", t - 60, Activity.Kind.Received(Money(fake, null, "USDC", TokenAmount(BigInteger("500000"), 6)), momTwin))
+    private val baitState = HistoryUiState(
+        items = listOf(bait) + items,
+        names = state.names,
+        contacts = state.contacts,
+        lookAlikes = mapOf(bait.hash to LookAlikes.compare(momTwin, KnownAddress(mom, KnownAddress.Source.Contact("Mom")))!!),
+    )
+
     @Before fun utc() = TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
 
     @Test fun list() = captureThemes("history_list") { HistoryScreen(state, refreshing = false, onRefresh = {}, onBack = {}, onActivity = {}) }
@@ -75,6 +87,14 @@ class HistoryScreenshotTest {
 
     @Test fun receivedDetailsWithWarnedNote() = captureThemes("history_details_note_warned") {
         ActivityDetailsScreen(items[0], state, "https://x", onBack = {}, note = NoteUi.Text("Claim your reward at example.org", warned = true))
+    }
+
+    @Test fun listWithAFakeFromALookAlikeAddress() = captureThemes("history_list_look_alike") {
+        HistoryScreen(baitState, refreshing = false, onRefresh = {}, onBack = {}, onActivity = {})
+    }
+
+    @Test fun detailsOfAFakeFromALookAlikeAddress() = captureThemes("history_details_look_alike") {
+        ActivityDetailsScreen(bait, baitState, "https://x", onBack = {})
     }
 
     @Test fun unknownTokenDetails() = captureThemes("history_details_unknown_token") { ActivityDetailsScreen(items[5], state, "https://x", onBack = {}) }

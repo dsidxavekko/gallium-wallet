@@ -13,6 +13,7 @@ import app.gallium.wallet.core.chain.PortfolioValue
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.swap.SwapContracts
 import app.gallium.wallet.core.chain.Activity
+import app.gallium.wallet.core.chain.HistoryLookAlikes
 import app.gallium.wallet.core.chain.ExplorerApi
 import app.gallium.wallet.core.chain.OtherToken
 import app.gallium.wallet.core.chain.OtherTokens
@@ -157,7 +158,11 @@ class HomeViewModel internal constructor(
             },
             otherTokens = shown.map(::otherLine),
             hiddenTokens = hidden.map(::otherLine),
-            recent = activity.items?.take(RECENT),
+            // Entries from a twin of a known address (address poisoning) stay off the home screen; History still lists them, marked.
+            recent = activity.items?.let { items ->
+                val fakes = HistoryLookAlikes.find(items, activity.owner, contacts.associate { it.address to it.name }).keys
+                items.filterNot { it.hash in fakes }.take(RECENT)
+            },
             recentLoading = activity.items == null && activity.problem == null,
             recentUnavailable = activity.unavailable,
             names = activity.names + contacts.associate { it.address to it.name },
