@@ -27,6 +27,7 @@ object ForeignText {
                 when {
                     Character.isWhitespace(cp) || Character.isSpaceChar(cp) -> append(' ')
                     cp == ZERO_WIDTH_JOINER && joinsEmoji(text, i) -> appendCodePoint(cp)
+                    cp == ZERO_WIDTH_NON_JOINER && betweenLetters(text, i) -> appendCodePoint(cp)
                     isHidden(cp) -> Unit
                     else -> appendCodePoint(cp)
                 }
@@ -49,6 +50,12 @@ object ForeignText {
         return isEmojiPart(text.codePointBefore(at)) && isEmojiPart(text.codePointAt(at + 1))
     }
 
+    /** The zero-width non-joiner is part of how Persian and some other scripts are written; kept only inside a word. */
+    private fun betweenLetters(text: String, at: Int): Boolean {
+        if (at == 0 || at + 1 >= text.length) return false
+        return Character.isLetter(text.codePointBefore(at)) && Character.isLetter(text.codePointAt(at + 1))
+    }
+
     private fun isEmojiPart(cp: Int): Boolean =
         cp == VARIATION_SELECTOR_16 || when (Character.getType(cp).toByte()) {
             Character.OTHER_SYMBOL, Character.MODIFIER_SYMBOL -> true
@@ -56,6 +63,7 @@ object ForeignText {
         }
 
     private const val ZERO_WIDTH_JOINER = 0x200D
+    private const val ZERO_WIDTH_NON_JOINER = 0x200C
     private const val VARIATION_SELECTOR_16 = 0xFE0F
 
     private val SPACES = Regex(" {2,}")

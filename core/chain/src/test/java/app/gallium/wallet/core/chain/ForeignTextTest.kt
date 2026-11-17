@@ -72,4 +72,27 @@ class ForeignTextTest {
         val cut = ForeignText.clean(text, 5)!!
         assertEquals("\uD83D\uDE4F".repeat(4) + "\u2026", cut)
     }
+
+    @Test
+    fun otherScriptsSurvive() {
+        val chinese = "\u8C22\u8C22\u4F60\u7684\u5348\u9910" // 谢谢你的午餐
+        val japanese = "\u3042\u308A\u304C\u3068\u3046\u30FB\u30E9\u30F3\u30C1" // ありがとう・ランチ
+        val arabic = "\u0634\u0643\u0631\u0627\u064B \u0639\u0644\u0649 \u0627\u0644\u063A\u062F\u0627\u0621 \u0661\u0662\u0663" // شكراً على الغداء ١٢٣
+        val hebrew = "\u05EA\u05D5\u05D3\u05D4" // תודה
+        val ukrainian = "\u0414\u044F\u043A\u0443\u044E \u0437\u0430 \u043E\u0431\u0456\u0434"
+        for (text in listOf(chinese, japanese, arabic, hebrew, ukrainian)) assertEquals(text, ForeignText.clean(text, 140))
+    }
+
+    @Test
+    fun persianHalfSpaceIsKeptBetweenLetters() {
+        val persian = "\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645" // می‌خواهم
+        assertEquals(persian, ForeignText.clean(persian, 140))
+    }
+
+    @Test
+    fun aHalfSpaceOutsideAWordIsStillRemoved() {
+        assertEquals("a b", ForeignText.clean("a\u200C b", 140))
+        assertEquals("a b", ForeignText.clean("a \u200Cb", 140))
+        assertEquals("ab", ForeignText.clean("\u200Cab\u200C", 140))
+    }
 }
