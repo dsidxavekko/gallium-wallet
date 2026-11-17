@@ -30,7 +30,7 @@ class GalliumApp : Application() {
 
             override fun onStop(owner: LifecycleOwner) {
                 appLock.onBackground()
-                incomingAlerts.appUsed()
+                incomingAlerts.appLeft()
                 // Whatever was sent or received in the app shows on the home-screen widget right away.
                 widget.refreshSoon()
             }

@@ -3,6 +3,8 @@ package app.gallium.wallet.alerts
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -18,6 +20,7 @@ import app.gallium.wallet.core.data.backgroundScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -62,9 +65,28 @@ class IncomingAlertScheduler @Inject constructor(
         scope.launch { watcher.markAppUsed() }
     }
 
+    /**
+     * The person left the app. The next regular look may be 15 minutes away and would treat everything since
+     * they left as their own, so money arriving right after would never be announced. A one-off look a few
+     * seconds from now takes the new baseline instead (it stays quiet because the app was just used).
+     */
+    fun appLeft() {
+        scope.launch {
+            watcher.markAppUsed()
+            if (!settings.incomingAlerts.first() && !settings.suspiciousAlerts.first()) return@launch
+            val request = OneTimeWorkRequestBuilder<WalletWatchWorker>()
+                .setInitialDelay(BASELINE_DELAY_SECONDS, TimeUnit.SECONDS)
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(BASELINE_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
+        }
+    }
+
     private companion object {
         const val WORK_NAME = "wallet_watch"
         const val LEGACY_WORK_NAME = "incoming_money"
+        const val BASELINE_WORK_NAME = "wallet_watch_baseline"
+        const val BASELINE_DELAY_SECONDS = 10L
         const val INTERVAL_MINUTES = 15L
     }
 }
