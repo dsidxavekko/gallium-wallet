@@ -377,7 +377,15 @@ private fun SwitchNetworkDialog(target: ArcNetwork, onConfirm: () -> Unit, onDis
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_network_switch_title, target.name)) },
         text = {
-            Text(stringResource(if (target.isTestnet) R.string.settings_network_switch_testnet else R.string.settings_network_switch_mainnet))
+            Text(
+                stringResource(
+                    when {
+                        target.isTestnet -> R.string.settings_network_switch_testnet
+                        target.explorerApiAvailable -> R.string.settings_network_switch_mainnet_full
+                        else -> R.string.settings_network_switch_mainnet
+                    },
+                ),
+            )
         },
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.settings_network_switch_confirm)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_network_cancel)) } },

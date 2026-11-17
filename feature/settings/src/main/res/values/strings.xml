@@ -72,6 +72,7 @@
     <string name="settings_network_hint_mainnet">Real money. Gallium hasn\'t had a security audit yet, so keep to small amounts.</string>
     <string name="settings_network_switch_title">Switch to %1$s?</string>
     <string name="settings_network_switch_mainnet">You\'ll be using real money. Gallium hasn\'t had a security audit yet, so keep to small amounts. History and app permissions aren\'t available on mainnet yet. The app restarts to switch, and you\'ll enter your PIN again.</string>
+    <string name="settings_network_switch_mainnet_full">You\'ll be using real money. Gallium hasn\'t had a security audit yet, so keep to small amounts. The app restarts to switch, and you\'ll enter your PIN again.</string>
     <string name="settings_network_switch_testnet">You\'ll go back to test money. The app restarts to switch, and you\'ll enter your PIN again.</string>
     <string name="settings_network_switch_confirm">Switch and restart</string>
     <string name="settings_network_cancel">Cancel</string>
