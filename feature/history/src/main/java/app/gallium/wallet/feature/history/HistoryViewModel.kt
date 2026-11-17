@@ -89,8 +89,8 @@ sealed interface NoteUi {
     /** This payment had no note. */
     data object None : NoteUi
 
-    /** The note, readable. */
-    data class Text(val text: String) : NoteUi
+    /** The note, readable. [warned] is set when it holds a link or an address that the person chose to look at anyway. */
+    data class Text(val text: String, val warned: Boolean = false) : NoteUi
 
     /** A note came with this payment and is still sealed: a tap with PIN or fingerprint opens it. */
     data object Locked : NoteUi
@@ -98,8 +98,11 @@ sealed interface NoteUi {
     /** It couldn't be opened: not written for this wallet, or damaged. */
     data object Unreadable : NoteUi
 
-    /** It was opened but isn't shown: it holds a link or hidden characters, the usual tools of a scam message. */
-    data object Hidden : NoteUi
+    /**
+     * It was opened but isn't shown: it holds a link or an address (the usual tools of a scam message), or nothing readable.
+     * With [canReveal] the person can still look at the text, with a warning.
+     */
+    data class Hidden(val canReveal: Boolean) : NoteUi
 
     /** This wallet sent a note, but its text isn't on this device (the app was reinstalled): it can't be read again. */
     data object NotKept : NoteUi
@@ -124,6 +127,9 @@ class ActivityDetailsViewModel @Inject constructor(
     private val opened = MutableStateFlow<String?>(null)
     private val openFailed = MutableStateFlow(false)
 
+    /** The person chose to see a note that holds a link or an address. */
+    private val revealed = MutableStateFlow(false)
+
     /**
      * The note of a received token transfer (EURC / USYC). The explorer's list of the wallet's transactions only holds the
      * ones the wallet is a direct party to, and a token transfer to it goes through the token's contract, so the call data
@@ -145,12 +151,20 @@ class ActivityDetailsViewModel @Inject constructor(
     private fun noteHex(): String? = activity?.note ?: fetched.value
 
     /** The payment's note: what was kept on the device, or sealed until the person approves with PIN or fingerprint. */
-    val note: StateFlow<NoteUi> = combine(paymentNotes.notes, opened, openFailed, fetched) { kept, text, failed, fetchedNote ->
+    val note: StateFlow<NoteUi> = combine(paymentNotes.notes, opened, openFailed, fetched, revealed) { kept, text, failed, fetchedNote, reveal ->
         val item = activity ?: return@combine NoteUi.None
         val payload = item.note ?: fetchedNote ?: return@combine NoteUi.None
         val known = text ?: kept[item.hash]
         when {
-            known != null -> ForeignText.clean(known, NoteCipher.MAX_CHARS * 2)?.let { NoteUi.Text(it) } ?: NoteUi.Hidden
+            known != null -> {
+                val shown = ForeignText.cleanKeepingLinks(known, NoteCipher.MAX_CHARS * 2)
+                when {
+                    shown == null -> NoteUi.Hidden(canReveal = false)
+                    !ForeignText.hasLinkOrAddress(shown) -> NoteUi.Text(shown)
+                    reveal -> NoteUi.Text(shown, warned = true)
+                    else -> NoteUi.Hidden(canReveal = true)
+                }
+            }
             failed -> NoteUi.Unreadable
             item.kind is Activity.Kind.Sent -> NoteUi.NotKept
             payload.isNotEmpty() -> NoteUi.Locked
@@ -170,6 +184,11 @@ class ActivityDetailsViewModel @Inject constructor(
         opened.value = text
         // So it won't ask again. If the file can't be written the text is still shown now.
         savingOrNull { paymentNotes.save(item.hash, text) }
+    }
+
+    /** Shows a note that was hidden for holding a link or an address. Only until the details close. */
+    fun revealNote() {
+        revealed.value = true
     }
 
     override fun onCleared() = approval.clear()

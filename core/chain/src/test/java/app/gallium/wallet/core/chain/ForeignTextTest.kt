@@ -1,7 +1,9 @@
 package app.gallium.wallet.core.chain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ForeignTextTest {
@@ -94,5 +96,26 @@ class ForeignTextTest {
         assertEquals("a b", ForeignText.clean("a\u200C b", 140))
         assertEquals("a b", ForeignText.clean("a \u200Cb", 140))
         assertEquals("ab", ForeignText.clean("\u200Cab\u200C", 140))
+    }
+
+    @Test
+    fun cleanKeepingLinksKeepsTheLinkForTheCallerToDecide() {
+        assertNull(ForeignText.clean("Visit claim-usdc.xyz now", 140))
+        assertEquals("Visit claim-usdc.xyz now", ForeignText.cleanKeepingLinks("Visit claim-usdc.xyz now", 140))
+        assertNull(ForeignText.cleanKeepingLinks("\u200B\u202E", 140))
+    }
+
+    @Test
+    fun spotsLinksAndAddresses() {
+        assertTrue(ForeignText.hasLinkOrAddress("go to https://example.org"))
+        assertTrue(ForeignText.hasLinkOrAddress("send to 0x0387fdc1e5096B3A370991c47E5877190b2c4f39"))
+        assertTrue(ForeignText.hasLinkOrAddress("0x0387fd"))
+        assertFalse(ForeignText.hasLinkOrAddress("Thanks for dinner! \uD83C\uDF5D"))
+        assertFalse(ForeignText.hasLinkOrAddress("it costs 0x2 more"))
+    }
+
+    @Test
+    fun anAddressInAContractNameStillShows() {
+        assertEquals("Pool 0x0387fdc1", ForeignText.clean("Pool 0x0387fdc1", 40))
     }
 }

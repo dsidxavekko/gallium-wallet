@@ -69,5 +69,13 @@ class HistoryScreenshotTest {
         ActivityDetailsScreen(items[0], state, "https://x", onBack = {}, note = NoteUi.Locked)
     }
 
+    @Test fun receivedDetailsWithHiddenNote() = captureThemes("history_details_note_hidden") {
+        ActivityDetailsScreen(items[0], state, "https://x", onBack = {}, note = NoteUi.Hidden(canReveal = true))
+    }
+
+    @Test fun receivedDetailsWithWarnedNote() = captureThemes("history_details_note_warned") {
+        ActivityDetailsScreen(items[0], state, "https://x", onBack = {}, note = NoteUi.Text("Claim your reward at example.org", warned = true))
+    }
+
     @Test fun unknownTokenDetails() = captureThemes("history_details_unknown_token") { ActivityDetailsScreen(items[5], state, "https://x", onBack = {}) }
 }

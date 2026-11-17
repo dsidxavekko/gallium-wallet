@@ -236,6 +236,7 @@ fun ActivityDetailsRoute(
     ActivityDetailsScreen(
         note = note,
         onReadNote = readNote,
+        onRevealNote = viewModel::revealNote,
         activity = activity,
         state = state,
         explorerUrl = viewModel.explorerUrl,
@@ -263,6 +264,7 @@ internal fun ActivityDetailsScreen(
     onCheckToken: (EvmAddress) -> Unit = {},
     note: NoteUi = NoteUi.None,
     onReadNote: () -> Unit = {},
+    onRevealNote: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var naming by rememberSaveable { mutableStateOf(false) }
@@ -360,7 +362,7 @@ internal fun ActivityDetailsScreen(
                     leading = name?.let { { ContactAvatar(it) } },
                 )
             }
-            NoteTile(note, onReadNote)
+            NoteTile(note, onReadNote, onRevealNote)
             // Short facts in one tile: label on the left, value on the right.
             ListGroup {
                 DetailRows {
@@ -383,10 +385,15 @@ internal fun ActivityDetailsScreen(
     }
 }
 
-/** The payment note, if there was one: the text, or a tap to open it (a received note is sealed until PIN or fingerprint). */
+/**
+ * The payment note, if there was one: the text, or a tap to open it (a received note is sealed until PIN or fingerprint).
+ * A note with a link or an address is hidden until the person taps "Show anyway"; then it is shown as plain text with a
+ * warning, never as a link.
+ */
 @Composable
-private fun NoteTile(note: NoteUi, onRead: () -> Unit) {
+private fun NoteTile(note: NoteUi, onRead: () -> Unit, onReveal: () -> Unit) {
     if (note == NoteUi.None) return
+    val canReveal = (note as? NoteUi.Hidden)?.canReveal == true
     ListGroup {
         GroupedItem(
             overline = { Text(stringResource(R.string.history_note)) },
@@ -396,18 +403,31 @@ private fun NoteTile(note: NoteUi, onRead: () -> Unit) {
                         is NoteUi.Text -> note.text
                         NoteUi.Locked -> stringResource(R.string.history_note_locked)
                         NoteUi.Unreadable -> stringResource(R.string.history_note_unreadable)
-                        NoteUi.Hidden -> stringResource(R.string.history_note_hidden)
+                        is NoteUi.Hidden -> stringResource(if (note.canReveal) R.string.history_note_hidden_risky else R.string.history_note_hidden)
                         NoteUi.NotKept -> stringResource(R.string.history_note_not_kept)
                         NoteUi.None -> ""
                     },
                 )
+            },
+            supporting = when {
+                canReveal -> {
+                    { Text(stringResource(R.string.history_note_show_anyway), color = MaterialTheme.colorScheme.primary) }
+                }
+                note is NoteUi.Text && note.warned -> {
+                    { Text(stringResource(R.string.history_note_warning), color = MaterialTheme.colorScheme.error) }
+                }
+                else -> null
             },
             leading = if (note == NoteUi.Locked) {
                 { Icon(painterResource(CoreUiR.drawable.ic_lock), contentDescription = null) }
             } else {
                 null
             },
-            onClick = if (note == NoteUi.Locked) onRead else null,
+            onClick = when {
+                note == NoteUi.Locked -> onRead
+                canReveal -> onReveal
+                else -> null
+            },
         )
     }
 }

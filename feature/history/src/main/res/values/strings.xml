@@ -21,7 +21,10 @@
     <string name="history_note">Note</string>
     <string name="history_note_locked">Tap to read the note</string>
     <string name="history_note_unreadable">This note couldn\'t be opened.</string>
-    <string name="history_note_hidden">This note is hidden because it contains a link or unusual characters.</string>
+    <string name="history_note_hidden">This note has no readable text.</string>
+    <string name="history_note_hidden_risky">This note is hidden because it has a link or an address in it. Scammers use notes like this.</string>
+    <string name="history_note_show_anyway">Show anyway</string>
+    <string name="history_note_warning">Careful: don\'t open links or send money because of a message. Here it is only text.</string>
     <string name="history_note_not_kept">You added a note. Only the person you sent it to can read it.</string>
     <string name="history_note_biometrics_title">Read the note</string>
     <string name="history_note_biometrics_cancel">Use PIN</string>

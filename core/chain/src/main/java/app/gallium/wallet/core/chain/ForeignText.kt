@@ -17,7 +17,14 @@ object ForeignText {
         """(?i)(\b[a-z][a-z0-9+.-]*://|\bwww\.|\b[a-z0-9-]+\.(com|net|org|io|xyz|app|link|site|online|finance|top|info|co|me|cc|gg|to|ly|ru|cn)\b|t\.me/)""",
     )
 
-    fun clean(text: String?, maxLength: Int): String? {
+    fun clean(text: String?, maxLength: Int): String? =
+        cleanKeepingLinks(text, maxLength)?.takeUnless { LINK.containsMatchIn(it) }
+
+    /**
+     * Like [clean], but text with a link in it is kept instead of dropped, for the one place where the person can choose
+     * to look at it anyway (a payment note). Check it with [hasLinkOrAddress] before showing it by default.
+     */
+    fun cleanKeepingLinks(text: String?, maxLength: Int): String? {
         if (text == null) return null
         // Walked by code point, not by char: an emoji is two UTF-16 chars, and a lone half of one is junk.
         val visible = buildString {
@@ -34,10 +41,13 @@ object ForeignText {
                 i += Character.charCount(cp)
             }
         }.replace(SPACES, " ").trim()
-        if (visible.isEmpty() || LINK.containsMatchIn(visible)) return null
+        if (visible.isEmpty()) return null
         if (visible.codePointCount(0, visible.length) <= maxLength) return visible
         return visible.substring(0, visible.offsetByCodePoints(0, maxLength - 1)).trimEnd() + "…"
     }
+
+    /** Whether [text] has a web link or something that looks like a wallet address (a whole one, or its first digits). */
+    fun hasLinkOrAddress(text: String): Boolean = LINK.containsMatchIn(text) || ADDRESS.containsMatchIn(text)
 
     private fun isHidden(cp: Int): Boolean = when (Character.getType(cp).toByte()) {
         Character.CONTROL, Character.FORMAT, Character.PRIVATE_USE, Character.SURROGATE, Character.UNASSIGNED -> true
@@ -67,4 +77,5 @@ object ForeignText {
     private const val VARIATION_SELECTOR_16 = 0xFE0F
 
     private val SPACES = Regex(" {2,}")
+    private val ADDRESS = Regex("""(?i)\b0x[0-9a-f]{6,}""")
 }
