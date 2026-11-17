@@ -96,7 +96,7 @@ class NoteRecipientsTest {
     @Test
     fun aNetworkWithoutAnExplorerSaysUnavailableWithoutAsking() = runTest {
         val rpc = Rpc(mapOf(hashA to signed))
-        assertEquals(NoteKey.Unavailable, NoteRecipients(rpc, Explorer(listOf(tx(hashA, alice))), ArcNetwork.MAINNET).keyOf(alice))
+        assertEquals(NoteKey.Unavailable, NoteRecipients(rpc, Explorer(listOf(tx(hashA, alice))), ArcNetwork.MAINNET.copy(explorerApiAvailable = false)).keyOf(alice))
         assertEquals(0, rpc.asked)
     }
 

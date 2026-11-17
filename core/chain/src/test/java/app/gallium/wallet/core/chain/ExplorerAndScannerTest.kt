@@ -44,6 +44,24 @@ class ExplorerAndScannerTest {
     """.trimIndent()
 
     @Test
+    fun sendsTheApiKeyInAHeaderNeverInTheUrl() = runTest {
+        val keyed = ArcscanApi(OkHttpClient(), server.url("/5042").toString().trimEnd('/'), apiKey = "proapi_test")
+        reply("""{"status":"0","message":"No logs found","result":[]}""")
+        keyed.approvalEvents(owner)
+        val request = server.takeRequest()
+        assertEquals("Bearer proapi_test", request.headers["Authorization"])
+        assertEquals("/5042/api", request.url.encodedPath)
+        assertFalse(request.url.toString().contains("proapi_test"))
+    }
+
+    @Test
+    fun sendsNoAuthorizationHeaderWithoutAKey() = runTest {
+        reply("""{"status":"0","message":"No logs found","result":[]}""")
+        api.approvalEvents(owner)
+        assertNull(server.takeRequest().headers["Authorization"])
+    }
+
+    @Test
     fun readsApprovalEventsAndSkipsNftApprovals() = runTest {
         reply("""{"status":"1","message":"OK","result":[${log(spender, "0xaa", "0x10")},${log(other, "0xbb", "0x11", extraTopic = true)}]}""")
         val events = api.approvalEvents(owner)

@@ -26,6 +26,22 @@ class ArcRpcLiveTest {
         assertTrue(rpc.gasPrice() > BigInteger.ZERO)
     }
 
+    /** The mainnet explorer through the Blockscout PRO API; needs `blockscout.key` in the Gradle properties. */
+    @Test
+    fun mainnetExplorerThroughBlockscoutPro() = runTest {
+        assumeTrue(BlockscoutPro.isConfigured)
+        val mainnet = ArcNetwork.MAINNET
+        val api = ArcscanApi(OkHttpClient(), BlockscoutPro.baseUrl(mainnet.chainId), BlockscoutPro.apiKey)
+        assertTrue(api.transactions(mainnet.eurc).isNotEmpty())
+        assertTrue(api.tokenTransfers(mainnet.eurc).isNotEmpty())
+        assertTrue(api.tokenHolders(mainnet.eurc).isNotEmpty())
+        assertTrue(api.isVerified(mainnet.eurc))
+        api.tokenBalances(mainnet.eurc)
+        val mainnetRpc = ArcRpc(mainnet, JsonRpcClient(OkHttpClient(), mainnet.rpcUrl))
+        val report = TokenInspector(mainnet, mainnetRpc, api).inspect(mainnet.eurc)
+        assertEquals(TokenReport.Verdict.Official, report.verdict)
+    }
+
     /** Token check on real contracts: Circle's EURC, a fake "USD Coin", and an upgradeable test token. */
     @Test
     fun liveTokenCheck() = runTest {

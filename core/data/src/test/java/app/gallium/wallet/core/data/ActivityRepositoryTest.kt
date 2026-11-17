@@ -80,7 +80,7 @@ class ActivityRepositoryTest {
     fun aNetworkWithoutExplorerAccessSaysSoAndAsksNothing() = runTest {
         val explorer = Explorer()
         val repo = ActivityRepository(
-            Vault(owner), explorer, ArcNetwork.MAINNET, file, PlainSealer, { clock }, StandardTestDispatcher(testScheduler),
+            Vault(owner), explorer, ArcNetwork.MAINNET.copy(explorerApiAvailable = false), file, PlainSealer, { clock }, StandardTestDispatcher(testScheduler),
         )
         repo.refresh()
         repo.refresh(force = true)

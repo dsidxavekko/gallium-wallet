@@ -47,7 +47,7 @@ data class ArcNetwork(
 
         /**
          * Live since 2026-09-16. Addresses are from docs.arc.io → Contract addresses and checked on the node
-         * (`symbol()` and `decimals()` of each). The explorer's API sits behind a Cloudflare bot check (HTTP 403).
+         * (`symbol()` and `decimals()` of each). The explorer's own API sits behind a Cloudflare bot check (HTTP 403); [BlockscoutPro] is the way around it.
          */
         val MAINNET = ArcNetwork(
             name = "Arc Mainnet",
@@ -57,7 +57,8 @@ data class ArcNetwork(
             eurc = EvmAddress("0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1"),
             usyc = EvmAddress("0x8a5D989Bbb96929F689B0200f435f53dA42bF490"),
             isTestnet = false,
-            explorerApiAvailable = false,
+            // Open only through the Blockscout PRO API, which needs a key (see [BlockscoutPro]).
+            explorerApiAvailable = BlockscoutPro.isConfigured,
         )
 
         val ALL = listOf(TESTNET, MAINNET)

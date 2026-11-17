@@ -8,7 +8,15 @@ plugins {
 android {
     namespace = "app.gallium.wallet.core.chain"
     compileSdk = 37
-    defaultConfig { minSdk = 31 }
+    defaultConfig {
+        minSdk = 31
+        // Blockscout PRO API key: from ~/.gradle/gradle.properties (`blockscout.key`) or the BLOCKSCOUT_API_KEY env var.
+        // Never committed. Empty means the free public explorer is used (testnet only).
+        val blockscoutKey = providers.gradleProperty("blockscout.key")
+            .orElse(providers.environmentVariable("BLOCKSCOUT_API_KEY")).orElse("").get()
+        buildConfigField("String", "BLOCKSCOUT_API_KEY", "\"$blockscoutKey\"")
+    }
+    buildFeatures { buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
