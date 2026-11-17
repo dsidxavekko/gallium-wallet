@@ -6,6 +6,16 @@
     <string name="history_unavailable">History isn\'t available on this network yet. It needs the network\'s explorer, which doesn\'t allow apps to use it so far. Your money and payments are not affected.</string>
     <string name="history_busy">History will update in a minute — the network is busy.</string>
     <string name="history_offline">Showing saved history. Couldn\'t reach the network.</string>
+    <string name="history_fees_title">Network fees you paid</string>
+    <string name="history_fees_month">This month</string>
+    <string name="history_fees_total">In total</string>
+    <string name="history_fees_total_note">%1$s since %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="other">%1$d transactions</item>
+    </plurals>
+    <string name="history_fees_hint">The small fee the network takes for every transaction, paid in dollars. Receiving money is free.</string>
+    <string name="history_fees_truncated">Counted from your latest transactions only. Older ones aren\'t in this list.</string>
     <string name="history_to">To</string>
     <string name="history_from">From</string>
     <string name="history_app">App</string>

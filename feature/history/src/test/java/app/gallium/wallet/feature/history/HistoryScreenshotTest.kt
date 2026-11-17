@@ -61,6 +61,12 @@ class HistoryScreenshotTest {
 
     @Test fun list() = captureThemes("history_list") { HistoryScreen(state, refreshing = false, onRefresh = {}, onBack = {}, onActivity = {}) }
 
+    // Fees from earlier months too: the "In total" row appears.
+    @Test fun listWithOlderFees() = captureThemes("history_list_older_fees") {
+        val older = Activity("0x08", t - 40 * 86_400L, Activity.Kind.Sent(usdc(300), anna), fee)
+        HistoryScreen(state.copy(items = items + older), refreshing = false, onRefresh = {}, onBack = {}, onActivity = {})
+    }
+
     @Test
     fun busyAndEmpty() = captureThemes("history_busy_empty") {
         HistoryScreen(HistoryUiState(items = emptyList(), problem = ActivityState.Problem.Busy), refreshing = false, onRefresh = {}, onBack = {}, onActivity = {})

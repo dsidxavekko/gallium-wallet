@@ -29,12 +29,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -46,7 +48,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.DollarFormat
+import app.gallium.wallet.core.chain.FeeSummary
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.ActivityState
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.PinRules
@@ -127,6 +131,7 @@ internal fun HistoryScreen(
                     // Newest first, one tile group per day under a "Today" / "Yesterday" / "Oct 29" header.
                     val clock = LocalClock.current
                     val days = items.groupBy { ActivityDates.day(it.timestamp, clock) }
+                    val feeSummary = remember(items, clock) { FeeSummary.of(items, clock) }
                     // Rows cascade in once, in list order across the day groups.
                     val cascade = rememberCascade()
                     val position = items.withIndex().associate { (i, activity) -> activity.hash to i }
@@ -136,6 +141,9 @@ internal fun HistoryScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         state.problem?.let { problem -> item { ProblemText(problem, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) } }
+                        feeSummary?.let { summary ->
+                            item(key = "fees") { FeeCard(summary, truncated = items.size >= ActivityRepository.CACHE_SIZE, clock = clock) }
+                        }
                         days.forEach { (day, activities) ->
                             val first = position[activities.first().hash] ?: 0
                             item(key = "day:$day") { SectionHeader(dayLabel(day), Modifier.animateItem().cascade(cascade, first)) }
@@ -158,6 +166,40 @@ internal fun HistoryScreen(
                 }
             }
         }
+    }
+}
+
+/** What the wallet has paid in network fees: this month and since the oldest transaction in the list. */
+@Composable
+private fun FeeCard(summary: FeeSummary, truncated: Boolean, clock: java.time.Clock) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SectionHeader(stringResource(R.string.history_fees_title))
+        DetailRows {
+            DetailRow(
+                label = stringResource(R.string.history_fees_month),
+                value = { Text(DollarFormat.fee(summary.thisMonth)) },
+                note = pluralStringResource(R.plurals.history_fees_count, summary.thisMonthCount, summary.thisMonthCount),
+            )
+            // Only worth a row of its own when older months add something to the first one.
+            val since = summary.since
+            if (summary.totalCount > summary.thisMonthCount && since != null) {
+                DetailRow(
+                    label = stringResource(R.string.history_fees_total),
+                    value = { Text(DollarFormat.fee(summary.total)) },
+                    note = stringResource(
+                        R.string.history_fees_total_note,
+                        pluralStringResource(R.plurals.history_fees_count, summary.totalCount, summary.totalCount),
+                        dayLabel(ActivityDates.day(since, clock)),
+                    ),
+                )
+            }
+        }
+        Text(
+            stringResource(if (truncated) R.string.history_fees_truncated else R.string.history_fees_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
     }
 }
 
