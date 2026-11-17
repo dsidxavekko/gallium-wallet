@@ -57,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
@@ -296,11 +297,27 @@ fun SettingsScreen(
                 GroupedTile(Modifier.cascade(cascade, 8)) { AccentChoice(accentColor, onAccentColor) }
                 GroupedTile(Modifier.cascade(cascade, 9)) { CurrencyChoice(totalCurrency, onTotalCurrency) }
             }
+            AppVersion()
         }
     }
 }
 
 /** A row that opens another screen: icon, title, one-line hint, chevron. */
+/** "Version 0.3.0 (build 3)" at the bottom, so it is always clear which build is on the phone. Nothing if unknown. */
+@Composable
+private fun AppVersion() {
+    val context = LocalContext.current
+    val info = remember(context) { runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull() }
+    val name = info?.versionName ?: return
+    Text(
+        stringResource(R.string.settings_version, name, info.longVersionCode.toInt()),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        textAlign = TextAlign.Center,
+    )
+}
+
 @Composable
 private fun SettingsLink(@DrawableRes icon: Int, title: Int, hint: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     GroupedItem(

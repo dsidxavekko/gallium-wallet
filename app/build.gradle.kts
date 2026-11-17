@@ -5,6 +5,14 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// The one place the app version is set. Bump both for every build that goes to a device: versionCode must grow
+// or Android refuses to update the installed app. The version shows at the bottom of Settings and in the APK name.
+val appVersionName = "0.3.0"
+val appVersionCode = 3
+
+// APK files are named gallium-wallet-<version>-<buildType>.apk, so two builds are never mixed up.
+base.archivesName = "gallium-wallet-$appVersionName"
+
 android {
     namespace = "app.gallium.wallet"
     compileSdk = 37
@@ -13,8 +21,8 @@ android {
         applicationId = "app.gallium.wallet"
         minSdk = 31
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
         // arm64 only for now: smaller APK, matches real phones and the gallium_test emulator.
         ndk { abiFilters += "arm64-v8a" }
     }
@@ -34,6 +42,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Settings shows "0.3.0-debug", so a debug build is never taken for the release one.
+            versionNameSuffix = "-debug"
+        }
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
