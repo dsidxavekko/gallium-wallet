@@ -19,23 +19,44 @@ object ForeignText {
 
     fun clean(text: String?, maxLength: Int): String? {
         if (text == null) return null
+        // Walked by code point, not by char: an emoji is two UTF-16 chars, and a lone half of one is junk.
         val visible = buildString {
-            for (char in text) {
+            var i = 0
+            while (i < text.length) {
+                val cp = text.codePointAt(i)
                 when {
-                    Character.isWhitespace(char) || Character.isSpaceChar(char) -> append(' ')
-                    isHidden(char) -> Unit
-                    else -> append(char)
+                    Character.isWhitespace(cp) || Character.isSpaceChar(cp) -> append(' ')
+                    cp == ZERO_WIDTH_JOINER && joinsEmoji(text, i) -> appendCodePoint(cp)
+                    isHidden(cp) -> Unit
+                    else -> appendCodePoint(cp)
                 }
+                i += Character.charCount(cp)
             }
         }.replace(SPACES, " ").trim()
         if (visible.isEmpty() || LINK.containsMatchIn(visible)) return null
-        return if (visible.length <= maxLength) visible else visible.take(maxLength - 1).trimEnd() + "…"
+        if (visible.codePointCount(0, visible.length) <= maxLength) return visible
+        return visible.substring(0, visible.offsetByCodePoints(0, maxLength - 1)).trimEnd() + "…"
     }
 
-    private fun isHidden(char: Char): Boolean = when (Character.getType(char).toByte()) {
+    private fun isHidden(cp: Int): Boolean = when (Character.getType(cp).toByte()) {
         Character.CONTROL, Character.FORMAT, Character.PRIVATE_USE, Character.SURROGATE, Character.UNASSIGNED -> true
         else -> false
     }
+
+    /** A zero-width joiner is kept only between two emoji (a family, a heart on fire); anywhere else it hides things. */
+    private fun joinsEmoji(text: String, at: Int): Boolean {
+        if (at == 0 || at + 1 >= text.length) return false
+        return isEmojiPart(text.codePointBefore(at)) && isEmojiPart(text.codePointAt(at + 1))
+    }
+
+    private fun isEmojiPart(cp: Int): Boolean =
+        cp == VARIATION_SELECTOR_16 || when (Character.getType(cp).toByte()) {
+            Character.OTHER_SYMBOL, Character.MODIFIER_SYMBOL -> true
+            else -> false
+        }
+
+    private const val ZERO_WIDTH_JOINER = 0x200D
+    private const val VARIATION_SELECTOR_16 = 0xFE0F
 
     private val SPACES = Regex(" {2,}")
 }
