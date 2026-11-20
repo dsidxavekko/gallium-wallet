@@ -16,10 +16,10 @@ data class SwapContracts(
 ) {
     companion object {
         /**
-         * Swap is switched off in the app: its button isn't shown. The code stays so it can be fixed and turned
-         * back on here (it misbehaved on the first real run, 2026-11-07).
+         * Whether the swap button is shown. It was off after the first real run (2026-11-07) and back on after the
+         * router's extra `minHopPriceX36` word was found and the app swapped $0.01 both ways on mainnet (2026-11-20).
          */
-        const val ENABLED = false
+        const val ENABLED = true
 
         val ARC = SwapContracts(
             router = EvmAddress("0x4fcA4a51Ab4F23A7447b3284fBd7D73289A89Fb1"),
