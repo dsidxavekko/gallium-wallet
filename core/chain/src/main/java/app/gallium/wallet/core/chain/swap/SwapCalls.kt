@@ -24,6 +24,11 @@ object SwapCalls {
     private val MAX_UINT160 = BigInteger.ONE.shiftLeft(160) - BigInteger.ONE
     private const val MAX_UINT48 = (1L shl 48) - 1
 
+    // The router on Arc reads one more word in the swap parameters than the v4-periphery of early 2025 had:
+    // `minHopPriceX36`, the least price one hop may give (0 = no per-hop check; `minOut` is what protects the person).
+    // Without the word the layout shifts by one slot and the router reverts with no reason (found live, 2026-11-20).
+    private val NO_HOP_PRICE_MINIMUM = BigInteger.ZERO
+
     private fun key(pool: PoolKey) = AbiEncoder.Tuple(
         AbiEncoder.address(pool.currency0),
         AbiEncoder.address(pool.currency1),
@@ -64,7 +69,7 @@ object SwapCalls {
         val actions = byteArrayOf(SWAP_EXACT_IN_SINGLE, SETTLE_ALL, TAKE_ALL)
         val params = listOf(
             AbiEncoder.encode(
-                AbiEncoder.Tuple(key(pool), AbiEncoder.bool(zeroForOne), uint128(amountIn), uint128(minOut), AbiEncoder.Bytes(ByteArray(0))),
+                AbiEncoder.Tuple(key(pool), AbiEncoder.bool(zeroForOne), uint128(amountIn), uint128(minOut), AbiEncoder.uint(NO_HOP_PRICE_MINIMUM), AbiEncoder.Bytes(ByteArray(0))),
             ),
             AbiEncoder.encode(AbiEncoder.address(selling), AbiEncoder.uint(amountIn)),
             AbiEncoder.encode(AbiEncoder.address(buying), AbiEncoder.uint(minOut)),
