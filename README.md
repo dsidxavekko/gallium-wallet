@@ -71,8 +71,28 @@ Kotlin, Jetpack Compose, Material 3, Hilt; MVVM + Clean Architecture in modules:
 | `core:ui`, `core:scan` | Theme and shared components; QR scanner |
 | `feature:*` | Onboarding, lock, home, send, receive, history, contacts, permissions, tokens, tutorial, settings |
 
-The wallet talks only to the Arc RPC (`rpc.testnet.arc.network`, or `rpc.mainnet.arc.io` on mainnet), the Arcscan
-explorer (testnet) and the ECB exchange rate API. There is no backend and no analytics.
+By default the wallet talks only to the Arc RPC (`rpc.testnet.arc.network`, or `rpc.mainnet.arc.io` on mainnet), the
+block explorer API and the ECB exchange rate API. There is no analytics and no crash reporting.
+
+### Optional server: "Check this address"
+
+A build can be pointed at a Gallium server (a separate project, not part of this repository) with `gallium.server` in
+`~/.gradle/gradle.properties` or the `GALLIUM_SERVER` environment variable. With a server configured, the recipient
+step of Send shows a **Check this address** button. Tapping it asks the server about the typed address and shows a green,
+yellow or red card with one or two plain sentences.
+
+- **Opt-in per use.** Nothing is sent until the button is tapped. Without a configured server the button does not exist.
+- **What is sent:** the recipient's address and the chain ID. No recovery phrase, no keys, no own address.
+- **Advisory only.** The check never blocks a payment, and "green" is not a promise of safety. The card says so.
+- **The answer is untrusted text.** An unknown colour is treated as an error (never as green), and the sentence is
+  cleaned like any text written by someone else; a sentence with a link is dropped and replaced by the app's own words.
+- **What the server keeps:** the checked address, its status and day-precision dates, with no IP address or client
+  identifier. See the server project's documentation for the full privacy notes.
+- **Transport:** release builds accept HTTPS only. Debug builds also allow cleartext to `10.0.2.2` (the emulator's
+  alias for the developer's machine); a self-check test makes sure this exception exists nowhere else.
+
+The client lives in `core:chain` (`AddressRiskApi`, `ServerAddressRiskApi`, `GalliumServer`) and in `feature:send`
+(`ServerCheck` state in `SendViewModel`, the card in `SendScreen`).
 
 ## Building
 
