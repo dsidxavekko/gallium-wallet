@@ -51,4 +51,43 @@ class RateGuardTest {
         assertEquals(RateCheck.NoReferenceRate, RateGuard.check(usdcToEurc("1", 896_000), null))
         assertEquals(RateCheck.NoReferenceRate, RateGuard.check(usdcToEurc("1", 896_000), BigDecimal.ZERO))
     }
+
+    // The pool answers 0.8965 EURC for one USDC, which is fair against the ECB rate above.
+    private val small = usdcToEurc("1", 896_500)
+
+    // A deliberately loose reference (1 euro = 1.20 dollars) so the impact check, not the ECB check, decides.
+    private val looseEcb = BigDecimal("1.20")
+
+    @Test fun `a big swap at almost the small-swap price passes`() {
+        // 100 USDC at 0.8960 each: about 0.06 % worse than the small swap.
+        assertEquals(RateCheck.Ok, RateGuard.check(usdcToEurc("100", 89_600_000), ecb, small))
+    }
+
+    @Test fun `a swap that moves the price too far is blocked even when the ECB rate would pass`() {
+        // 0.8870 per USDC is 1.1 % under the small swap; against a loose ECB rate (1 euro = 1.20 dollars) it is fine.
+        val check = RateGuard.check(usdcToEurc("100", 88_700_000), looseEcb, small)
+        check as RateCheck.BigImpact
+        assertTrue(check.poolRate < check.smallSwapRate)
+    }
+
+    @Test fun `the impact line is exact`() {
+        // 99 % of 0.8965 is 0.887535 per USDC: 100 USDC -> 88_753_500 units is on the line.
+        assertEquals(RateCheck.Ok, RateGuard.check(usdcToEurc("100", 88_753_500), looseEcb, small))
+        assertTrue(RateGuard.check(usdcToEurc("100", 88_753_499), looseEcb, small) is RateCheck.BigImpact)
+    }
+
+    @Test fun `a bad ECB rate is reported before the impact`() {
+        assertTrue(RateGuard.check(usdcToEurc("100", 80_000_000), ecb, small) is RateCheck.BadRate)
+    }
+
+    @Test fun `the impact check works selling EURC`() {
+        val smallEurc = eurcToUsdc("1", 1_115_000)
+        val ecbLow = BigDecimal("1.10")
+        assertEquals(RateCheck.Ok, RateGuard.check(eurcToUsdc("100", 111_400_000), ecbLow, smallEurc))
+        assertTrue(RateGuard.check(eurcToUsdc("100", 110_300_000), ecbLow, smallEurc) is RateCheck.BigImpact)
+    }
+
+    @Test fun `no small-swap answer means only the ECB check runs`() {
+        assertEquals(RateCheck.Ok, RateGuard.check(usdcToEurc("100", 88_700_000), looseEcb, null))
+    }
 }

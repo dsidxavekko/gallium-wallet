@@ -43,8 +43,11 @@ class SwapQuoter @Inject constructor(private val rpc: ChainRpc) {
     }
 
     companion object {
-        /** Slippage the swap tolerates: 0.5 %. */
-        const val SLIPPAGE_BASIS_POINTS = 50
+        /**
+         * Slippage the swap tolerates: 0.2 %. The pool's own fee is 0.05 %, so for two stablecoins this leaves
+         * a bot very little to take, and the quote is refreshed right before the swap (see `SwapExecutor`).
+         */
+        const val SLIPPAGE_BASIS_POINTS = 20
 
         /** The pool's 6-decimal units for [amount] of [asset] (USDC's extra 12 digits are cut off). */
         fun poolUnits(asset: Asset, amount: TokenAmount): BigInteger =

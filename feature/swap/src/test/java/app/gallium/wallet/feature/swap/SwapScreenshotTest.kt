@@ -94,6 +94,23 @@ class SwapScreenshotTest {
     }
 
     @Test
+    fun reviewBigImpact() = captureThemes("swap_review_big_impact") {
+        val big = SwapQuoter.of(Asset.USDC, usdc("100000"), BigInteger.valueOf(88_000_000_000))
+        ReviewStep(
+            step = SwapStep.Review(
+                SwapPlan(big, listOf(Plan.Swap), fee),
+                RateCheck.BigImpact(poolRate = big.rate, smallSwapRate = BigDecimal("0.8965")),
+                ecb,
+            ),
+            networkName = "Arc Mainnet",
+            isTestnet = false,
+            biometrics = true,
+            onSwap = {},
+            onUsePin = {},
+        )
+    }
+
+    @Test
     fun swapping() = captureThemes("swap_swapping") { SwappingStep(SwapStep.Swapping(step = 1, total = 3)) }
 
     @Test

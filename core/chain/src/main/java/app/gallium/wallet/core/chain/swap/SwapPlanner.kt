@@ -87,8 +87,11 @@ class SwapPlanner @Inject constructor(private val rpc: ChainRpc) {
         /** An existing router permission with less than this left is renewed. */
         const val MIN_REMAINING_SECONDS = 10 * 60L
 
-        /** The swap is refused if it isn't in a block within this time. */
-        const val SWAP_DEADLINE_SECONDS = 5 * 60L
+        /**
+         * The swap is refused if it isn't in a block within this time. It is signed right before it is sent and
+         * Arc confirms in under a second, so a minute is plenty; a longer window only helps someone holding it back.
+         */
+        const val SWAP_DEADLINE_SECONDS = 60L
 
         // Ceilings for the fee shown before anything is signed (a real swap uses far less).
         val APPROVE_GAS: BigInteger = BigInteger.valueOf(120_000)

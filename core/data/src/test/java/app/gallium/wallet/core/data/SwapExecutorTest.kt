@@ -45,14 +45,22 @@ class SwapExecutorTest {
     }
 
     /** [estimateFails]: the step numbers (0-based) whose gas estimate reverts; [receipt] answers every receipt query. */
-    private class Rpc(val estimateFails: Set<Int> = emptySet(), val receipt: (String) -> ReceiptStatus? = { ReceiptStatus.Success }) : ChainRpc {
+    private class Rpc(
+        val estimateFails: Set<Int> = emptySet(),
+        val receipt: (String) -> ReceiptStatus? = { ReceiptStatus.Success },
+        /** What the pool answers (6-decimal units) when the swap is priced again; null = the pool can't be reached. */
+        val poolAnswer: BigInteger? = BigInteger.valueOf(4_480_000),
+    ) : ChainRpc {
         override val network = ArcNetwork.TESTNET
         val sentTo = ArrayList<EvmAddress>()
+        val swapData = ArrayList<ByteArray>()
+        var quotes = 0
         private var estimates = 0
         override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): BigInteger {
             val n = estimates++
             if (n in estimateFails) throw ChainException("execution reverted", rejectedByNode = true)
             sentTo += to
+            if (to == app.gallium.wallet.core.chain.swap.SwapContracts.ARC.router) swapData += data
             return BigInteger.valueOf(100_000)
         }
         override suspend fun nonce(address: EvmAddress): BigInteger = BigInteger.valueOf(sentTo.size.toLong())
@@ -63,11 +71,15 @@ class SwapExecutorTest {
         override suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray = error("unused")
         override suspend fun nativeBalance(address: EvmAddress): TokenAmount = error("unused")
         override suspend fun gasPrice(): BigInteger = error("unused")
-        override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray = error("unused")
+        override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray {
+            quotes++
+            val out = poolAnswer ?: throw ChainException("no answer")
+            return out.toByteArray().let { ByteArray(32 - it.size) + it } + ByteArray(32)
+        }
     }
 
     private fun executor(rpc: Rpc, signer: Signer = Signer()) =
-        SwapExecutor(TransactionPlanner(rpc), SwapPlanner(rpc), TransactionSender(signer, rpc, OwnTransactions { }), rpc) to signer
+        SwapExecutor(TransactionPlanner(rpc), SwapPlanner(rpc), SwapQuoter(rpc), TransactionSender(signer, rpc, OwnTransactions { }), rpc) to signer
 
     @Test fun `all steps run in order and the swap goes to the router`() = runTest {
         val rpc = Rpc()
@@ -118,5 +130,47 @@ class SwapExecutorTest {
         val outcome = executor.execute(phrase, owner, swapOnly, nowSeconds = { 1_800_000_000L })
         assertTrue(outcome is SwapOutcome.Done)
         assertEquals(1, signer.count)
+    }
+
+    private fun hexOf(units: Long) = units.toString(16).padStart(64, '0')
+
+    private fun containsWord(data: ByteArray, word: String) = app.gallium.wallet.core.chain.Hex.encode(data).contains(word)
+
+    @Test fun `the swap is priced again right before it is signed`() = runTest {
+        val rpc = Rpc()
+        val (executor, _) = executor(rpc)
+        executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L })
+        assertEquals(1, rpc.quotes)
+    }
+
+    @Test fun `a pool that now pays less than the shown minimum stops the swap before it is signed`() = runTest {
+        // Shown minimum is 4_471_040 (0.2 % under 4_480_000); the pool now pays 4_400_000.
+        val rpc = Rpc(poolAnswer = BigInteger.valueOf(4_400_000))
+        val (executor, signer) = executor(rpc)
+        val outcome = executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L })
+        assertEquals(SwapOutcome.Failed(SendFailure.NotSent, null, step = 2, approvalsDone = true), outcome)
+        assertEquals(2, signer.count)
+    }
+
+    @Test fun `a pool that can't be asked stops the swap before it is signed`() = runTest {
+        val (executor, signer) = executor(Rpc(poolAnswer = null))
+        val outcome = executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L })
+        assertEquals(SwapOutcome.Failed(SendFailure.NotSent, null, step = 2, approvalsDone = true), outcome)
+        assertEquals(2, signer.count)
+    }
+
+    @Test fun `a slightly worse price above the shown minimum keeps the shown minimum`() = runTest {
+        val rpc = Rpc(poolAnswer = BigInteger.valueOf(4_475_000))
+        val (executor, _) = executor(rpc)
+        assertTrue(executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L }) is SwapOutcome.Done)
+        assertTrue(containsWord(rpc.swapData.single(), hexOf(4_471_040)))
+    }
+
+    @Test fun `a better price raises the minimum with it`() = runTest {
+        // 4_500_000 * 0.998 = 4_491_000.
+        val rpc = Rpc(poolAnswer = BigInteger.valueOf(4_500_000))
+        val (executor, _) = executor(rpc)
+        assertTrue(executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L }) is SwapOutcome.Done)
+        assertTrue(containsWord(rpc.swapData.single(), hexOf(4_491_000)))
     }
 }

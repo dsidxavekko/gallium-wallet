@@ -12,8 +12,8 @@ class SwapQuoteTest {
         val quote = SwapQuoter.of(Asset.USDC, Asset.USDC.parse("1")!!, BigInteger.valueOf(896_853))
         assertEquals(Asset.EURC, quote.get)
         assertEquals(BigInteger.valueOf(896_853), quote.amountOut.units)
-        // 0.5 % off, rounded down: 896_853 * 0.995 = 892_368.735.
-        assertEquals(BigInteger.valueOf(892_368), quote.minOut.units)
+        // 0.2 % off, rounded down: 896_853 * 0.998 = 895_059.294.
+        assertEquals(BigInteger.valueOf(895_059), quote.minOut.units)
         assertEquals(6, quote.amountOut.decimals)
     }
 

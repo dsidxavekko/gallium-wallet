@@ -293,6 +293,15 @@ internal fun ReviewStep(
                 ),
                 extra = if (isTestnet) stringResource(R.string.swap_bad_rate_testnet) else null,
             )
+            is RateCheck.BigImpact -> WarningCard(
+                title = stringResource(R.string.swap_big_impact_title),
+                body = stringResource(
+                    R.string.swap_big_impact_body,
+                    rate(check.poolRate) + " " + quote.get.symbol,
+                    "1 " + quote.pay.symbol,
+                    rate(check.smallSwapRate) + " " + quote.get.symbol,
+                ),
+            )
             RateCheck.NoReferenceRate -> WarningCard(
                 title = stringResource(R.string.swap_no_rate_title),
                 body = stringResource(R.string.swap_no_rate_body),

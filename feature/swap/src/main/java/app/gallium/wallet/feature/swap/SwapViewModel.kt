@@ -11,6 +11,7 @@ import app.gallium.wallet.core.chain.swap.RateCheck
 import app.gallium.wallet.core.chain.swap.RateGuard
 import app.gallium.wallet.core.chain.swap.SwapPlan
 import app.gallium.wallet.core.chain.swap.SwapPlanner
+import app.gallium.wallet.core.chain.swap.SwapQuote
 import app.gallium.wallet.core.chain.swap.SwapQuoter
 import app.gallium.wallet.core.chain.swap.swapPartner
 import app.gallium.wallet.core.crypto.EvmAddress
@@ -170,13 +171,27 @@ class SwapViewModel @Inject constructor(
                     update { it.copy(working = false, error = failure) }
                     return@launch
                 }
-                _step.value = SwapStep.Review(plan, RateGuard.check(quote, dollarsPerEuro), dollarsPerEuro)
+                _step.value = SwapStep.Review(plan, RateGuard.check(quote, dollarsPerEuro, smallSwap(current.pay, amount)), dollarsPerEuro)
             } catch (_: ChainException) {
                 update { it.copy(working = false, error = SwapError.Network) }
             } catch (_: IllegalArgumentException) {
                 // Below the pool's smallest unit (a millionth): nothing to swap.
                 update { it.copy(working = false, error = SwapError.Zero) }
             }
+        }
+    }
+
+    /**
+     * What the pool pays for a small swap of the same asset, to tell whether [amount] is itself pushing the price down.
+     * Null when [amount] is that small already, or the pool can't be asked (the ECB check still runs then).
+     */
+    private suspend fun smallSwap(pay: Asset, amount: TokenAmount): SwapQuote? {
+        val small = pay.parse(RateGuard.SMALL_SWAP_UNITS) ?: return null
+        if (amount <= small) return null
+        return try {
+            quoter.quote(pay, small)
+        } catch (_: ChainException) {
+            null
         }
     }
 

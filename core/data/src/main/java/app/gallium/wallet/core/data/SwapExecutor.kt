@@ -8,6 +8,9 @@ import app.gallium.wallet.core.chain.Usdc
 import app.gallium.wallet.core.chain.TransactionPlanner
 import app.gallium.wallet.core.chain.swap.SwapPlan
 import app.gallium.wallet.core.chain.swap.SwapPlanner
+import app.gallium.wallet.core.chain.swap.SwapQuote
+import app.gallium.wallet.core.chain.swap.SwapQuoter
+import app.gallium.wallet.core.chain.swap.SwapStep
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.SeedPhrase
 import javax.inject.Inject
@@ -27,11 +30,14 @@ sealed interface SwapOutcome {
 /**
  * Runs a [SwapPlan]: approvals first, then the swap, each as its own transaction signed with the one
  * phrase the person just approved. A step is priced only after the one before it is in a block, because the
- * swap can't even be estimated until its approvals exist.
+ * swap can't even be estimated until its approvals exist. The swap's price is asked again right before it is signed:
+ * the approvals take a few seconds, and the minimum the swap accepts should come from the price of that moment,
+ * never from one that is several seconds old (that window is what a bot has to work with).
  */
 class SwapExecutor @Inject constructor(
     private val planner: TransactionPlanner,
     private val swaps: SwapPlanner,
+    private val quoter: SwapQuoter,
     private val sender: TransactionSender,
     private val rpc: ChainRpc,
 ) {
@@ -46,7 +52,12 @@ class SwapExecutor @Inject constructor(
         var lastConfirmed = true
         plan.steps.forEachIndexed { index, step ->
             onStep(index)
-            val call = swaps.callFor(step, plan.quote, nowSeconds())
+            val quoteForStep = if (step == SwapStep.Swap) {
+                freshQuote(plan.quote) ?: return SwapOutcome.Failed(SendFailure.NotSent, explorerUrl = null, step = index, approvalsDone = index > 0)
+            } else {
+                plan.quote
+            }
+            val call = swaps.callFor(step, quoteForStep, nowSeconds())
             val quote = try {
                 // Fails here if the price moved past the minimum, or an approval is missing: nothing was sent.
                 planner.quote(owner, call.to, TokenAmount.zero(Usdc.NATIVE_DECIMALS), call.data)
@@ -68,6 +79,21 @@ class SwapExecutor @Inject constructor(
             }
         }
         return SwapOutcome.Done(checkNotNull(lastUrl), lastConfirmed)
+    }
+
+    /**
+     * The quote the swap is signed with, or null when the swap should not go ahead: the pool can't be asked, or it now
+     * pays less than the minimum the person was shown. A better price raises the minimum with it; a slightly worse one
+     * that is still above the shown minimum keeps the shown minimum, so the promise on the screen holds.
+     */
+    private suspend fun freshQuote(shown: SwapQuote): SwapQuote? {
+        val fresh = try {
+            quoter.quote(shown.pay, shown.amountIn)
+        } catch (_: ChainException) {
+            return null
+        }
+        if (fresh.amountOut < shown.minOut) return null
+        return if (fresh.minOut > shown.minOut) shown.copy(minOut = fresh.minOut) else shown
     }
 
     private suspend fun waitUntilInBlock(hash: String): Boolean {

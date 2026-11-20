@@ -24,7 +24,7 @@
     <string name="swap_fee_paid">The most this can cost, taken from your dollars. Usually it is much less.</string>
     <string name="swap_network">Network</string>
     <string name="swap_steps_note">To swap, the wallet does %1$d quick steps in a row. You approve them all once, with your PIN or fingerprint. The exchange service (Uniswap) can use only %2$s of your money, and only for the next 30 minutes.</string>
-    <string name="swap_slippage_note">Prices can shift a little in a few seconds. If you would get more than half a percent less than shown here, the swap is cancelled and your money stays where it is.</string>
+    <string name="swap_slippage_note">Prices can shift a little in a few seconds. If you would get more than 0.2% less than shown here (that is 20 cents on every 100 dollars), the swap is cancelled and your money stays where it is.</string>
     <string name="swap_confirm">Swap</string>
     <string name="swap_use_pin">Use PIN instead</string>
     <string name="swap_biometrics_title">Approve swap</string>
@@ -34,6 +34,8 @@
     <string name="swap_bad_rate_title">The exchange rate is bad right now</string>
     <string name="swap_bad_rate_body">You would get %1$s per %2$s, but the normal price is about %3$s per %2$s. We stopped the swap so you don\'t lose money.</string>
     <string name="swap_bad_rate_testnet">This is the practice network, and it has almost no money to swap with. Swapping works only on the real network (Mainnet).</string>
+    <string name="swap_big_impact_title">This swap is too big for the pool right now</string>
+    <string name="swap_big_impact_body">For this amount you would get %1$s per %2$s, but a small swap gets %3$s per %2$s. Try a smaller amount, or wait a little and try again. The swap is blocked so you don\'t lose money.</string>
     <string name="swap_no_rate_title">Can\'t check today\'s rate</string>
     <string name="swap_no_rate_body">Connect to the internet and try again. Gallium swaps only when the price is fair.</string>
 
