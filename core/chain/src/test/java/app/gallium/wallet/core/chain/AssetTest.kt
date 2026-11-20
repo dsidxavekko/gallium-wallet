@@ -68,8 +68,8 @@ class AssetTest {
         assertNull(ArcNetwork.TESTNET.assetOf(mainnet.usyc))
         assertEquals(5_042L, mainnet.chainId)
         assertEquals(false, mainnet.isTestnet)
-        // The explorer is closed to the app on mainnet.
-        assertEquals(false, mainnet.explorerApiAvailable)
+        // Open on mainnet only when the build points at the user's server.
+        assertEquals(GalliumServer.isConfigured, mainnet.explorerApiAvailable)
         assertNull(mainnet.faucetUrl)
     }
 

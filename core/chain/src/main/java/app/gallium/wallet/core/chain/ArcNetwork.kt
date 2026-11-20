@@ -57,8 +57,8 @@ data class ArcNetwork(
             eurc = EvmAddress("0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1"),
             usyc = EvmAddress("0x8a5D989Bbb96929F689B0200f435f53dA42bF490"),
             isTestnet = false,
-            // Closed: the explorer API answers the app with a bot check, and no API key ships in the APK.
-            explorerApiAvailable = false,
+            // Open only through the user's server, which holds the explorer key (none ships in the APK).
+            explorerApiAvailable = GalliumServer.isConfigured,
         )
 
         val ALL = listOf(TESTNET, MAINNET)

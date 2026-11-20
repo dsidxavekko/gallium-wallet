@@ -32,6 +32,7 @@ internal object ChainModule {
     @Singleton
     fun explorerApi(network: ArcNetwork, http: OkHttpClient): ExplorerApi =
         when {
+            GalliumServer.isConfigured -> ArcscanApi(http, GalliumServer.explorerUrl(network.chainId))
             network.explorerApiAvailable -> ArcscanApi(http, network.explorerUrl)
             else -> UnavailableExplorerApi
         }

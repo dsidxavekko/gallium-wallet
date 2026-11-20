@@ -9,4 +9,7 @@ object GalliumServer {
     val baseUrl: String get() = BuildConfig.GALLIUM_SERVER_URL
 
     val isConfigured: Boolean get() = baseUrl.isNotBlank()
+
+    /** The server's read-only explorer window for [chainId]; it holds the explorer key, so the app carries none. */
+    fun explorerUrl(chainId: Long): String = "${baseUrl.trimEnd('/')}/v1/explorer/$chainId"
 }
