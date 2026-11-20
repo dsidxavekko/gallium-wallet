@@ -3,28 +3,28 @@
 
     <string name="swap_amount_title">Swap dollars and euros</string>
     <string name="swap_you_get_asset">You get %1$s</string>
-    <string name="swap_available">Available: %1$s</string>
+    <string name="swap_available">You have %1$s</string>
     <string name="swap_max">Max</string>
     <string name="swap_continue">Continue</string>
-    <string name="swap_amount_not_a_number">Enter an amount like 12.50 (up to 6 decimals).</string>
+    <string name="swap_amount_not_a_number">Enter an amount like 12.50.</string>
     <string name="swap_amount_zero">Enter an amount above zero.</string>
     <string name="swap_amount_too_much">That\'s more than you have.</string>
-    <string name="swap_amount_fee">Not enough left for the fees. Try a slightly smaller amount or tap Max.</string>
-    <string name="swap_amount_no_usdc">The network fees are paid in USDC, and you don\'t have enough. Add a little USDC first.</string>
+    <string name="swap_amount_fee">Not enough left for the fee. Try a bit less, or tap Max.</string>
+    <string name="swap_amount_no_usdc">The fee is paid in dollars (USDC), and you don\'t have enough left for it. Add a little USDC first.</string>
     <string name="swap_amount_network">Couldn\'t reach the network. Check your connection and try again.</string>
 
     <string name="swap_review_title">Check and swap</string>
     <string name="swap_you_pay">You pay</string>
-    <string name="swap_you_receive">You get at least</string>
-    <string name="swap_expected">About %1$s at today\'s price</string>
-    <string name="swap_rate">Price</string>
-    <string name="swap_market_rate">Market rate (ECB)</string>
+    <string name="swap_you_receive">You\'ll get at least</string>
+    <string name="swap_expected">Most likely about %1$s</string>
+    <string name="swap_rate">Exchange rate</string>
+    <string name="swap_market_rate">Normal rate (European Central Bank)</string>
     <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
-    <string name="swap_fee">Network fees, at most</string>
-    <string name="swap_fee_paid">Paid in USDC from your balance</string>
+    <string name="swap_fee">Fee, at most</string>
+    <string name="swap_fee_paid">The most this can cost, taken from your dollars. Usually it is much less.</string>
     <string name="swap_network">Network</string>
-    <string name="swap_steps_note">This takes %1$d steps, all approved with one PIN or fingerprint. The permission Uniswap gets is for exactly %2$s and runs out in 30 minutes.</string>
-    <string name="swap_slippage_note">If the price drops by more than half a percent while swapping, nothing is swapped.</string>
+    <string name="swap_steps_note">To swap, the wallet does %1$d quick steps in a row. You approve them all once, with your PIN or fingerprint. The exchange service (Uniswap) can use only %2$s of your money, and only for the next 30 minutes.</string>
+    <string name="swap_slippage_note">Prices can shift a little in a few seconds. If you would get more than half a percent less than shown here, the swap is cancelled and your money stays where it is.</string>
     <string name="swap_confirm">Swap</string>
     <string name="swap_use_pin">Use PIN instead</string>
     <string name="swap_biometrics_title">Approve swap</string>
@@ -32,24 +32,24 @@
     <string name="swap_pin_title">Enter your PIN to swap</string>
 
     <string name="swap_bad_rate_title">The exchange rate is bad right now</string>
-    <string name="swap_bad_rate_body">You would get %1$s per %2$s, but the market price is about %3$s per %2$s. The swap is blocked so you don\'t lose money.</string>
-    <string name="swap_bad_rate_testnet">The test network has almost no money to swap with, so swapping works only on the main network.</string>
+    <string name="swap_bad_rate_body">You would get %1$s per %2$s, but the normal price is about %3$s per %2$s. We stopped the swap so you don\'t lose money.</string>
+    <string name="swap_bad_rate_testnet">This is the practice network, and it has almost no money to swap with. Swapping works only on the real network (Mainnet).</string>
     <string name="swap_no_rate_title">Can\'t check today\'s rate</string>
-    <string name="swap_no_rate_body">Connect to the internet and try again. Gallium swaps only when the price is close to the market rate.</string>
+    <string name="swap_no_rate_body">Connect to the internet and try again. Gallium swaps only when the price is fair.</string>
 
-    <string name="swap_swapping">Swapping…</string>
+    <string name="swap_swapping">Swapping… Please keep the app open.</string>
     <string name="swap_swapping_step">Step %1$d of %2$d</string>
 
     <string name="swap_done_title">Swapped</string>
     <string name="swap_done_summary">%1$s for about %2$s</string>
-    <string name="swap_done_pending">The network accepted it. It will show in your balance in a moment.</string>
-    <string name="swap_view_explorer">View on Arcscan</string>
+    <string name="swap_done_pending">The network has it. Your balance will update in a moment.</string>
+    <string name="swap_view_explorer">See this swap online (Arcscan)</string>
     <string name="swap_close">Done</string>
 
     <string name="swap_failed_title">Not swapped</string>
-    <string name="swap_failed_not_sent">The swap didn\'t go through, for example because the price moved. Your money didn\'t move.</string>
-    <string name="swap_failed_reverted">The swap failed on the network. Only the small fee was spent.</string>
-    <string name="swap_failed_unknown">The connection dropped. Check your balance or Arcscan before trying again, so you don\'t swap twice.</string>
-    <string name="swap_failed_approvals">The permission step went through, but it is only for this amount and runs out in 30 minutes.</string>
+    <string name="swap_failed_not_sent">The swap didn\'t happen, for example because the price changed. Your money didn\'t move.</string>
+    <string name="swap_failed_reverted">The swap failed. You only paid a tiny fee, and your money is safe.</string>
+    <string name="swap_failed_unknown">The connection dropped, so we\'re not sure what happened. Check your balance before trying again, so you don\'t swap twice.</string>
+    <string name="swap_failed_approvals">One earlier step went through. It only lets the exchange service use this amount, and it ends by itself in 30 minutes. Nothing was swapped.</string>
     <string name="swap_try_again">Back to wallet</string>
 </resources>
