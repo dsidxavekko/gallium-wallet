@@ -12,6 +12,18 @@
     <string name="send_scan_other_network">This code was made for another network (chain %1$d). The money will arrive on Arc — make sure the recipient uses Arc too.</string>
     <string name="send_scan_other_token">This code asks for a token Gallium doesn\'t send. Only USDC, EURC and USYC can be sent.</string>
     <string name="send_scan_not_address">This QR code doesn\'t contain a wallet address.</string>
+    <string name="send_check_button">Check this address</string>
+    <string name="send_check_privacy">Sends only this address to our server. Nothing else.</string>
+    <string name="send_check_checking">Checking…</string>
+    <string name="send_check_failed">Couldn\'t check right now. You can still send.</string>
+    <string name="send_check_retry">Try again</string>
+    <string name="send_check_green">Nothing looks wrong</string>
+    <string name="send_check_yellow">Be careful</string>
+    <string name="send_check_red">Don\'t send here</string>
+    <string name="send_check_green_text">We found nothing suspicious about this address.</string>
+    <string name="send_check_yellow_text">We couldn\'t be sure about this address. Try a small amount first.</string>
+    <string name="send_check_red_text">This address looks dangerous. Do not send money here.</string>
+    <string name="send_check_not_a_promise">An extra check, not a guarantee.</string>
     <string name="send_continue">Continue</string>
 
     <string name="send_amount_title">How much?</string>

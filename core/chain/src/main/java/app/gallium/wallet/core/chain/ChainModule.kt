@@ -39,5 +39,10 @@ internal object ChainModule {
 
     @Provides
     @Singleton
+    fun addressRiskApi(http: OkHttpClient): AddressRiskApi =
+        if (GalliumServer.isConfigured) ServerAddressRiskApi(http, GalliumServer.baseUrl) else UnavailableAddressRiskApi
+
+    @Provides
+    @Singleton
     fun fxApi(http: OkHttpClient): FxApi = FrankfurterApi(http)
 }

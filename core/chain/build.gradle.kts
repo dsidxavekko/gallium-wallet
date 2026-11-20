@@ -15,6 +15,10 @@ android {
         val blockscoutKey = providers.gradleProperty("blockscout.key")
             .orElse(providers.environmentVariable("BLOCKSCOUT_API_KEY")).orElse("").get()
         buildConfigField("String", "BLOCKSCOUT_API_KEY", "\"$blockscoutKey\"")
+        // The user's own server (`gallium.server` in ~/.gradle/gradle.properties or the GALLIUM_SERVER env var). Not a secret.
+        val galliumServer = providers.gradleProperty("gallium.server")
+            .orElse(providers.environmentVariable("GALLIUM_SERVER")).orElse("").get()
+        buildConfigField("String", "GALLIUM_SERVER_URL", "\"$galliumServer\"")
     }
     buildFeatures { buildConfig = true }
     compileOptions {

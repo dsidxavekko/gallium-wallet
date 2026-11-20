@@ -29,6 +29,10 @@ class Repo(val root: File) {
     fun production(vararg extensions: String): List<SourceFile> =
         all.filter { "/src/main/" in "/" + relative(it) && it.extension in extensions }.map(::read)
 
+    /** Files of the debug build type only: they never ship in a release build. */
+    fun debugOnly(vararg extensions: String): List<SourceFile> =
+        all.filter { "/src/debug/" in "/" + relative(it) && it.extension in extensions }.map(::read)
+
     /** Build scripts, the version catalog and CI workflows. */
     fun buildFiles(): List<SourceFile> = all.filter {
         val path = relative(it)

@@ -1,10 +1,12 @@
 package app.gallium.wallet.feature.send
 
+import app.gallium.wallet.core.chain.AddressRisk
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.DryRun
 import app.gallium.wallet.core.chain.FeeSuggestion
 import app.gallium.wallet.core.chain.KnownAddress
 import app.gallium.wallet.core.chain.LookAlikes
+import app.gallium.wallet.core.chain.RiskLevel
 import app.gallium.wallet.core.chain.Simulation
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.TransactionPreview
@@ -69,6 +71,34 @@ class SendScreenshotTest {
             contacts = contacts,
         )
     }
+
+    private fun serverCheck(name: String, check: ServerCheck) = captureThemes(name) {
+        RecipientStep(
+            step = SendStep.Recipient(to.checksummed, RecipientCheck.Ok),
+            onChange = {},
+            onScan = {},
+            onContinue = {},
+            serverCheck = check,
+        )
+    }
+
+    @Test
+    fun recipientCheckOffer() = serverCheck("send_recipient_check_offer", ServerCheck.Idle)
+
+    @Test
+    fun recipientCheckGreen() =
+        serverCheck("send_recipient_check_green", ServerCheck.Done(to, AddressRisk(RiskLevel.Green, "This address is in use and nothing looks wrong.")))
+
+    @Test
+    fun recipientCheckYellow() =
+        serverCheck("send_recipient_check_yellow", ServerCheck.Done(to, AddressRisk(RiskLevel.Yellow, "This address has never been used. If you do send, try a small amount first.")))
+
+    @Test
+    fun recipientCheckRed() =
+        serverCheck("send_recipient_check_red", ServerCheck.Done(to, AddressRisk(RiskLevel.Red, "This address is on our list of known scams. Do not send money here.")))
+
+    @Test
+    fun recipientCheckFailed() = serverCheck("send_recipient_check_failed", ServerCheck.Failed)
 
     @Test
     fun tutorialAmount() = captureThemes("send_tutorial_amount") {

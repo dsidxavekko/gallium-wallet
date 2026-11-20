@@ -3,6 +3,8 @@ package app.gallium.wallet.feature.send
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.gallium.wallet.core.chain.AddressRisk
+import app.gallium.wallet.core.chain.AddressRiskApi
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.chain.ChainException
@@ -41,6 +43,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -68,6 +71,18 @@ enum class RecipientCheck {
     Own,
 
     Ok,
+}
+
+/** The server's extra opinion on the address in the field. It only ever applies to [address]; typing something else clears it. */
+sealed interface ServerCheck {
+    data object Idle : ServerCheck
+
+    data object Checking : ServerCheck
+
+    data class Done(val address: EvmAddress, val risk: AddressRisk) : ServerCheck
+
+    /** The server couldn't be reached, or its answer made no sense. Sending is still allowed. */
+    data object Failed : ServerCheck
 }
 
 /** A warning about a scanned code, shown under the address. */
@@ -232,6 +247,7 @@ class SendViewModel @Inject constructor(
     private val scheduledTransfers: ScheduledTransfers,
     private val noteRecipients: NoteRecipients,
     private val paymentNotes: PaymentNotes,
+    private val addressRiskApi: AddressRiskApi,
 ) : ViewModel() {
 
     /** Saved contacts, recent first; the recipient step lists them under the address field. */
@@ -244,6 +260,13 @@ class SendViewModel @Inject constructor(
     val step: StateFlow<SendStep> = _step.asStateFlow()
 
     val networkName: String get() = rpc.network.name
+
+    /** Whether this build has a server to ask; without one the recipient step doesn't offer the check. */
+    val serverCheckAvailable: Boolean get() = addressRiskApi.isAvailable
+
+    private val _serverCheck = MutableStateFlow<ServerCheck>(ServerCheck.Idle)
+    val serverCheck: StateFlow<ServerCheck> = _serverCheck.asStateFlow()
+    private var serverCheckJob: Job? = null
 
     /**
      * Opened from the first-transfer tutorial: each step shows a tip. Only when the recipient is really the own
@@ -387,7 +410,33 @@ class SendViewModel @Inject constructor(
 
     fun onRecipientChanged(text: String) {
         scannedAmount = null
+        resetServerCheck()
         _step.update { if (it is SendStep.Recipient) recipientStep(text) else it }
+    }
+
+    /**
+     * "Check this address": asks the server. Only the address and the chain ID leave the phone, and only when the
+     * person taps the button. The answer is advice: it never blocks sending.
+     */
+    fun onCheckAddress() {
+        val current = _step.value as? SendStep.Recipient ?: return
+        if (current.check != RecipientCheck.Ok && current.check != RecipientCheck.Unverified) return
+        val address = (Eip55.check(current.text) as? Eip55.Result.Valid)?.address ?: return
+        serverCheckJob?.cancel()
+        _serverCheck.value = ServerCheck.Checking
+        serverCheckJob = viewModelScope.launch {
+            _serverCheck.value = try {
+                ServerCheck.Done(address, addressRiskApi.check(address, rpc.network.chainId))
+            } catch (_: ChainException) {
+                ServerCheck.Failed
+            }
+        }
+    }
+
+    private fun resetServerCheck() {
+        serverCheckJob?.cancel()
+        serverCheckJob = null
+        _serverCheck.value = ServerCheck.Idle
     }
 
     fun onLookAlikeChecked(checked: Boolean) {
@@ -396,6 +445,7 @@ class SendViewModel @Inject constructor(
 
     /** A scanned QR code: address, maybe an amount, and a warning if it was made for another network or token. */
     fun onScanned(text: String) {
+        resetServerCheck()
         val payment = PaymentQr.parse(text)
         if (payment == null) {
             _step.update { if (it is SendStep.Recipient) it.copy(scanNote = ScanNote.NotAnAddress) else it }
@@ -423,6 +473,7 @@ class SendViewModel @Inject constructor(
     /** A contact tapped under the address field: that address, straight to the amount. */
     fun onContactPicked(contact: Contact) {
         scannedAmount = null
+        resetServerCheck()
         _step.update { if (it is SendStep.Recipient) recipientStep(contact.address.checksummed) else it }
         // A saved contact can be a look-alike of another one: then stay here and show the warning.
         onRecipientContinue()

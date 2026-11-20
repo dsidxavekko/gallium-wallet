@@ -229,6 +229,19 @@ class SecuritySelfCheckTest {
     }
 
     @Test
+    fun cleartextIsAllowedOnlyForTheEmulatorHostAndOnlyInDebugBuilds() {
+        for (file in repo.production("xml")) {
+            assertTrue("${file.path} permits cleartext in release builds", "cleartextTrafficPermitted=\"true\"" !in file.text)
+        }
+        val domain = Regex("""<domain[^>]*>([^<]+)</domain>""")
+        for (file in repo.debugOnly("xml")) {
+            assertTrue("${file.path} sets a base config", "base-config" !in file.text)
+            val domains = domain.findAll(file.text).map { it.groupValues[1].trim() }.toList()
+            assertTrue("${file.path} opens cleartext to $domains", domains.all { it == "10.0.2.2" })
+        }
+    }
+
+    @Test
     fun backupAndTransferRulesExcludeEverything() {
         val rules = repo.production("xml").filter { it.path.endsWith("data_extraction_rules.xml") }
         assertTrue("data_extraction_rules.xml is missing", rules.isNotEmpty())

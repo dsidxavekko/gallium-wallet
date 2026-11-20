@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.AlertDialog
@@ -82,6 +83,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.RiskLevel
 import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.DollarFormat
 import app.gallium.wallet.core.chain.DryRun
@@ -131,6 +133,7 @@ import java.time.ZoneId
 fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) {
     val step by viewModel.step.collectAsStateWithLifecycle()
     val contacts by viewModel.contacts.collectAsStateWithLifecycle()
+    val serverCheck by viewModel.serverCheck.collectAsStateWithLifecycle()
     val approvalState by viewModel.approval.state.collectAsStateWithLifecycle()
     var scanning by rememberSaveable { mutableStateOf(false) }
     val back = {
@@ -265,6 +268,8 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         onScan = { scanning = true },
                         onContinue = viewModel::onRecipientContinue,
                         onLookAlikeChecked = viewModel::onLookAlikeChecked,
+                        serverCheck = if (viewModel.serverCheckAvailable) serverCheck else null,
+                        onCheckAddress = viewModel::onCheckAddress,
                     )
                     is SendStep.Amount -> AmountStep(
                         step = s,
@@ -368,6 +373,9 @@ internal fun RecipientStep(
     onContact: (Contact) -> Unit = {},
     onLookAlikeChecked: (Boolean) -> Unit = {},
     hint: String? = null,
+    /** The server's opinion, or null when this build has no server (the check is then not offered at all). */
+    serverCheck: ServerCheck? = null,
+    onCheckAddress: () -> Unit = {},
 ) {
     val typed = (Eip55.check(step.text.trim()) as? Eip55.Result.Valid)?.address
     val savedAs = typed?.let { address -> contacts.firstOrNull { it.address == address }?.name }
@@ -410,6 +418,9 @@ internal fun RecipientStep(
             val lookAlike = remember { mutableStateOf(step.lookAlike) }.apply { step.lookAlike?.let { value = it } }.value
             if (lookAlike != null) LookAlikeCard(lookAlike, checked = step.lookAlikeChecked, onCheckedChange = onLookAlikeChecked)
         }
+        if (serverCheck != null && typed != null && step.check in setOf(RecipientCheck.Ok, RecipientCheck.Unverified)) {
+            ServerCheckSection(serverCheck, typed, onCheckAddress)
+        }
         step.scanNote?.let { note ->
             Text(
                 when (note) {
@@ -443,6 +454,56 @@ internal fun RecipientStep(
                             onClick = { onContact(contact) },
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+/** "Check this address": a button, then a coloured card with the server's one-line opinion. Advice only. */
+@Composable
+private fun ServerCheckSection(state: ServerCheck, typed: EvmAddress, onCheck: () -> Unit) {
+    // A result belongs to one address: a different one in the field shows the button again.
+    val shown = if (state is ServerCheck.Done && state.address != typed) ServerCheck.Idle else state
+    when (shown) {
+        ServerCheck.Idle -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            OutlinedButton(onClick = onCheck, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.send_check_button)) }
+            Text(
+                stringResource(R.string.send_check_privacy),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        ServerCheck.Checking -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            Text(stringResource(R.string.send_check_checking), style = MaterialTheme.typography.bodyMedium)
+        }
+        ServerCheck.Failed -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.send_check_failed), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onCheck) { Text(stringResource(R.string.send_check_retry)) }
+        }
+        is ServerCheck.Done -> {
+            val colors = GalliumTheme.colors
+            val (container, content) = when (shown.risk.level) {
+                RiskLevel.Green -> colors.successContainer to colors.onSuccessContainer
+                RiskLevel.Yellow -> colors.warningContainer to colors.onWarningContainer
+                RiskLevel.Red -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+            }
+            val title = when (shown.risk.level) {
+                RiskLevel.Green -> R.string.send_check_green
+                RiskLevel.Yellow -> R.string.send_check_yellow
+                RiskLevel.Red -> R.string.send_check_red
+            }
+            val fallback = when (shown.risk.level) {
+                RiskLevel.Green -> R.string.send_check_green_text
+                RiskLevel.Yellow -> R.string.send_check_yellow_text
+                RiskLevel.Red -> R.string.send_check_red_text
+            }
+            Surface(color = container, contentColor = content, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+                    Text(shown.risk.summary ?: stringResource(fallback), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.send_check_not_a_promise), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
