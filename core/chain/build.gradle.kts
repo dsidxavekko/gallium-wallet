@@ -10,11 +10,6 @@ android {
     compileSdk = 37
     defaultConfig {
         minSdk = 31
-        // Blockscout PRO API key: from ~/.gradle/gradle.properties (`blockscout.key`) or the BLOCKSCOUT_API_KEY env var.
-        // Never committed. Empty means the free public explorer is used (testnet only).
-        val blockscoutKey = providers.gradleProperty("blockscout.key")
-            .orElse(providers.environmentVariable("BLOCKSCOUT_API_KEY")).orElse("").get()
-        buildConfigField("String", "BLOCKSCOUT_API_KEY", "\"$blockscoutKey\"")
         // The user's own server (`gallium.server` in ~/.gradle/gradle.properties or the GALLIUM_SERVER env var). Not a secret.
         val galliumServer = providers.gradleProperty("gallium.server")
             .orElse(providers.environmentVariable("GALLIUM_SERVER")).orElse("").get()

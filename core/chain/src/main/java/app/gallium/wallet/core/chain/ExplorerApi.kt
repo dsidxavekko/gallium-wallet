@@ -84,13 +84,11 @@ object UnavailableExplorerApi : ExplorerApi {
 }
 
 /**
- * [ExplorerApi] over Blockscout: the Etherscan-style `getLogs` and the v2 endpoints. Arcscan needs no key; the Blockscout
- * PRO API ([BlockscoutPro]) takes [apiKey] as a bearer token, which goes in a header so it never lands in a URL.
+ * [ExplorerApi] over Blockscout: the Etherscan-style `getLogs` and the v2 endpoints. Arcscan needs no key.
  */
 class ArcscanApi(
     private val http: OkHttpClient,
     private val baseUrl: String,
-    private val apiKey: String? = null,
 ) : ExplorerApi {
 
     override suspend fun approvalEvents(owner: EvmAddress): List<ApprovalEvent> {
@@ -260,9 +258,7 @@ class ArcscanApi(
     }
 
     private suspend fun getJson(url: String): JsonElement {
-        val request = Request.Builder().url(url).get().apply {
-            if (!apiKey.isNullOrBlank()) header("Authorization", "Bearer $apiKey")
-        }.build()
+        val request = Request.Builder().url(url).get().build()
         val text = http.newCall(request).awaitAndRead { response ->
             if (response.code == HTTP_TOO_MANY_REQUESTS) throw ChainException("Explorer is busy (HTTP 429)", rateLimited = true)
             if (!response.isSuccessful) throw ChainException("Explorer HTTP ${response.code}")

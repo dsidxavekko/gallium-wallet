@@ -68,8 +68,8 @@ class AssetTest {
         assertNull(ArcNetwork.TESTNET.assetOf(mainnet.usyc))
         assertEquals(5_042L, mainnet.chainId)
         assertEquals(false, mainnet.isTestnet)
-        // Open only when the build carries a Blockscout PRO key.
-        assertEquals(BlockscoutPro.isConfigured, mainnet.explorerApiAvailable)
+        // The explorer is closed to the app on mainnet.
+        assertEquals(false, mainnet.explorerApiAvailable)
         assertNull(mainnet.faucetUrl)
     }
 

@@ -32,7 +32,6 @@ internal object ChainModule {
     @Singleton
     fun explorerApi(network: ArcNetwork, http: OkHttpClient): ExplorerApi =
         when {
-            BlockscoutPro.isConfigured -> ArcscanApi(http, BlockscoutPro.baseUrl(network.chainId), BlockscoutPro.apiKey)
             network.explorerApiAvailable -> ArcscanApi(http, network.explorerUrl)
             else -> UnavailableExplorerApi
         }
