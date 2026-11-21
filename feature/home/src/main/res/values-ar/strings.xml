@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">الرصيد الإجمالي</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">غير محتسب في الإجمالي</string>
+    <string name="home_balance_error">تعذّر تحديث رصيدك. اسحب للأسفل للمحاولة مرة أخرى.</string>
+    <string name="home_send">إرسال</string>
+    <string name="home_receive">استلام</string>
+    <string name="home_swap">مبادلة الدولار واليورو</string>
+    <string name="home_settings">الإعدادات</string>
+    <string name="home_lock">قفل المحفظة</string>
+    <string name="home_dollars">دولار</string>
+    <string name="home_euros">يورو</string>
+    <string name="home_assets">الأصول</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="zero">%1$d رمز مميز مخفي</item>
+        <item quantity="one">رمز مميز مخفي (%1$d)</item>
+        <item quantity="two">رمزان مميزان مخفيان (%1$d)</item>
+        <item quantity="few">%1$d رموز مميزة مخفية</item>
+        <item quantity="many">%1$d رمزًا مميزًا مخفيًا</item>
+        <item quantity="other">%1$d رمز مميز مخفي</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">رموز عديمة القيمة ومشابهة وما أخفيته</string>
+    <string name="home_recent">الأخيرة</string>
+    <string name="home_see_all">عرض الكل</string>
+    <string name="home_history_unavailable">السجل غير متاح على هذه الشبكة بعد. رصيدك ودفعاتك لا يتأثران.</string>
+    <string name="home_no_activity">لا نشاط بعد. عندما تدخل أموال أو تخرج، سترى ذلك هنا.</string>
+    <string name="home_backup_title">هل ما زالت عبارتك معك؟</string>
+    <string name="home_backup_body">إنها الطريقة الوحيدة لاستعادة أموالك إن فقدت هذا الهاتف. يستغرق الفحص السريع دقيقة.</string>
+    <string name="home_backup_check">فحص</string>
+    <string name="home_backup_later">لاحقًا</string>
+    <string name="home_backup_cloud">نسخ احتياطي إلى Google Drive</string>
+    <string name="home_hint_receive">اضغط «استلام» لعرض عنوانك ورمز QR. يستطيع أي شخص إرسال الأموال إليك به.</string>
+    <string name="home_hint_send">اضغط «إرسال» لتدفع لشخص. تراجع كل شيء وتؤكد برمز PIN قبل أن تنتقل أي أموال.</string>
+    <string name="home_hint_dismiss">فهمت</string>
+    <string name="home_tutorial_title">جرّب أول تحويل لك</string>
+    <string name="home_tutorial_body">احصل على دولارات تجريبية مجانية وأرسل منها دولارًا واحدًا. يستغرق نحو دقيقة.</string>
+    <string name="home_tutorial_start">ابدأ</string>
+    <string name="home_tutorial_dismiss">ليس الآن</string>
+</resources>

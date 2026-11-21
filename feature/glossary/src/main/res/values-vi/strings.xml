@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Từ điển thuật ngữ</string>
+    <string name="glossary_intro">Giải thích đơn giản các thuật ngữ bạn sẽ gặp trong ứng dụng.</string>
+    <string name="glossary_expand">Xem nghĩa</string>
+    <string name="glossary_collapse">Ẩn nghĩa</string>
+
+    <string name="term_wallet">Ví</string>
+    <string name="term_wallet_meaning">Ứng dụng giữ chìa khóa tiền của bạn và cho phép bạn gửi, nhận tiền. Bản thân tiền nằm trên mạng, không nằm trên điện thoại của bạn.</string>
+    <string name="term_recovery_phrase">Cụm từ khôi phục</string>
+    <string name="term_recovery_phrase_meaning">12 hoặc 24 từ là chìa khóa chính của ví bạn. Ai có chúng đều lấy được tiền của bạn, nên đừng bao giờ chia sẻ. Nếu mất điện thoại, chúng giúp khôi phục ví trên máy mới.</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">6 chữ số dùng để mở ứng dụng và duyệt thanh toán. Nó chỉ nằm trên điện thoại của bạn. Nếu quên, bạn có thể khôi phục ví từ cụm từ khôi phục.</string>
+    <string name="term_address">Địa chỉ</string>
+    <string name="term_address_meaning">Số ví của bạn, giống số tài khoản ngân hàng. Hãy chia sẻ để mọi người gửi tiền cho bạn. Nó bắt đầu bằng 0x và có thể cho bất kỳ ai xem một cách an toàn.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Đô la số do Circle phát hành. Một USDC luôn có giá trị bằng một đô la Mỹ. Nó cũng dùng để trả phí mạng.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Euro số do Circle phát hành. Một EURC luôn có giá trị bằng một euro.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">Một token sinh lãi. Chỉ các địa chỉ được Circle duyệt mới giữ được. Nó không được tính vào tổng số dư của bạn.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">Mạng mà ví này hoạt động trên đó. Circle xây dựng nó cho đô la số: thanh toán được xác nhận trong chưa đầy một giây và tốn chưa tới một phần trăm của một cent.</string>
+    <string name="term_network_fee">Phí mạng</string>
+    <string name="term_network_fee_meaning">Một khoản phí rất nhỏ để xử lý thanh toán của bạn. Trên Arc bạn trả bằng USDC, nên không cần đồng coin thứ hai. Phí này thuộc về mạng, không phải chúng tôi.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">Phiên bản tập luyện của mạng. Tiền ở đây miễn phí và không có giá trị, nên bạn có thể thử mọi thứ an toàn.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">Mạng thật. Tiền ở đây là tiền thật và không thể thu hồi một khoản thanh toán.</string>
+    <string name="term_token">Token</string>
+    <string name="term_token_meaning">Một loại tiền hoặc tài sản số trên mạng, như USDC hay EURC. Ai cũng có thể tạo token, nên chỉ riêng cái tên không chứng minh nó là thật.</string>
+    <string name="term_permission">Quyền (sự cho phép)</string>
+    <string name="term_permission_meaning">Khi bạn cho một ứng dụng tiêu token của mình, ví dụ để hoán đổi. Một số quyền không có giới hạn. Bạn có thể gỡ chúng bất cứ lúc nào trong Cài đặt.</string>
+    <string name="term_transaction">Giao dịch</string>
+    <string name="term_transaction_meaning">Một hành động trên mạng, như một khoản thanh toán. Khi đã được xác nhận, nó không thể thay đổi hay thu hồi.</string>
+    <string name="term_contract">Hợp đồng</string>
+    <string name="term_contract_meaning">Một chương trình nhỏ nằm trên mạng và tự chạy, ví dụ một ứng dụng hoán đổi tiền. Gửi đến hợp đồng khác với gửi cho một người.</string>
+    <string name="term_faucet">Faucet</string>
+    <string name="term_faucet_meaning">Một trang web phát tiền thử miễn phí trên testnet để bạn tập luyện.</string>
+    <string name="term_look_alike">Địa chỉ giống nhau</string>
+    <string name="term_look_alike_meaning">Một chiêu lừa: kẻ gian tạo địa chỉ có đầu và cuối giống địa chỉ bạn biết, hy vọng bạn sao chép nhầm. Luôn kiểm tra từng ký tự trước khi gửi.</string>
+    <string name="term_stablecoin">Stablecoin</string>
+    <string name="term_stablecoin_meaning">Tiền số có giá gắn với một loại tiền thông thường, nên không lên xuống thất thường như Bitcoin. USDC theo đô la, EURC theo euro.</string>
+    <string name="term_swap">Hoán đổi</string>
+    <string name="term_swap_meaning">Đổi loại tiền này sang loại khác, ví dụ đô la sang euro. Tỷ giá lấy từ một quỹ tiền trên mạng, nên có thể lệch một chút so với tỷ giá ngân hàng. Ứng dụng sẽ dừng việc hoán đổi nếu tỷ giá trông xấu.</string>
+    <string name="term_explorer">Trình khám phá khối</string>
+    <string name="term_explorer_meaning">Một trang web công khai nơi ai cũng có thể tra cứu địa chỉ hoặc khoản thanh toán. Mọi thứ trên mạng đều hiện ở đó, nhưng chỉ dưới dạng một dãy số dài, không phải tên.</string>
+    <string name="term_junk_token">Token rác</string>
+    <string name="term_junk_token_meaning">Token vô giá trị hoặc giả mà ai đó gửi đến địa chỉ của bạn khi bạn không yêu cầu, thường hy vọng bạn chạm vào liên kết hoặc cố bán nó. Hãy bỏ qua. Ứng dụng ẩn những token nó nhận ra, và bạn luôn có thể hiện lại.</string>
+    <string name="term_payment_note">Ghi chú thanh toán</string>
+    <string name="term_payment_note_meaning">Một tin nhắn ngắn gửi kèm khoản thanh toán. Nó được khóa để chỉ người nhận tiền mới đọc được.</string>
+    <string name="term_unlimited_permission">Quyền không giới hạn</string>
+    <string name="term_unlimited_permission_meaning">Quyền cho phép một ứng dụng lấy TOÀN BỘ một loại tiền của bạn, bây giờ và sau này, cho đến khi bạn gỡ. Hãy gỡ nếu bạn không còn dùng ứng dụng đó.</string>
+</resources>

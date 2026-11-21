@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tokens_entry_hint">Arc पर किसी टोकन का पता पेस्ट करें, यह देखने के लिए कि उसका कोड क्या कर सकता है।</string>
+    <string name="tokens_address">टोकन का पता</string>
+    <string name="tokens_paste">पेस्ट करें</string>
+    <string name="tokens_scan">QR स्कैन करें</string>
+    <string name="tokens_check">टोकन जाँचें</string>
+    <string name="tokens_bad_format">यह Arc पता नहीं है (0x और 40 अक्षर)।</string>
+    <string name="tokens_bad_checksum">इस पते में गलती है: कुछ अक्षरों का केस गलत है।</string>
+    <string name="tokens_no_address">इस QR कोड में कोई पता नहीं है।</string>
+    <string name="tokens_checking">टोकन का कोड पढ़ा जा रहा है…</string>
+    <string name="tokens_failed">नेटवर्क तक नहीं पहुँच सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="tokens_try_again">फिर कोशिश करें</string>
+    <string name="tokens_token">टोकन</string>
+    <string name="tokens_found">हमें क्या मिला</string>
+    <string name="tokens_nothing_found">इसके कोड में कुछ संदिग्ध नहीं मिला।</string>
+    <string name="tokens_hide">मेरे एसेट से छिपाएँ</string>
+    <string name="tokens_show">मेरे एसेट में दिखाएँ</string>
+    <string name="tokens_view_explorer">Arcscan पर देखें</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Verifică-ți copia de siguranță</string>
+    <string name="backup_intro_title">Mai ai fraza ta?</string>
+    <string name="backup_intro_body">Cuvintele de recuperare sunt singura cale de a-ți recupera banii dacă pierzi sau strici acest telefon. Îți vom cere 3 dintre ele. Ține la îndemână copia de pe hârtie.</string>
+    <string name="backup_intro_privacy">Gallium nu arată niciodată cuvintele aici. Le alegi dintre patru variante.</string>
+    <string name="backup_start">Începe verificarea</string>
+    <string name="backup_progress">Întrebarea %1$d din %2$d</string>
+    <string name="backup_question">Care este cuvântul nr. %1$d?</string>
+    <string name="backup_passed_title">Copia ta de siguranță funcționează</string>
+    <string name="backup_passed_body">Te vom întreba din nou peste câteva luni. Păstrează cuvintele în siguranță și private.</string>
+    <string name="backup_done">Gata</string>
+    <string name="backup_failed_title">Acesta nu este cuvântul corect</string>
+    <string name="backup_failed_body">Caută copia de pe hârtie și compar-o. Dacă n-o găsești sau cuvintele sunt diferite, trimite-ți banii într-un portofel nou înainte să pierzi acest telefon.</string>
+    <string name="backup_try_again">Încearcă din nou</string>
+    <string name="backup_close">Închide</string>
+    <string name="backup_pin_title">Introdu PIN-ul</string>
+    <string name="backup_biometrics_title">Verifică-ți copia de siguranță</string>
+    <string name="backup_biometrics_cancel">Folosește PIN</string>
+    <string name="cloud_title">Copie de siguranță în Google Drive</string>
+    <string name="cloud_intro_title">Păstrează o copie sigură în Google Drive</string>
+    <string name="cloud_intro_body">Gallium salvează cuvintele tale de recuperare într-un dosar ascuns din Drive, pe care îl poate deschide doar această aplicație. Sunt blocate cu o parolă înainte să părăsească telefonul, așa că Google nu le poate citi.</string>
+    <string name="cloud_intro_password">În continuare vei alege o parolă pentru copie. Fără ea copia nu poate fi deschisă, iar nimeni nu ți-o poate reseta.</string>
+    <string name="cloud_continue">Continuă cu Google</string>
+    <string name="cloud_connecting">Se așteaptă Google…</string>
+    <string name="cloud_unlocking">Confirmă că ești tu</string>
+    <string name="cloud_unlock_again">Cere din nou</string>
+    <string name="cloud_biometrics_title">Copie de siguranță în Google Drive</string>
+    <string name="cloud_password_title">Alege o parolă pentru copie</string>
+    <string name="cloud_password_warning">Dacă uiți această parolă, copia se pierde definitiv. Notează-o pe hârtie sau păstreaz-o într-un manager de parole.</string>
+    <string name="cloud_password_label">Parola copiei</string>
+    <string name="cloud_password_repeat">Repetă parola</string>
+    <string name="cloud_password_rule">Cel puțin 12 caractere. Câteva cuvinte alese la întâmplare merg bine.</string>
+    <string name="cloud_error_short">Folosește cel puțin 12 caractere</string>
+    <string name="cloud_error_mismatch">Cele două parole sunt diferite</string>
+    <string name="cloud_save">Salvează acum</string>
+    <string name="cloud_working">Se blochează și se salvează copia…</string>
+    <string name="cloud_saved_title">Copia a fost salvată</string>
+    <string name="cloud_saved_body">Am deschis copia din Drive cu parola ta ca să ne asigurăm că funcționează. Păstrează parola în siguranță.</string>
+    <string name="cloud_failed_title">Copia nu a fost salvată</string>
+    <string name="cloud_failed_google">Google nu a dat acces. Încearcă din nou și permite dosarul ascuns al aplicației.</string>
+    <string name="cloud_failed_upload">Nu am putut salva copia. Verifică conexiunea și încearcă din nou. Nimic nu a fost schimbat.</string>
+</resources>

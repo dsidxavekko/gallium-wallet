@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">बिल बाँटें</string>
+    <string name="split_new">नया बिल</string>
+    <string name="split_empty">अभी कोई बिल नहीं</string>
+    <string name="split_empty_hint">पिज़्ज़ा, किराए या टिकट का भुगतान किया? राशि डालें, दोस्तों को चुनें, और हर किसी को उसके हिस्से की रिक्वेस्ट मिल जाएगी।</string>
+    <string name="split_row_paid">%2$d में से %1$d ने भुगतान किया</string>
+    <string name="split_row_all_paid">सबने भुगतान कर दिया</string>
+
+    <string name="split_amount_question">बिल कितने का था?</string>
+    <string name="split_continue">आगे बढ़ें</string>
+    <string name="split_people_question">यह %1$s कौन-कौन बाँटेगा?</string>
+    <string name="split_include_me">मेरा भी एक हिस्सा है</string>
+    <string name="split_no_contacts">आपके पास अभी कोई संपर्क नहीं है</string>
+    <string name="split_no_contacts_hint">बिल आपके संपर्कों में से लोगों के बीच बँटता है। पहले अपने दोस्तों के पते सेव करें।</string>
+    <string name="split_add_contacts">संपर्क जोड़ें</string>
+    <string name="split_friends">दोस्त</string>
+    <string name="split_share_custom">%1$s · आपने तय किया</string>
+    <string name="split_change">बदलें</string>
+    <string name="split_change_description">%1$s की राशि बदलें</string>
+    <string name="split_my_part">आपका हिस्सा</string>
+    <string name="split_pick_someone">कम से कम एक दोस्त चुनें।</string>
+    <string name="split_too_much">ये राशियाँ बिल से ज़्यादा हैं, या किसी के हिस्से में कुछ नहीं बचा।</string>
+    <string name="split_create">रिक्वेस्ट बनाएँ</string>
+
+    <string name="split_share_question">%1$s कितना देंगे?</string>
+    <string name="split_share_done">हो गया</string>
+    <string name="split_share_equal">बराबर बाँटें</string>
+    <string name="split_share_too_much">यह बिल की सीमा से ज़्यादा है।</string>
+
+    <string name="split_bill_title">बिल</string>
+    <string name="split_bill_date">%1$s को बाँटा गया</string>
+    <string name="split_bill_manual_note">इस नेटवर्क पर वॉलेट अभी नहीं देख सकता कि किसने भुगतान किया। किसी दोस्त पर टैप करके खुद उसे टिक करें।</string>
+    <string name="split_status_waiting">इंतज़ार में</string>
+    <string name="split_status_paid">चुकाया</string>
+    <string name="split_status_paid_by_hand">चुकाया · आपने टिक किया</string>
+    <string name="split_send_all">रिक्वेस्ट भेजें</string>
+    <string name="split_delete">बिल हटाएँ</string>
+    <string name="split_delete_title">यह बिल हटाएँ?</string>
+    <string name="split_delete_text">सिर्फ़ आपका नोट हटेगा। जो रिक्वेस्ट आप पहले भेज चुके हैं, वे काम करती रहेंगी।</string>
+    <string name="split_delete_confirm">हटाएँ</string>
+    <string name="split_cancel">रद्द करें</string>
+    <string name="split_gone">यह बिल हटा दिया गया।</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s भुगतान के लिए यह कोड स्कैन कर सकते हैं।</string>
+    <string name="split_person_qr_description">भुगतान रिक्वेस्ट का QR कोड</string>
+    <string name="split_person_send">रिक्वेस्ट भेजें</string>
+    <string name="split_person_mark_paid">चुकाया हुआ मानें</string>
+    <string name="split_person_mark_unpaid">न चुकाया हुआ मानें</string>
+    <string name="split_person_paid_seen">वॉलेट ने यह भुगतान आते देखा।</string>
+    <string name="split_person_paid_by_hand">आपने इसे खुद टिक किया।</string>
+    <string name="split_close">बंद करें</string>
+
+    <string name="split_message_one">नमस्ते %1$s! हमारे बिल में आपका हिस्सा %2$s है। कृपया इसे %3$s पर मुझे भेज दें।\n\nपता: %4$s\nभुगतान लिंक: %5$s</string>
+    <string name="split_message_all_header">मैंने हमारा %1$s का बिल बाँटा है। कृपया अपना हिस्सा %2$s पर मुझे भेज दें।</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">मेरा पता: %1$s</string>
+</resources>

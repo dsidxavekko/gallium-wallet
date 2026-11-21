@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">İlk transfer</string>
+    <string name="tutorial_clip_label">Cüzdan adresi</string>
+
+    <string name="tutorial_intro_title">Test dolarlarıyla deneyin</string>
+    <string name="tutorial_intro_body">Test dolarları ücretsizdir ve gerçek para değildir, yani yanlış gidecek bir şey yok. Yaklaşık bir dakika sürer.</string>
+    <string name="tutorial_intro_step_receive">Test doları alın</string>
+    <string name="tutorial_intro_step_receive_hint">Ücretsiz, USDC\'nin arkasındaki şirket Circle\'dan</string>
+    <string name="tutorial_intro_step_send">1 $ gönderin</string>
+    <string name="tutorial_intro_step_send_hint">Kendinize, böylece hemen geri gelir</string>
+    <string name="tutorial_start">Başla</string>
+    <string name="tutorial_not_now">Şimdi değil</string>
+
+    <string name="tutorial_receive_title">Ücretsiz test doları alın</string>
+    <string name="tutorial_receive_hint">Para almak için insanların adresinize ihtiyacı var. Paylaşması güvenlidir: yalnızca para alabilir. Circle\'ın musluğu (faucet) her adrese test doları gönderir.</string>
+    <string name="tutorial_receive_step_open">Musluğu aç\'a dokunun. Adresiniz sizin için kopyalanır.</string>
+    <string name="tutorial_receive_step_network">Sayfada Arc Testnet ve USDC\'yi seçin.</string>
+    <string name="tutorial_receive_step_paste">Adresinizi yapıştırın, gönderin, sonra buraya dönün.</string>
+    <string name="tutorial_your_address">Adresiniz</string>
+    <string name="tutorial_open_faucet">Musluğu aç</string>
+    <string name="tutorial_waiting">Dolarlarınız bekleniyor…</string>
+    <string name="tutorial_offline">Bağlantı yok. Denemeye devam ediyor…</string>
+    <string name="tutorial_already_have">Zaten %1$s var, devam etmek için yeterli.</string>
+    <string name="tutorial_skip_receive">Zaten test dolarım var</string>
+
+    <string name="tutorial_received_title">%1$s aldınız</string>
+    <string name="tutorial_received_body">Bir saniyeden kısa sürede geldi. Arc\'ta onay beklemek yoktur.</string>
+    <string name="tutorial_received_hint">Bir dahaki sefere ana ekrandaki Al\'a dokunun: adresinizi ve paylaşabileceğiniz bir QR kodu gösterir.</string>
+    <string name="tutorial_next_send">Sıradaki: 1 $ gönderin</string>
+
+    <string name="tutorial_send_title">Şimdi 1 $ gönderin</string>
+    <string name="tutorial_send_body">Kendi adresinize gider, yani hemen geri gelir. Cüzdanınızdan yalnızca ücret çıkar: bir sentten az.</string>
+    <string name="tutorial_send_step_address">Paranın kime gittiğini kontrol edin</string>
+    <string name="tutorial_send_step_amount">Tutarı ve ücreti kontrol edin</string>
+    <string name="tutorial_send_step_confirm">Parmak izinizle veya PIN\'inizle onaylayın</string>
+    <string name="tutorial_send_button">1 $ gönder</string>
+    <string name="tutorial_not_enough">En az %1$s gerekiyor, sizde %2$s var.</string>
+    <string name="tutorial_more_dollars">Daha fazla test doları alın</string>
+
+    <string name="tutorial_finished_title">Başardınız!</string>
+    <string name="tutorial_finished_body">Para aldınız ve gönderdiniz. Her transfer aynı şekilde yapılır: Gönder, kontrol et, onayla.</string>
+    <string name="tutorial_finished_hint">Test dolarları yalnızca alıştırma içindir. Gerçek dolarlar tamamen aynı şekilde çalışır.</string>
+    <string name="tutorial_finish">Bitti</string>
+</resources>

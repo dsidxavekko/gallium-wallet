@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Geçmiş</string>
+    <string name="history_details_title">Ayrıntılar</string>
+    <string name="history_empty">Henüz bir şey yok. Gönderdiğiniz ve aldığınız paralar burada görünecek.</string>
+    <string name="history_unavailable">Geçmiş bu ağda henüz kullanılamıyor. Ağın gezgininin (explorer) kullanımı gerekiyor, ancak gezgin şimdilik uygulamalara izin vermiyor. Paranız ve ödemeleriniz etkilenmez.</string>
+    <string name="history_busy">Geçmiş bir dakika içinde güncellenecek — ağ meşgul.</string>
+    <string name="history_offline">Kayıtlı geçmiş gösteriliyor. Ağa ulaşılamadı.</string>
+    <string name="history_fees_title">Ödediğiniz ağ ücretleri</string>
+    <string name="history_fees_month">Bu ay</string>
+    <string name="history_fees_total">Toplam</string>
+    <string name="history_fees_total_note">%2$s tarihinden beri %1$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="one">%1$d işlem</item>
+        <item quantity="other">%1$d işlem</item>
+    </plurals>
+    <string name="history_fees_hint">Ağın her işlem için aldığı küçük ücret, dolar olarak ödenir. Para almak ücretsizdir.</string>
+    <string name="history_fees_truncated">Yalnızca son işlemlerinizden hesaplandı. Daha eskiler bu listede yok.</string>
+    <string name="history_to">Alıcı</string>
+    <string name="history_from">Gönderen</string>
+    <string name="history_app">Uygulama</string>
+    <string name="history_contract">Kontrat</string>
+    <string name="history_date">Tarih</string>
+    <string name="history_fee">Ağ ücreti</string>
+    <string name="history_status">Durum</string>
+    <string name="history_status_done">Tamamlandı</string>
+    <string name="history_status_failed">Başarısız — hiçbir şey gönderilmedi, yalnızca ücret ödendi</string>
+    <string name="history_send_again">Tekrar gönder</string>
+    <string name="history_view_explorer">Arcscan\'da görüntüle</string>
+    <string name="history_unknown_token">Bu token kendine %1$s diyor ama Circle\'a ait değil. Böyle tokenlar çoğu zaman değersizdir veya dolandırıcılığın parçasıdır: satmayı veya göndermeyi denemeyin, adına gelen bağlantıları açmayın.</string>
+    <string name="history_note">Not</string>
+    <string name="history_note_locked">Notu okumak için dokunun</string>
+    <string name="history_note_unreadable">Bu not açılamadı.</string>
+    <string name="history_note_hidden">Bu notta okunabilir metin yok.</string>
+    <string name="history_note_hidden_risky">Bu not gizlendi, çünkü içinde bir bağlantı veya adres var. Dolandırıcılar böyle notlar kullanır.</string>
+    <string name="history_note_show_anyway">Yine de göster</string>
+    <string name="history_note_warning">Dikkat: bir mesaj yüzünden bağlantı açmayın veya para göndermeyin. Burada yalnızca metindir.</string>
+    <string name="history_note_not_kept">Bir not eklediniz. Yalnızca gönderdiğiniz kişi okuyabilir.</string>
+    <string name="history_note_biometrics_title">Notu oku</string>
+    <string name="history_note_biometrics_cancel">PIN kullan</string>
+    <string name="history_note_pin_title">Notu okumak için PIN\'inizi girin</string>
+</resources>

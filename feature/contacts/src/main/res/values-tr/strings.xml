@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Kişiler</string>
+    <string name="contacts_empty">Henüz kişi yok. Para gönderdiğiniz kişileri ekleyin, uzun adresler yerine adlarını görün.</string>
+    <string name="contacts_add">Kişi ekle</string>
+    <string name="contacts_add_title">Yeni kişi</string>
+    <string name="contacts_address">Arc adresi (0x…)</string>
+    <string name="contacts_name">Ad</string>
+    <string name="contacts_paste">Yapıştır</string>
+    <string name="contacts_scan">QR tara</string>
+    <string name="contacts_save">Kaydet</string>
+    <string name="contacts_bad_format">Bu bir Arc adresi değil. 0x ile başlar ve 42 karakterden oluşur.</string>
+    <string name="contacts_bad_checksum">Bu adreste bir yazım hatası var (büyük harfler uyuşmuyor). Kaynağından tekrar kopyalayın.</string>
+    <string name="contacts_already_saved">Bu adres zaten kişilerinizde.</string>
+    <string name="contacts_no_address">Bu QR kodunda bir cüzdan adresi yok.</string>
+</resources>

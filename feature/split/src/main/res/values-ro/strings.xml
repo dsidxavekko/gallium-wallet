@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Împarte nota</string>
+    <string name="split_new">Notă nouă</string>
+    <string name="split_empty">Încă nu ai note</string>
+    <string name="split_empty_hint">Ai plătit pentru pizza, chirie sau bilete? Introdu suma, alege-ți prietenii și fiecare primește o cerere pentru partea lui.</string>
+    <string name="split_row_paid">%1$d din %2$d au plătit</string>
+    <string name="split_row_all_paid">Toți au plătit</string>
+
+    <string name="split_amount_question">Cât a fost nota?</string>
+    <string name="split_continue">Continuă</string>
+    <string name="split_people_question">Cine împarte suma de %1$s?</string>
+    <string name="split_include_me">Plătesc și eu o parte</string>
+    <string name="split_no_contacts">Încă nu ai contacte</string>
+    <string name="split_no_contacts_hint">O notă se împarte între persoane din contactele tale. Salvează mai întâi adresele prietenilor.</string>
+    <string name="split_add_contacts">Adaugă contacte</string>
+    <string name="split_friends">Prieteni</string>
+    <string name="split_share_custom">%1$s · stabilit de tine</string>
+    <string name="split_change">Schimbă</string>
+    <string name="split_change_description">Schimbă suma pentru %1$s</string>
+    <string name="split_my_part">Partea ta</string>
+    <string name="split_pick_someone">Alege cel puțin un prieten.</string>
+    <string name="split_too_much">Aceste sume depășesc nota sau cineva rămâne fără nimic.</string>
+    <string name="split_create">Creează cererile</string>
+
+    <string name="split_share_question">Cât plătește %1$s?</string>
+    <string name="split_share_done">Gata</string>
+    <string name="split_share_equal">Împarte egal</string>
+    <string name="split_share_too_much">Este mai mult decât permite nota.</string>
+
+    <string name="split_bill_title">Notă</string>
+    <string name="split_bill_date">Împărțită pe %1$s</string>
+    <string name="split_bill_manual_note">Pe această rețea portofelul nu poate vedea încă cine a plătit. Atinge un prieten ca să-l bifezi tu.</string>
+    <string name="split_status_waiting">În așteptare</string>
+    <string name="split_status_paid">Plătit</string>
+    <string name="split_status_paid_by_hand">Plătit · bifat de tine</string>
+    <string name="split_send_all">Trimite cererile</string>
+    <string name="split_delete">Șterge nota</string>
+    <string name="split_delete_title">Ștergi această notă?</string>
+    <string name="split_delete_text">Se șterge doar nota ta. Cererile pe care le-ai trimis deja continuă să funcționeze.</string>
+    <string name="split_delete_confirm">Șterge</string>
+    <string name="split_cancel">Anulează</string>
+    <string name="split_gone">Această notă a fost ștearsă.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s poate scana acest cod pentru a plăti.</string>
+    <string name="split_person_qr_description">Cod QR al unei cereri de plată</string>
+    <string name="split_person_send">Trimite cererea</string>
+    <string name="split_person_mark_paid">Marchează ca plătit</string>
+    <string name="split_person_mark_unpaid">Marchează ca neplătit</string>
+    <string name="split_person_paid_seen">Portofelul a văzut această plată sosind.</string>
+    <string name="split_person_paid_by_hand">Ai bifat tu asta.</string>
+    <string name="split_close">Închide</string>
+
+    <string name="split_message_one">Salut, %1$s! Partea ta din nota noastră este %2$s. Te rog să mi-o trimiți pe %3$s.\n\nAdresă: %4$s\nLink de plată: %5$s</string>
+    <string name="split_message_all_header">Am împărțit nota noastră de %1$s. Te rog să-mi trimiți partea ta pe %2$s.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">Adresa mea: %1$s</string>
+</resources>

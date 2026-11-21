@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">Primul transfer</string>
+    <string name="tutorial_clip_label">Adresă de portofel</string>
+
+    <string name="tutorial_intro_title">Încearcă cu dolari de test</string>
+    <string name="tutorial_intro_body">Dolarii de test sunt gratuiți și nu sunt bani reali, deci nu poate merge nimic prost. Durează cam un minut.</string>
+    <string name="tutorial_intro_step_receive">Ia dolari de test</string>
+    <string name="tutorial_intro_step_receive_hint">Gratuit, de la Circle, compania din spatele USDC</string>
+    <string name="tutorial_intro_step_send">Trimite $1</string>
+    <string name="tutorial_intro_step_send_hint">Către tine, ca să se întoarcă direct</string>
+    <string name="tutorial_start">Începe</string>
+    <string name="tutorial_not_now">Nu acum</string>
+
+    <string name="tutorial_receive_title">Ia dolari de test gratuiți</string>
+    <string name="tutorial_receive_hint">Ca să primești bani, oamenii au nevoie de adresa ta. E sigur s-o dai: poate doar primi. Faucet-ul Circle trimite dolari de test la orice adresă.</string>
+    <string name="tutorial_receive_step_open">Atinge Deschide faucet. Adresa ta este copiată pentru tine.</string>
+    <string name="tutorial_receive_step_network">Pe pagină, alege Arc Testnet și USDC.</string>
+    <string name="tutorial_receive_step_paste">Lipește adresa, trimite, apoi revino aici.</string>
+    <string name="tutorial_your_address">Adresa ta</string>
+    <string name="tutorial_open_faucet">Deschide faucet</string>
+    <string name="tutorial_waiting">Se așteaptă dolarii tăi…</string>
+    <string name="tutorial_offline">Fără conexiune. Încercăm în continuare…</string>
+    <string name="tutorial_already_have">Ai deja %1$s, destul pentru a continua.</string>
+    <string name="tutorial_skip_receive">Am deja dolari de test</string>
+
+    <string name="tutorial_received_title">Ai primit %1$s</string>
+    <string name="tutorial_received_body">Au ajuns în mai puțin de o secundă. Pe Arc nu se așteaptă confirmări.</string>
+    <string name="tutorial_received_hint">Data viitoare atinge Primește pe ecranul principal: arată adresa ta și un cod QR de distribuit.</string>
+    <string name="tutorial_next_send">Mai departe: trimite $1</string>
+
+    <string name="tutorial_send_title">Acum trimite $1</string>
+    <string name="tutorial_send_body">Merge la propria ta adresă, deci se întoarce direct. Doar taxa părăsește portofelul: mai puțin de un cent.</string>
+    <string name="tutorial_send_step_address">Verifică cui merg banii</string>
+    <string name="tutorial_send_step_amount">Verifică suma și taxa</string>
+    <string name="tutorial_send_step_confirm">Confirmă cu amprenta sau PIN-ul</string>
+    <string name="tutorial_send_button">Trimite $1</string>
+    <string name="tutorial_not_enough">Ai nevoie de cel puțin %1$s, ai %2$s.</string>
+    <string name="tutorial_more_dollars">Ia mai mulți dolari de test</string>
+
+    <string name="tutorial_finished_title">Ai reușit!</string>
+    <string name="tutorial_finished_body">Ai primit bani și i-ai trimis. Fiecare transfer funcționează la fel: Trimite, verifică, confirmă.</string>
+    <string name="tutorial_finished_hint">Dolarii de test sunt doar pentru exercițiu. Dolarii reali funcționează exact la fel.</string>
+    <string name="tutorial_finish">Gata</string>
+</resources>

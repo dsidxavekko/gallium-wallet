@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">السجل</string>
+    <string name="history_details_title">التفاصيل</string>
+    <string name="history_empty">لا شيء هنا بعد. ستظهر هنا الأموال التي ترسلها وتستلمها.</string>
+    <string name="history_unavailable">السجل غير متاح على هذه الشبكة بعد. فهو يحتاج إلى مستكشف الشبكة، وهو لا يسمح للتطبيقات باستخدامه حتى الآن. أموالك ودفعاتك لا تتأثر.</string>
+    <string name="history_busy">سيتحدث السجل بعد دقيقة — الشبكة مشغولة.</string>
+    <string name="history_offline">يُعرض السجل المحفوظ. تعذّر الوصول إلى الشبكة.</string>
+    <string name="history_fees_title">رسوم الشبكة التي دفعتها</string>
+    <string name="history_fees_month">هذا الشهر</string>
+    <string name="history_fees_total">الإجمالي</string>
+    <string name="history_fees_total_note">%1$s منذ %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="zero">%1$d معاملة</item>
+        <item quantity="one">معاملة واحدة (%1$d)</item>
+        <item quantity="two">معاملتان (%1$d)</item>
+        <item quantity="few">%1$d معاملات</item>
+        <item quantity="many">%1$d معاملة</item>
+        <item quantity="other">%1$d معاملة</item>
+    </plurals>
+    <string name="history_fees_hint">الرسوم الصغيرة التي تأخذها الشبكة على كل معاملة، وتُدفع بالدولار. استلام الأموال مجاني.</string>
+    <string name="history_fees_truncated">الحساب من أحدث معاملاتك فقط. المعاملات الأقدم ليست في هذه القائمة.</string>
+    <string name="history_to">إلى</string>
+    <string name="history_from">من</string>
+    <string name="history_app">التطبيق</string>
+    <string name="history_contract">العقد</string>
+    <string name="history_date">التاريخ</string>
+    <string name="history_fee">رسوم الشبكة</string>
+    <string name="history_status">الحالة</string>
+    <string name="history_status_done">تمت</string>
+    <string name="history_status_failed">فشلت — لم يُرسل شيء، دُفعت الرسوم فقط</string>
+    <string name="history_send_again">إرسال مرة أخرى</string>
+    <string name="history_view_explorer">عرض على Arcscan</string>
+    <string name="history_unknown_token">يسمي هذا الرمز المميز نفسه %1$s، لكنه ليس من Circle. غالبًا ما تكون مثل هذه الرموز عديمة القيمة أو جزءًا من احتيال: لا تحاول بيعه أو إرساله، ولا تزر الروابط المرتبطة باسمه.</string>
+    <string name="history_note">ملاحظة</string>
+    <string name="history_note_locked">اضغط لقراءة الملاحظة</string>
+    <string name="history_note_unreadable">تعذّر فتح هذه الملاحظة.</string>
+    <string name="history_note_hidden">لا تحتوي هذه الملاحظة على نص مقروء.</string>
+    <string name="history_note_hidden_risky">أُخفيت هذه الملاحظة لأنها تحتوي على رابط أو عنوان. يستخدم المحتالون ملاحظات كهذه.</string>
+    <string name="history_note_show_anyway">إظهار مع ذلك</string>
+    <string name="history_note_warning">احذر: لا تفتح الروابط ولا ترسل أموالًا بسبب رسالة. هنا هي مجرد نص.</string>
+    <string name="history_note_not_kept">أضفت ملاحظة. لا يستطيع قراءتها سوى من أرسلتها إليه.</string>
+    <string name="history_note_biometrics_title">قراءة الملاحظة</string>
+    <string name="history_note_biometrics_cancel">استخدام PIN</string>
+    <string name="history_note_pin_title">أدخل رمز PIN لقراءة الملاحظة</string>
+</resources>

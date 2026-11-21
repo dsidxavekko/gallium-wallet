@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">पता स्कैन करें</string>
+    <string name="scan_no_permission">QR कोड स्कैन करने के लिए कैमरे की अनुमति दें। आप इसके बजाय पता पेस्ट भी कर सकते हैं।</string>
+    <string name="scan_allow">कैमरे की अनुमति दें</string>
+    <string name="scan_cancel">रद्द करें</string>
+    <string name="scan_hint">कैमरा QR कोड की ओर करें</string>
+</resources>

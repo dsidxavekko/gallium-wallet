@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Geschiedenis</string>
+    <string name="history_details_title">Details</string>
+    <string name="history_empty">Hier is nog niets. Geld dat je verstuurt en ontvangt, verschijnt hier.</string>
+    <string name="history_unavailable">Geschiedenis is op dit netwerk nog niet beschikbaar. Daarvoor is de explorer van het netwerk nodig, en die laat apps er nog niet in. Je geld en betalingen blijven ongemoeid.</string>
+    <string name="history_busy">De geschiedenis wordt over een minuut bijgewerkt — het netwerk is druk.</string>
+    <string name="history_offline">Opgeslagen geschiedenis wordt getoond. Geen verbinding met het netwerk.</string>
+    <string name="history_fees_title">Netwerkkosten die je betaalde</string>
+    <string name="history_fees_month">Deze maand</string>
+    <string name="history_fees_total">In totaal</string>
+    <string name="history_fees_total_note">%1$s sinds %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="one">%1$d transactie</item>
+        <item quantity="other">%1$d transacties</item>
+    </plurals>
+    <string name="history_fees_hint">De kleine kosten die het netwerk rekent voor elke transactie, betaald in dollars. Geld ontvangen is gratis.</string>
+    <string name="history_fees_truncated">Alleen geteld uit je laatste transacties. Oudere staan niet in deze lijst.</string>
+    <string name="history_to">Aan</string>
+    <string name="history_from">Van</string>
+    <string name="history_app">App</string>
+    <string name="history_contract">Contract</string>
+    <string name="history_date">Datum</string>
+    <string name="history_fee">Netwerkkosten</string>
+    <string name="history_status">Status</string>
+    <string name="history_status_done">Klaar</string>
+    <string name="history_status_failed">Mislukt — er is niets verstuurd, alleen de kosten zijn betaald</string>
+    <string name="history_send_again">Opnieuw versturen</string>
+    <string name="history_view_explorer">Bekijken op Arcscan</string>
+    <string name="history_unknown_token">Dit token noemt zichzelf %1$s, maar het komt niet van Circle. Zulke tokens zijn vaak waardeloos of onderdeel van oplichting: probeer ze niet te verkopen of te versturen, en bezoek geen links in hun naam.</string>
+    <string name="history_note">Notitie</string>
+    <string name="history_note_locked">Tik om de notitie te lezen</string>
+    <string name="history_note_unreadable">Deze notitie kon niet worden geopend.</string>
+    <string name="history_note_hidden">Deze notitie heeft geen leesbare tekst.</string>
+    <string name="history_note_hidden_risky">Deze notitie is verborgen omdat er een link of adres in staat. Oplichters gebruiken zulke notities.</string>
+    <string name="history_note_show_anyway">Toch tonen</string>
+    <string name="history_note_warning">Let op: open geen links en stuur geen geld op basis van een bericht. Hier is het alleen tekst.</string>
+    <string name="history_note_not_kept">Je hebt een notitie toegevoegd. Alleen de persoon naar wie je het stuurde, kan hem lezen.</string>
+    <string name="history_note_biometrics_title">Lees de notitie</string>
+    <string name="history_note_biometrics_cancel">Pincode gebruiken</string>
+    <string name="history_note_pin_title">Voer je pincode in om de notitie te lezen</string>
+</resources>

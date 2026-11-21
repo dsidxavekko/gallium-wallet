@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Glosar</string>
+    <string name="glossary_intro">Cuvinte simple pentru termenii pe care îi vei întâlni în aplicație.</string>
+    <string name="glossary_expand">Arată sensul</string>
+    <string name="glossary_collapse">Ascunde sensul</string>
+
+    <string name="term_wallet">Portofel</string>
+    <string name="term_wallet_meaning">O aplicație care ține cheile banilor tăi și te lasă să-i trimiți și să-i primești. Banii în sine sunt în rețea, nu pe telefon.</string>
+    <string name="term_recovery_phrase">Fraza de recuperare</string>
+    <string name="term_recovery_phrase_meaning">12 sau 24 de cuvinte care sunt cheia principală a portofelului tău. Oricine le are îți poate lua banii, așa că nu le da nimănui. Dacă pierzi telefonul, ele readuc portofelul pe unul nou.</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">Cele 6 cifre care deblochează aplicația și aprobă plățile. Rămâne pe telefonul tău. Dacă îl uiți, poți restaura portofelul din fraza de recuperare.</string>
+    <string name="term_address">Adresă</string>
+    <string name="term_address_meaning">Numărul portofelului tău, ca un număr de cont bancar. Dă-l oamenilor ca să-ți poată trimite bani. Începe cu 0x și poate fi arătat oricui în siguranță.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Un dolar digital emis de Circle. Un USDC valorează mereu un dolar american. Din el se plătește și taxa de rețea.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Un euro digital emis de Circle. Un EURC valorează mereu un euro.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">Un token care aduce dobândă. Îl pot deține doar adresele aprobate de Circle. Nu este inclus în soldul tău total.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">Rețeaua pe care funcționează acest portofel. A fost creată de Circle pentru dolari digitali: plățile se confirmă în mai puțin de o secundă și costă o fracțiune de cent.</string>
+    <string name="term_network_fee">Taxă de rețea</string>
+    <string name="term_network_fee_meaning">O taxă mică pentru procesarea plății tale. Pe Arc o plătești în USDC, așa că nu ai nevoie de altă monedă. Merge la rețea, nu la noi.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">O versiune de probă a rețelei. Banii de acolo sunt gratuiți și fără valoare, deci poți încerca lucruri în siguranță.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">Rețeaua reală. Banii de acolo sunt adevărați, iar o plată nu poate fi retrasă.</string>
+    <string name="term_token">Token</string>
+    <string name="term_token_meaning">Un fel de bani sau de activ digital din rețea, precum USDC sau EURC. Oricine poate crea un token, așa că un nume singur nu dovedește că e autentic.</string>
+    <string name="term_permission">Permisiune (aprobare)</string>
+    <string name="term_permission_meaning">Când lași o aplicație să-ți cheltuiască tokenurile, de exemplu ca să le schimbe. Unele permisiuni nu au limită. Le poți elimina oricând din Setări.</string>
+    <string name="term_transaction">Tranzacție</string>
+    <string name="term_transaction_meaning">O acțiune în rețea, precum o plată. După ce e confirmată, nu mai poate fi schimbată sau retrasă.</string>
+    <string name="term_contract">Contract</string>
+    <string name="term_contract_meaning">Un program mic care trăiește în rețea și rulează singur, de exemplu o aplicație care schimbă bani. A trimite către un contract e altceva decât a trimite către o persoană.</string>
+    <string name="term_faucet">Faucet</string>
+    <string name="term_faucet_meaning">Un site care oferă gratuit bani de test pe testnet, ca să poți exersa.</string>
+    <string name="term_look_alike">Adresă asemănătoare</string>
+    <string name="term_look_alike_meaning">Un truc prin care un escroc face o adresă ce începe și se termină ca una pe care o cunoști, sperând că o copiezi pe cea greșită. Verifică mereu fiecare caracter înainte de a trimite.</string>
+    <string name="term_stablecoin">Stablecoin</string>
+    <string name="term_stablecoin_meaning">Bani digitali al căror preț e legat de o monedă obișnuită, deci nu sar în sus și în jos ca Bitcoin. USDC urmează dolarul, EURC euro.</string>
+    <string name="term_swap">Schimb</string>
+    <string name="term_swap_meaning">Schimbarea unui fel de bani în altul, de exemplu dolari în euro. Cursul vine dintr-un fond de bani din rețea, deci poate diferi puțin de cursul băncii. Aplicația oprește schimbul dacă cursul pare prost.</string>
+    <string name="term_explorer">Explorator de blocuri</string>
+    <string name="term_explorer_meaning">Un site public unde oricine poate căuta o adresă sau o plată. Tot ce se întâmplă în rețea e vizibil acolo, dar doar ca un număr lung, nu ca un nume.</string>
+    <string name="term_junk_token">Token nefolositor</string>
+    <string name="term_junk_token_meaning">Un token fără valoare sau fals pe care cineva ți l-a trimis fără să-l ceri, adesea sperând că vei atinge un link sau vei încerca să-l vinzi. Ignoră-l. Aplicația le ascunde pe cele pe care le recunoaște, iar tu le poți arăta oricând din nou.</string>
+    <string name="term_payment_note">Notă de plată</string>
+    <string name="term_payment_note_meaning">Un mesaj scurt trimis odată cu o plată. E blocat astfel încât doar persoana care primește banii îl poate citi.</string>
+    <string name="term_unlimited_permission">Permisiune nelimitată</string>
+    <string name="term_unlimited_permission_meaning">O permisiune care lasă o aplicație să ia TOȚI banii de un anumit fel, acum și mai târziu, până o elimini. Elimină-o dacă nu mai folosești acea aplicație.</string>
+</resources>

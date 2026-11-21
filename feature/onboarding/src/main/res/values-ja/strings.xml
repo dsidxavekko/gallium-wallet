@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome_title">ポケットにドルを</string>
+    <string name="onboarding_welcome_body">ArcでUSDCを数秒で送受信。手数料もドルで払えます。</string>
+    <string name="onboarding_welcome_point_dollars">残高も手数料もドルで表示</string>
+    <string name="onboarding_welcome_point_fast">支払いは約1秒で届きます</string>
+    <string name="onboarding_welcome_point_keys">鍵はこのスマホの中だけに保存</string>
+    <string name="onboarding_create_wallet">新しいウォレットを作る</string>
+    <string name="onboarding_import_wallet">ウォレットを持っています</string>
+
+    <string name="onboarding_import_title">リカバリーフレーズを入力</string>
+    <string name="onboarding_import_paste">貼り付け</string>
+    <string name="onboarding_import_continue">次へ</string>
+    <string name="onboarding_import_unknown_words">%1$s番目の単語を確認してください。単語リストにありません。</string>
+    <string name="onboarding_import_bad_checksum">単語はすべて有効ですが、正しいフレーズではありません。順番とつづりを確認してください。</string>
+
+    <string name="onboarding_confirm_title">これはあなたのウォレットですか？</string>
+    <string name="onboarding_confirm_body">このフレーズに対応するArcのアドレスです。他のウォレット（MetaMask、Rabbyなど）のアドレスと同じになるはずです。</string>
+    <string name="onboarding_confirm_import">ウォレットを読み込む</string>
+    <string name="onboarding_confirm_edit">フレーズを編集</string>
+    <string name="onboarding_done_imported_title">ウォレットを復元しました</string>
+
+    <string name="onboarding_warning_title">リカバリーフレーズ</string>
+    <string name="onboarding_warning_body">これから12個の単語が表示されます。このスマホをなくしたときにウォレットを復元できる、唯一の方法です。</string>
+    <string name="onboarding_warning_point_paper">順番どおりに紙に書き留めてください。</string>
+    <string name="onboarding_warning_point_never_share">絶対に教えないでください。この単語を知っている人は誰でもお金を取れます。</string>
+    <string name="onboarding_warning_point_no_recovery">私たちが代わりに復元することはできません。</string>
+    <string name="onboarding_warning_accept">理解しました。単語を表示</string>
+
+    <string name="onboarding_phrase_title">この12個の単語を書き留める</string>
+    <string name="onboarding_phrase_body">オフラインで保管してください。この画面ではスクリーンショットできません。</string>
+    <string name="onboarding_phrase_retry">単語が一致しませんでした。メモとフレーズを見比べて、もう一度お試しください。</string>
+    <string name="onboarding_phrase_done">書き留めました</string>
+
+    <string name="onboarding_verify_title">フレーズを確認</string>
+    <string name="onboarding_verify_question">%1$d番目の単語はどれですか？</string>
+    <string name="onboarding_verify_progress">質問 %1$d / %2$d</string>
+
+    <string name="onboarding_pin_create_title">PINを作成</string>
+    <string name="onboarding_pin_create_body">6桁の数字です。ウォレットを開くときと、支払いの承認に使います。</string>
+    <string name="onboarding_pin_confirm_title">PINをもう一度入力</string>
+    <string name="onboarding_pin_weak">このPINは推測されやすすぎます。同じ数字の繰り返しや、123456のような連続、日付は避けてください。</string>
+    <string name="onboarding_pin_mismatch">PINが一致しません。もう一度PINを作成してください。</string>
+
+    <string name="onboarding_biometrics_title">指紋でロックを解除しますか？</string>
+    <string name="onboarding_biometrics_body">指紋または顔で、ウォレットを開いて支払いを承認できます。PINも引き続き使えます。</string>
+    <string name="onboarding_biometrics_enable">オンにする</string>
+    <string name="onboarding_biometrics_skip">今はしない</string>
+    <string name="onboarding_biometrics_prompt_title">指紋ロック解除をオンにする</string>
+    <string name="onboarding_biometrics_prompt_cancel">キャンセル</string>
+
+    <string name="onboarding_saving">ウォレットを保護しています…</string>
+    <string name="onboarding_done_title">ウォレットの準備ができました</string>
+    <string name="onboarding_done_continue">ウォレットへ</string>
+    <string name="onboarding_error_title">問題が発生しました</string>
+    <string name="onboarding_error_body">この端末にウォレットを保存できませんでした。失われたものはありません。もう一度お試しください。</string>
+    <string name="onboarding_error_retry">最初からやり直す</string>
+    <string name="onboarding_restore_drive">Google Driveから復元</string>
+    <string name="onboarding_restore_title">Google Driveから復元</string>
+    <string name="onboarding_restore_body">暗号化したリカバリーフレーズのコピーをDriveに保存していれば、Galliumでウォレットを戻せます。決めておいたバックアップのパスワードが必要です。</string>
+    <string name="onboarding_restore_continue">Googleで続ける</string>
+    <string name="onboarding_restore_connecting">Googleを待っています…</string>
+    <string name="onboarding_restore_working">バックアップを開いています…</string>
+    <string name="onboarding_restore_password_title">バックアップのパスワードを入力</string>
+    <string name="onboarding_restore_password_body">バックアップを作ったときに決めたパスワードです。</string>
+    <string name="onboarding_restore_password_label">バックアップのパスワード</string>
+    <string name="onboarding_restore_wrong">そのパスワードではバックアップを開けませんでした。もう一度お試しください。</string>
+    <string name="onboarding_restore_open">バックアップを開く</string>
+    <string name="onboarding_restore_failed_title">復元できませんでした</string>
+    <string name="onboarding_restore_failed_google">Googleのアクセス許可が得られませんでした。もう一度試して、非公開のアプリフォルダを許可してください。</string>
+    <string name="onboarding_restore_failed_none">このGoogleアカウントにGalliumのバックアップはありません。バックアップに使ったアカウントを選んでいるか確認してください。</string>
+    <string name="onboarding_restore_failed_damaged">バックアップファイルが壊れていて使えません。代わりに、紙に書いたリカバリーフレーズを使ってください。</string>
+    <string name="onboarding_restore_failed_network">Google Driveに接続できませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="onboarding_restore_back">戻る</string>
+</resources>

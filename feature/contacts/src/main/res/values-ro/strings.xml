@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Contacte</string>
+    <string name="contacts_empty">Încă nu ai contacte. Adaugă persoanele cărora le trimiți bani și vei vedea numele lor în loc de adrese lungi.</string>
+    <string name="contacts_add">Adaugă contact</string>
+    <string name="contacts_add_title">Contact nou</string>
+    <string name="contacts_address">Adresă Arc (0x…)</string>
+    <string name="contacts_name">Nume</string>
+    <string name="contacts_paste">Lipește</string>
+    <string name="contacts_scan">Scanează QR</string>
+    <string name="contacts_save">Salvează</string>
+    <string name="contacts_bad_format">Aceasta nu este o adresă Arc. Începe cu 0x și are 42 de caractere.</string>
+    <string name="contacts_bad_checksum">Această adresă are o greșeală (literele mari nu se potrivesc). Copiază-o din nou din sursă.</string>
+    <string name="contacts_already_saved">Această adresă este deja în contactele tale.</string>
+    <string name="contacts_no_address">Acest cod QR nu conține o adresă de portofel.</string>
+</resources>

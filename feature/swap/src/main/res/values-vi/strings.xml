@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Đổi đô la và euro</string>
+    <string name="swap_you_get_asset">Bạn nhận %1$s</string>
+    <string name="swap_available">Bạn có %1$s</string>
+    <string name="swap_max">Tối đa</string>
+    <string name="swap_continue">Tiếp tục</string>
+    <string name="swap_amount_not_a_number">Nhập số tiền như 12.50.</string>
+    <string name="swap_amount_zero">Nhập số tiền lớn hơn không.</string>
+    <string name="swap_amount_too_much">Số này nhiều hơn số bạn có.</string>
+    <string name="swap_amount_fee">Không đủ để trả phí. Hãy thử ít hơn một chút, hoặc chạm Tối đa.</string>
+    <string name="swap_amount_no_usdc">Phí được trả bằng đô la (USDC), và bạn không còn đủ. Hãy thêm một ít USDC trước.</string>
+    <string name="swap_amount_network">Không kết nối được với mạng. Hãy kiểm tra kết nối và thử lại.</string>
+
+    <string name="swap_review_title">Kiểm tra và hoán đổi</string>
+    <string name="swap_you_pay">Bạn trả</string>
+    <string name="swap_you_receive">Bạn sẽ nhận ít nhất</string>
+    <string name="swap_expected">Nhiều khả năng khoảng %1$s</string>
+    <string name="swap_rate">Tỷ giá</string>
+    <string name="swap_market_rate">Tỷ giá thông thường (Ngân hàng Trung ương châu Âu)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Phí, tối đa</string>
+    <string name="swap_fee_paid">Mức cao nhất có thể tốn, trừ từ đô la của bạn. Thường thì thấp hơn nhiều.</string>
+    <string name="swap_network">Mạng</string>
+    <string name="swap_steps_note">Để hoán đổi, ví thực hiện %1$d bước nhanh liên tiếp. Bạn duyệt tất cả một lần bằng PIN hoặc vân tay. Dịch vụ trao đổi (Uniswap) chỉ dùng được %2$s tiền của bạn, và chỉ trong 30 phút tới.</string>
+    <string name="swap_slippage_note">Giá có thể thay đổi đôi chút trong vài giây. Nếu bạn nhận ít hơn số hiển thị ở đây quá 0.2% (tức 20 cent trên mỗi 100 đô la), giao dịch hoán đổi sẽ bị hủy và tiền của bạn giữ nguyên.</string>
+    <string name="swap_confirm">Hoán đổi</string>
+    <string name="swap_use_pin">Dùng PIN</string>
+    <string name="swap_biometrics_title">Duyệt hoán đổi</string>
+    <string name="swap_biometrics_cancel">Dùng PIN</string>
+    <string name="swap_pin_title">Nhập PIN để hoán đổi</string>
+
+    <string name="swap_bad_rate_title">Tỷ giá hiện đang xấu</string>
+    <string name="swap_bad_rate_body">Bạn sẽ nhận %1$s cho mỗi %2$s, nhưng giá thông thường khoảng %3$s cho mỗi %2$s. Chúng tôi đã dừng hoán đổi để bạn không mất tiền.</string>
+    <string name="swap_bad_rate_testnet">Đây là mạng tập luyện và gần như không có tiền để hoán đổi. Hoán đổi chỉ hoạt động trên mạng thật (Mainnet).</string>
+    <string name="swap_big_impact_title">Hiện giao dịch này quá lớn so với quỹ</string>
+    <string name="swap_big_impact_body">Với số tiền này bạn sẽ nhận %1$s cho mỗi %2$s, nhưng một giao dịch nhỏ nhận %3$s cho mỗi %2$s. Hãy thử số tiền nhỏ hơn, hoặc đợi một chút rồi thử lại. Hoán đổi bị chặn để bạn không mất tiền.</string>
+    <string name="swap_no_rate_title">Không kiểm tra được tỷ giá hôm nay</string>
+    <string name="swap_no_rate_body">Hãy kết nối internet và thử lại. Gallium chỉ hoán đổi khi giá hợp lý.</string>
+
+    <string name="swap_swapping">Đang hoán đổi… Vui lòng giữ ứng dụng mở.</string>
+    <string name="swap_swapping_step">Bước %1$d/%2$d</string>
+
+    <string name="swap_done_title">Đã hoán đổi</string>
+    <string name="swap_done_summary">%1$s lấy khoảng %2$s</string>
+    <string name="swap_done_pending">Mạng đã ghi nhận. Số dư của bạn sẽ cập nhật trong giây lát.</string>
+    <string name="swap_view_explorer">Xem giao dịch này trực tuyến (Arcscan)</string>
+    <string name="swap_close">Xong</string>
+
+    <string name="swap_failed_title">Chưa hoán đổi</string>
+    <string name="swap_failed_not_sent">Hoán đổi không diễn ra, ví dụ vì giá đã thay đổi. Tiền của bạn không bị chuyển đi.</string>
+    <string name="swap_failed_reverted">Hoán đổi thất bại. Bạn chỉ mất một khoản phí rất nhỏ, và tiền của bạn an toàn.</string>
+    <string name="swap_failed_unknown">Kết nối bị gián đoạn nên chúng tôi không chắc điều gì đã xảy ra. Hãy kiểm tra số dư trước khi thử lại, để không hoán đổi hai lần.</string>
+    <string name="swap_failed_approvals">Một bước trước đó đã thành công. Nó chỉ cho phép dịch vụ trao đổi dùng số tiền này và tự hết hạn sau 30 phút. Chưa có gì được hoán đổi.</string>
+    <string name="swap_try_again">Về ví</string>
+</resources>

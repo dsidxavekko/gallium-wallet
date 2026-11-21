@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="send_to_title">誰に送りますか？</string>
+    <string name="send_to_label">名前またはアドレス（0x…）</string>
+    <string name="send_paste">貼り付け</string>
+    <string name="send_scan">QRを読み取る</string>
+    <string name="send_to_bad_format">Arcアドレスではありません。0xで始まり、そのあとに英数字が40文字続きます。</string>
+    <string name="send_to_bad_checksum">このアドレスには間違いがあります。1文字ずつ確認するか、もう一度貼り付けてください。</string>
+    <string name="send_to_unverified">このアドレスには、入力ミスを調べる仕組みがありません。送る前に元のアドレスと見比べてください。</string>
+    <string name="send_to_own">これはあなた自身のアドレスです。</string>
+    <string name="send_scan_other_network">このコードは別のネットワーク（チェーン%1$d）用です。お金はArcに届きます。受取人もArcを使っているか確認してください。</string>
+    <string name="send_scan_other_token">このコードは、Galliumが送れないトークンを求めています。送れるのはUSDC、EURC、USYCだけです。</string>
+    <string name="send_scan_not_address">このQRコードにはウォレットアドレスが含まれていません。</string>
+    <string name="send_check_button">このアドレスをチェック</string>
+    <string name="send_check_privacy">サーバーに送るのは、このアドレスだけです。他には何も送りません。</string>
+    <string name="send_check_checking">確認中…</string>
+    <string name="send_check_failed">今は確認できませんでした。送金はできます。</string>
+    <string name="send_check_retry">もう一度</string>
+    <string name="send_check_green">問題は見当たりません</string>
+    <string name="send_check_yellow">注意してください</string>
+    <string name="send_check_red">ここには送らないで</string>
+    <string name="send_check_green_text">このアドレスに怪しい点は見つかりませんでした。</string>
+    <string name="send_check_yellow_text">このアドレスについては確信が持てません。まず少額で試してください。</string>
+    <string name="send_check_red_text">このアドレスは危険そうです。お金を送らないでください。</string>
+    <string name="send_check_not_a_promise">追加のチェックであり、保証ではありません。</string>
+    <string name="send_continue">次へ</string>
+
+    <string name="send_amount_title">いくら？</string>
+    <string name="send_available">残高: %1$s</string>
+    <string name="send_max">最大</string>
+    <string name="send_note_add">メモを追加</string>
+    <string name="send_note_remove">メモを削除</string>
+    <string name="send_note_not_yet">この人はまだメモを受け取れません</string>
+    <string name="send_note_not_yet_why">メモは、相手がこのウォレットから一度でも送金すると使えるようになります。</string>
+    <string name="send_note_only_they">%1$sだけが読めます</string>
+    <string name="send_note_only_they_count">%1$sだけが読めます · %2$d / %3$d</string>
+    <string name="send_review_note">メモ</string>
+    <string name="send_review_note_private">送った相手だけが読めます。</string>
+    <string name="send_amount_not_a_number">12.50のように金額を入力してください（小数は6桁まで）。</string>
+    <string name="send_amount_zero">0より大きい金額を入力してください。</string>
+    <string name="send_amount_too_much">持っている金額を超えています。</string>
+    <string name="send_amount_fee">手数料に必要な残りが足りません。金額を少し減らすか、「最大」をタップしてください。</string>
+    <string name="send_amount_no_usdc">ネットワーク手数料はUSDCで払いますが、足りません。先に少しUSDCを入れてください。</string>
+    <string name="send_usyc_note">USYCを送れるのは、Circleが承認したアドレスだけです。受取人が承認されていない場合は、下のチェックで送れないと表示されます。</string>
+    <string name="send_amount_network">ネットワークに接続できませんでした。接続を確認してもう一度お試しください。</string>
+
+    <string name="send_review_title">確認して送金</string>
+    <string name="send_review_to">宛先</string>
+    <string name="send_review_amount">金額</string>
+    <string name="send_review_fee">ネットワーク手数料</string>
+    <string name="send_review_network">ネットワーク</string>
+    <string name="send_review_fee_paid">残高のUSDCから支払います</string>
+    <string name="send_to_chip">%1$s宛て</string>
+    <string name="send_confirm">%1$sを送る</string>
+    <string name="send_use_pin">PINを使う</string>
+    <string name="send_biometrics_title">支払いを承認</string>
+    <string name="send_biometrics_cancel">PINを使う</string>
+
+    <string name="send_pin_title">PINを入力して送金</string>
+
+    <string name="send_checking">このトランザクションの内容を確認しています…</string>
+    <string name="send_sending">送金中…</string>
+    <string name="send_countdown_title">%1$sを送金中</string>
+    <string name="send_countdown_to">宛先: %1$s</string>
+    <string name="send_countdown_hint">やめたくなりましたか？ 今ならキャンセルでき、何も送られません。</string>
+    <string name="send_countdown_cancel">キャンセル</string>
+
+    <string name="send_later">あとで送る</string>
+    <string name="schedule_next">次へ</string>
+    <string name="schedule_cancel">キャンセル</string>
+    <string name="schedule_back">戻る</string>
+    <string name="schedule_confirm">予約する</string>
+    <string name="schedule_time_title">何時にしますか？</string>
+    <string name="schedule_too_soon">今から1分以上あとの時間を選んでください。</string>
+    <string name="scheduled_title">予約済み</string>
+    <string name="scheduled_what">%2$sへ%1$s</string>
+    <string name="scheduled_list_title">予約した送金</string>
+    <string name="scheduled_empty">予約はありません</string>
+    <string name="scheduled_empty_hint">送金の最後のステップで「あとで送る」を選ぶと、日時を決められます。その時間にお知らせするので、そのとき承認してください。</string>
+    <string name="scheduled_due">送金の準備ができました · %1$s</string>
+    <string name="scheduled_send_now">今すぐ送る</string>
+    <string name="scheduled_cancel_transfer">送金をキャンセル</string>
+    <string name="scheduled_note">その時間にお知らせします。PINまたは指紋で承認するまで、何も送られません。バッテリーセーバーなどで、少し遅れることがあります。</string>
+    <string name="scheduled_note_no_reminders">通知がオフのため、お知らせは届きません。承認するまで何も送られません。設定 → 予約した送金 から開けます。</string>
+
+    <string name="send_done_title">%1$sを送金しました</string>
+    <string name="send_done_to">宛先: %1$s</string>
+    <string name="send_done_pending">ネットワークが受け付けました。まもなく相手の残高に反映されます。</string>
+    <string name="send_view_explorer">Arcscanで見る</string>
+    <string name="send_close">完了</string>
+
+    <string name="send_failed_title">送金できませんでした</string>
+    <string name="send_failed_not_sent">ネットワークがこの支払いを拒否しました。ウォレットからお金は出ていません。</string>
+    <string name="send_failed_reverted">ネットワークで支払いに失敗しました。少額の手数料だけが使われました。</string>
+    <string name="send_failed_unknown">送金中に接続が切れました。二重に払わないよう、もう一度行う前に残高かArcscanを確認してください。</string>
+    <string name="send_try_again">ウォレットに戻る</string>
+
+    <string name="send_to_saved_as">「%1$s」として保存済み</string>
+    <string name="send_contacts">連絡先</string>
+    <string name="send_review_address">アドレス</string>
+    <string name="send_save_contact">連絡先に保存</string>
+    <string name="send_test_offer_title">このアドレスへの送金は初めてです</string>
+    <string name="send_test_offer_body">入力ミスやアドレスの間違いは取り消せません。まず%1$sを送って、届いたか確認しましょう。そのあと残りを送ります。</string>
+    <string name="send_test_offer_button">まず%1$sをテスト送金</string>
+    <string name="send_test_offer_problem">テストを準備できませんでした。接続と、手数料用のUSDCが少しあるか確認してください。</string>
+    <string name="send_test_review_title">テスト送金</string>
+    <string name="send_test_review_note">アドレスを確かめるための少額です。残りはこのあと送ります。</string>
+    <string name="send_test_done_title">テスト送金しました: %1$s</string>
+    <string name="send_test_done_note">受取人に、届いたか確認してもらってください。届いていたら、残りを送りましょう。</string>
+    <string name="send_rest_button_amount">残りを送る（%1$s）</string>
+    <string name="send_rest_button">残りを送る</string>
+    <string name="send_tutorial_recipient">あなた自身のアドレスが入力されているので、1ドルはすぐ戻ってきます。次からは、支払う相手のアドレスを貼り付けるか読み取ってください。「次へ」をタップします。</string>
+    <string name="send_tutorial_amount">$1が入力されています。手数料は同じドルから引かれるので、他のコインは要りません。「次へ」をタップします。</string>
+    <string name="send_tutorial_review">送る前の最後の確認です。金額、アドレス、手数料を見てください。指紋またはPINで承認するまで、ウォレットからは何も出ていきません。</string>
+    <string name="send_tutorial_done">1秒かからずに送れました。Arcでは待つ必要がありません。「完了」をタップしてチュートリアルを終えます。</string>
+</resources>

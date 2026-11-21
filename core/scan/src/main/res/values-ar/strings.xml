@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">مسح عنوان</string>
+    <string name="scan_no_permission">لمسح رمز QR، اسمح بالوصول إلى الكاميرا. يمكنك أيضًا لصق العنوان بدلًا من ذلك.</string>
+    <string name="scan_allow">السماح بالكاميرا</string>
+    <string name="scan_cancel">إلغاء</string>
+    <string name="scan_hint">وجّه الكاميرا نحو رمز QR</string>
+</resources>

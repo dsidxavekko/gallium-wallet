@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">アドレスを読み取る</string>
+    <string name="scan_no_permission">QRコードを読み取るには、カメラへのアクセスを許可してください。アドレスを貼り付けることもできます。</string>
+    <string name="scan_allow">カメラを許可</string>
+    <string name="scan_cancel">キャンセル</string>
+    <string name="scan_hint">QRコードにカメラを向けてください</string>
+</resources>

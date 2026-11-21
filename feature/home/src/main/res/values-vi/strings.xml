@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Tổng số dư</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Không tính vào tổng</string>
+    <string name="home_balance_error">Không cập nhật được số dư. Kéo xuống để thử lại.</string>
+    <string name="home_send">Gửi</string>
+    <string name="home_receive">Nhận</string>
+    <string name="home_swap">Đổi đô la và euro</string>
+    <string name="home_settings">Cài đặt</string>
+    <string name="home_lock">Khóa ví</string>
+    <string name="home_dollars">Đô la</string>
+    <string name="home_euros">Euro</string>
+    <string name="home_assets">Tài sản</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="other">%1$d token đã ẩn</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Token rác, token giả mạo và những token bạn đã ẩn</string>
+    <string name="home_recent">Gần đây</string>
+    <string name="home_see_all">Xem tất cả</string>
+    <string name="home_history_unavailable">Lịch sử chưa có trên mạng này. Số dư và các khoản thanh toán của bạn không bị ảnh hưởng.</string>
+    <string name="home_no_activity">Chưa có hoạt động nào. Khi tiền vào hoặc ra, bạn sẽ thấy ở đây.</string>
+    <string name="home_backup_title">Bạn còn giữ cụm từ của mình không?</string>
+    <string name="home_backup_body">Đó là cách duy nhất để lấy lại tiền nếu bạn mất điện thoại này. Kiểm tra nhanh chỉ mất một phút.</string>
+    <string name="home_backup_check">Kiểm tra</string>
+    <string name="home_backup_later">Để sau</string>
+    <string name="home_backup_cloud">Sao lưu lên Google Drive</string>
+    <string name="home_hint_receive">Chạm Nhận để hiện địa chỉ và mã QR của bạn. Ai cũng có thể gửi tiền cho bạn bằng nó.</string>
+    <string name="home_hint_send">Chạm Gửi để trả tiền cho ai đó. Bạn kiểm tra mọi thứ và xác nhận bằng PIN trước khi tiền được chuyển đi.</string>
+    <string name="home_hint_dismiss">Đã hiểu</string>
+    <string name="home_tutorial_title">Thử chuyển tiền lần đầu</string>
+    <string name="home_tutorial_body">Nhận đô la thử miễn phí và gửi $1. Chỉ mất khoảng một phút.</string>
+    <string name="home_tutorial_start">Bắt đầu</string>
+    <string name="home_tutorial_dismiss">Không phải bây giờ</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Quét địa chỉ</string>
+    <string name="scan_no_permission">Để quét mã QR, hãy cho phép dùng camera. Bạn cũng có thể dán địa chỉ thay vào đó.</string>
+    <string name="scan_allow">Cho phép camera</string>
+    <string name="scan_cancel">Hủy</string>
+    <string name="scan_hint">Hướng camera vào mã QR</string>
+</resources>

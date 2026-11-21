@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">連絡先</string>
+    <string name="contacts_empty">連絡先はまだありません。送金する相手を追加すると、長いアドレスの代わりに名前が表示されます。</string>
+    <string name="contacts_add">連絡先を追加</string>
+    <string name="contacts_add_title">新しい連絡先</string>
+    <string name="contacts_address">Arcアドレス（0x…）</string>
+    <string name="contacts_name">名前</string>
+    <string name="contacts_paste">貼り付け</string>
+    <string name="contacts_scan">QRを読み取る</string>
+    <string name="contacts_save">保存</string>
+    <string name="contacts_bad_format">Arcアドレスではありません。0xで始まる42文字です。</string>
+    <string name="contacts_bad_checksum">このアドレスには間違いがあります（大文字と小文字が合っていません）。元の場所からもう一度コピーしてください。</string>
+    <string name="contacts_already_saved">このアドレスはすでに連絡先にあります。</string>
+    <string name="contacts_no_address">このQRコードにはウォレットアドレスが含まれていません。</string>
+</resources>

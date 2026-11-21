@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">Voer je pincode in</string>
+    <string name="lock_wrong_pin">Verkeerde pincode.</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="one">Verkeerde pincode. Nog %1$d poging voor een korte pauze.</item>
+        <item quantity="other">Verkeerde pincode. Nog %1$d pogingen voor een korte pauze.</item>
+    </plurals>
+    <string name="lock_wait">Te veel foute pogingen. Probeer het over %1$s opnieuw.</string>
+    <string name="lock_use_biometrics">Vingerafdruk gebruiken</string>
+    <string name="lock_biometrics_prompt_title">Gallium Wallet ontgrendelen</string>
+    <string name="lock_biometrics_prompt_cancel">Pincode gebruiken</string>
+    <string name="lock_forgot_pin">Pincode vergeten?</string>
+    <string name="lock_forgot_title">Pincode vergeten?</string>
+    <string name="lock_forgot_body">Je pincode kan niet worden hersteld. Om weer binnen te komen, installeer je Gallium Wallet opnieuw en herstel je je wallet met je herstelwoorden.</string>
+    <string name="lock_forgot_ok">OK</string>
+</resources>

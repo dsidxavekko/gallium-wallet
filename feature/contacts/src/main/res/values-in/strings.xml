@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Kontak</string>
+    <string name="contacts_empty">Belum ada kontak. Tambahkan orang yang Anda kirimi uang, dan Anda akan melihat nama mereka, bukan alamat yang panjang.</string>
+    <string name="contacts_add">Tambah kontak</string>
+    <string name="contacts_add_title">Kontak baru</string>
+    <string name="contacts_address">Alamat Arc (0x…)</string>
+    <string name="contacts_name">Nama</string>
+    <string name="contacts_paste">Tempel</string>
+    <string name="contacts_scan">Pindai QR</string>
+    <string name="contacts_save">Simpan</string>
+    <string name="contacts_bad_format">Ini bukan alamat Arc. Alamat diawali 0x dan terdiri dari 42 karakter.</string>
+    <string name="contacts_bad_checksum">Alamat ini salah ketik (huruf kapitalnya tidak cocok). Salin lagi dari sumbernya.</string>
+    <string name="contacts_already_saved">Alamat ini sudah ada di kontak Anda.</string>
+    <string name="contacts_no_address">Kode QR ini tidak berisi alamat dompet.</string>
+</resources>

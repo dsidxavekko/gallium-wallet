@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="send_to_title">إلى من ترسل؟</string>
+    <string name="send_to_label">الاسم أو العنوان (0x…)</string>
+    <string name="send_paste">لصق</string>
+    <string name="send_scan">مسح QR</string>
+    <string name="send_to_bad_format">هذا ليس عنوان Arc. يبدأ بـ 0x ويتبعه 40 حرفًا ورقمًا.</string>
+    <string name="send_to_bad_checksum">في هذا العنوان خطأ مطبعي. راجع كل حرف أو الصقه مرة أخرى.</string>
+    <string name="send_to_unverified">لا يملك هذا العنوان فحصًا مدمجًا للأخطاء المطبعية. قارنه بالأصل قبل الإرسال.</string>
+    <string name="send_to_own">هذا عنوانك أنت.</string>
+    <string name="send_scan_other_network">أُنشئ هذا الرمز لشبكة أخرى (السلسلة %1$d). ستصل الأموال إلى Arc — تأكد أن المستلم يستخدم Arc أيضًا.</string>
+    <string name="send_scan_other_token">يطلب هذا الرمز رمزًا مميزًا لا يرسله Gallium. يمكن إرسال USDC وEURC وUSYC فقط.</string>
+    <string name="send_scan_not_address">لا يحتوي رمز QR هذا على عنوان محفظة.</string>
+    <string name="send_check_button">فحص هذا العنوان</string>
+    <string name="send_check_privacy">يرسل هذا العنوان فقط إلى خادمنا. لا شيء غيره.</string>
+    <string name="send_check_checking">جارٍ الفحص…</string>
+    <string name="send_check_failed">تعذّر الفحص الآن. يمكنك الإرسال مع ذلك.</string>
+    <string name="send_check_retry">حاول مرة أخرى</string>
+    <string name="send_check_green">لا يبدو أن هناك مشكلة</string>
+    <string name="send_check_yellow">احذر</string>
+    <string name="send_check_red">لا ترسل إلى هنا</string>
+    <string name="send_check_green_text">لم نجد شيئًا مريبًا في هذا العنوان.</string>
+    <string name="send_check_yellow_text">لم نتأكد من أمر هذا العنوان. جرّب مبلغًا صغيرًا أولًا.</string>
+    <string name="send_check_red_text">يبدو هذا العنوان خطيرًا. لا ترسل أموالًا إليه.</string>
+    <string name="send_check_not_a_promise">فحص إضافي، وليس ضمانًا.</string>
+    <string name="send_continue">متابعة</string>
+
+    <string name="send_amount_title">كم المبلغ؟</string>
+    <string name="send_available">المتاح: %1$s</string>
+    <string name="send_max">الحد الأقصى</string>
+    <string name="send_note_add">إضافة ملاحظة</string>
+    <string name="send_note_remove">إزالة الملاحظة</string>
+    <string name="send_note_not_yet">لا يستطيع هذا الشخص استلام الملاحظات بعد</string>
+    <string name="send_note_not_yet_why">تعمل الملاحظات بعد أن يرسل دفعة من هذه المحفظة.</string>
+    <string name="send_note_only_they">لا يقرؤها سوى %1$s</string>
+    <string name="send_note_only_they_count">لا يقرؤها سوى %1$s · %2$d / %3$d</string>
+    <string name="send_review_note">ملاحظة</string>
+    <string name="send_review_note_private">لا يقرؤها سوى من ترسلها إليه.</string>
+    <string name="send_amount_not_a_number">أدخل مبلغًا مثل 12.50 (حتى 6 منازل عشرية).</string>
+    <string name="send_amount_zero">أدخل مبلغًا أكبر من صفر.</string>
+    <string name="send_amount_too_much">هذا أكثر مما لديك.</string>
+    <string name="send_amount_fee">لا يتبقى ما يكفي للرسوم. جرّب مبلغًا أقل قليلًا أو اضغط «الحد الأقصى».</string>
+    <string name="send_amount_no_usdc">تُدفع رسوم الشبكة بـ USDC، وليس لديك ما يكفي. أضف قليلًا من USDC أولًا.</string>
+    <string name="send_usyc_note">لا يمكن إرسال USYC إلا إلى عناوين وافقت عليها Circle. إن لم يكن المستلم موافَقًا عليه، سيخبرك الفحص أدناه أن العملية لن تنجح.</string>
+    <string name="send_amount_network">تعذّر الوصول إلى الشبكة. تحقق من اتصالك وحاول مرة أخرى.</string>
+
+    <string name="send_review_title">راجع ثم أرسل</string>
+    <string name="send_review_to">إلى</string>
+    <string name="send_review_amount">المبلغ</string>
+    <string name="send_review_fee">رسوم الشبكة</string>
+    <string name="send_review_network">الشبكة</string>
+    <string name="send_review_fee_paid">تُدفع بـ USDC من رصيدك</string>
+    <string name="send_to_chip">إلى %1$s</string>
+    <string name="send_confirm">إرسال %1$s</string>
+    <string name="send_use_pin">استخدام PIN بدلًا من ذلك</string>
+    <string name="send_biometrics_title">الموافقة على الدفعة</string>
+    <string name="send_biometrics_cancel">استخدام PIN</string>
+
+    <string name="send_pin_title">أدخل رمز PIN للإرسال</string>
+
+    <string name="send_checking">جارٍ فحص ما ستفعله هذه المعاملة…</string>
+    <string name="send_sending">جارٍ الإرسال…</string>
+    <string name="send_countdown_title">جارٍ إرسال %1$s</string>
+    <string name="send_countdown_to">إلى %1$s</string>
+    <string name="send_countdown_hint">غيّرت رأيك؟ ألغِ الآن ولن يُرسل شيء.</string>
+    <string name="send_countdown_cancel">إلغاء</string>
+
+    <string name="send_later">إرسال لاحقًا</string>
+    <string name="schedule_next">التالي</string>
+    <string name="schedule_cancel">إلغاء</string>
+    <string name="schedule_back">رجوع</string>
+    <string name="schedule_confirm">جدولة</string>
+    <string name="schedule_time_title">في أي وقت؟</string>
+    <string name="schedule_too_soon">اختر وقتًا بعد دقيقة على الأقل من الآن.</string>
+    <string name="scheduled_title">مجدولة</string>
+    <string name="scheduled_what">%1$s إلى %2$s</string>
+    <string name="scheduled_list_title">التحويلات المجدولة</string>
+    <string name="scheduled_empty">لا شيء مجدول</string>
+    <string name="scheduled_empty_hint">في آخر خطوة من الإرسال، اختر «إرسال لاحقًا» لتحديد يوم ووقت. سنذكّرك وتؤكد حينها.</string>
+    <string name="scheduled_due">جاهزة للإرسال · %1$s</string>
+    <string name="scheduled_send_now">أرسل الآن</string>
+    <string name="scheduled_cancel_transfer">إلغاء التحويل</string>
+    <string name="scheduled_note">سنذكّرك في ذلك الوقت. لا يُرسل شيء حتى تؤكد برمز PIN أو بصمتك. قد تتأخر الهواتف قليلًا، مثلًا في وضع توفير البطارية.</string>
+    <string name="scheduled_note_no_reminders">الإشعارات متوقفة، فلن يصلك تذكير. لا يُرسل شيء حتى تؤكد. ستجده في الإعدادات ← التحويلات المجدولة.</string>
+
+    <string name="send_done_title">تم إرسال %1$s</string>
+    <string name="send_done_to">إلى %1$s</string>
+    <string name="send_done_pending">قبلته الشبكة. سيظهر في رصيد المستلم بعد لحظات.</string>
+    <string name="send_view_explorer">عرض على Arcscan</string>
+    <string name="send_close">تم</string>
+
+    <string name="send_failed_title">لم يُرسل</string>
+    <string name="send_failed_not_sent">رفضت الشبكة هذه الدفعة. لم تخرج أي أموال من محفظتك.</string>
+    <string name="send_failed_reverted">فشلت الدفعة على الشبكة. أُنفقت الرسوم الصغيرة فقط.</string>
+    <string name="send_failed_unknown">انقطع الاتصال أثناء الإرسال. تحقق من رصيدك أو من Arcscan قبل المحاولة مرة أخرى، حتى لا تدفع مرتين.</string>
+    <string name="send_try_again">العودة إلى المحفظة</string>
+
+    <string name="send_to_saved_as">محفوظ باسم %1$s</string>
+    <string name="send_contacts">جهات الاتصال</string>
+    <string name="send_review_address">العنوان</string>
+    <string name="send_save_contact">حفظ كجهة اتصال</string>
+    <string name="send_test_offer_title">أول مرة ترسل إلى هذا العنوان</string>
+    <string name="send_test_offer_body">لا يمكن التراجع عن خطأ مطبعي أو عنوان خاطئ. أرسل %1$s أولًا وتأكد أنها وصلت. ثم أرسل الباقي.</string>
+    <string name="send_test_offer_button">أرسل %1$s كتجربة أولًا</string>
+    <string name="send_test_offer_problem">تعذّر تجهيز التجربة. تحقق من اتصالك ومن أن لديك قليلًا من USDC للرسوم.</string>
+    <string name="send_test_review_title">تحويل تجريبي</string>
+    <string name="send_test_review_note">مبلغ صغير للتأكد من العنوان. يأتي الباقي بعده.</string>
+    <string name="send_test_done_title">أُرسلت التجربة: %1$s</string>
+    <string name="send_test_done_note">اطلب من المستلم تأكيد وصولها. إن وصلت، أرسل الباقي.</string>
+    <string name="send_rest_button_amount">أرسل الباقي (%1$s)</string>
+    <string name="send_rest_button">أرسل الباقي</string>
+    <string name="send_tutorial_recipient">وُضع عنوانك أنت، فيعود الدولار إليك مباشرة. في المرة القادمة، الصق أو امسح عنوان من تدفع له. اضغط «متابعة».</string>
+    <string name="send_tutorial_amount">وُضع دولار واحد. تُخصم الرسوم من الدولارات نفسها، فلا تحتاج إلى أي عملة أخرى. اضغط «متابعة».</string>
+    <string name="send_tutorial_review">آخر فحص قبل الإرسال: المبلغ والعنوان والرسوم. لا يخرج شيء من محفظتك حتى تؤكد ببصمتك أو رمز PIN.</string>
+    <string name="send_tutorial_done">أُرسل في أقل من ثانية: لا انتظار على Arc. اضغط «تم» لإنهاء الدرس.</string>
+</resources>

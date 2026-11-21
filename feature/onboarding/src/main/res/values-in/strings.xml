@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome_title">Dolar di saku Anda</string>
+    <string name="onboarding_welcome_body">Kirim dan terima USDC di Arc dalam hitungan detik. Biayanya juga dibayar dengan dolar.</string>
+    <string name="onboarding_welcome_point_dollars">Saldo Anda dalam dolar, begitu juga biayanya</string>
+    <string name="onboarding_welcome_point_fast">Pembayaran sampai dalam sekitar satu detik</string>
+    <string name="onboarding_welcome_point_keys">Kunci Anda tetap di ponsel ini</string>
+    <string name="onboarding_create_wallet">Buat dompet baru</string>
+    <string name="onboarding_import_wallet">Saya sudah punya dompet</string>
+
+    <string name="onboarding_import_title">Masukkan frasa rahasia Anda</string>
+    <string name="onboarding_import_paste">Tempel</string>
+    <string name="onboarding_import_continue">Lanjut</string>
+    <string name="onboarding_import_unknown_words">Periksa kata %1$s — tidak ada dalam daftar kata.</string>
+    <string name="onboarding_import_bad_checksum">Semua kata valid, tetapi ini bukan frasa yang benar. Periksa urutan dan ejaannya.</string>
+
+    <string name="onboarding_confirm_title">Apakah ini dompet Anda?</string>
+    <string name="onboarding_confirm_body">Ini adalah alamat untuk frasa Anda di Arc. Seharusnya sama dengan alamat di dompet Anda yang lain (MetaMask, Rabby, dan lainnya).</string>
+    <string name="onboarding_confirm_import">Impor dompet</string>
+    <string name="onboarding_confirm_edit">Ubah frasa</string>
+    <string name="onboarding_done_imported_title">Dompet Anda sudah dipulihkan</string>
+
+    <string name="onboarding_warning_title">Frasa rahasia Anda</string>
+    <string name="onboarding_warning_body">Selanjutnya Anda akan melihat 12 kata. Kata-kata itu satu-satunya cara memulihkan dompet Anda jika ponsel ini hilang.</string>
+    <string name="onboarding_warning_point_paper">Tulis di kertas, sesuai urutan.</string>
+    <string name="onboarding_warning_point_never_share">Jangan pernah dibagikan. Siapa pun yang memiliki kata-kata ini dapat mengambil uang Anda.</string>
+    <string name="onboarding_warning_point_no_recovery">Kami tidak dapat memulihkannya untuk Anda.</string>
+    <string name="onboarding_warning_accept">Saya mengerti, tampilkan kata-katanya</string>
+
+    <string name="onboarding_phrase_title">Tulis 12 kata ini</string>
+    <string name="onboarding_phrase_body">Simpan secara offline. Tangkapan layar diblokir di layar ini.</string>
+    <string name="onboarding_phrase_retry">Kata itu tidak cocok. Periksa catatan Anda dengan frasanya dan coba lagi.</string>
+    <string name="onboarding_phrase_done">Sudah saya tulis</string>
+
+    <string name="onboarding_verify_title">Periksa frasa Anda</string>
+    <string name="onboarding_verify_question">Kata nomor %1$d yang mana?</string>
+    <string name="onboarding_verify_progress">Pertanyaan %1$d dari %2$d</string>
+
+    <string name="onboarding_pin_create_title">Buat PIN</string>
+    <string name="onboarding_pin_create_body">6 digit. Anda akan memakainya untuk membuka dompet dan menyetujui pembayaran.</string>
+    <string name="onboarding_pin_confirm_title">Masukkan PIN lagi</string>
+    <string name="onboarding_pin_weak">PIN ini terlalu mudah ditebak. Coba PIN tanpa angka berulang, urutan seperti 123456, atau tanggal.</string>
+    <string name="onboarding_pin_mismatch">PIN tidak cocok. Buat PIN Anda lagi.</string>
+
+    <string name="onboarding_biometrics_title">Buka dengan sidik jari?</string>
+    <string name="onboarding_biometrics_body">Buka dompet dan setujui pembayaran dengan sidik jari atau wajah Anda. PIN Anda tetap berfungsi.</string>
+    <string name="onboarding_biometrics_enable">Aktifkan</string>
+    <string name="onboarding_biometrics_skip">Nanti saja</string>
+    <string name="onboarding_biometrics_prompt_title">Aktifkan buka dengan sidik jari</string>
+    <string name="onboarding_biometrics_prompt_cancel">Batal</string>
+
+    <string name="onboarding_saving">Mengamankan dompet Anda…</string>
+    <string name="onboarding_done_title">Dompet Anda siap</string>
+    <string name="onboarding_done_continue">Ke dompet</string>
+    <string name="onboarding_error_title">Terjadi kesalahan</string>
+    <string name="onboarding_error_body">Dompet tidak dapat disimpan di perangkat ini. Tidak ada yang hilang. Silakan coba lagi.</string>
+    <string name="onboarding_error_retry">Mulai lagi</string>
+    <string name="onboarding_restore_drive">Pulihkan dari Google Drive</string>
+    <string name="onboarding_restore_title">Pulihkan dari Google Drive</string>
+    <string name="onboarding_restore_body">Jika Anda menyimpan salinan terkunci dari kata-kata pemulihan di Drive, Gallium dapat mengembalikan dompet Anda. Anda memerlukan kata sandi cadangan yang Anda pilih.</string>
+    <string name="onboarding_restore_continue">Lanjutkan dengan Google</string>
+    <string name="onboarding_restore_connecting">Menunggu Google…</string>
+    <string name="onboarding_restore_working">Membuka cadangan Anda…</string>
+    <string name="onboarding_restore_password_title">Masukkan kata sandi cadangan Anda</string>
+    <string name="onboarding_restore_password_body">Kata sandi yang Anda pilih saat membuat cadangan.</string>
+    <string name="onboarding_restore_password_label">Kata sandi cadangan</string>
+    <string name="onboarding_restore_wrong">Kata sandi itu tidak dapat membuka cadangan. Coba lagi.</string>
+    <string name="onboarding_restore_open">Buka cadangan</string>
+    <string name="onboarding_restore_failed_title">Tidak dapat memulihkan</string>
+    <string name="onboarding_restore_failed_google">Google tidak memberi akses. Coba lagi dan izinkan folder aplikasi tersembunyi.</string>
+    <string name="onboarding_restore_failed_none">Tidak ada cadangan Gallium di akun Google ini. Pastikan Anda memilih akun yang sama dengan yang dipakai untuk cadangan.</string>
+    <string name="onboarding_restore_failed_damaged">File cadangan rusak dan tidak dapat dipakai. Gunakan salinan kertas kata-kata pemulihan Anda.</string>
+    <string name="onboarding_restore_failed_network">Kami tidak dapat terhubung ke Google Drive. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="onboarding_restore_back">Kembali</string>
+</resources>

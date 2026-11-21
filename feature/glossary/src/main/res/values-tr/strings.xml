@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Sözlük</string>
+    <string name="glossary_intro">Uygulamada karşılaşacağınız terimlerin sade anlatımı.</string>
+    <string name="glossary_expand">Anlamını göster</string>
+    <string name="glossary_collapse">Anlamını gizle</string>
+
+    <string name="term_wallet">Cüzdan</string>
+    <string name="term_wallet_meaning">Paranızın anahtarlarını tutan ve para göndermenizi, almanızı sağlayan bir uygulama. Paranın kendisi telefonunuzda değil, ağda durur.</string>
+    <string name="term_recovery_phrase">Kurtarma ifadesi</string>
+    <string name="term_recovery_phrase_meaning">Cüzdanınızın ana anahtarı olan 12 veya 24 kelime. Onlara sahip olan herkes paranızı alabilir, bu yüzden asla paylaşmayın. Telefonunuzu kaybederseniz cüzdanı yeni bir telefonda geri getirirler.</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">Uygulamanın kilidini açan ve ödemeleri onaylayan 6 rakam. Telefonunuzda kalır. Unutursanız cüzdanı kurtarma ifadesiyle geri yükleyebilirsiniz.</string>
+    <string name="term_address">Adres</string>
+    <string name="term_address_meaning">Cüzdanınızın numarası, tıpkı bir banka hesap numarası gibi. İnsanlar size para gönderebilsin diye paylaşın. 0x ile başlar ve herkese göstermek güvenlidir.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Circle tarafından çıkarılan dijital dolar. Bir USDC her zaman bir ABD dolarına eşittir. Ağ ücretini de bununla ödersiniz.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Circle tarafından çıkarılan dijital euro. Bir EURC her zaman bir euroya eşittir.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">Faiz kazandıran bir token. Yalnızca Circle\'ın onayladığı adresler tutabilir. Toplam bakiyenize dahil edilmez.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">Bu cüzdanın çalıştığı ağ. Circle tarafından dijital dolarlar için geliştirildi: ödemeler bir saniyeden kısa sürede onaylanır ve bir sentin küçük bir kısmına mal olur.</string>
+    <string name="term_network_fee">Ağ ücreti</string>
+    <string name="term_network_fee_meaning">Ödemenizi işlemek için alınan çok küçük bir ücret. Arc\'ta bunu USDC ile ödersiniz, yani ikinci bir paraya hiç ihtiyacınız olmaz. Ağa gider, bize değil.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">Ağın bir deneme sürümü. Parası ücretsizdir ve değeri yoktur, bu yüzden güvenle deneme yapabilirsiniz.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">Gerçek ağ. Parası gerçektir ve bir ödeme geri alınamaz.</string>
+    <string name="term_token">Token</string>
+    <string name="term_token_meaning">Ağdaki bir tür dijital para veya varlık, örneğin USDC ya da EURC. Herkes token oluşturabilir, bu yüzden tek başına bir ad, tokenın gerçek olduğunu kanıtlamaz.</string>
+    <string name="term_permission">İzin (onay)</string>
+    <string name="term_permission_meaning">Bir uygulamanın tokenlarınızı harcamasına, örneğin takas etmesine izin verdiğinizde. Bazı izinlerin sınırı yoktur. İstediğiniz zaman Ayarlar\'dan kaldırabilirsiniz.</string>
+    <string name="term_transaction">İşlem</string>
+    <string name="term_transaction_meaning">Ağdaki bir eylem, örneğin bir ödeme. Onaylandıktan sonra değiştirilemez ve geri alınamaz.</string>
+    <string name="term_contract">Kontrat</string>
+    <string name="term_contract_meaning">Ağda yaşayan ve kendi kendine çalışan küçük bir program, örneğin para takas eden bir uygulama. Bir kontrata göndermek, bir kişiye göndermekten farklıdır.</string>
+    <string name="term_faucet">Musluk (faucet)</string>
+    <string name="term_faucet_meaning">Testnet\'te ücretsiz test parası dağıtan bir web sitesi; böylece alıştırma yapabilirsiniz.</string>
+    <string name="term_look_alike">Taklit adres</string>
+    <string name="term_look_alike_meaning">Bir dolandırıcının, tanıdığınız bir adresle aynı başlayıp biten bir adres yapıp yanlışını kopyalamanızı ummasıdır. Göndermeden önce her karakteri mutlaka kontrol edin.</string>
+    <string name="term_stablecoin">Stablecoin</string>
+    <string name="term_stablecoin_meaning">Fiyatı normal bir para birimine bağlı dijital para; bu yüzden Bitcoin gibi inip çıkmaz. USDC doları, EURC avroyu izler.</string>
+    <string name="term_swap">Takas</string>
+    <string name="term_swap_meaning">Bir tür parayı başka bir türle değiştirmek, örneğin dolarla euroyu. Kur, ağdaki bir para havuzundan gelir, bu yüzden banka kurundan biraz farklı olabilir. Kur kötü görünürse uygulama takası durdurur.</string>
+    <string name="term_explorer">Blok gezgini</string>
+    <string name="term_explorer_meaning">Herkesin bir adresi veya ödemeyi aratabildiği herkese açık bir web sitesi. Ağdaki her şey orada görünür, ama ad olarak değil, uzun bir numara olarak.</string>
+    <string name="term_junk_token">Çöp token</string>
+    <string name="term_junk_token_meaning">Birinin sormadan adresinize gönderdiği, değersiz veya sahte bir token; çoğu zaman bir bağlantıya dokunmanızı veya satmaya çalışmanızı umar. Görmezden gelin. Uygulama tanıdıklarını gizler, istediğiniz zaman tekrar gösterebilirsiniz.</string>
+    <string name="term_payment_note">Ödeme notu</string>
+    <string name="term_payment_note_meaning">Ödemeyle birlikte giden kısa bir mesaj. Yalnızca parayı alan kişinin okuyabilmesi için kilitlidir.</string>
+    <string name="term_unlimited_permission">Sınırsız izin</string>
+    <string name="term_unlimited_permission_meaning">Bir uygulamanın, siz kaldırana kadar, şimdi ve ileride bir tür paranızın TAMAMINI almasına izin veren bir izin. O uygulamayı artık kullanmıyorsanız kaldırın.</string>
+</resources>

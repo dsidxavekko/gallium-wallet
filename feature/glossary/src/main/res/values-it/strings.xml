@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Glossario</string>
+    <string name="glossary_intro">Parole semplici per i termini che incontrerai nell\'app.</string>
+    <string name="glossary_expand">Mostra il significato</string>
+    <string name="glossary_collapse">Nascondi il significato</string>
+
+    <string name="term_wallet">Portafoglio</string>
+    <string name="term_wallet_meaning">Un\'app che custodisce le chiavi del tuo denaro e ti permette di inviarlo e riceverlo. Il denaro vero e proprio vive sulla rete, non sul telefono.</string>
+    <string name="term_recovery_phrase">Frase di recupero</string>
+    <string name="term_recovery_phrase_meaning">12 o 24 parole che sono la chiave principale del tuo portafoglio. Chi le ha può prendere il tuo denaro, quindi non condividerle mai. Se perdi il telefono, ti riportano il portafoglio su uno nuovo.</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">Le 6 cifre che sbloccano l\'app e approvano i pagamenti. Resta sul tuo telefono. Se lo dimentichi, puoi ripristinare il portafoglio con la frase di recupero.</string>
+    <string name="term_address">Indirizzo</string>
+    <string name="term_address_meaning">Il numero del tuo portafoglio, come il numero di un conto bancario. Condividilo perché gli altri possano inviarti denaro. Inizia con 0x ed è sicuro da mostrare a chiunque.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Un dollaro digitale emesso da Circle. Un USDC vale sempre un dollaro americano. Serve anche per pagare la commissione di rete.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Un euro digitale emesso da Circle. Un EURC vale sempre un euro.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">Un token che genera interessi. Solo gli indirizzi approvati da Circle possono detenerlo. Non è contato nel tuo saldo totale.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">La rete su cui funziona questo portafoglio. È stata creata da Circle per i dollari digitali: i pagamenti sono confermati in meno di un secondo e costano una frazione di centesimo.</string>
+    <string name="term_network_fee">Commissione di rete</string>
+    <string name="term_network_fee_meaning">Un costo minimo per elaborare il tuo pagamento. Su Arc lo paghi in USDC, quindi non ti serve una seconda moneta. Va alla rete, non a noi.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">Una versione di prova della rete. Il suo denaro è gratis e non ha valore, così puoi fare prove in sicurezza.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">La rete vera. Il suo denaro è reale e un pagamento non si può annullare.</string>
+    <string name="term_token">Token</string>
+    <string name="term_token_meaning">Un tipo di denaro o bene digitale sulla rete, come USDC o EURC. Chiunque può creare un token, quindi il nome da solo non prova che sia autentico.</string>
+    <string name="term_permission">Autorizzazione (approvazione)</string>
+    <string name="term_permission_meaning">Quando permetti a un\'app di spendere i tuoi token, per esempio per scambiarli. Alcune autorizzazioni non hanno limiti. Puoi rimuoverle in qualsiasi momento nelle Impostazioni.</string>
+    <string name="term_transaction">Transazione</string>
+    <string name="term_transaction_meaning">Una singola azione sulla rete, come un pagamento. Una volta confermata, non si può modificare né annullare.</string>
+    <string name="term_contract">Contratto</string>
+    <string name="term_contract_meaning">Un piccolo programma che vive sulla rete e funziona da solo, per esempio un\'app che scambia denaro. Inviare a un contratto è diverso dall\'inviare a una persona.</string>
+    <string name="term_faucet">Faucet</string>
+    <string name="term_faucet_meaning">Un sito web che regala denaro di prova sulla testnet, così puoi fare pratica.</string>
+    <string name="term_look_alike">Indirizzo simile</string>
+    <string name="term_look_alike_meaning">Un trucco in cui un truffatore crea un indirizzo che inizia e finisce come uno che conosci, sperando che tu copi quello sbagliato. Controlla sempre ogni carattere prima di inviare.</string>
+    <string name="term_stablecoin">Stablecoin</string>
+    <string name="term_stablecoin_meaning">Denaro digitale il cui prezzo è legato a una valuta normale, quindi non sale e scende come Bitcoin. USDC segue il dollaro, EURC l\'euro.</string>
+    <string name="term_swap">Scambio</string>
+    <string name="term_swap_meaning">Cambiare un tipo di denaro con un altro, per esempio dollari con euro. Il tasso arriva da un fondo di denaro sulla rete, quindi può differire un po\' da quello della banca. L\'app blocca lo scambio se il tasso sembra cattivo.</string>
+    <string name="term_explorer">Block explorer</string>
+    <string name="term_explorer_meaning">Un sito pubblico dove chiunque può cercare un indirizzo o un pagamento. Tutto ciò che accade sulla rete è visibile lì, ma solo come un lungo numero, non come un nome.</string>
+    <string name="term_junk_token">Token spazzatura</string>
+    <string name="term_junk_token_meaning">Un token senza valore o falso che qualcuno ha inviato al tuo indirizzo senza che tu lo chiedessi, spesso sperando che tu tocchi un link o provi a venderlo. Ignoralo. L\'app nasconde quelli che riconosce e puoi sempre mostrarli di nuovo.</string>
+    <string name="term_payment_note">Nota di pagamento</string>
+    <string name="term_payment_note_meaning">Un breve messaggio inviato insieme a un pagamento. È protetto in modo che solo la persona che riceve il denaro possa leggerlo.</string>
+    <string name="term_unlimited_permission">Autorizzazione illimitata</string>
+    <string name="term_unlimited_permission_meaning">Un\'autorizzazione che permette a un\'app di prendere TUTTO un tipo del tuo denaro, ora e in futuro, finché non la rimuovi. Rimuovila se non usi più quell\'app.</string>
+</resources>

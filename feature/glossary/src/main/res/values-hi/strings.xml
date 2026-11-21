@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">शब्दकोश</string>
+    <string name="glossary_intro">ऐप में आने वाले शब्दों के आसान मतलब।</string>
+    <string name="glossary_expand">मतलब दिखाएँ</string>
+    <string name="glossary_collapse">मतलब छिपाएँ</string>
+
+    <string name="term_wallet">वॉलेट</string>
+    <string name="term_wallet_meaning">एक ऐप जिसमें आपके पैसे की चाबियाँ रहती हैं और जिससे आप पैसे भेज और पा सकते हैं। पैसा खुद नेटवर्क पर रहता है, आपके फ़ोन में नहीं।</string>
+    <string name="term_recovery_phrase">रिकवरी फ़्रेज़</string>
+    <string name="term_recovery_phrase_meaning">12 या 24 शब्द, जो आपके वॉलेट की मास्टर चाबी हैं। जिसके पास भी ये हों, वह आपका पैसा ले सकता है, इसलिए इन्हें कभी किसी को न बताएँ। फ़ोन खो जाए तो इनसे वॉलेट नए फ़ोन पर वापस आ जाता है।</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">6 अंक जो ऐप खोलते हैं और भुगतान मंज़ूर करते हैं। यह आपके फ़ोन में ही रहता है। अगर आप इसे भूल जाएँ, तो रिकवरी फ़्रेज़ से वॉलेट रिस्टोर कर सकते हैं।</string>
+    <string name="term_address">पता</string>
+    <string name="term_address_meaning">आपके वॉलेट का नंबर, बैंक खाता नंबर जैसा। इसे दूसरों को दें ताकि वे आपको पैसे भेज सकें। यह 0x से शुरू होता है और किसी को भी दिखाना सुरक्षित है।</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Circle का जारी किया हुआ डिजिटल डॉलर। एक USDC हमेशा एक अमेरिकी डॉलर के बराबर होता है। नेटवर्क शुल्क भी इसी से चुकाया जाता है।</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Circle का जारी किया हुआ डिजिटल यूरो। एक EURC हमेशा एक यूरो के बराबर होता है।</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">एक टोकन जिस पर ब्याज मिलता है। इसे सिर्फ़ Circle से मंज़ूर पते ही रख सकते हैं। यह आपके कुल बैलेंस में नहीं गिना जाता।</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">वह नेटवर्क जिस पर यह वॉलेट चलता है। इसे Circle ने डिजिटल डॉलर के लिए बनाया है: भुगतान एक सेकंड से कम में पक्का हो जाता है और खर्च एक सेंट के छोटे से हिस्से जितना आता है।</string>
+    <string name="term_network_fee">नेटवर्क शुल्क</string>
+    <string name="term_network_fee_meaning">आपका भुगतान प्रोसेस करने का एक बहुत छोटा शुल्क। Arc पर यह USDC में चुकाया जाता है, इसलिए दूसरा कोई सिक्का नहीं चाहिए। यह नेटवर्क को जाता है, हमें नहीं।</string>
+    <string name="term_testnet">टेस्टनेट</string>
+    <string name="term_testnet_meaning">नेटवर्क का अभ्यास वाला रूप। इसका पैसा मुफ़्त है और उसकी कोई कीमत नहीं, इसलिए आप बेफ़िक्र होकर आज़मा सकते हैं।</string>
+    <string name="term_mainnet">मेननेट</string>
+    <string name="term_mainnet_meaning">असली नेटवर्क। इसका पैसा असली है और भुगतान वापस नहीं लिया जा सकता।</string>
+    <string name="term_token">टोकन</string>
+    <string name="term_token_meaning">नेटवर्क पर एक तरह का डिजिटल पैसा या संपत्ति, जैसे USDC या EURC। टोकन कोई भी बना सकता है, इसलिए सिर्फ़ नाम से यह साबित नहीं होता कि वह असली है।</string>
+    <string name="term_permission">अनुमति (मंज़ूरी)</string>
+    <string name="term_permission_meaning">जब आप किसी ऐप को अपने टोकन खर्च करने देते हैं, जैसे उन्हें स्वैप करने के लिए। कुछ अनुमतियों की कोई सीमा नहीं होती। आप उन्हें कभी भी सेटिंग में हटा सकते हैं।</string>
+    <string name="term_transaction">ट्रांज़ैक्शन</string>
+    <string name="term_transaction_meaning">नेटवर्क पर होने वाला एक काम, जैसे एक भुगतान। एक बार पक्का हो जाने पर उसे बदला या वापस नहीं लिया जा सकता।</string>
+    <string name="term_contract">कॉन्ट्रैक्ट</string>
+    <string name="term_contract_meaning">नेटवर्क पर रहने वाला एक छोटा प्रोग्राम जो अपने आप चलता है, जैसे पैसे स्वैप करने वाला ऐप। किसी कॉन्ट्रैक्ट को भेजना किसी इंसान को भेजने से अलग है।</string>
+    <string name="term_faucet">फ़ॉसेट</string>
+    <string name="term_faucet_meaning">एक वेबसाइट जो टेस्टनेट पर मुफ़्त टेस्ट पैसे देती है, ताकि आप अभ्यास कर सकें।</string>
+    <string name="term_look_alike">मिलता-जुलता पता</string>
+    <string name="term_look_alike_meaning">एक चाल, जिसमें ठग ऐसा पता बनाता है जिसकी शुरुआत और अंत आपके जाने-पहचाने पते जैसा हो, इस उम्मीद में कि आप गलत पता कॉपी कर लेंगे। भेजने से पहले हर अक्षर जाँचें।</string>
+    <string name="term_stablecoin">स्टेबलकॉइन</string>
+    <string name="term_stablecoin_meaning">ऐसा डिजिटल पैसा जिसकी कीमत किसी आम मुद्रा से जुड़ी होती है, इसलिए वह Bitcoin की तरह ऊपर-नीचे नहीं होता। USDC डॉलर के साथ चलता है, EURC यूरो के साथ।</string>
+    <string name="term_swap">स्वैप</string>
+    <string name="term_swap_meaning">एक तरह के पैसे को दूसरे में बदलना, जैसे डॉलर को यूरो में। भाव नेटवर्क के एक पूल से आता है, इसलिए बैंक के भाव से थोड़ा अलग हो सकता है। भाव खराब लगे तो ऐप स्वैप रोक देता है।</string>
+    <string name="term_explorer">ब्लॉक एक्सप्लोरर</string>
+    <string name="term_explorer_meaning">एक सार्वजनिक वेबसाइट जहाँ कोई भी किसी पते या भुगतान को देख सकता है। नेटवर्क पर सब कुछ वहाँ दिखता है, लेकिन नाम से नहीं, सिर्फ़ एक लंबे नंबर से।</string>
+    <string name="term_junk_token">बेकार टोकन</string>
+    <string name="term_junk_token_meaning">एक बेकार या नकली टोकन जो किसी ने आपके पते पर बिना पूछे भेज दिया, अक्सर इस उम्मीद में कि आप किसी लिंक पर टैप करेंगे या उसे बेचने की कोशिश करेंगे। उसे अनदेखा करें। ऐप जिन्हें पहचान लेता है उन्हें छिपा देता है, और आप उन्हें कभी भी फिर से दिखा सकते हैं।</string>
+    <string name="term_payment_note">भुगतान नोट</string>
+    <string name="term_payment_note_meaning">भुगतान के साथ भेजा जाने वाला एक छोटा संदेश। यह इस तरह लॉक होता है कि सिर्फ़ पैसे पाने वाला ही इसे पढ़ सकता है।</string>
+    <string name="term_unlimited_permission">असीमित अनुमति</string>
+    <string name="term_unlimited_permission_meaning">ऐसी अनुमति जिससे कोई ऐप आपके एक तरह के सारे पैसे, अभी और आगे भी, तब तक ले सकता है जब तक आप उसे हटा न दें। अगर आप उस ऐप का इस्तेमाल नहीं करते, तो इसे हटा दें।</string>
+</resources>

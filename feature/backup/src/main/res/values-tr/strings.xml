@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Yedeğinizi kontrol edin</string>
+    <string name="backup_intro_title">Kurtarma ifadeniz hâlâ sizde mi?</string>
+    <string name="backup_intro_body">Kurtarma kelimeleriniz, bu telefonu kaybederseniz veya kırarsanız paranızı geri almanın tek yoludur. Bunlardan 3 tanesini soracağız. Kâğıt kopyanızı hazır tutun.</string>
+    <string name="backup_intro_privacy">Gallium kelimeleri burada asla göstermez. Dört seçenek arasından doğrusunu seçersiniz.</string>
+    <string name="backup_start">Kontrolü başlat</string>
+    <string name="backup_progress">Soru %1$d / %2$d</string>
+    <string name="backup_question">%1$d. kelime hangisi?</string>
+    <string name="backup_passed_title">Yedeğiniz çalışıyor</string>
+    <string name="backup_passed_body">Birkaç ay sonra tekrar soracağız. Kelimeleri güvenli ve gizli tutun.</string>
+    <string name="backup_done">Bitti</string>
+    <string name="backup_failed_title">Bu doğru kelime değil</string>
+    <string name="backup_failed_body">Kâğıt kopyanızı bulup karşılaştırın. Bulamazsanız veya kelimeler farklıysa, bu telefonu kaybetmeden önce paranızı yeni bir cüzdana gönderin.</string>
+    <string name="backup_try_again">Tekrar dene</string>
+    <string name="backup_close">Kapat</string>
+    <string name="backup_pin_title">PIN\'inizi girin</string>
+    <string name="backup_biometrics_title">Yedeğinizi kontrol edin</string>
+    <string name="backup_biometrics_cancel">PIN kullan</string>
+    <string name="cloud_title">Google Drive\'a yedekle</string>
+    <string name="cloud_intro_title">Google Drive\'ınızda güvenli bir kopya saklayın</string>
+    <string name="cloud_intro_body">Gallium, kurtarma kelimelerinizi yalnızca bu uygulamanın açabildiği gizli bir Drive klasörüne kaydeder. Telefonunuzdan çıkmadan önce bir parolayla kilitlenir, bu yüzden Google onları okuyamaz.</string>
+    <string name="cloud_intro_password">Sırada bir yedek parolası seçeceksiniz. Onsuz kopya açılamaz ve kimse sizin için sıfırlayamaz.</string>
+    <string name="cloud_continue">Google ile devam et</string>
+    <string name="cloud_connecting">Google bekleniyor…</string>
+    <string name="cloud_unlocking">Siz olduğunuzu onaylayın</string>
+    <string name="cloud_unlock_again">Tekrar sor</string>
+    <string name="cloud_biometrics_title">Google Drive\'a yedekle</string>
+    <string name="cloud_password_title">Bir yedek parolası seçin</string>
+    <string name="cloud_password_warning">Bu parolayı unutursanız yedek sonsuza dek kaybolur. Bir yere yazın veya parola yöneticisinde saklayın.</string>
+    <string name="cloud_password_label">Yedek parolası</string>
+    <string name="cloud_password_repeat">Parolayı tekrar girin</string>
+    <string name="cloud_password_rule">En az 12 karakter. Birkaç rastgele kelime iyi sonuç verir.</string>
+    <string name="cloud_error_short">En az 12 karakter kullanın</string>
+    <string name="cloud_error_mismatch">İki parola birbirinden farklı</string>
+    <string name="cloud_save">Şimdi yedekle</string>
+    <string name="cloud_working">Yedeğiniz kilitleniyor ve kaydediliyor…</string>
+    <string name="cloud_saved_title">Yedek kaydedildi</string>
+    <string name="cloud_saved_body">Çalıştığından emin olmak için Drive\'daki kopyayı parolanızla açtık. Parolayı güvende tutun.</string>
+    <string name="cloud_failed_title">Yedek kaydedilmedi</string>
+    <string name="cloud_failed_google">Google erişim vermedi. Tekrar deneyin ve gizli uygulama klasörüne izin verin.</string>
+    <string name="cloud_failed_upload">Kopya kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin. Hiçbir şey değişmedi.</string>
+</resources>

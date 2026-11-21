@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Permisos de apps</string>
+    <string name="permissions_intro">Cuando usas una app (un servicio de cambio, un puente), puedes dejar que tome tus tokens más adelante. Quita los permisos que ya no necesites — un permiso antiguo es la forma en que vacían las billeteras.</string>
+    <string name="permissions_loading">Buscando permisos…</string>
+    <string name="permissions_empty">Ninguna app puede tomar tus tokens. Todo en orden.</string>
+    <string name="permissions_error">No se pudieron cargar los permisos. Revisa tu conexión.</string>
+    <string name="permissions_unavailable">Los permisos aún no se pueden listar en %1$s. Esto necesita el explorador de la red, que por ahora no permite que lo usen las apps.</string>
+    <string name="permissions_retry">Reintentar</string>
+    <string name="permissions_unknown_app">App desconocida</string>
+    <string name="permissions_unlimited">Puede tomar TODOS tus %1$s</string>
+    <string name="permissions_limited">Puede tomar hasta %1$s</string>
+    <string name="permissions_foreign_token">Un token que no es de Circle. No puede tomar tus dólares ni tus euros.</string>
+    <string name="permissions_given">Dado el %1$s</string>
+    <string name="permissions_revoke">Quitar</string>
+    <string name="permissions_confirm_title">¿Quitar este permiso?</string>
+    <string name="permissions_confirm_button">Quitar permiso</string>
+    <string name="permissions_checking">Comprobando qué hará esta transacción…</string>
+    <string name="permissions_pin_title">Escribe tu PIN para quitar el permiso</string>
+    <string name="permissions_biometrics_title">Aprobar la eliminación</string>
+    <string name="permissions_biometrics_cancel">Usar PIN</string>
+    <string name="permissions_working">Quitando…</string>
+    <string name="permissions_done">Permiso quitado</string>
+    <string name="permissions_not_enough">No hay suficiente USDC para la comisión de red.</string>
+    <string name="permissions_failed_not_sent">La red lo rechazó. No se cambió nada.</string>
+    <string name="permissions_failed_reverted">Falló en la red. Solo se gastó la pequeña comisión.</string>
+    <string name="permissions_failed_unknown">Se cortó la conexión. Desliza para actualizar y ver si se completó.</string>
+    <string name="permissions_back">Volver a la lista</string>
+</resources>

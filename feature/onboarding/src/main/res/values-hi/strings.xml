@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome_title">आपकी जेब में डॉलर</string>
+    <string name="onboarding_welcome_body">Arc पर USDC सेकंडों में भेजें और पाएँ। शुल्क भी डॉलर में ही लगता है।</string>
+    <string name="onboarding_welcome_point_dollars">आपका बैलेंस डॉलर में है, और शुल्क भी</string>
+    <string name="onboarding_welcome_point_fast">भुगतान लगभग एक सेकंड में पहुँच जाता है</string>
+    <string name="onboarding_welcome_point_keys">आपकी चाबियाँ इसी फ़ोन में रहती हैं</string>
+    <string name="onboarding_create_wallet">नया वॉलेट बनाएँ</string>
+    <string name="onboarding_import_wallet">मेरे पास पहले से वॉलेट है</string>
+
+    <string name="onboarding_import_title">अपना सीक्रेट फ़्रेज़ डालें</string>
+    <string name="onboarding_import_paste">पेस्ट करें</string>
+    <string name="onboarding_import_continue">आगे बढ़ें</string>
+    <string name="onboarding_import_unknown_words">शब्द %1$s जाँचें — यह शब्द-सूची में नहीं है।</string>
+    <string name="onboarding_import_bad_checksum">सभी शब्द सही हैं, लेकिन यह फ़्रेज़ सही नहीं है। क्रम और स्पेलिंग जाँचें।</string>
+
+    <string name="onboarding_confirm_title">क्या यह आपका वॉलेट है?</string>
+    <string name="onboarding_confirm_body">यह Arc पर आपके फ़्रेज़ का पता है। यह आपके दूसरे वॉलेट (MetaMask, Rabby आदि) के पते से मेल खाना चाहिए।</string>
+    <string name="onboarding_confirm_import">वॉलेट इम्पोर्ट करें</string>
+    <string name="onboarding_confirm_edit">फ़्रेज़ बदलें</string>
+    <string name="onboarding_done_imported_title">आपका वॉलेट वापस आ गया</string>
+
+    <string name="onboarding_warning_title">आपका सीक्रेट फ़्रेज़</string>
+    <string name="onboarding_warning_body">आगे आपको 12 शब्द दिखेंगे। अगर यह फ़ोन खो जाए, तो वॉलेट वापस पाने का यही एकमात्र तरीका है।</string>
+    <string name="onboarding_warning_point_paper">इन्हें क्रम से कागज़ पर लिख लें।</string>
+    <string name="onboarding_warning_point_never_share">इन्हें कभी किसी को न बताएँ। ये शब्द जिसके पास हों, वह आपका पैसा ले सकता है।</string>
+    <string name="onboarding_warning_point_no_recovery">हम इन्हें आपके लिए वापस नहीं ला सकते।</string>
+    <string name="onboarding_warning_accept">समझ लिया, शब्द दिखाएँ</string>
+
+    <string name="onboarding_phrase_title">ये 12 शब्द लिख लें</string>
+    <string name="onboarding_phrase_body">इन्हें ऑफ़लाइन रखें। इस स्क्रीन पर स्क्रीनशॉट बंद हैं।</string>
+    <string name="onboarding_phrase_retry">वह शब्द मेल नहीं खाया। अपने नोट्स को फ़्रेज़ से मिलाएँ और दोबारा कोशिश करें।</string>
+    <string name="onboarding_phrase_done">लिख लिए</string>
+
+    <string name="onboarding_verify_title">अपना फ़्रेज़ जाँचें</string>
+    <string name="onboarding_verify_question">शब्द #%1$d कौन सा है?</string>
+    <string name="onboarding_verify_progress">सवाल %1$d / %2$d</string>
+
+    <string name="onboarding_pin_create_title">PIN बनाएँ</string>
+    <string name="onboarding_pin_create_body">6 अंक। इससे आप वॉलेट खोलेंगे और भुगतान मंज़ूर करेंगे।</string>
+    <string name="onboarding_pin_confirm_title">PIN फिर से डालें</string>
+    <string name="onboarding_pin_weak">इस PIN का अंदाज़ा लगाना बहुत आसान है। दोहराए अंक, 123456 जैसी लड़ी या तारीख़ें न रखें।</string>
+    <string name="onboarding_pin_mismatch">दोनों PIN मेल नहीं खाए। अपना PIN फिर से बनाएँ।</string>
+
+    <string name="onboarding_biometrics_title">फ़िंगरप्रिंट से अनलॉक करें?</string>
+    <string name="onboarding_biometrics_body">फ़िंगरप्रिंट या चेहरे से वॉलेट खोलें और भुगतान मंज़ूर करें। आपका PIN भी काम करता रहेगा।</string>
+    <string name="onboarding_biometrics_enable">चालू करें</string>
+    <string name="onboarding_biometrics_skip">अभी नहीं</string>
+    <string name="onboarding_biometrics_prompt_title">फ़िंगरप्रिंट अनलॉक चालू करें</string>
+    <string name="onboarding_biometrics_prompt_cancel">रद्द करें</string>
+
+    <string name="onboarding_saving">आपका वॉलेट सुरक्षित किया जा रहा है…</string>
+    <string name="onboarding_done_title">आपका वॉलेट तैयार है</string>
+    <string name="onboarding_done_continue">वॉलेट पर जाएँ</string>
+    <string name="onboarding_error_title">कुछ गड़बड़ हो गई</string>
+    <string name="onboarding_error_body">वॉलेट इस डिवाइस पर सेव नहीं हो सका। कुछ भी नहीं खोया है। कृपया दोबारा कोशिश करें।</string>
+    <string name="onboarding_error_retry">फिर से शुरू करें</string>
+    <string name="onboarding_restore_drive">Google Drive से रिस्टोर करें</string>
+    <string name="onboarding_restore_title">Google Drive से रिस्टोर करें</string>
+    <string name="onboarding_restore_body">अगर आपने अपने रिकवरी शब्दों की लॉक की हुई कॉपी Drive में रखी है, तो Gallium आपका वॉलेट वापस ला सकता है। आपको वह बैकअप पासवर्ड चाहिए होगा जो आपने चुना था।</string>
+    <string name="onboarding_restore_continue">Google से आगे बढ़ें</string>
+    <string name="onboarding_restore_connecting">Google का इंतज़ार…</string>
+    <string name="onboarding_restore_working">आपका बैकअप खोला जा रहा है…</string>
+    <string name="onboarding_restore_password_title">अपना बैकअप पासवर्ड डालें</string>
+    <string name="onboarding_restore_password_body">वही पासवर्ड जो आपने बैकअप बनाते समय चुना था।</string>
+    <string name="onboarding_restore_password_label">बैकअप पासवर्ड</string>
+    <string name="onboarding_restore_wrong">इस पासवर्ड से बैकअप नहीं खुला। फिर से कोशिश करें।</string>
+    <string name="onboarding_restore_open">बैकअप खोलें</string>
+    <string name="onboarding_restore_failed_title">रिस्टोर नहीं हो सका</string>
+    <string name="onboarding_restore_failed_google">Google ने एक्सेस नहीं दिया। फिर कोशिश करें और छिपे हुए ऐप फ़ोल्डर की अनुमति दें।</string>
+    <string name="onboarding_restore_failed_none">इस Google अकाउंट में कोई Gallium बैकअप नहीं है। देखें कि आपने वही अकाउंट चुना है जो बैकअप के लिए इस्तेमाल किया था।</string>
+    <string name="onboarding_restore_failed_damaged">बैकअप फ़ाइल खराब हो गई है और इस्तेमाल नहीं हो सकती। इसके बजाय रिकवरी शब्दों की अपनी कागज़ वाली कॉपी इस्तेमाल करें।</string>
+    <string name="onboarding_restore_failed_network">हम Google Drive तक नहीं पहुँच सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="onboarding_restore_back">वापस</string>
+</resources>

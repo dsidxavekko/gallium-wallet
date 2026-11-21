@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">ドルとユーロを交換</string>
+    <string name="swap_you_get_asset">%1$sを受け取る</string>
+    <string name="swap_available">残高 %1$s</string>
+    <string name="swap_max">最大</string>
+    <string name="swap_continue">次へ</string>
+    <string name="swap_amount_not_a_number">12.50のように金額を入力してください。</string>
+    <string name="swap_amount_zero">0より大きい金額を入力してください。</string>
+    <string name="swap_amount_too_much">持っている金額を超えています。</string>
+    <string name="swap_amount_fee">手数料に必要な残りが足りません。少し減らすか、「最大」をタップしてください。</string>
+    <string name="swap_amount_no_usdc">手数料はドル（USDC）で払いますが、残りが足りません。先に少しUSDCを入れてください。</string>
+    <string name="swap_amount_network">ネットワークに接続できませんでした。接続を確認してもう一度お試しください。</string>
+
+    <string name="swap_review_title">確認してスワップ</string>
+    <string name="swap_you_pay">支払う金額</string>
+    <string name="swap_you_receive">最低でも受け取れる金額</string>
+    <string name="swap_expected">おそらく約%1$s</string>
+    <string name="swap_rate">交換レート</string>
+    <string name="swap_market_rate">通常のレート（欧州中央銀行）</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">手数料（上限）</string>
+    <string name="swap_fee_paid">かかる可能性のある最大額で、ドルから引かれます。ふつうはもっと少なくなります。</string>
+    <string name="swap_network">ネットワーク</string>
+    <string name="swap_steps_note">スワップのため、ウォレットが%1$d個の短い手順を続けて行います。PINまたは指紋で、まとめて1回だけ承認します。交換サービス（Uniswap）が使えるのは、あなたのお金のうち%2$sだけで、これから30分間だけです。</string>
+    <string name="swap_slippage_note">価格は数秒でも少し動くことがあります。表示より0.2%を超えて少なくなる場合（100ドルにつき20セント）は、スワップを中止し、お金はそのまま残ります。</string>
+    <string name="swap_confirm">スワップ</string>
+    <string name="swap_use_pin">PINを使う</string>
+    <string name="swap_biometrics_title">スワップを承認</string>
+    <string name="swap_biometrics_cancel">PINを使う</string>
+    <string name="swap_pin_title">PINを入力してスワップ</string>
+
+    <string name="swap_bad_rate_title">今は交換レートが悪いです</string>
+    <string name="swap_bad_rate_body">%2$sあたり%1$sしか受け取れませんが、通常の価格は%2$sあたり約%3$sです。損をしないよう、スワップを止めました。</string>
+    <string name="swap_bad_rate_testnet">ここは練習用ネットワークで、交換に使えるお金がほとんどありません。スワップは本物のネットワーク（メインネット）でだけ使えます。</string>
+    <string name="swap_big_impact_title">今はプールに対してスワップが大きすぎます</string>
+    <string name="swap_big_impact_body">この金額だと%2$sあたり%1$sですが、少額なら%2$sあたり%3$s受け取れます。金額を減らすか、少し待ってからもう一度お試しください。損をしないよう、スワップを止めました。</string>
+    <string name="swap_no_rate_title">今日のレートを確認できません</string>
+    <string name="swap_no_rate_body">インターネットに接続して、もう一度お試しください。Galliumは、価格が妥当なときだけスワップします。</string>
+
+    <string name="swap_swapping">スワップ中… アプリを開いたままにしてください。</string>
+    <string name="swap_swapping_step">ステップ %1$d / %2$d</string>
+
+    <string name="swap_done_title">スワップしました</string>
+    <string name="swap_done_summary">%1$s → 約%2$s</string>
+    <string name="swap_done_pending">ネットワークが受け付けました。まもなく残高が更新されます。</string>
+    <string name="swap_view_explorer">このスワップをオンラインで見る（Arcscan）</string>
+    <string name="swap_close">完了</string>
+
+    <string name="swap_failed_title">スワップできませんでした</string>
+    <string name="swap_failed_not_sent">価格が変わったなどの理由で、スワップは行われませんでした。お金は動いていません。</string>
+    <string name="swap_failed_reverted">スワップに失敗しました。支払ったのはわずかな手数料だけで、お金は無事です。</string>
+    <string name="swap_failed_unknown">接続が切れたため、何が起きたか分かりません。二重にスワップしないよう、もう一度行う前に残高を確認してください。</string>
+    <string name="swap_failed_approvals">先の手順が1つ完了しています。これは、交換サービスがこの金額を使えるようにするだけで、30分で自動的に終わります。スワップは行われていません。</string>
+    <string name="swap_try_again">ウォレットに戻る</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gallium Wallet</string>
+    <string name="alert_channel_name">Dinheiro recebido</string>
+    <string name="alert_incoming_title">Você recebeu dinheiro</string>
+    <string name="alert_incoming_text">%1$s chegou na sua carteira</string>
+
+    <string name="alert_suspicious_channel_name">Atividade suspeita</string>
+    <string name="alert_suspicious_public_title">Possível problema com a sua carteira</string>
+    <string name="alert_suspicious_unknown_title">Um pagamento que você não fez</string>
+    <string name="alert_suspicious_unknown_text">Sua carteira enviou um pagamento, mas não por este app. Se não foi você, outra pessoa pode ter a sua frase de recuperação.</string>
+    <string name="alert_suspicious_money_title">Dinheiro saiu da sua carteira</string>
+    <string name="alert_suspicious_money_text">%1$s saiu sem um pagamento feito por este app.</string>
+    <string name="alert_suspicious_permission_title">Um novo app pode gastar o seu dinheiro</string>
+    <string name="alert_suspicious_permission_all">Um app agora pode gastar TODO o seu %1$s. Remova em Configurações → Permissões de apps se você não o conhece.</string>
+    <string name="alert_suspicious_permission_some">Um app agora pode gastar parte do seu %1$s. Confira em Configurações → Permissões de apps.</string>
+    <string name="alert_suspicious_token_other">tokens</string>
+    <string name="scheduled_channel_name">Pagamentos agendados</string>
+    <string name="scheduled_alert_title">Hora de enviar um pagamento</string>
+    <string name="scheduled_alert_text">%1$s para %2$s. Toque para revisar e confirmar.</string>
+
+    <string name="widget_name">Saldo</string>
+    <string name="widget_description">Seu saldo total, com atalhos para enviar e receber.</string>
+    <string name="widget_total">Saldo total</string>
+    <string name="widget_total_at">%1$s · %2$s</string>
+    <string name="widget_no_wallet">Abra o Gallium Wallet para criar a sua carteira.</string>
+    <string name="widget_hide_balance">Ocultar saldo</string>
+    <string name="widget_show_balance">Mostrar saldo</string>
+    <string name="widget_send">Enviar</string>
+    <string name="widget_receive">Receber</string>
+</resources>

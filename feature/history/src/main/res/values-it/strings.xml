@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Cronologia</string>
+    <string name="history_details_title">Dettagli</string>
+    <string name="history_empty">Ancora niente qui. Il denaro che invii e ricevi apparirà qui.</string>
+    <string name="history_unavailable">La cronologia non è ancora disponibile su questa rete. Serve l\'explorer della rete, che finora non permette alle app di usarlo. Il tuo denaro e i tuoi pagamenti non sono interessati.</string>
+    <string name="history_busy">La cronologia si aggiornerà tra un minuto: la rete è occupata.</string>
+    <string name="history_offline">Mostro la cronologia salvata. Impossibile raggiungere la rete.</string>
+    <string name="history_fees_title">Commissioni di rete pagate</string>
+    <string name="history_fees_month">Questo mese</string>
+    <string name="history_fees_total">In totale</string>
+    <string name="history_fees_total_note">%1$s dal %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="one">%1$d transazione</item>
+        <item quantity="many">%1$d di transazioni</item>
+        <item quantity="other">%1$d transazioni</item>
+    </plurals>
+    <string name="history_fees_hint">La piccola commissione che la rete prende per ogni transazione, pagata in dollari. Ricevere denaro è gratis.</string>
+    <string name="history_fees_truncated">Contate solo dalle tue ultime transazioni. Quelle più vecchie non sono in questo elenco.</string>
+    <string name="history_to">A</string>
+    <string name="history_from">Da</string>
+    <string name="history_app">App</string>
+    <string name="history_contract">Contratto</string>
+    <string name="history_date">Data</string>
+    <string name="history_fee">Commissione di rete</string>
+    <string name="history_status">Stato</string>
+    <string name="history_status_done">Fatto</string>
+    <string name="history_status_failed">Non riuscita: non è stato inviato nulla, è stata pagata solo la commissione</string>
+    <string name="history_send_again">Invia di nuovo</string>
+    <string name="history_view_explorer">Vedi su Arcscan</string>
+    <string name="history_unknown_token">Questo token si dichiara %1$s, ma non è di Circle. Token come questi spesso non valgono nulla o fanno parte di una truffa: non provare a venderlo o inviarlo e non aprire i link a suo nome.</string>
+    <string name="history_note">Nota</string>
+    <string name="history_note_locked">Tocca per leggere la nota</string>
+    <string name="history_note_unreadable">Non è stato possibile aprire questa nota.</string>
+    <string name="history_note_hidden">Questa nota non ha testo leggibile.</string>
+    <string name="history_note_hidden_risky">Questa nota è nascosta perché contiene un link o un indirizzo. I truffatori usano note così.</string>
+    <string name="history_note_show_anyway">Mostra comunque</string>
+    <string name="history_note_warning">Attenzione: non aprire link e non inviare denaro per un messaggio. Qui è solo testo.</string>
+    <string name="history_note_not_kept">Hai aggiunto una nota. Solo la persona a cui l\'hai inviata può leggerla.</string>
+    <string name="history_note_biometrics_title">Leggi la nota</string>
+    <string name="history_note_biometrics_cancel">Usa il PIN</string>
+    <string name="history_note_pin_title">Inserisci il PIN per leggere la nota</string>
+</resources>

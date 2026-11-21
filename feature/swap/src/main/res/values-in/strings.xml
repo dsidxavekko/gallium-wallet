@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Tukar dolar dan euro</string>
+    <string name="swap_you_get_asset">Anda dapat %1$s</string>
+    <string name="swap_available">Anda punya %1$s</string>
+    <string name="swap_max">Maks</string>
+    <string name="swap_continue">Lanjut</string>
+    <string name="swap_amount_not_a_number">Masukkan jumlah seperti 12.50.</string>
+    <string name="swap_amount_zero">Masukkan jumlah di atas nol.</string>
+    <string name="swap_amount_too_much">Jumlah ini melebihi saldo Anda.</string>
+    <string name="swap_amount_fee">Sisa saldo tidak cukup untuk biaya. Coba jumlah yang sedikit lebih kecil, atau ketuk Maks.</string>
+    <string name="swap_amount_no_usdc">Biaya dibayar dengan dolar (USDC), dan sisa saldo Anda tidak cukup. Tambahkan sedikit USDC dulu.</string>
+    <string name="swap_amount_network">Tidak dapat terhubung ke jaringan. Periksa koneksi Anda dan coba lagi.</string>
+
+    <string name="swap_review_title">Periksa dan tukar</string>
+    <string name="swap_you_pay">Anda bayar</string>
+    <string name="swap_you_receive">Anda akan dapat minimal</string>
+    <string name="swap_expected">Kemungkinan besar sekitar %1$s</string>
+    <string name="swap_rate">Kurs</string>
+    <string name="swap_market_rate">Kurs normal (Bank Sentral Eropa)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Biaya, paling banyak</string>
+    <string name="swap_fee_paid">Biaya tertinggi yang mungkin, diambil dari dolar Anda. Biasanya jauh lebih kecil.</string>
+    <string name="swap_network">Jaringan</string>
+    <string name="swap_steps_note">Untuk menukar, dompet menjalankan %1$d langkah cepat berturut-turut. Anda menyetujui semuanya sekaligus dengan PIN atau sidik jari. Layanan penukaran (Uniswap) hanya dapat memakai %2$s dari uang Anda, dan hanya selama 30 menit ke depan.</string>
+    <string name="swap_slippage_note">Harga dapat bergeser sedikit dalam beberapa detik. Jika Anda akan mendapat lebih dari 0,2% lebih sedikit dari yang ditampilkan di sini (yaitu 20 sen untuk setiap 100 dolar), penukaran dibatalkan dan uang Anda tetap di tempatnya.</string>
+    <string name="swap_confirm">Tukar</string>
+    <string name="swap_use_pin">Pakai PIN</string>
+    <string name="swap_biometrics_title">Setujui penukaran</string>
+    <string name="swap_biometrics_cancel">Pakai PIN</string>
+    <string name="swap_pin_title">Masukkan PIN untuk menukar</string>
+
+    <string name="swap_bad_rate_title">Kurs sedang buruk</string>
+    <string name="swap_bad_rate_body">Anda akan mendapat %1$s per %2$s, padahal harga normalnya sekitar %3$s per %2$s. Kami menghentikan penukaran agar Anda tidak rugi.</string>
+    <string name="swap_bad_rate_testnet">Ini jaringan latihan, dan hampir tidak ada uang untuk menukar. Penukaran hanya berfungsi di jaringan sungguhan (Mainnet).</string>
+    <string name="swap_big_impact_title">Penukaran ini terlalu besar untuk pool saat ini</string>
+    <string name="swap_big_impact_body">Untuk jumlah ini Anda akan mendapat %1$s per %2$s, sedangkan penukaran kecil mendapat %3$s per %2$s. Coba jumlah yang lebih kecil, atau tunggu sebentar lalu coba lagi. Penukaran diblokir agar Anda tidak rugi.</string>
+    <string name="swap_no_rate_title">Tidak dapat memeriksa kurs hari ini</string>
+    <string name="swap_no_rate_body">Sambungkan ke internet lalu coba lagi. Gallium hanya menukar saat harganya wajar.</string>
+
+    <string name="swap_swapping">Menukar… Biarkan aplikasi tetap terbuka.</string>
+    <string name="swap_swapping_step">Langkah %1$d dari %2$d</string>
+
+    <string name="swap_done_title">Sudah ditukar</string>
+    <string name="swap_done_summary">%1$s menjadi sekitar %2$s</string>
+    <string name="swap_done_pending">Jaringan sudah menerimanya. Saldo Anda akan diperbarui sebentar lagi.</string>
+    <string name="swap_view_explorer">Lihat penukaran ini online (Arcscan)</string>
+    <string name="swap_close">Selesai</string>
+
+    <string name="swap_failed_title">Tidak ditukar</string>
+    <string name="swap_failed_not_sent">Penukaran tidak terjadi, misalnya karena harga berubah. Uang Anda tidak berpindah.</string>
+    <string name="swap_failed_reverted">Penukaran gagal. Anda hanya membayar biaya kecil, dan uang Anda aman.</string>
+    <string name="swap_failed_unknown">Koneksi terputus, jadi kami tidak yakin apa yang terjadi. Periksa saldo Anda sebelum mencoba lagi agar tidak menukar dua kali.</string>
+    <string name="swap_failed_approvals">Satu langkah sebelumnya sudah berhasil. Langkah itu hanya mengizinkan layanan penukaran memakai jumlah ini, dan berakhir sendiri dalam 30 menit. Belum ada yang ditukar.</string>
+    <string name="swap_try_again">Kembali ke dompet</string>
+</resources>

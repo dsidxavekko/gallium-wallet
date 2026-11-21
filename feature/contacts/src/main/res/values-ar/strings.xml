@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">جهات الاتصال</string>
+    <string name="contacts_empty">لا توجد جهات اتصال بعد. أضف من ترسل إليهم أموالًا، وسترى أسماءهم بدل العناوين الطويلة.</string>
+    <string name="contacts_add">إضافة جهة اتصال</string>
+    <string name="contacts_add_title">جهة اتصال جديدة</string>
+    <string name="contacts_address">عنوان Arc (0x…)</string>
+    <string name="contacts_name">الاسم</string>
+    <string name="contacts_paste">لصق</string>
+    <string name="contacts_scan">مسح QR</string>
+    <string name="contacts_save">حفظ</string>
+    <string name="contacts_bad_format">هذا ليس عنوان Arc. يبدأ بـ 0x ويتكون من 42 حرفًا.</string>
+    <string name="contacts_bad_checksum">في هذا العنوان خطأ مطبعي (الأحرف الكبيرة لا تتطابق). انسخه مرة أخرى من مصدره.</string>
+    <string name="contacts_already_saved">هذا العنوان موجود بالفعل في جهات اتصالك.</string>
+    <string name="contacts_no_address">لا يحتوي رمز QR هذا على عنوان محفظة.</string>
+</resources>

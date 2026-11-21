@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gallium Wallet</string>
+    <string name="alert_channel_name">Tiền nhận được</string>
+    <string name="alert_incoming_title">Bạn vừa nhận được tiền</string>
+    <string name="alert_incoming_text">%1$s đã vào ví của bạn</string>
+
+    <string name="alert_suspicious_channel_name">Hoạt động đáng ngờ</string>
+    <string name="alert_suspicious_public_title">Ví của bạn có thể có vấn đề</string>
+    <string name="alert_suspicious_unknown_title">Một khoản thanh toán bạn không thực hiện</string>
+    <string name="alert_suspicious_unknown_text">Ví của bạn đã gửi một khoản thanh toán, nhưng không phải từ ứng dụng này. Nếu không phải bạn, có thể ai đó đang giữ cụm từ khôi phục của bạn.</string>
+    <string name="alert_suspicious_money_title">Tiền đã rời khỏi ví của bạn</string>
+    <string name="alert_suspicious_money_text">%1$s đã ra đi mà không có thanh toán nào từ ứng dụng này.</string>
+    <string name="alert_suspicious_permission_title">Một ứng dụng mới có thể tiêu tiền của bạn</string>
+    <string name="alert_suspicious_permission_all">Một ứng dụng giờ có thể tiêu TOÀN BỘ %1$s của bạn. Nếu bạn không biết nó, hãy gỡ trong Cài đặt → Quyền của ứng dụng.</string>
+    <string name="alert_suspicious_permission_some">Một ứng dụng giờ có thể tiêu một phần %1$s của bạn. Hãy kiểm tra trong Cài đặt → Quyền của ứng dụng.</string>
+    <string name="alert_suspicious_token_other">token</string>
+    <string name="scheduled_channel_name">Thanh toán đã lên lịch</string>
+    <string name="scheduled_alert_title">Đến giờ gửi tiền</string>
+    <string name="scheduled_alert_text">%1$s đến %2$s. Chạm để xem lại và xác nhận.</string>
+
+    <string name="widget_name">Số dư</string>
+    <string name="widget_description">Tổng số dư của bạn, kèm lối tắt để gửi và nhận.</string>
+    <string name="widget_total">Tổng số dư</string>
+    <string name="widget_total_at">%1$s · %2$s</string>
+    <string name="widget_preview_balance" translatable="false">$1,234.56</string>
+    <string name="widget_no_wallet">Mở Gallium Wallet để thiết lập ví của bạn.</string>
+    <string name="widget_hide_balance">Ẩn số dư</string>
+    <string name="widget_show_balance">Hiện số dư</string>
+    <string name="widget_send">Gửi</string>
+    <string name="widget_receive">Nhận</string>
+</resources>

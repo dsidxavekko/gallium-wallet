@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="send_to_title">Kime göndereceksiniz?</string>
+    <string name="send_to_label">Ad veya adres (0x…)</string>
+    <string name="send_paste">Yapıştır</string>
+    <string name="send_scan">QR tara</string>
+    <string name="send_to_bad_format">Bu bir Arc adresi değil. 0x ile başlar ve ardından 40 harf ve rakam gelir.</string>
+    <string name="send_to_bad_checksum">Bu adreste bir yazım hatası var. Her karakteri kontrol edin veya tekrar yapıştırın.</string>
+    <string name="send_to_unverified">Bu adreste yerleşik yazım hatası kontrolü yok. Göndermeden önce aslıyla karşılaştırın.</string>
+    <string name="send_to_own">Bu sizin kendi adresiniz.</string>
+    <string name="send_scan_other_network">Bu kod başka bir ağ için hazırlanmış (zincir %1$d). Para Arc\'a gelecek — alıcının da Arc kullandığından emin olun.</string>
+    <string name="send_scan_other_token">Bu kod, Gallium\'un göndermediği bir token istiyor. Yalnızca USDC, EURC ve USYC gönderilebilir.</string>
+    <string name="send_scan_not_address">Bu QR kodunda bir cüzdan adresi yok.</string>
+    <string name="send_check_button">Bu adresi kontrol et</string>
+    <string name="send_check_privacy">Sunucumuza yalnızca bu adresi gönderir. Başka hiçbir şey göndermez.</string>
+    <string name="send_check_checking">Kontrol ediliyor…</string>
+    <string name="send_check_failed">Şu an kontrol edilemedi. Yine de gönderebilirsiniz.</string>
+    <string name="send_check_retry">Tekrar dene</string>
+    <string name="send_check_green">Şüpheli bir şey görünmüyor</string>
+    <string name="send_check_yellow">Dikkatli olun</string>
+    <string name="send_check_red">Buraya göndermeyin</string>
+    <string name="send_check_green_text">Bu adreste şüpheli bir şey bulmadık.</string>
+    <string name="send_check_yellow_text">Bu adres hakkında emin olamadık. Önce küçük bir tutar deneyin.</string>
+    <string name="send_check_red_text">Bu adres tehlikeli görünüyor. Buraya para göndermeyin.</string>
+    <string name="send_check_not_a_promise">Ek bir kontrol, garanti değil.</string>
+    <string name="send_continue">Devam</string>
+
+    <string name="send_amount_title">Ne kadar?</string>
+    <string name="send_available">Kullanılabilir: %1$s</string>
+    <string name="send_max">Maks</string>
+    <string name="send_note_add">Not ekle</string>
+    <string name="send_note_remove">Notu kaldır</string>
+    <string name="send_note_not_yet">Bu kişi henüz not alamaz</string>
+    <string name="send_note_not_yet_why">Notlar, kişi bu cüzdandan bir ödeme gönderdikten sonra çalışır.</string>
+    <string name="send_note_only_they">Yalnızca %1$s okuyabilir</string>
+    <string name="send_note_only_they_count">Yalnızca %1$s okuyabilir · %2$d / %3$d</string>
+    <string name="send_review_note">Not</string>
+    <string name="send_review_note_private">Bunu yalnızca gönderdiğiniz kişi okuyabilir.</string>
+    <string name="send_amount_not_a_number">12.50 gibi bir tutar girin (en fazla 6 ondalık).</string>
+    <string name="send_amount_zero">Sıfırdan büyük bir tutar girin.</string>
+    <string name="send_amount_too_much">Bu, sahip olduğunuzdan fazla.</string>
+    <string name="send_amount_fee">Ücret için yeterli para kalmıyor. Biraz daha az bir tutar deneyin veya Maks\'a dokunun.</string>
+    <string name="send_amount_no_usdc">Ağ ücreti USDC ile ödenir ve yeterli USDC\'niz yok. Önce biraz USDC ekleyin.</string>
+    <string name="send_usyc_note">USYC yalnızca Circle\'ın onayladığı adreslere gönderilebilir. Alıcı onaylı değilse aşağıdaki kontrol işlemin geçmeyeceğini söyler.</string>
+    <string name="send_amount_network">Ağa ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
+
+    <string name="send_review_title">Kontrol et ve gönder</string>
+    <string name="send_review_to">Alıcı</string>
+    <string name="send_review_amount">Tutar</string>
+    <string name="send_review_fee">Ağ ücreti</string>
+    <string name="send_review_network">Ağ</string>
+    <string name="send_review_fee_paid">Bakiyenizden USDC ile ödenir</string>
+    <string name="send_to_chip">Alıcı: %1$s</string>
+    <string name="send_confirm">%1$s gönder</string>
+    <string name="send_use_pin">Bunun yerine PIN kullan</string>
+    <string name="send_biometrics_title">Ödemeyi onayla</string>
+    <string name="send_biometrics_cancel">PIN kullan</string>
+
+    <string name="send_pin_title">Göndermek için PIN\'inizi girin</string>
+
+    <string name="send_checking">Bu işlemin ne yapacağı kontrol ediliyor…</string>
+    <string name="send_sending">Gönderiliyor…</string>
+    <string name="send_countdown_title">%1$s gönderiliyor</string>
+    <string name="send_countdown_to">Alıcı: %1$s</string>
+    <string name="send_countdown_hint">Fikrinizi mi değiştirdiniz? Şimdi iptal edin, hiçbir şey gönderilmez.</string>
+    <string name="send_countdown_cancel">İptal</string>
+
+    <string name="send_later">Sonra gönder</string>
+    <string name="schedule_next">İleri</string>
+    <string name="schedule_cancel">İptal</string>
+    <string name="schedule_back">Geri</string>
+    <string name="schedule_confirm">Planla</string>
+    <string name="schedule_time_title">Saat kaçta?</string>
+    <string name="schedule_too_soon">Şimdiden en az bir dakika sonrasını seçin.</string>
+    <string name="scheduled_title">Planlandı</string>
+    <string name="scheduled_what">%2$s alıcısına %1$s</string>
+    <string name="scheduled_list_title">Planlı transferler</string>
+    <string name="scheduled_empty">Planlanmış bir şey yok</string>
+    <string name="scheduled_empty_hint">Gönder\'in son adımında, gün ve saat seçmek için Sonra gönder\'i seçin. Size hatırlatırız, siz de o zaman onaylarsınız.</string>
+    <string name="scheduled_due">Göndermeye hazır · %1$s</string>
+    <string name="scheduled_send_now">Şimdi gönder</string>
+    <string name="scheduled_cancel_transfer">Transferi iptal et</string>
+    <string name="scheduled_note">O zaman size hatırlatırız. PIN\'inizle veya parmak izinizle onaylamadıkça hiçbir şey gönderilmez. Telefonlar biraz geç kalabilir, örneğin pil tasarrufu modunda.</string>
+    <string name="scheduled_note_no_reminders">Bildirimler kapalı, bu yüzden hatırlatma olmayacak. Siz onaylamadıkça hiçbir şey gönderilmez. Ayarlar → Planlı transferler\'de bulabilirsiniz.</string>
+
+    <string name="send_done_title">%1$s gönderildi</string>
+    <string name="send_done_to">Alıcı: %1$s</string>
+    <string name="send_done_pending">Ağ işlemi kabul etti. Alıcının bakiyesinde birazdan görünecek.</string>
+    <string name="send_view_explorer">Arcscan\'da görüntüle</string>
+    <string name="send_close">Bitti</string>
+
+    <string name="send_failed_title">Gönderilmedi</string>
+    <string name="send_failed_not_sent">Ağ bu ödemeyi reddetti. Cüzdanınızdan para çıkmadı.</string>
+    <string name="send_failed_reverted">Ödeme ağda başarısız oldu. Yalnızca küçük ücret harcandı.</string>
+    <string name="send_failed_unknown">Gönderirken bağlantı koptu. İki kez ödememek için tekrar denemeden önce bakiyenizi veya Arcscan\'ı kontrol edin.</string>
+    <string name="send_try_again">Cüzdana dön</string>
+
+    <string name="send_to_saved_as">Kayıtlı ad: %1$s</string>
+    <string name="send_contacts">Kişiler</string>
+    <string name="send_review_address">Adres</string>
+    <string name="send_save_contact">Kişi olarak kaydet</string>
+    <string name="send_test_offer_title">Bu adrese ilk kez gönderiyorsunuz</string>
+    <string name="send_test_offer_body">Yazım hatası veya yanlış adres geri alınamaz. Önce %1$s gönderin ve ulaştığını kontrol edin. Sonra kalanını gönderin.</string>
+    <string name="send_test_offer_button">Önce %1$s deneme gönder</string>
+    <string name="send_test_offer_problem">Deneme hazırlanamadı. Bağlantınızı ve ücret için biraz USDC\'niz olduğunu kontrol edin.</string>
+    <string name="send_test_review_title">Deneme transferi</string>
+    <string name="send_test_review_note">Adresi denemek için küçük bir tutar. Kalanı sonra gelir.</string>
+    <string name="send_test_done_title">Deneme gönderildi: %1$s</string>
+    <string name="send_test_done_note">Alıcıdan aldığını doğrulamasını isteyin. Aldıysa kalanını gönderin.</string>
+    <string name="send_rest_button_amount">Kalanını gönder (%1$s)</string>
+    <string name="send_rest_button">Kalanını gönder</string>
+    <string name="send_tutorial_recipient">Kendi adresiniz dolduruldu, böylece dolar hemen size geri gelir. Bir dahaki sefere ödeme yapacağınız kişinin adresini yapıştırın veya tarayın. Devam\'a dokunun.</string>
+    <string name="send_tutorial_amount">1 $ dolduruldu. Ücret aynı dolarlardan çıkar, yani başka bir paraya ihtiyacınız yok. Devam\'a dokunun.</string>
+    <string name="send_tutorial_review">Göndermeden önceki son kontrol: tutar, adres ve ücret. Parmak izinizle veya PIN\'inizle onaylamadıkça cüzdanınızdan hiçbir şey çıkmaz.</string>
+    <string name="send_tutorial_done">Bir saniyeden kısa sürede gönderildi: Arc\'ta bekleme yok. Eğitimi bitirmek için Bitti\'ye dokunun.</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">受け取る</string>
+    <string name="receive_network">ネットワーク: %1$s</string>
+    <string name="receive_qr_description">ウォレットアドレスのQRコード</string>
+    <string name="receive_address_label">あなたのアドレス</string>
+    <string name="receive_copy">アドレスをコピー</string>
+    <string name="receive_copied">アドレスをコピーしました</string>
+    <string name="receive_share">共有</string>
+    <string name="receive_hint">このアドレスには、ArcネットワークのUSDC、EURCなどのトークンだけを送ってください。他のネットワークから送ったお金は失われる可能性があります。</string>
+    <string name="receive_clip_label">ウォレットアドレス</string>
+    <string name="receive_request">金額を指定して請求</string>
+    <string name="receive_split">割り勘</string>
+    <string name="receive_request_question">いくら受け取りますか？</string>
+    <string name="receive_request_show">QRコードを表示</string>
+    <string name="receive_requesting">%1$sを請求中</string>
+    <string name="receive_request_qr_description">支払いリクエストのQRコード</string>
+    <string name="receive_request_clip_label">支払いリクエスト</string>
+    <string name="receive_copy_link">リンクをコピー</string>
+    <string name="receive_link_copied">リンクをコピーしました</string>
+    <string name="receive_change_amount">金額を変更</string>
+    <string name="receive_clear_amount">金額をクリア</string>
+    <string name="receive_usyc_note">USYCを持てるのは、Circleが承認したアドレスだけです。</string>
+    <string name="receive_share_request">%2$sで%1$sを送ってください。\n\nアドレス: %3$s\n支払いリンク: %4$s</string>
+</resources>

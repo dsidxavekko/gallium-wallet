@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="send_to_title">Bạn gửi cho ai?</string>
+    <string name="send_to_label">Tên hoặc địa chỉ (0x…)</string>
+    <string name="send_paste">Dán</string>
+    <string name="send_scan">Quét QR</string>
+    <string name="send_to_bad_format">Đây không phải địa chỉ Arc. Địa chỉ bắt đầu bằng 0x và có thêm 40 chữ cái và chữ số.</string>
+    <string name="send_to_bad_checksum">Địa chỉ này có lỗi gõ. Hãy kiểm tra từng ký tự, hoặc dán lại.</string>
+    <string name="send_to_unverified">Địa chỉ này không có cách tự kiểm tra lỗi gõ. Hãy so với bản gốc trước khi gửi.</string>
+    <string name="send_to_own">Đây là địa chỉ của chính bạn.</string>
+    <string name="send_scan_other_network">Mã này được tạo cho mạng khác (chuỗi %1$d). Tiền sẽ đến trên Arc — hãy chắc chắn người nhận cũng dùng Arc.</string>
+    <string name="send_scan_other_token">Mã này yêu cầu một token mà Gallium không gửi được. Chỉ gửi được USDC, EURC và USYC.</string>
+    <string name="send_scan_not_address">Mã QR này không chứa địa chỉ ví.</string>
+    <string name="send_check_button">Kiểm tra địa chỉ này</string>
+    <string name="send_check_privacy">Chỉ gửi địa chỉ này đến máy chủ của chúng tôi. Không gì khác.</string>
+    <string name="send_check_checking">Đang kiểm tra…</string>
+    <string name="send_check_failed">Hiện chưa kiểm tra được. Bạn vẫn có thể gửi.</string>
+    <string name="send_check_retry">Thử lại</string>
+    <string name="send_check_green">Không thấy gì bất thường</string>
+    <string name="send_check_yellow">Hãy cẩn thận</string>
+    <string name="send_check_red">Đừng gửi đến đây</string>
+    <string name="send_check_green_text">Chúng tôi không thấy gì đáng ngờ về địa chỉ này.</string>
+    <string name="send_check_yellow_text">Chúng tôi chưa chắc chắn về địa chỉ này. Hãy thử một số tiền nhỏ trước.</string>
+    <string name="send_check_red_text">Địa chỉ này trông nguy hiểm. Đừng gửi tiền đến đây.</string>
+    <string name="send_check_not_a_promise">Đây là kiểm tra bổ sung, không phải lời đảm bảo.</string>
+    <string name="send_continue">Tiếp tục</string>
+
+    <string name="send_amount_title">Bao nhiêu?</string>
+    <string name="send_available">Khả dụng: %1$s</string>
+    <string name="send_max">Tối đa</string>
+    <string name="send_note_add">Thêm ghi chú</string>
+    <string name="send_note_remove">Xóa ghi chú</string>
+    <string name="send_note_not_yet">Người này chưa nhận được ghi chú</string>
+    <string name="send_note_not_yet_why">Ghi chú dùng được sau khi họ đã gửi một khoản thanh toán từ ví này.</string>
+    <string name="send_note_only_they">Chỉ %1$s đọc được</string>
+    <string name="send_note_only_they_count">Chỉ %1$s đọc được · %2$d / %3$d</string>
+    <string name="send_review_note">Ghi chú</string>
+    <string name="send_review_note_private">Chỉ người bạn gửi mới đọc được.</string>
+    <string name="send_amount_not_a_number">Nhập số tiền như 12.50 (tối đa 6 chữ số thập phân).</string>
+    <string name="send_amount_zero">Nhập số tiền lớn hơn không.</string>
+    <string name="send_amount_too_much">Số này nhiều hơn số bạn có.</string>
+    <string name="send_amount_fee">Không đủ để trả phí. Hãy thử số nhỏ hơn một chút hoặc chạm Tối đa.</string>
+    <string name="send_amount_no_usdc">Phí mạng được trả bằng USDC, và bạn không có đủ. Hãy thêm một ít USDC trước.</string>
+    <string name="send_usyc_note">USYC chỉ gửi được đến các địa chỉ được Circle duyệt. Nếu người nhận chưa được duyệt, phần kiểm tra bên dưới sẽ báo là không thể thực hiện.</string>
+    <string name="send_amount_network">Không kết nối được với mạng. Hãy kiểm tra kết nối và thử lại.</string>
+
+    <string name="send_review_title">Kiểm tra và gửi</string>
+    <string name="send_review_to">Đến</string>
+    <string name="send_review_amount">Số tiền</string>
+    <string name="send_review_fee">Phí mạng</string>
+    <string name="send_review_network">Mạng</string>
+    <string name="send_review_fee_paid">Trả bằng USDC từ số dư của bạn</string>
+    <string name="send_to_chip">Đến %1$s</string>
+    <string name="send_confirm">Gửi %1$s</string>
+    <string name="send_use_pin">Dùng PIN</string>
+    <string name="send_biometrics_title">Duyệt thanh toán</string>
+    <string name="send_biometrics_cancel">Dùng PIN</string>
+
+    <string name="send_pin_title">Nhập PIN để gửi</string>
+
+    <string name="send_checking">Đang kiểm tra giao dịch này sẽ làm gì…</string>
+    <string name="send_sending">Đang gửi…</string>
+    <string name="send_countdown_title">Đang gửi %1$s</string>
+    <string name="send_countdown_to">đến %1$s</string>
+    <string name="send_countdown_hint">Đổi ý? Hủy ngay bây giờ và sẽ không có gì được gửi.</string>
+    <string name="send_countdown_cancel">Hủy</string>
+
+    <string name="send_later">Gửi sau</string>
+    <string name="schedule_next">Tiếp</string>
+    <string name="schedule_cancel">Hủy</string>
+    <string name="schedule_back">Quay lại</string>
+    <string name="schedule_confirm">Lên lịch</string>
+    <string name="schedule_time_title">Lúc mấy giờ?</string>
+    <string name="schedule_too_soon">Chọn thời điểm cách bây giờ ít nhất một phút.</string>
+    <string name="scheduled_title">Đã lên lịch</string>
+    <string name="scheduled_what">%1$s đến %2$s</string>
+    <string name="scheduled_list_title">Chuyển tiền đã lên lịch</string>
+    <string name="scheduled_empty">Chưa có gì được lên lịch</string>
+    <string name="scheduled_empty_hint">Ở bước cuối của Gửi, chọn Gửi sau để chọn ngày và giờ. Chúng tôi sẽ nhắc bạn, và bạn xác nhận khi đó.</string>
+    <string name="scheduled_due">Sẵn sàng gửi · %1$s</string>
+    <string name="scheduled_send_now">Gửi ngay</string>
+    <string name="scheduled_cancel_transfer">Hủy chuyển tiền</string>
+    <string name="scheduled_note">Chúng tôi sẽ nhắc bạn khi đến giờ. Không có gì được gửi cho đến khi bạn xác nhận bằng PIN hoặc vân tay. Điện thoại có thể trễ một chút, ví dụ khi bật tiết kiệm pin.</string>
+    <string name="scheduled_note_no_reminders">Thông báo đang tắt nên sẽ không có lời nhắc. Không có gì được gửi cho đến khi bạn xác nhận. Tìm nó trong Cài đặt → Chuyển tiền đã lên lịch.</string>
+
+    <string name="send_done_title">Đã gửi %1$s</string>
+    <string name="send_done_to">đến %1$s</string>
+    <string name="send_done_pending">Mạng đã chấp nhận. Nó sẽ hiện trong số dư của người nhận trong giây lát.</string>
+    <string name="send_view_explorer">Xem trên Arcscan</string>
+    <string name="send_close">Xong</string>
+
+    <string name="send_failed_title">Chưa gửi</string>
+    <string name="send_failed_not_sent">Mạng đã từ chối khoản thanh toán này. Không có tiền nào rời khỏi ví của bạn.</string>
+    <string name="send_failed_reverted">Thanh toán thất bại trên mạng. Chỉ mất khoản phí nhỏ.</string>
+    <string name="send_failed_unknown">Kết nối bị gián đoạn khi đang gửi. Hãy kiểm tra số dư hoặc Arcscan trước khi thử lại, để không trả hai lần.</string>
+    <string name="send_try_again">Về ví</string>
+
+    <string name="send_to_saved_as">Đã lưu là %1$s</string>
+    <string name="send_contacts">Danh bạ</string>
+    <string name="send_review_address">Địa chỉ</string>
+    <string name="send_save_contact">Lưu vào danh bạ</string>
+    <string name="send_test_offer_title">Lần đầu gửi đến địa chỉ này</string>
+    <string name="send_test_offer_body">Lỗi gõ hoặc địa chỉ sai không thể hoàn tác. Hãy gửi %1$s trước và kiểm tra xem đã đến chưa. Sau đó gửi phần còn lại.</string>
+    <string name="send_test_offer_button">Gửi thử %1$s trước</string>
+    <string name="send_test_offer_problem">Không chuẩn bị được lần gửi thử. Hãy kiểm tra kết nối và xem bạn có một ít USDC để trả phí không.</string>
+    <string name="send_test_review_title">Chuyển thử</string>
+    <string name="send_test_review_note">Một số tiền nhỏ để kiểm tra địa chỉ. Phần còn lại sẽ gửi sau.</string>
+    <string name="send_test_done_title">Đã gửi thử: %1$s</string>
+    <string name="send_test_done_note">Hãy nhờ người nhận xác nhận đã nhận được. Nếu đã nhận, hãy gửi phần còn lại.</string>
+    <string name="send_rest_button_amount">Gửi phần còn lại (%1$s)</string>
+    <string name="send_rest_button">Gửi phần còn lại</string>
+    <string name="send_tutorial_recipient">Địa chỉ của chính bạn đã được điền sẵn, nên đô la sẽ quay lại ngay với bạn. Lần sau, hãy dán hoặc quét địa chỉ của người bạn trả tiền. Chạm Tiếp tục.</string>
+    <string name="send_tutorial_amount">$1 đã được điền sẵn. Phí được trừ từ chính số đô la đó, nên bạn không cần đồng coin nào khác. Chạm Tiếp tục.</string>
+    <string name="send_tutorial_review">Kiểm tra lần cuối trước khi gửi: số tiền, địa chỉ và phí. Không có gì rời khỏi ví của bạn cho đến khi bạn xác nhận bằng vân tay hoặc PIN.</string>
+    <string name="send_tutorial_done">Đã gửi trong chưa đầy một giây: trên Arc không phải chờ đợi. Chạm Xong để kết thúc hướng dẫn.</string>
+</resources>

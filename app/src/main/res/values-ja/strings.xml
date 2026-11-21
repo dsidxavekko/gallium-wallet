@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gallium Wallet</string>
+    <string name="alert_channel_name">受け取り</string>
+    <string name="alert_incoming_title">入金がありました</string>
+    <string name="alert_incoming_text">ウォレットに%1$sが届きました</string>
+
+    <string name="alert_suspicious_channel_name">不審な動き</string>
+    <string name="alert_suspicious_public_title">ウォレットに問題がある可能性があります</string>
+    <string name="alert_suspicious_unknown_title">身に覚えのない送金</string>
+    <string name="alert_suspicious_unknown_text">このアプリ以外からウォレットの送金がありました。心当たりがない場合、他の誰かがあなたのリカバリーフレーズを知っているかもしれません。</string>
+    <string name="alert_suspicious_money_title">ウォレットからお金が出ていきました</string>
+    <string name="alert_suspicious_money_text">このアプリでの送金なしに、%1$sが出ていきました。</string>
+    <string name="alert_suspicious_permission_title">新しいアプリがあなたのお金を使えます</string>
+    <string name="alert_suspicious_permission_all">あるアプリが、あなたの%1$sをすべて使えるようになりました。心当たりがなければ、設定 → アプリの許可 で削除してください。</string>
+    <string name="alert_suspicious_permission_some">あるアプリが、あなたの%1$sの一部を使えるようになりました。設定 → アプリの許可 で確認してください。</string>
+    <string name="alert_suspicious_token_other">トークン</string>
+    <string name="scheduled_channel_name">予約した送金</string>
+    <string name="scheduled_alert_title">送金の時間です</string>
+    <string name="scheduled_alert_text">%2$sへ%1$s。タップして確認してください。</string>
+
+    <string name="widget_name">残高</string>
+    <string name="widget_description">合計残高と、送金・受け取りのショートカット。</string>
+    <string name="widget_total">合計残高</string>
+    <string name="widget_total_at">%1$s · %2$s</string>
+    <string name="widget_preview_balance" translatable="false">$1,234.56</string>
+    <string name="widget_no_wallet">Gallium Walletを開いて、ウォレットを設定してください。</string>
+    <string name="widget_hide_balance">残高を隠す</string>
+    <string name="widget_show_balance">残高を表示</string>
+    <string name="widget_send">送金</string>
+    <string name="widget_receive">受け取る</string>
+</resources>

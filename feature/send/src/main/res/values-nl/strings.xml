@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="send_to_title">Naar wie stuur je?</string>
+    <string name="send_to_label">Naam of adres (0x…)</string>
+    <string name="send_paste">Plakken</string>
+    <string name="send_scan">QR scannen</string>
+    <string name="send_to_bad_format">Dit is geen Arc-adres. Het begint met 0x en heeft nog 40 letters en cijfers.</string>
+    <string name="send_to_bad_checksum">Dit adres bevat een typefout. Controleer elk teken, of plak het opnieuw.</string>
+    <string name="send_to_unverified">Dit adres heeft geen ingebouwde typecontrole. Vergelijk het met het origineel voordat je verstuurt.</string>
+    <string name="send_to_own">Dit is je eigen adres.</string>
+    <string name="send_scan_other_network">Deze code is gemaakt voor een ander netwerk (chain %1$d). Het geld komt aan op Arc — zorg dat de ontvanger ook Arc gebruikt.</string>
+    <string name="send_scan_other_token">Deze code vraagt om een token dat Gallium niet verstuurt. Alleen USDC, EURC en USYC kunnen worden verstuurd.</string>
+    <string name="send_scan_not_address">Deze QR-code bevat geen walletadres.</string>
+    <string name="send_check_button">Dit adres controleren</string>
+    <string name="send_check_privacy">Stuurt alleen dit adres naar onze server. Verder niets.</string>
+    <string name="send_check_checking">Controleren…</string>
+    <string name="send_check_failed">Kon nu niet controleren. Je kunt toch versturen.</string>
+    <string name="send_check_retry">Probeer opnieuw</string>
+    <string name="send_check_green">Niets lijkt mis</string>
+    <string name="send_check_yellow">Wees voorzichtig</string>
+    <string name="send_check_red">Stuur hier niets naartoe</string>
+    <string name="send_check_green_text">We vonden niets verdachts aan dit adres.</string>
+    <string name="send_check_yellow_text">We konden niet zeker zijn over dit adres. Probeer eerst een klein bedrag.</string>
+    <string name="send_check_red_text">Dit adres ziet er gevaarlijk uit. Stuur hier geen geld naartoe.</string>
+    <string name="send_check_not_a_promise">Een extra controle, geen garantie.</string>
+    <string name="send_continue">Doorgaan</string>
+
+    <string name="send_amount_title">Hoeveel?</string>
+    <string name="send_available">Beschikbaar: %1$s</string>
+    <string name="send_max">Max</string>
+    <string name="send_note_add">Notitie toevoegen</string>
+    <string name="send_note_remove">Notitie verwijderen</string>
+    <string name="send_note_not_yet">Deze persoon kan nog geen notities ontvangen</string>
+    <string name="send_note_not_yet_why">Notities werken zodra die persoon een betaling vanuit deze wallet heeft verstuurd.</string>
+    <string name="send_note_only_they">Alleen %1$s kan het lezen</string>
+    <string name="send_note_only_they_count">Alleen %1$s kan het lezen · %2$d / %3$d</string>
+    <string name="send_review_note">Notitie</string>
+    <string name="send_review_note_private">Alleen de persoon naar wie je het stuurt, kan dit lezen.</string>
+    <string name="send_amount_not_a_number">Voer een bedrag in zoals 12.50 (maximaal 6 decimalen).</string>
+    <string name="send_amount_zero">Voer een bedrag boven nul in.</string>
+    <string name="send_amount_too_much">Dat is meer dan je hebt.</string>
+    <string name="send_amount_fee">Er blijft te weinig over voor de kosten. Probeer een iets kleiner bedrag of tik op Max.</string>
+    <string name="send_amount_no_usdc">De netwerkkosten betaal je in USDC en je hebt er niet genoeg. Voeg eerst wat USDC toe.</string>
+    <string name="send_usyc_note">USYC kan alleen worden verstuurd naar adressen die Circle heeft goedgekeurd. Is de ontvanger niet goedgekeurd, dan zegt de controle hieronder dat het niet kan.</string>
+    <string name="send_amount_network">Kon het netwerk niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
+
+    <string name="send_review_title">Controleren en versturen</string>
+    <string name="send_review_to">Aan</string>
+    <string name="send_review_amount">Bedrag</string>
+    <string name="send_review_fee">Netwerkkosten</string>
+    <string name="send_review_network">Netwerk</string>
+    <string name="send_review_fee_paid">Betaald in USDC van je saldo</string>
+    <string name="send_to_chip">Aan %1$s</string>
+    <string name="send_confirm">%1$s versturen</string>
+    <string name="send_use_pin">Liever pincode</string>
+    <string name="send_biometrics_title">Betaling goedkeuren</string>
+    <string name="send_biometrics_cancel">Pincode gebruiken</string>
+
+    <string name="send_pin_title">Voer je pincode in om te versturen</string>
+
+    <string name="send_checking">Controleren wat deze transactie gaat doen…</string>
+    <string name="send_sending">Versturen…</string>
+    <string name="send_countdown_title">%1$s versturen</string>
+    <string name="send_countdown_to">naar %1$s</string>
+    <string name="send_countdown_hint">Bedacht je je? Annuleer nu en er wordt niets verstuurd.</string>
+    <string name="send_countdown_cancel">Annuleren</string>
+
+    <string name="send_later">Later versturen</string>
+    <string name="schedule_next">Volgende</string>
+    <string name="schedule_cancel">Annuleren</string>
+    <string name="schedule_back">Terug</string>
+    <string name="schedule_confirm">Plannen</string>
+    <string name="schedule_time_title">Hoe laat?</string>
+    <string name="schedule_too_soon">Kies een tijd die minstens een minuut vanaf nu is.</string>
+    <string name="scheduled_title">Gepland</string>
+    <string name="scheduled_what">%1$s naar %2$s</string>
+    <string name="scheduled_list_title">Geplande overdrachten</string>
+    <string name="scheduled_empty">Niets gepland</string>
+    <string name="scheduled_empty_hint">Kies bij de laatste stap van Versturen voor Later versturen om een dag en tijd te kiezen. Wij herinneren je eraan en jij bevestigt het dan.</string>
+    <string name="scheduled_due">Klaar om te versturen · %1$s</string>
+    <string name="scheduled_send_now">Nu versturen</string>
+    <string name="scheduled_cancel_transfer">Overdracht annuleren</string>
+    <string name="scheduled_note">We herinneren je er dan aan. Er wordt niets verstuurd tot je het bevestigt met je pincode of vingerafdruk. Telefoons kunnen een beetje te laat zijn, bijvoorbeeld in batterijbesparing.</string>
+    <string name="scheduled_note_no_reminders">Meldingen staan uit, dus je krijgt geen herinnering. Er wordt niets verstuurd tot je het bevestigt. Je vindt het in Instellingen → Geplande overdrachten.</string>
+
+    <string name="send_done_title">%1$s verstuurd</string>
+    <string name="send_done_to">naar %1$s</string>
+    <string name="send_done_pending">Het netwerk heeft het geaccepteerd. Het verschijnt zo meteen in het saldo van de ontvanger.</string>
+    <string name="send_view_explorer">Bekijken op Arcscan</string>
+    <string name="send_close">Klaar</string>
+
+    <string name="send_failed_title">Niet verstuurd</string>
+    <string name="send_failed_not_sent">Het netwerk weigerde deze betaling. Er is geen geld uit je wallet gegaan.</string>
+    <string name="send_failed_reverted">De betaling mislukte op het netwerk. Alleen de kleine kosten zijn betaald.</string>
+    <string name="send_failed_unknown">De verbinding viel weg tijdens het versturen. Controleer je saldo of Arcscan voordat je het opnieuw probeert, zodat je niet twee keer betaalt.</string>
+    <string name="send_try_again">Terug naar wallet</string>
+
+    <string name="send_to_saved_as">Opgeslagen als %1$s</string>
+    <string name="send_contacts">Contacten</string>
+    <string name="send_review_address">Adres</string>
+    <string name="send_save_contact">Opslaan als contact</string>
+    <string name="send_test_offer_title">Eerste keer versturen naar dit adres</string>
+    <string name="send_test_offer_body">Een typefout of verkeerd adres kun je niet terugdraaien. Stuur eerst %1$s en controleer of het is aangekomen. Stuur daarna de rest.</string>
+    <string name="send_test_offer_button">Eerst %1$s als test versturen</string>
+    <string name="send_test_offer_problem">Kon de test niet voorbereiden. Controleer je verbinding en of je een beetje USDC hebt voor de kosten.</string>
+    <string name="send_test_review_title">Testoverdracht</string>
+    <string name="send_test_review_note">Een klein bedrag om het adres te controleren. De rest volgt daarna.</string>
+    <string name="send_test_done_title">Test verstuurd: %1$s</string>
+    <string name="send_test_done_note">Vraag de ontvanger te bevestigen dat het is aangekomen. Zo ja, stuur dan de rest.</string>
+    <string name="send_rest_button_amount">Stuur de rest (%1$s)</string>
+    <string name="send_rest_button">Stuur de rest</string>
+    <string name="send_tutorial_recipient">Je eigen adres is al ingevuld, dus de dollar komt direct bij je terug. Plak of scan de volgende keer het adres van degene die je betaalt. Tik op Doorgaan.</string>
+    <string name="send_tutorial_amount">$1 is al ingevuld. De kosten gaan van dezelfde dollars af, dus je hebt geen andere munt nodig. Tik op Doorgaan.</string>
+    <string name="send_tutorial_review">Laatste controle voor het versturen: het bedrag, het adres en de kosten. Er verlaat niets je wallet tot je bevestigt met je vingerafdruk of pincode.</string>
+    <string name="send_tutorial_done">In minder dan een seconde verstuurd: op Arc hoef je nergens op te wachten. Tik op Klaar om de uitleg af te sluiten.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tokens_entry_hint">Incolla l\'indirizzo di un token su Arc per vedere cosa può fare il suo codice.</string>
+    <string name="tokens_address">Indirizzo del token</string>
+    <string name="tokens_paste">Incolla</string>
+    <string name="tokens_scan">Scansiona QR</string>
+    <string name="tokens_check">Controlla token</string>
+    <string name="tokens_bad_format">Questo non è un indirizzo Arc (0x e 40 caratteri).</string>
+    <string name="tokens_bad_checksum">Questo indirizzo ha un errore: alcune lettere hanno maiuscole o minuscole sbagliate.</string>
+    <string name="tokens_no_address">Nessun indirizzo in questo codice QR.</string>
+    <string name="tokens_checking">Leggo il codice del token…</string>
+    <string name="tokens_failed">Impossibile raggiungere la rete. Controlla la connessione e riprova.</string>
+    <string name="tokens_try_again">Riprova</string>
+    <string name="tokens_token">Token</string>
+    <string name="tokens_found">Cosa abbiamo trovato</string>
+    <string name="tokens_nothing_found">Niente di sospetto nel suo codice.</string>
+    <string name="tokens_hide">Nascondi dalle mie risorse</string>
+    <string name="tokens_show">Mostra nelle mie risorse</string>
+    <string name="tokens_view_explorer">Vedi su Arcscan</string>
+</resources>

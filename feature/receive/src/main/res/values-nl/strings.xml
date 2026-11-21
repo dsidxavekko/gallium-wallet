@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">Ontvangen</string>
+    <string name="receive_network">Netwerk: %1$s</string>
+    <string name="receive_qr_description">QR-code van je walletadres</string>
+    <string name="receive_address_label">Je adres</string>
+    <string name="receive_copy">Adres kopiëren</string>
+    <string name="receive_copied">Adres gekopieerd</string>
+    <string name="receive_share">Delen</string>
+    <string name="receive_hint">Stuur alleen USDC, EURC en andere tokens op het Arc-netwerk naar dit adres. Geld dat vanaf een ander netwerk is verstuurd, kan verloren gaan.</string>
+    <string name="receive_clip_label">Walletadres</string>
+    <string name="receive_request">Een bedrag vragen</string>
+    <string name="receive_split">Rekening splitsen</string>
+    <string name="receive_request_question">Hoeveel wil je ontvangen?</string>
+    <string name="receive_request_show">QR-code tonen</string>
+    <string name="receive_requesting">%1$s gevraagd</string>
+    <string name="receive_request_qr_description">QR-code van een betaalverzoek</string>
+    <string name="receive_request_clip_label">Betaalverzoek</string>
+    <string name="receive_copy_link">Link kopiëren</string>
+    <string name="receive_link_copied">Link gekopieerd</string>
+    <string name="receive_change_amount">Bedrag wijzigen</string>
+    <string name="receive_clear_amount">Bedrag wissen</string>
+    <string name="receive_usyc_note">USYC kan alleen worden bezeten door adressen die Circle heeft goedgekeurd.</string>
+    <string name="receive_share_request">Stuur me alsjeblieft %1$s op %2$s.\n\nAdres: %3$s\nBetaallink: %4$s</string>
+</resources>

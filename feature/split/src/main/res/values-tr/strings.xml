@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Hesabı böl</string>
+    <string name="split_new">Yeni hesap</string>
+    <string name="split_empty">Henüz hesap yok</string>
+    <string name="split_empty_hint">Pizza, kira veya bilet için siz mi ödediniz? Tutarı girin, arkadaşlarınızı seçin; her biri kendi payı için bir talep alır.</string>
+    <string name="split_row_paid">%1$d / %2$d ödedi</string>
+    <string name="split_row_all_paid">Herkes ödedi</string>
+
+    <string name="split_amount_question">Hesap ne kadardı?</string>
+    <string name="split_continue">Devam</string>
+    <string name="split_people_question">Bu %1$s tutarını kimler paylaşıyor?</string>
+    <string name="split_include_me">Ben de bir pay öderim</string>
+    <string name="split_no_contacts">Henüz kişiniz yok</string>
+    <string name="split_no_contacts_hint">Hesap, kişilerinizdeki insanlar arasında bölünür. Önce arkadaşlarınızın adreslerini kaydedin.</string>
+    <string name="split_add_contacts">Kişi ekle</string>
+    <string name="split_friends">Arkadaşlar</string>
+    <string name="split_share_custom">%1$s · sizin belirlediğiniz</string>
+    <string name="split_change">Değiştir</string>
+    <string name="split_change_description">%1$s için tutarı değiştir</string>
+    <string name="split_my_part">Sizin payınız</string>
+    <string name="split_pick_someone">En az bir arkadaş seçin.</string>
+    <string name="split_too_much">Bu tutarlar hesaptan fazla veya birinin payı sıfır kalıyor.</string>
+    <string name="split_create">Talepleri oluştur</string>
+
+    <string name="split_share_question">%1$s ne kadar ödüyor?</string>
+    <string name="split_share_done">Bitti</string>
+    <string name="split_share_equal">Eşit böl</string>
+    <string name="split_share_too_much">Bu, hesabın izin verdiğinden fazla.</string>
+
+    <string name="split_bill_title">Hesap</string>
+    <string name="split_bill_date">Bölündüğü tarih: %1$s</string>
+    <string name="split_bill_manual_note">Bu ağda cüzdan kimin ödediğini henüz göremiyor. Onu kendiniz işaretlemek için bir arkadaşa dokunun.</string>
+    <string name="split_status_waiting">Bekliyor</string>
+    <string name="split_status_paid">Ödedi</string>
+    <string name="split_status_paid_by_hand">Ödedi · sizin işaretlediğiniz</string>
+    <string name="split_send_all">Talepleri gönder</string>
+    <string name="split_delete">Hesabı sil</string>
+    <string name="split_delete_title">Bu hesap silinsin mi?</string>
+    <string name="split_delete_text">Yalnızca notunuz silinir. Zaten gönderdiğiniz talepler çalışmaya devam eder.</string>
+    <string name="split_delete_confirm">Sil</string>
+    <string name="split_cancel">İptal</string>
+    <string name="split_gone">Bu hesap silindi.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">Ödemek için bu kodu %1$s tarayabilir.</string>
+    <string name="split_person_qr_description">Ödeme talebinin QR kodu</string>
+    <string name="split_person_send">Talebi gönder</string>
+    <string name="split_person_mark_paid">Ödendi olarak işaretle</string>
+    <string name="split_person_mark_unpaid">Ödenmedi olarak işaretle</string>
+    <string name="split_person_paid_seen">Cüzdan bu ödemenin geldiğini gördü.</string>
+    <string name="split_person_paid_by_hand">Bunu kendiniz işaretlediniz.</string>
+    <string name="split_close">Kapat</string>
+
+    <string name="split_message_one">Merhaba %1$s! Hesabımızdaki payın %2$s. Lütfen bana %3$s ağında gönder.\n\nAdres: %4$s\nÖdeme bağlantısı: %5$s</string>
+    <string name="split_message_all_header">%1$s tutarındaki hesabımızı böldüm. Lütfen payınızı bana %2$s ağında gönderin.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">Adresim: %1$s</string>
+</resources>

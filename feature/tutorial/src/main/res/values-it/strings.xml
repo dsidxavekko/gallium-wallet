@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">Primo trasferimento</string>
+    <string name="tutorial_clip_label">Indirizzo del portafoglio</string>
+
+    <string name="tutorial_intro_title">Prova con dollari di prova</string>
+    <string name="tutorial_intro_body">I dollari di prova sono gratis e non sono denaro vero, quindi niente può andare storto. Ci vuole circa un minuto.</string>
+    <string name="tutorial_intro_step_receive">Ottieni dollari di prova</string>
+    <string name="tutorial_intro_step_receive_hint">Gratis, da Circle, l\'azienda dietro USDC</string>
+    <string name="tutorial_intro_step_send">Invia $1</string>
+    <string name="tutorial_intro_step_send_hint">A te stesso, così torna subito indietro</string>
+    <string name="tutorial_start">Inizia</string>
+    <string name="tutorial_not_now">Non ora</string>
+
+    <string name="tutorial_receive_title">Ottieni dollari di prova gratis</string>
+    <string name="tutorial_receive_hint">Per ricevere denaro, gli altri hanno bisogno del tuo indirizzo. È sicuro condividerlo: può solo ricevere. Il faucet di Circle invia dollari di prova a qualsiasi indirizzo.</string>
+    <string name="tutorial_receive_step_open">Tocca Apri faucet. Il tuo indirizzo viene copiato per te.</string>
+    <string name="tutorial_receive_step_network">Nella pagina scegli Arc Testnet e USDC.</string>
+    <string name="tutorial_receive_step_paste">Incolla il tuo indirizzo, invia, poi torna qui.</string>
+    <string name="tutorial_your_address">Il tuo indirizzo</string>
+    <string name="tutorial_open_faucet">Apri faucet</string>
+    <string name="tutorial_waiting">In attesa dei tuoi dollari…</string>
+    <string name="tutorial_offline">Nessuna connessione. Sto ancora provando…</string>
+    <string name="tutorial_already_have">Hai già %1$s, abbastanza per continuare.</string>
+    <string name="tutorial_skip_receive">Ho già dollari di prova</string>
+
+    <string name="tutorial_received_title">Hai ricevuto %1$s</string>
+    <string name="tutorial_received_body">È arrivato in meno di un secondo. Su Arc non si aspettano conferme.</string>
+    <string name="tutorial_received_hint">La prossima volta tocca Ricevi nella schermata principale: mostra il tuo indirizzo e un codice QR da condividere.</string>
+    <string name="tutorial_next_send">Poi: invia $1</string>
+
+    <string name="tutorial_send_title">Ora invia $1</string>
+    <string name="tutorial_send_body">Va al tuo stesso indirizzo, quindi torna subito indietro. Dal portafoglio esce solo la commissione: meno di un centesimo.</string>
+    <string name="tutorial_send_step_address">Controlla a chi va il denaro</string>
+    <string name="tutorial_send_step_amount">Controlla l\'importo e la commissione</string>
+    <string name="tutorial_send_step_confirm">Conferma con l\'impronta o il PIN</string>
+    <string name="tutorial_send_button">Invia $1</string>
+    <string name="tutorial_not_enough">Ti servono almeno %1$s, ne hai %2$s.</string>
+    <string name="tutorial_more_dollars">Ottieni altri dollari di prova</string>
+
+    <string name="tutorial_finished_title">Ce l\'hai fatta!</string>
+    <string name="tutorial_finished_body">Hai ricevuto denaro e l\'hai inviato. Ogni trasferimento funziona così: Invia, controlla, conferma.</string>
+    <string name="tutorial_finished_hint">I dollari di prova servono solo per fare pratica. I dollari veri funzionano esattamente allo stesso modo.</string>
+    <string name="tutorial_finish">Fatto</string>
+</resources>

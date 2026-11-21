@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">अपना बैकअप जाँचें</string>
+    <string name="backup_intro_title">क्या आपके पास अभी भी अपना फ़्रेज़ है?</string>
+    <string name="backup_intro_body">यह फ़ोन खो जाए या टूट जाए तो पैसा वापस पाने का एकमात्र तरीका आपके रिकवरी शब्द हैं। हम इनमें से 3 पूछेंगे। अपनी कागज़ वाली कॉपी पास रखें।</string>
+    <string name="backup_intro_privacy">Gallium यहाँ शब्द कभी नहीं दिखाता। आप चार विकल्पों में से सही शब्द चुनते हैं।</string>
+    <string name="backup_start">जाँच शुरू करें</string>
+    <string name="backup_progress">सवाल %1$d / %2$d</string>
+    <string name="backup_question">शब्द #%1$d कौन सा है?</string>
+    <string name="backup_passed_title">आपका बैकअप काम करता है</string>
+    <string name="backup_passed_body">हम कुछ महीनों में फिर पूछेंगे। शब्दों को सुरक्षित और गुप्त रखें।</string>
+    <string name="backup_done">हो गया</string>
+    <string name="backup_failed_title">यह सही शब्द नहीं है</string>
+    <string name="backup_failed_body">अपनी कागज़ वाली कॉपी ढूँढें और मिलाएँ। अगर वह नहीं मिलती या शब्द अलग हैं, तो यह फ़ोन खोने से पहले अपना पैसा नए वॉलेट में भेज दें।</string>
+    <string name="backup_try_again">फिर कोशिश करें</string>
+    <string name="backup_close">बंद करें</string>
+    <string name="backup_pin_title">अपना PIN डालें</string>
+    <string name="backup_biometrics_title">अपना बैकअप जाँचें</string>
+    <string name="backup_biometrics_cancel">PIN इस्तेमाल करें</string>
+    <string name="cloud_title">Google Drive में बैकअप लें</string>
+    <string name="cloud_intro_title">अपने Google Drive में एक सुरक्षित कॉपी रखें</string>
+    <string name="cloud_intro_body">Gallium आपके रिकवरी शब्द Drive के एक छिपे फ़ोल्डर में सेव करता है, जिसे सिर्फ़ यह ऐप खोल सकता है। फ़ोन से निकलने से पहले इन्हें पासवर्ड से लॉक कर दिया जाता है, इसलिए Google इन्हें पढ़ नहीं सकता।</string>
+    <string name="cloud_intro_password">आगे आप एक बैकअप पासवर्ड चुनेंगे। इसके बिना कॉपी नहीं खुल सकती, और कोई भी इसे आपके लिए रीसेट नहीं कर सकता।</string>
+    <string name="cloud_continue">Google से आगे बढ़ें</string>
+    <string name="cloud_connecting">Google का इंतज़ार…</string>
+    <string name="cloud_unlocking">पक्का करें कि यह आप हैं</string>
+    <string name="cloud_unlock_again">फिर से पूछें</string>
+    <string name="cloud_biometrics_title">Google Drive में बैकअप लें</string>
+    <string name="cloud_password_title">बैकअप पासवर्ड चुनें</string>
+    <string name="cloud_password_warning">अगर आप यह पासवर्ड भूल गए, तो बैकअप हमेशा के लिए चला जाएगा। इसे लिख लें या पासवर्ड मैनेजर में रखें।</string>
+    <string name="cloud_password_label">बैकअप पासवर्ड</string>
+    <string name="cloud_password_repeat">पासवर्ड दोहराएँ</string>
+    <string name="cloud_password_rule">कम से कम 12 अक्षर। कुछ बेतरतीब शब्द अच्छे रहते हैं।</string>
+    <string name="cloud_error_short">कम से कम 12 अक्षर रखें</string>
+    <string name="cloud_error_mismatch">दोनों पासवर्ड अलग हैं</string>
+    <string name="cloud_save">अभी बैकअप लें</string>
+    <string name="cloud_working">आपका बैकअप लॉक करके सेव किया जा रहा है…</string>
+    <string name="cloud_saved_title">बैकअप सेव हो गया</string>
+    <string name="cloud_saved_body">यह पक्का करने के लिए कि कॉपी काम करती है, हमने Drive की कॉपी आपके पासवर्ड से खोलकर देखी। पासवर्ड सुरक्षित रखें।</string>
+    <string name="cloud_failed_title">बैकअप सेव नहीं हुआ</string>
+    <string name="cloud_failed_google">Google ने एक्सेस नहीं दिया। फिर कोशिश करें और छिपे हुए ऐप फ़ोल्डर की अनुमति दें।</string>
+    <string name="cloud_failed_upload">हम कॉपी सेव नहीं कर सके। अपना कनेक्शन जाँचें और फिर कोशिश करें। कुछ भी नहीं बदला।</string>
+</resources>

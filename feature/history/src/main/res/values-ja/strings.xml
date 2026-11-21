@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">履歴</string>
+    <string name="history_details_title">詳細</string>
+    <string name="history_empty">まだ何もありません。送金や受け取りがここに表示されます。</string>
+    <string name="history_unavailable">このネットワークでは、まだ履歴を表示できません。ネットワークのエクスプローラーが、アプリからの利用を今のところ認めていないためです。お金や支払いには影響ありません。</string>
+    <string name="history_busy">ネットワークが混み合っています。履歴は1分ほどで更新されます。</string>
+    <string name="history_offline">保存された履歴を表示しています。ネットワークに接続できませんでした。</string>
+    <string name="history_fees_title">支払ったネットワーク手数料</string>
+    <string name="history_fees_month">今月</string>
+    <string name="history_fees_total">合計</string>
+    <string name="history_fees_total_note">%2$s以降 %1$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="other">%1$d件のトランザクション</item>
+    </plurals>
+    <string name="history_fees_hint">トランザクションごとにネットワークへ払う少額の手数料で、ドルで支払います。受け取りは無料です。</string>
+    <string name="history_fees_truncated">最近のトランザクションだけで計算しています。古いものはこの一覧にありません。</string>
+    <string name="history_to">宛先</string>
+    <string name="history_from">送り主</string>
+    <string name="history_app">アプリ</string>
+    <string name="history_contract">コントラクト</string>
+    <string name="history_date">日付</string>
+    <string name="history_fee">ネットワーク手数料</string>
+    <string name="history_status">状態</string>
+    <string name="history_status_done">完了</string>
+    <string name="history_status_failed">失敗 — 送金はされず、手数料だけ支払われました</string>
+    <string name="history_send_again">もう一度送る</string>
+    <string name="history_view_explorer">Arcscanで見る</string>
+    <string name="history_unknown_token">このトークンは%1$sを名乗っていますが、Circleのものではありません。こうしたトークンは価値がなかったり、詐欺だったりすることが多いので、売ったり送ったりせず、名前に付いたリンクも開かないでください。</string>
+    <string name="history_note">メモ</string>
+    <string name="history_note_locked">タップしてメモを読む</string>
+    <string name="history_note_unreadable">このメモは開けませんでした。</string>
+    <string name="history_note_hidden">このメモには読めるテキストがありません。</string>
+    <string name="history_note_hidden_risky">このメモにはリンクかアドレスが含まれているため、隠しています。詐欺師がよく使う手口です。</string>
+    <string name="history_note_show_anyway">それでも表示</string>
+    <string name="history_note_warning">ご注意: メッセージを理由にリンクを開いたり送金したりしないでください。ここでは単なるテキストです。</string>
+    <string name="history_note_not_kept">メモを付けました。送った相手だけが読めます。</string>
+    <string name="history_note_biometrics_title">メモを読む</string>
+    <string name="history_note_biometrics_cancel">PINを使う</string>
+    <string name="history_note_pin_title">PINを入力してメモを読む</string>
+</resources>

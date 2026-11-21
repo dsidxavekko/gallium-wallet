@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gallium Wallet</string>
+    <string name="alert_channel_name">Dinero entrante</string>
+    <string name="alert_incoming_title">Recibiste dinero</string>
+    <string name="alert_incoming_text">%1$s llegó a tu billetera</string>
+
+    <string name="alert_suspicious_channel_name">Actividad sospechosa</string>
+    <string name="alert_suspicious_public_title">Posible problema con tu billetera</string>
+    <string name="alert_suspicious_unknown_title">Un pago que tú no hiciste</string>
+    <string name="alert_suspicious_unknown_text">Tu billetera envió un pago, pero no desde esta app. Si no fuiste tú, otra persona podría tener tu frase de recuperación.</string>
+    <string name="alert_suspicious_money_title">Salió dinero de tu billetera</string>
+    <string name="alert_suspicious_money_text">%1$s salió sin un pago hecho desde esta app.</string>
+    <string name="alert_suspicious_permission_title">Una app nueva puede gastar tu dinero</string>
+    <string name="alert_suspicious_permission_all">Una app ahora puede gastar TODOS tus %1$s. Quítale el permiso en Ajustes → Permisos de apps si no la conoces.</string>
+    <string name="alert_suspicious_permission_some">Una app ahora puede gastar parte de tus %1$s. Revísala en Ajustes → Permisos de apps.</string>
+    <string name="alert_suspicious_token_other">tokens</string>
+    <string name="scheduled_channel_name">Pagos programados</string>
+    <string name="scheduled_alert_title">Es hora de enviar un pago</string>
+    <string name="scheduled_alert_text">%1$s a %2$s. Toca para revisar y confirmar.</string>
+
+    <string name="widget_name">Saldo</string>
+    <string name="widget_description">Tu saldo total, con accesos directos para enviar y recibir.</string>
+    <string name="widget_total">Saldo total</string>
+    <string name="widget_total_at">%1$s · %2$s</string>
+    <string name="widget_no_wallet">Abre Gallium Wallet para configurar tu billetera.</string>
+    <string name="widget_hide_balance">Ocultar saldo</string>
+    <string name="widget_show_balance">Mostrar saldo</string>
+    <string name="widget_send">Enviar</string>
+    <string name="widget_receive">Recibir</string>
+</resources>

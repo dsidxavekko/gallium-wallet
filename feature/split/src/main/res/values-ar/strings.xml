@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">تقسيم فاتورة</string>
+    <string name="split_new">فاتورة جديدة</string>
+    <string name="split_empty">لا فواتير بعد</string>
+    <string name="split_empty_hint">دفعت ثمن بيتزا أو إيجار أو تذاكر؟ أدخل المبلغ واختر أصدقاءك، فيصل كلًّا منهم طلب بحصته.</string>
+    <string name="split_row_paid">دفع %1$d من %2$d</string>
+    <string name="split_row_all_paid">دفع الجميع</string>
+
+    <string name="split_amount_question">كم كانت الفاتورة؟</string>
+    <string name="split_continue">متابعة</string>
+    <string name="split_people_question">من يشارك في %1$s؟</string>
+    <string name="split_include_me">أدفع جزءًا أنا أيضًا</string>
+    <string name="split_no_contacts">لا توجد لديك جهات اتصال بعد</string>
+    <string name="split_no_contacts_hint">تُقسَّم الفاتورة بين أشخاص من جهات اتصالك. احفظ عناوين أصدقائك أولًا.</string>
+    <string name="split_add_contacts">إضافة جهات اتصال</string>
+    <string name="split_friends">الأصدقاء</string>
+    <string name="split_share_custom">%1$s · حددته أنت</string>
+    <string name="split_change">تغيير</string>
+    <string name="split_change_description">تغيير المبلغ لـ %1$s</string>
+    <string name="split_my_part">حصتك</string>
+    <string name="split_pick_someone">اختر صديقًا واحدًا على الأقل.</string>
+    <string name="split_too_much">هذه المبالغ أكبر من الفاتورة، أو لم يتبقَّ لأحد شيء.</string>
+    <string name="split_create">إنشاء الطلبات</string>
+
+    <string name="split_share_question">كم يدفع %1$s؟</string>
+    <string name="split_share_done">تم</string>
+    <string name="split_share_equal">تقسيم بالتساوي</string>
+    <string name="split_share_too_much">هذا أكثر مما تسمح به الفاتورة.</string>
+
+    <string name="split_bill_title">الفاتورة</string>
+    <string name="split_bill_date">قُسّمت في %1$s</string>
+    <string name="split_bill_manual_note">على هذه الشبكة لا تستطيع المحفظة معرفة من دفع بعد. اضغط على صديق لتعلّم عليه بنفسك.</string>
+    <string name="split_status_waiting">في الانتظار</string>
+    <string name="split_status_paid">دفع</string>
+    <string name="split_status_paid_by_hand">دفع · علّمتَه بنفسك</string>
+    <string name="split_send_all">إرسال الطلبات</string>
+    <string name="split_delete">حذف الفاتورة</string>
+    <string name="split_delete_title">حذف هذه الفاتورة؟</string>
+    <string name="split_delete_text">تُحذف ملاحظتك فقط. تبقى الطلبات التي أرسلتها تعمل.</string>
+    <string name="split_delete_confirm">حذف</string>
+    <string name="split_cancel">إلغاء</string>
+    <string name="split_gone">حُذفت هذه الفاتورة.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">يستطيع %1$s مسح هذا الرمز للدفع.</string>
+    <string name="split_person_qr_description">رمز QR لطلب دفع</string>
+    <string name="split_person_send">إرسال الطلب</string>
+    <string name="split_person_mark_paid">تعليم كمدفوع</string>
+    <string name="split_person_mark_unpaid">تعليم كغير مدفوع</string>
+    <string name="split_person_paid_seen">رأت المحفظة وصول هذه الدفعة.</string>
+    <string name="split_person_paid_by_hand">علّمتَ هذا بنفسك.</string>
+    <string name="split_close">إغلاق</string>
+
+    <string name="split_message_one">مرحبًا %1$s! حصتك من فاتورتنا هي %2$s. من فضلك أرسلها لي على %3$s.\n\nالعنوان: %4$s\nرابط الدفع: %5$s</string>
+    <string name="split_message_all_header">قسّمت فاتورتنا البالغة %1$s. من فضلكم أرسلوا لي حصصكم على %2$s.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">عنواني: %1$s</string>
+</resources>

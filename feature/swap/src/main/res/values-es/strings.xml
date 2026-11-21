@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Cambiar dólares y euros</string>
+    <string name="swap_you_get_asset">Recibes %1$s</string>
+    <string name="swap_available">Tienes %1$s</string>
+    <string name="swap_max">Máx.</string>
+    <string name="swap_continue">Continuar</string>
+    <string name="swap_amount_not_a_number">Escribe un importe como 12.50.</string>
+    <string name="swap_amount_zero">Escribe un importe mayor que cero.</string>
+    <string name="swap_amount_too_much">Es más de lo que tienes.</string>
+    <string name="swap_amount_fee">No queda suficiente para la comisión. Prueba con un poco menos o toca Máx.</string>
+    <string name="swap_amount_no_usdc">La comisión se paga en dólares (USDC) y no te queda suficiente. Añade primero un poco de USDC.</string>
+    <string name="swap_amount_network">No se pudo conectar con la red. Revisa tu conexión e inténtalo de nuevo.</string>
+
+    <string name="swap_review_title">Revisar y cambiar</string>
+    <string name="swap_you_pay">Pagas</string>
+    <string name="swap_you_receive">Recibirás al menos</string>
+    <string name="swap_expected">Lo más probable: unos %1$s</string>
+    <string name="swap_rate">Tipo de cambio</string>
+    <string name="swap_market_rate">Tipo normal (Banco Central Europeo)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Comisión, como máximo</string>
+    <string name="swap_fee_paid">Lo máximo que puede costar, tomado de tus dólares. Normalmente es mucho menos.</string>
+    <string name="swap_network">Red</string>
+    <string name="swap_steps_note">Para cambiar, la billetera hace %1$d pasos rápidos seguidos. Los apruebas todos una vez, con tu PIN o tu huella. El servicio de cambio (Uniswap) solo puede usar %2$s de tu dinero, y solo durante los próximos 30 minutos.</string>
+    <string name="swap_slippage_note">Los precios pueden variar un poco en pocos segundos. Si recibieras más de un 0.2 % menos de lo mostrado aquí (20 centavos por cada 100 dólares), el cambio se cancela y tu dinero se queda donde está.</string>
+    <string name="swap_confirm">Cambiar</string>
+    <string name="swap_use_pin">Usar PIN</string>
+    <string name="swap_biometrics_title">Aprobar cambio</string>
+    <string name="swap_biometrics_cancel">Usar PIN</string>
+    <string name="swap_pin_title">Escribe tu PIN para cambiar</string>
+
+    <string name="swap_bad_rate_title">El tipo de cambio es malo ahora mismo</string>
+    <string name="swap_bad_rate_body">Recibirías %1$s por cada %2$s, pero el precio normal es de unos %3$s por cada %2$s. Detuvimos el cambio para que no pierdas dinero.</string>
+    <string name="swap_bad_rate_testnet">Esta es la red de práctica y casi no tiene dinero para cambiar. El cambio solo funciona en la red real (Mainnet).</string>
+    <string name="swap_big_impact_title">Este cambio es demasiado grande para el fondo ahora mismo</string>
+    <string name="swap_big_impact_body">Con este importe recibirías %1$s por cada %2$s, pero un cambio pequeño recibe %3$s por cada %2$s. Prueba con un importe menor o espera un poco e inténtalo de nuevo. El cambio se bloquea para que no pierdas dinero.</string>
+    <string name="swap_no_rate_title">No se puede comprobar el tipo de hoy</string>
+    <string name="swap_no_rate_body">Conéctate a internet e inténtalo de nuevo. Gallium solo cambia cuando el precio es justo.</string>
+
+    <string name="swap_swapping">Cambiando… Mantén la app abierta.</string>
+    <string name="swap_swapping_step">Paso %1$d de %2$d</string>
+
+    <string name="swap_done_title">Cambio hecho</string>
+    <string name="swap_done_summary">%1$s por unos %2$s</string>
+    <string name="swap_done_pending">La red lo tiene. Tu saldo se actualizará en un momento.</string>
+    <string name="swap_view_explorer">Ver este cambio en línea (Arcscan)</string>
+    <string name="swap_close">Listo</string>
+
+    <string name="swap_failed_title">No se cambió</string>
+    <string name="swap_failed_not_sent">El cambio no se realizó, por ejemplo porque el precio varió. Tu dinero no se movió.</string>
+    <string name="swap_failed_reverted">El cambio falló. Solo pagaste una comisión mínima y tu dinero está a salvo.</string>
+    <string name="swap_failed_unknown">Se cortó la conexión y no sabemos con seguridad qué pasó. Revisa tu saldo antes de volver a intentarlo, para no cambiar dos veces.</string>
+    <string name="swap_failed_approvals">Un paso anterior sí se completó. Solo permite al servicio de cambio usar este importe y termina solo en 30 minutos. No se cambió nada.</string>
+    <string name="swap_try_again">Volver a la billetera</string>
+</resources>

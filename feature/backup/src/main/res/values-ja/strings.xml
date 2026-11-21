@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">バックアップを確認</string>
+    <string name="backup_intro_title">フレーズはまだ手元にありますか？</string>
+    <string name="backup_intro_body">リカバリーフレーズは、このスマホをなくしたり壊したりしたときに、お金を取り戻す唯一の方法です。3つの単語をたずねます。紙のメモを用意してください。</string>
+    <string name="backup_intro_privacy">Galliumはここで単語を表示しません。4つの選択肢から選びます。</string>
+    <string name="backup_start">確認を始める</string>
+    <string name="backup_progress">質問 %1$d / %2$d</string>
+    <string name="backup_question">%1$d番目の単語はどれですか？</string>
+    <string name="backup_passed_title">バックアップは大丈夫です</string>
+    <string name="backup_passed_body">数か月後にまた確認します。フレーズは安全に、誰にも見せずに保管してください。</string>
+    <string name="backup_done">完了</string>
+    <string name="backup_failed_title">その単語は違います</string>
+    <string name="backup_failed_body">紙のメモを探して見比べてください。見つからない場合や単語が違う場合は、このスマホをなくす前に、新しいウォレットへお金を送ってください。</string>
+    <string name="backup_try_again">もう一度</string>
+    <string name="backup_close">閉じる</string>
+    <string name="backup_pin_title">PINを入力</string>
+    <string name="backup_biometrics_title">バックアップを確認</string>
+    <string name="backup_biometrics_cancel">PINを使う</string>
+    <string name="cloud_title">Google Driveにバックアップ</string>
+    <string name="cloud_intro_title">Google Driveに安全なコピーを保存</string>
+    <string name="cloud_intro_body">Galliumは、このアプリだけが開ける非公開のDriveフォルダにリカバリーフレーズを保存します。スマホを出る前にパスワードで暗号化されるので、Googleにも読めません。</string>
+    <string name="cloud_intro_password">次にバックアップ用のパスワードを決めます。パスワードがないとコピーは開けず、誰にもリセットできません。</string>
+    <string name="cloud_continue">Googleで続ける</string>
+    <string name="cloud_connecting">Googleを待っています…</string>
+    <string name="cloud_unlocking">本人確認</string>
+    <string name="cloud_unlock_again">もう一度確認</string>
+    <string name="cloud_biometrics_title">Google Driveにバックアップ</string>
+    <string name="cloud_password_title">バックアップのパスワードを決める</string>
+    <string name="cloud_password_warning">このパスワードを忘れると、バックアップは二度と開けません。紙に書くか、パスワード管理アプリに保存してください。</string>
+    <string name="cloud_password_label">バックアップのパスワード</string>
+    <string name="cloud_password_repeat">パスワードをもう一度</string>
+    <string name="cloud_password_rule">12文字以上。ランダムな単語をいくつか並べるのがおすすめです。</string>
+    <string name="cloud_error_short">12文字以上にしてください</string>
+    <string name="cloud_error_mismatch">2つのパスワードが一致しません</string>
+    <string name="cloud_save">今すぐバックアップ</string>
+    <string name="cloud_working">暗号化して保存しています…</string>
+    <string name="cloud_saved_title">バックアップを保存しました</string>
+    <string name="cloud_saved_body">Drive上のコピーをパスワードで開き、問題なく使えることを確認しました。パスワードは大切に保管してください。</string>
+    <string name="cloud_failed_title">バックアップできませんでした</string>
+    <string name="cloud_failed_google">Googleのアクセス許可が得られませんでした。もう一度試して、非公開のアプリフォルダを許可してください。</string>
+    <string name="cloud_failed_upload">コピーを保存できませんでした。接続を確認してもう一度お試しください。何も変更されていません。</string>
+</resources>

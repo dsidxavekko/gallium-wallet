@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">Primeira transferência</string>
+    <string name="tutorial_clip_label">Endereço da carteira</string>
+
+    <string name="tutorial_intro_title">Experimente com dólares de teste</string>
+    <string name="tutorial_intro_body">Dólares de teste são grátis e não são dinheiro de verdade, então nada pode dar errado. Leva cerca de um minuto.</string>
+    <string name="tutorial_intro_step_receive">Pegar dólares de teste</string>
+    <string name="tutorial_intro_step_receive_hint">Grátis, da Circle, a empresa por trás do USDC</string>
+    <string name="tutorial_intro_step_send">Enviar $1</string>
+    <string name="tutorial_intro_step_send_hint">Para você mesmo, então volta direto</string>
+    <string name="tutorial_start">Começar</string>
+    <string name="tutorial_not_now">Agora não</string>
+
+    <string name="tutorial_receive_title">Pegue dólares de teste grátis</string>
+    <string name="tutorial_receive_hint">Para receber dinheiro, as pessoas precisam do seu endereço. É seguro compartilhá-lo: ele só serve para receber. O faucet da Circle envia dólares de teste para qualquer endereço.</string>
+    <string name="tutorial_receive_step_open">Toque em Abrir faucet. Seu endereço é copiado para você.</string>
+    <string name="tutorial_receive_step_network">Na página, escolha Arc Testnet e USDC.</string>
+    <string name="tutorial_receive_step_paste">Cole o seu endereço, envie e volte aqui.</string>
+    <string name="tutorial_your_address">Seu endereço</string>
+    <string name="tutorial_open_faucet">Abrir faucet</string>
+    <string name="tutorial_waiting">Aguardando os seus dólares…</string>
+    <string name="tutorial_offline">Sem conexão. Ainda tentando…</string>
+    <string name="tutorial_already_have">Você já tem %1$s, o bastante para continuar.</string>
+    <string name="tutorial_skip_receive">Já tenho dólares de teste</string>
+
+    <string name="tutorial_received_title">Você recebeu %1$s</string>
+    <string name="tutorial_received_body">Chegou em menos de um segundo. Na Arc não há espera por confirmações.</string>
+    <string name="tutorial_received_hint">Da próxima vez, toque em Receber na tela inicial: ela mostra o seu endereço e um QR code para compartilhar.</string>
+    <string name="tutorial_next_send">Próximo: enviar $1</string>
+
+    <string name="tutorial_send_title">Agora envie $1</string>
+    <string name="tutorial_send_body">Ele vai para o seu próprio endereço, então volta direto. Só a taxa sai da sua carteira: menos de um centavo.</string>
+    <string name="tutorial_send_step_address">Confira para quem vai o dinheiro</string>
+    <string name="tutorial_send_step_amount">Confira o valor e a taxa</string>
+    <string name="tutorial_send_step_confirm">Confirme com a impressão digital ou o PIN</string>
+    <string name="tutorial_send_button">Enviar $1</string>
+    <string name="tutorial_not_enough">Você precisa de pelo menos %1$s e tem %2$s.</string>
+    <string name="tutorial_more_dollars">Pegar mais dólares de teste</string>
+
+    <string name="tutorial_finished_title">Você conseguiu!</string>
+    <string name="tutorial_finished_body">Você recebeu dinheiro e o enviou. Toda transferência funciona assim: Enviar, conferir, confirmar.</string>
+    <string name="tutorial_finished_hint">Dólares de teste servem só para praticar. Dólares reais funcionam exatamente do mesmo jeito.</string>
+    <string name="tutorial_finish">Concluir</string>
+</resources>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="send_to_title">आप किसे भेज रहे हैं?</string>
+    <string name="send_to_label">नाम या पता (0x…)</string>
+    <string name="send_paste">पेस्ट करें</string>
+    <string name="send_scan">QR स्कैन करें</string>
+    <string name="send_to_bad_format">यह Arc पता नहीं है। यह 0x से शुरू होता है और इसमें 40 और अक्षर व अंक होते हैं।</string>
+    <string name="send_to_bad_checksum">इस पते में गलती है। हर अक्षर जाँचें, या इसे फिर से पेस्ट करें।</string>
+    <string name="send_to_unverified">इस पते में गलती पकड़ने की सुविधा नहीं है। भेजने से पहले इसे मूल पते से मिलाएँ।</string>
+    <string name="send_to_own">यह आपका अपना पता है।</string>
+    <string name="send_scan_other_network">यह कोड किसी दूसरे नेटवर्क (चेन %1$d) के लिए बना था। पैसा Arc पर पहुँचेगा — पक्का करें कि पाने वाला भी Arc इस्तेमाल करता है।</string>
+    <string name="send_scan_other_token">यह कोड ऐसा टोकन माँग रहा है जो Gallium नहीं भेजता। सिर्फ़ USDC, EURC और USYC भेजे जा सकते हैं।</string>
+    <string name="send_scan_not_address">इस QR कोड में वॉलेट का पता नहीं है।</string>
+    <string name="send_check_button">इस पते को जाँचें</string>
+    <string name="send_check_privacy">हमारे सर्वर को सिर्फ़ यह पता भेजता है। और कुछ नहीं।</string>
+    <string name="send_check_checking">जाँच हो रही है…</string>
+    <string name="send_check_failed">अभी जाँच नहीं हो सकी। आप फिर भी भेज सकते हैं।</string>
+    <string name="send_check_retry">फिर कोशिश करें</string>
+    <string name="send_check_green">कुछ गलत नहीं दिखता</string>
+    <string name="send_check_yellow">सावधान रहें</string>
+    <string name="send_check_red">यहाँ न भेजें</string>
+    <string name="send_check_green_text">हमें इस पते के बारे में कुछ संदिग्ध नहीं मिला।</string>
+    <string name="send_check_yellow_text">हम इस पते के बारे में पक्का नहीं हो सके। पहले छोटी राशि आज़माएँ।</string>
+    <string name="send_check_red_text">यह पता खतरनाक लगता है। यहाँ पैसे न भेजें।</string>
+    <string name="send_check_not_a_promise">यह एक अतिरिक्त जाँच है, गारंटी नहीं।</string>
+    <string name="send_continue">आगे बढ़ें</string>
+
+    <string name="send_amount_title">कितना?</string>
+    <string name="send_available">उपलब्ध: %1$s</string>
+    <string name="send_max">अधिकतम</string>
+    <string name="send_note_add">नोट जोड़ें</string>
+    <string name="send_note_remove">नोट हटाएँ</string>
+    <string name="send_note_not_yet">यह व्यक्ति अभी नोट नहीं पा सकता</string>
+    <string name="send_note_not_yet_why">नोट तभी काम करते हैं जब वे इस वॉलेट से कोई भुगतान भेज चुके हों।</string>
+    <string name="send_note_only_they">इसे सिर्फ़ %1$s पढ़ सकते हैं</string>
+    <string name="send_note_only_they_count">इसे सिर्फ़ %1$s पढ़ सकते हैं · %2$d / %3$d</string>
+    <string name="send_review_note">नोट</string>
+    <string name="send_review_note_private">इसे सिर्फ़ वही पढ़ सकता है जिसे आप भेज रहे हैं।</string>
+    <string name="send_amount_not_a_number">12.50 जैसी राशि डालें (दशमलव के बाद 6 अंक तक)।</string>
+    <string name="send_amount_zero">शून्य से ज़्यादा राशि डालें।</string>
+    <string name="send_amount_too_much">यह आपके पास मौजूद राशि से ज़्यादा है।</string>
+    <string name="send_amount_fee">शुल्क के लिए पर्याप्त नहीं बचा। थोड़ी कम राशि आज़माएँ या अधिकतम पर टैप करें।</string>
+    <string name="send_amount_no_usdc">नेटवर्क शुल्क USDC में चुकाया जाता है, और आपके पास पर्याप्त नहीं है। पहले थोड़ा USDC जोड़ें।</string>
+    <string name="send_usyc_note">USYC सिर्फ़ उन पतों को भेजा जा सकता है जिन्हें Circle ने मंज़ूरी दी है। अगर पाने वाला मंज़ूर नहीं है, तो नीचे की जाँच बताएगी कि यह नहीं जा सकता।</string>
+    <string name="send_amount_network">नेटवर्क तक नहीं पहुँच सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।</string>
+
+    <string name="send_review_title">जाँचें और भेजें</string>
+    <string name="send_review_to">किसे</string>
+    <string name="send_review_amount">राशि</string>
+    <string name="send_review_fee">नेटवर्क शुल्क</string>
+    <string name="send_review_network">नेटवर्क</string>
+    <string name="send_review_fee_paid">आपके बैलेंस से USDC में चुकाया जाता है</string>
+    <string name="send_to_chip">%1$s को</string>
+    <string name="send_confirm">%1$s भेजें</string>
+    <string name="send_use_pin">इसके बजाय PIN इस्तेमाल करें</string>
+    <string name="send_biometrics_title">भुगतान मंज़ूर करें</string>
+    <string name="send_biometrics_cancel">PIN इस्तेमाल करें</string>
+
+    <string name="send_pin_title">भेजने के लिए अपना PIN डालें</string>
+
+    <string name="send_checking">देखा जा रहा है कि यह ट्रांज़ैक्शन क्या करेगा…</string>
+    <string name="send_sending">भेजा जा रहा है…</string>
+    <string name="send_countdown_title">%1$s भेजा जा रहा है</string>
+    <string name="send_countdown_to">%1$s को</string>
+    <string name="send_countdown_hint">इरादा बदल गया? अभी रद्द करें और कुछ नहीं भेजा जाएगा।</string>
+    <string name="send_countdown_cancel">रद्द करें</string>
+
+    <string name="send_later">बाद में भेजें</string>
+    <string name="schedule_next">आगे</string>
+    <string name="schedule_cancel">रद्द करें</string>
+    <string name="schedule_back">वापस</string>
+    <string name="schedule_confirm">तय करें</string>
+    <string name="schedule_time_title">किस समय?</string>
+    <string name="schedule_too_soon">अभी से कम से कम एक मिनट बाद का समय चुनें।</string>
+    <string name="scheduled_title">तय किया गया</string>
+    <string name="scheduled_what">%2$s को %1$s</string>
+    <string name="scheduled_list_title">तय किए गए ट्रांसफ़र</string>
+    <string name="scheduled_empty">कुछ तय नहीं किया गया</string>
+    <string name="scheduled_empty_hint">भेजने के आखिरी कदम पर बाद में भेजें चुनकर दिन और समय तय करें। हम आपको याद दिलाएँगे, और आप तब उसे पक्का करेंगे।</string>
+    <string name="scheduled_due">भेजने के लिए तैयार · %1$s</string>
+    <string name="scheduled_send_now">अभी भेजें</string>
+    <string name="scheduled_cancel_transfer">ट्रांसफ़र रद्द करें</string>
+    <string name="scheduled_note">हम तब आपको याद दिलाएँगे। जब तक आप PIN या फ़िंगरप्रिंट से पक्का नहीं करते, कुछ नहीं भेजा जाता। फ़ोन थोड़ी देर कर सकते हैं, जैसे बैटरी सेवर में।</string>
+    <string name="scheduled_note_no_reminders">नोटिफ़िकेशन बंद हैं, इसलिए कोई याद दिलाना नहीं होगा। जब तक आप पक्का नहीं करते, कुछ नहीं भेजा जाता। इसे सेटिंग → तय किए गए ट्रांसफ़र में पाएँ।</string>
+
+    <string name="send_done_title">%1$s भेज दिया</string>
+    <string name="send_done_to">%1$s को</string>
+    <string name="send_done_pending">नेटवर्क ने इसे स्वीकार कर लिया। यह थोड़ी देर में पाने वाले के बैलेंस में दिखेगा।</string>
+    <string name="send_view_explorer">Arcscan पर देखें</string>
+    <string name="send_close">हो गया</string>
+
+    <string name="send_failed_title">नहीं भेजा गया</string>
+    <string name="send_failed_not_sent">नेटवर्क ने इस भुगतान को मंज़ूर नहीं किया। आपके वॉलेट से कोई पैसा नहीं गया।</string>
+    <string name="send_failed_reverted">भुगतान नेटवर्क पर नाकाम रहा। सिर्फ़ छोटा सा शुल्क लगा।</string>
+    <string name="send_failed_unknown">भेजते समय कनेक्शन टूट गया। फिर कोशिश करने से पहले अपना बैलेंस या Arcscan देख लें, ताकि दो बार भुगतान न हो।</string>
+    <string name="send_try_again">वॉलेट पर वापस</string>
+
+    <string name="send_to_saved_as">%1$s के नाम से सेव है</string>
+    <string name="send_contacts">संपर्क</string>
+    <string name="send_review_address">पता</string>
+    <string name="send_save_contact">संपर्क के रूप में सेव करें</string>
+    <string name="send_test_offer_title">इस पते पर पहली बार भेज रहे हैं</string>
+    <string name="send_test_offer_body">गलती या गलत पता वापस नहीं हो सकता। पहले %1$s भेजें और देखें कि पहुँचा या नहीं। फिर बाकी भेजें।</string>
+    <string name="send_test_offer_button">पहले %1$s टेस्ट भेजें</string>
+    <string name="send_test_offer_problem">टेस्ट तैयार नहीं हो सका। अपना कनेक्शन जाँचें और देखें कि शुल्क के लिए आपके पास थोड़ा USDC है।</string>
+    <string name="send_test_review_title">टेस्ट ट्रांसफ़र</string>
+    <string name="send_test_review_note">पता जाँचने के लिए एक छोटी राशि। बाकी अगले कदम में आएगी।</string>
+    <string name="send_test_done_title">टेस्ट भेजा: %1$s</string>
+    <string name="send_test_done_note">पाने वाले से पूछें कि उन्हें मिला या नहीं। मिल गया हो तो बाकी भेजें।</string>
+    <string name="send_rest_button_amount">बाकी भेजें (%1$s)</string>
+    <string name="send_rest_button">बाकी भेजें</string>
+    <string name="send_tutorial_recipient">आपका अपना पता भरा हुआ है, इसलिए डॉलर सीधा आपके पास लौट आएगा। अगली बार जिसे भुगतान करना हो उसका पता पेस्ट या स्कैन करें। आगे बढ़ें पर टैप करें।</string>
+    <string name="send_tutorial_amount">$1 भरा हुआ है। शुल्क इन्हीं डॉलर से कटता है, इसलिए आपको कोई और सिक्का नहीं चाहिए। आगे बढ़ें पर टैप करें।</string>
+    <string name="send_tutorial_review">भेजने से पहले आखिरी जाँच: राशि, पता और शुल्क। जब तक आप फ़िंगरप्रिंट या PIN से पक्का नहीं करते, आपके वॉलेट से कुछ नहीं जाता।</string>
+    <string name="send_tutorial_done">एक सेकंड से कम में भेज दिया: Arc पर इंतज़ार नहीं करना पड़ता। ट्यूटोरियल खत्म करने के लिए हो गया पर टैप करें।</string>
+</resources>

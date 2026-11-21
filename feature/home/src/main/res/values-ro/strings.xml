@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Sold total</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Neinclus în total</string>
+    <string name="home_balance_error">Nu am putut actualiza soldul. Trage în jos pentru a încerca din nou.</string>
+    <string name="home_send">Trimite</string>
+    <string name="home_receive">Primește</string>
+    <string name="home_swap">Schimbă dolari și euro</string>
+    <string name="home_settings">Setări</string>
+    <string name="home_lock">Blochează portofelul</string>
+    <string name="home_dollars">Dolari</string>
+    <string name="home_euros">Euro</string>
+    <string name="home_assets">Active</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d token ascuns</item>
+        <item quantity="few">%1$d tokenuri ascunse</item>
+        <item quantity="other">%1$d de tokenuri ascunse</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Nefolositoare, asemănătoare și cele ascunse de tine</string>
+    <string name="home_recent">Recente</string>
+    <string name="home_see_all">Vezi tot</string>
+    <string name="home_history_unavailable">Istoricul nu este încă disponibil pe această rețea. Soldul și plățile tale nu sunt afectate.</string>
+    <string name="home_no_activity">Încă nu e nicio activitate. Când intră sau ies bani, vei vedea aici.</string>
+    <string name="home_backup_title">Mai ai fraza ta?</string>
+    <string name="home_backup_body">Este singura cale de a-ți recupera banii dacă pierzi acest telefon. O verificare rapidă durează un minut.</string>
+    <string name="home_backup_check">Verifică</string>
+    <string name="home_backup_later">Mai târziu</string>
+    <string name="home_backup_cloud">Copie în Google Drive</string>
+    <string name="home_hint_receive">Atinge Primește pentru a arăta adresa și codul QR. Oricine poate să-ți trimită bani cu ele.</string>
+    <string name="home_hint_send">Atinge Trimite pentru a plăti pe cineva. Verifici totul și confirmi cu PIN-ul înainte să se miște vreun ban.</string>
+    <string name="home_hint_dismiss">Am înțeles</string>
+    <string name="home_tutorial_title">Încearcă primul transfer</string>
+    <string name="home_tutorial_body">Ia dolari de test gratuiți și trimite $1. Durează cam un minut.</string>
+    <string name="home_tutorial_start">Începe</string>
+    <string name="home_tutorial_dismiss">Nu acum</string>
+</resources>

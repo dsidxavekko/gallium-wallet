@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">Al</string>
+    <string name="receive_network">Ağ: %1$s</string>
+    <string name="receive_qr_description">Cüzdan adresinizin QR kodu</string>
+    <string name="receive_address_label">Adresiniz</string>
+    <string name="receive_copy">Adresi kopyala</string>
+    <string name="receive_copied">Adres kopyalandı</string>
+    <string name="receive_share">Paylaş</string>
+    <string name="receive_hint">Bu adrese yalnızca Arc ağındaki USDC, EURC ve diğer tokenları gönderin. Başka bir ağdan gönderilen para kaybolabilir.</string>
+    <string name="receive_clip_label">Cüzdan adresi</string>
+    <string name="receive_request">Tutar iste</string>
+    <string name="receive_split">Hesabı böl</string>
+    <string name="receive_request_question">Ne kadar almak istiyorsunuz?</string>
+    <string name="receive_request_show">QR kodunu göster</string>
+    <string name="receive_requesting">İstenen: %1$s</string>
+    <string name="receive_request_qr_description">Ödeme talebinin QR kodu</string>
+    <string name="receive_request_clip_label">Ödeme talebi</string>
+    <string name="receive_copy_link">Bağlantıyı kopyala</string>
+    <string name="receive_link_copied">Bağlantı kopyalandı</string>
+    <string name="receive_change_amount">Tutarı değiştir</string>
+    <string name="receive_clear_amount">Tutarı temizle</string>
+    <string name="receive_usyc_note">USYC yalnızca Circle\'ın onayladığı adreslerde tutulabilir.</string>
+    <string name="receive_share_request">Lütfen bana %2$s ağında %1$s gönderin.\n\nAdres: %3$s\nÖdeme bağlantısı: %4$s</string>
+</resources>

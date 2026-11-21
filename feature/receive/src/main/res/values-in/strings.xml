@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">Terima</string>
+    <string name="receive_network">Jaringan: %1$s</string>
+    <string name="receive_qr_description">Kode QR alamat dompet Anda</string>
+    <string name="receive_address_label">Alamat Anda</string>
+    <string name="receive_copy">Salin alamat</string>
+    <string name="receive_copied">Alamat disalin</string>
+    <string name="receive_share">Bagikan</string>
+    <string name="receive_hint">Hanya kirim USDC, EURC, dan token lain di jaringan Arc ke alamat ini. Uang yang dikirim dari jaringan lain bisa hilang.</string>
+    <string name="receive_clip_label">Alamat dompet</string>
+    <string name="receive_request">Minta sejumlah uang</string>
+    <string name="receive_split">Bagi tagihan</string>
+    <string name="receive_request_question">Berapa yang ingin Anda terima?</string>
+    <string name="receive_request_show">Tampilkan kode QR</string>
+    <string name="receive_requesting">Meminta %1$s</string>
+    <string name="receive_request_qr_description">Kode QR permintaan pembayaran</string>
+    <string name="receive_request_clip_label">Permintaan pembayaran</string>
+    <string name="receive_copy_link">Salin tautan</string>
+    <string name="receive_link_copied">Tautan disalin</string>
+    <string name="receive_change_amount">Ubah jumlah</string>
+    <string name="receive_clear_amount">Hapus jumlah</string>
+    <string name="receive_usyc_note">USYC hanya dapat dimiliki oleh alamat yang disetujui Circle.</string>
+    <string name="receive_share_request">Tolong kirimkan saya %1$s di %2$s.\n\nAlamat: %3$s\nTautan pembayaran: %4$s</string>
+</resources>

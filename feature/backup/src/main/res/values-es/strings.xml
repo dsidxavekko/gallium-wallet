@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Comprueba tu copia</string>
+    <string name="backup_intro_title">¿Sigues teniendo tu frase?</string>
+    <string name="backup_intro_body">Tus palabras de recuperación son la única forma de recuperar tu dinero si pierdes o rompes este teléfono. Te preguntaremos 3 de ellas. Ten tu copia en papel a mano.</string>
+    <string name="backup_intro_privacy">Gallium nunca muestra las palabras aquí. Las eliges entre cuatro opciones.</string>
+    <string name="backup_start">Empezar la comprobación</string>
+    <string name="backup_progress">Pregunta %1$d de %2$d</string>
+    <string name="backup_question">¿Cuál es la palabra n.º %1$d?</string>
+    <string name="backup_passed_title">Tu copia funciona</string>
+    <string name="backup_passed_body">Volveremos a preguntarte en unos meses. Guarda las palabras en un lugar seguro y privado.</string>
+    <string name="backup_done">Listo</string>
+    <string name="backup_failed_title">Esa no es la palabra correcta</string>
+    <string name="backup_failed_body">Busca tu copia en papel y compárala. Si no la encuentras o las palabras son distintas, envía tu dinero a una billetera nueva antes de perder este teléfono.</string>
+    <string name="backup_try_again">Reintentar</string>
+    <string name="backup_close">Cerrar</string>
+    <string name="backup_pin_title">Escribe tu PIN</string>
+    <string name="backup_biometrics_title">Comprueba tu copia</string>
+    <string name="backup_biometrics_cancel">Usar PIN</string>
+    <string name="cloud_title">Copia en Google Drive</string>
+    <string name="cloud_intro_title">Guarda una copia segura en tu Google Drive</string>
+    <string name="cloud_intro_body">Gallium guarda tus palabras de recuperación en una carpeta oculta de Drive que solo esta app puede abrir. Se cifran con una contraseña antes de salir de tu teléfono, así que Google no puede leerlas.</string>
+    <string name="cloud_intro_password">A continuación elegirás una contraseña de copia. Sin ella la copia no se puede abrir y nadie puede restablecértela.</string>
+    <string name="cloud_continue">Continuar con Google</string>
+    <string name="cloud_connecting">Esperando a Google…</string>
+    <string name="cloud_unlocking">Confirma que eres tú</string>
+    <string name="cloud_unlock_again">Preguntar de nuevo</string>
+    <string name="cloud_biometrics_title">Copia en Google Drive</string>
+    <string name="cloud_password_title">Elige una contraseña de copia</string>
+    <string name="cloud_password_warning">Si olvidas esta contraseña, la copia se pierde para siempre. Anótala o guárdala en un gestor de contraseñas.</string>
+    <string name="cloud_password_label">Contraseña de copia</string>
+    <string name="cloud_password_repeat">Repite la contraseña</string>
+    <string name="cloud_password_rule">Al menos 12 caracteres. Unas cuantas palabras al azar funcionan bien.</string>
+    <string name="cloud_error_short">Usa al menos 12 caracteres</string>
+    <string name="cloud_error_mismatch">Las dos contraseñas son distintas</string>
+    <string name="cloud_save">Hacer copia ahora</string>
+    <string name="cloud_working">Cifrando y guardando tu copia…</string>
+    <string name="cloud_saved_title">Copia guardada</string>
+    <string name="cloud_saved_body">Abrimos la copia de Drive con tu contraseña para asegurarnos de que funciona. Guarda bien la contraseña.</string>
+    <string name="cloud_failed_title">Copia no guardada</string>
+    <string name="cloud_failed_google">Google no dio acceso. Inténtalo de nuevo y permite la carpeta oculta de la app.</string>
+    <string name="cloud_failed_upload">No pudimos guardar la copia. Revisa tu conexión e inténtalo de nuevo. No se cambió nada.</string>
+</resources>

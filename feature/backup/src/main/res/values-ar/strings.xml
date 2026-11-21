@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">فحص النسخة الاحتياطية</string>
+    <string name="backup_intro_title">هل ما زالت عبارتك معك؟</string>
+    <string name="backup_intro_body">كلمات الاسترداد هي الطريقة الوحيدة لاستعادة أموالك إن فقدت هذا الهاتف أو تعطل. سنسألك عن 3 منها. جهّز نسختك الورقية.</string>
+    <string name="backup_intro_privacy">لا يعرض Gallium الكلمات هنا أبدًا. أنت تختارها من بين أربعة خيارات.</string>
+    <string name="backup_start">ابدأ الفحص</string>
+    <string name="backup_progress">السؤال %1$d من %2$d</string>
+    <string name="backup_question">ما الكلمة رقم %1$d؟</string>
+    <string name="backup_passed_title">نسختك الاحتياطية سليمة</string>
+    <string name="backup_passed_body">سنسألك مرة أخرى بعد بضعة أشهر. احفظ الكلمات في مكان آمن وسري.</string>
+    <string name="backup_done">تم</string>
+    <string name="backup_failed_title">هذه ليست الكلمة الصحيحة</string>
+    <string name="backup_failed_body">ابحث عن نسختك الورقية وقارن. إن لم تجدها أو كانت الكلمات مختلفة، فانقل أموالك إلى محفظة جديدة قبل أن تفقد هذا الهاتف.</string>
+    <string name="backup_try_again">حاول مرة أخرى</string>
+    <string name="backup_close">إغلاق</string>
+    <string name="backup_pin_title">أدخل رمز PIN</string>
+    <string name="backup_biometrics_title">فحص النسخة الاحتياطية</string>
+    <string name="backup_biometrics_cancel">استخدام PIN</string>
+    <string name="cloud_title">نسخ احتياطي إلى Google Drive</string>
+    <string name="cloud_intro_title">احتفظ بنسخة آمنة في Google Drive</string>
+    <string name="cloud_intro_body">يحفظ Gallium كلمات الاسترداد في مجلد مخفي على Drive لا يفتحه سوى هذا التطبيق. تُقفل بكلمة مرور قبل أن تغادر هاتفك، فلا تستطيع Google قراءتها.</string>
+    <string name="cloud_intro_password">ستختار كلمة مرور للنسخة الاحتياطية في الخطوة التالية. من دونها لا يمكن فتح النسخة، ولا أحد يستطيع إعادة تعيينها لك.</string>
+    <string name="cloud_continue">المتابعة باستخدام Google</string>
+    <string name="cloud_connecting">في انتظار Google…</string>
+    <string name="cloud_unlocking">أكّد أنك أنت</string>
+    <string name="cloud_unlock_again">اطلب مرة أخرى</string>
+    <string name="cloud_biometrics_title">نسخ احتياطي إلى Google Drive</string>
+    <string name="cloud_password_title">اختر كلمة مرور للنسخة الاحتياطية</string>
+    <string name="cloud_password_warning">إن نسيت كلمة المرور هذه، تضيع النسخة الاحتياطية إلى الأبد. دوّنها أو احفظها في مدير كلمات المرور.</string>
+    <string name="cloud_password_label">كلمة مرور النسخة الاحتياطية</string>
+    <string name="cloud_password_repeat">أعد كتابة كلمة المرور</string>
+    <string name="cloud_password_rule">12 حرفًا على الأقل. تصلح عدة كلمات عشوائية.</string>
+    <string name="cloud_error_short">استخدم 12 حرفًا على الأقل</string>
+    <string name="cloud_error_mismatch">كلمتا المرور مختلفتان</string>
+    <string name="cloud_save">انسخ احتياطيًا الآن</string>
+    <string name="cloud_working">جارٍ قفل نسختك الاحتياطية وحفظها…</string>
+    <string name="cloud_saved_title">تم حفظ النسخة الاحتياطية</string>
+    <string name="cloud_saved_body">فتحنا النسخة على Drive بكلمة مرورك للتأكد من أنها تعمل. احتفظ بكلمة المرور في مكان آمن.</string>
+    <string name="cloud_failed_title">لم تُحفظ النسخة الاحتياطية</string>
+    <string name="cloud_failed_google">لم تمنح Google الوصول. حاول مرة أخرى واسمح بمجلد التطبيق المخفي.</string>
+    <string name="cloud_failed_upload">تعذّر حفظ النسخة. تحقق من اتصالك وحاول مرة أخرى. لم يتغير شيء.</string>
+</resources>

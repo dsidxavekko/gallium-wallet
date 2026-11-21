@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">Recibir</string>
+    <string name="receive_network">Red: %1$s</string>
+    <string name="receive_qr_description">Código QR de la dirección de tu billetera</string>
+    <string name="receive_address_label">Tu dirección</string>
+    <string name="receive_copy">Copiar dirección</string>
+    <string name="receive_copied">Dirección copiada</string>
+    <string name="receive_share">Compartir</string>
+    <string name="receive_hint">Envía a esta dirección solo USDC, EURC y otros tokens de la red Arc. El dinero enviado desde otra red puede perderse.</string>
+    <string name="receive_clip_label">Dirección de la billetera</string>
+    <string name="receive_request">Pedir un importe</string>
+    <string name="receive_split">Dividir una cuenta</string>
+    <string name="receive_request_question">¿Cuánto quieres recibir?</string>
+    <string name="receive_request_show">Mostrar código QR</string>
+    <string name="receive_requesting">Pidiendo %1$s</string>
+    <string name="receive_request_qr_description">Código QR de una solicitud de pago</string>
+    <string name="receive_request_clip_label">Solicitud de pago</string>
+    <string name="receive_copy_link">Copiar enlace</string>
+    <string name="receive_link_copied">Enlace copiado</string>
+    <string name="receive_change_amount">Cambiar importe</string>
+    <string name="receive_clear_amount">Quitar importe</string>
+    <string name="receive_usyc_note">USYC solo pueden tenerlo las direcciones aprobadas por Circle.</string>
+    <string name="receive_share_request">Envíame %1$s por favor en %2$s.\n\nDirección: %3$s\nEnlace de pago: %4$s</string>
+</resources>

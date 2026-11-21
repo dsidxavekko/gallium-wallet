@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Contactos</string>
+    <string name="contacts_empty">Aún no hay contactos. Añade a las personas a las que envías dinero y verás sus nombres en lugar de direcciones largas.</string>
+    <string name="contacts_add">Añadir contacto</string>
+    <string name="contacts_add_title">Contacto nuevo</string>
+    <string name="contacts_address">Dirección de Arc (0x…)</string>
+    <string name="contacts_name">Nombre</string>
+    <string name="contacts_paste">Pegar</string>
+    <string name="contacts_scan">Escanear QR</string>
+    <string name="contacts_save">Guardar</string>
+    <string name="contacts_bad_format">Eso no es una dirección de Arc. Empieza con 0x y tiene 42 caracteres.</string>
+    <string name="contacts_bad_checksum">Esta dirección tiene un error (las mayúsculas no coinciden). Cópiala otra vez desde el original.</string>
+    <string name="contacts_already_saved">Esta dirección ya está en tus contactos.</string>
+    <string name="contacts_no_address">Este código QR no contiene una dirección de billetera.</string>
+</resources>

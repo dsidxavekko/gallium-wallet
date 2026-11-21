@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Scan een adres</string>
+    <string name="scan_no_permission">Geef toegang tot de camera om een QR-code te scannen. Je kunt het adres ook plakken.</string>
+    <string name="scan_allow">Camera toestaan</string>
+    <string name="scan_cancel">Annuleren</string>
+    <string name="scan_hint">Richt de camera op een QR-code</string>
+</resources>

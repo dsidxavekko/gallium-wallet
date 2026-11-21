@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Uygulama izinleri</string>
+    <string name="permissions_intro">Bir uygulamayı (borsa, köprü) kullanırken tokenlarınızı daha sonra almasına izin vermiş olabilirsiniz. İhtiyacınız olmayan izinleri kaldırın — cüzdanlar eski izinler yüzünden boşaltılır.</string>
+    <string name="permissions_loading">İzinler aranıyor…</string>
+    <string name="permissions_empty">Hiçbir uygulama tokenlarınızı alamaz. Her şey yolunda.</string>
+    <string name="permissions_error">İzinler yüklenemedi. Bağlantınızı kontrol edin.</string>
+    <string name="permissions_unavailable">%1$s ağında izinler henüz listelenemiyor. Bunun için ağın gezgini (explorer) gerekiyor, ancak gezgin şimdilik uygulamalara izin vermiyor.</string>
+    <string name="permissions_retry">Tekrar dene</string>
+    <string name="permissions_unknown_app">Bilinmeyen uygulama</string>
+    <string name="permissions_unlimited">Tüm %1$s tutarınızı alabilir</string>
+    <string name="permissions_limited">En çok %1$s alabilir</string>
+    <string name="permissions_foreign_token">Circle\'a ait olmayan bir token. Bu, dolarlarınızı veya euronuzu alamaz.</string>
+    <string name="permissions_given">Verildiği tarih: %1$s</string>
+    <string name="permissions_revoke">Kaldır</string>
+    <string name="permissions_confirm_title">Bu izin kaldırılsın mı?</string>
+    <string name="permissions_confirm_button">İzni kaldır</string>
+    <string name="permissions_checking">Bu işlemin ne yapacağı kontrol ediliyor…</string>
+    <string name="permissions_pin_title">İzni kaldırmak için PIN\'inizi girin</string>
+    <string name="permissions_biometrics_title">Kaldırmayı onayla</string>
+    <string name="permissions_biometrics_cancel">PIN kullan</string>
+    <string name="permissions_working">Kaldırılıyor…</string>
+    <string name="permissions_done">İzin kaldırıldı</string>
+    <string name="permissions_not_enough">Ağ ücreti için yeterli USDC yok.</string>
+    <string name="permissions_failed_not_sent">Ağ bunu reddetti. Hiçbir şey değişmedi.</string>
+    <string name="permissions_failed_reverted">Ağda başarısız oldu. Yalnızca küçük ücret harcandı.</string>
+    <string name="permissions_failed_unknown">Bağlantı koptu. Gerçekleşip gerçekleşmediğini görmek için aşağı çekip yenileyin.</string>
+    <string name="permissions_back">Listeye dön</string>
+</resources>

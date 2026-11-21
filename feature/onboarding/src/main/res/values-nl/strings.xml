@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome_title">Dollars in je zak</string>
+    <string name="onboarding_welcome_body">Verstuur en ontvang USDC op Arc in een paar seconden. De kosten betaal je ook in dollars.</string>
+    <string name="onboarding_welcome_point_dollars">Je saldo staat in dollars, en de kosten ook</string>
+    <string name="onboarding_welcome_point_fast">Betalingen komen in ongeveer een seconde aan</string>
+    <string name="onboarding_welcome_point_keys">Je sleutels blijven op deze telefoon</string>
+    <string name="onboarding_create_wallet">Nieuwe wallet maken</string>
+    <string name="onboarding_import_wallet">Ik heb al een wallet</string>
+
+    <string name="onboarding_import_title">Voer je herstelzin in</string>
+    <string name="onboarding_import_paste">Plakken</string>
+    <string name="onboarding_import_continue">Doorgaan</string>
+    <string name="onboarding_import_unknown_words">Controleer woord %1$s — het staat niet in de woordenlijst.</string>
+    <string name="onboarding_import_bad_checksum">Alle woorden zijn geldig, maar dit is geen juiste zin. Controleer de volgorde en spelling.</string>
+
+    <string name="onboarding_confirm_title">Is dit jouw wallet?</string>
+    <string name="onboarding_confirm_body">Dit is het adres dat bij je zin hoort op Arc. Het hoort overeen te komen met het adres in je andere wallet (MetaMask, Rabby en andere).</string>
+    <string name="onboarding_confirm_import">Wallet importeren</string>
+    <string name="onboarding_confirm_edit">Zin aanpassen</string>
+    <string name="onboarding_done_imported_title">Je wallet is hersteld</string>
+
+    <string name="onboarding_warning_title">Je herstelzin</string>
+    <string name="onboarding_warning_body">Straks zie je 12 woorden. Het is de enige manier om je wallet te herstellen als je deze telefoon kwijtraakt.</string>
+    <string name="onboarding_warning_point_paper">Schrijf ze op papier op, in volgorde.</string>
+    <string name="onboarding_warning_point_never_share">Deel ze nooit. Wie deze woorden heeft, kan je geld meenemen.</string>
+    <string name="onboarding_warning_point_no_recovery">Wij kunnen ze niet voor je terughalen.</string>
+    <string name="onboarding_warning_accept">Ik begrijp het, toon de woorden</string>
+
+    <string name="onboarding_phrase_title">Schrijf deze 12 woorden op</string>
+    <string name="onboarding_phrase_body">Bewaar ze offline. Schermafbeeldingen zijn op dit scherm geblokkeerd.</string>
+    <string name="onboarding_phrase_retry">Dat woord klopte niet. Vergelijk je notities met de zin en probeer het opnieuw.</string>
+    <string name="onboarding_phrase_done">Ik heb ze opgeschreven</string>
+
+    <string name="onboarding_verify_title">Controleer je zin</string>
+    <string name="onboarding_verify_question">Welk woord is nummer %1$d?</string>
+    <string name="onboarding_verify_progress">Vraag %1$d van %2$d</string>
+
+    <string name="onboarding_pin_create_title">Maak een pincode</string>
+    <string name="onboarding_pin_create_body">6 cijfers. Daarmee open je je wallet en keur je betalingen goed.</string>
+    <string name="onboarding_pin_confirm_title">Voer de pincode nogmaals in</string>
+    <string name="onboarding_pin_weak">Deze pincode is te makkelijk te raden. Kies er een zonder herhalingen, reeksen zoals 123456 of datums.</string>
+    <string name="onboarding_pin_mismatch">De pincodes kwamen niet overeen. Maak je pincode opnieuw.</string>
+
+    <string name="onboarding_biometrics_title">Ontgrendelen met je vingerafdruk?</string>
+    <string name="onboarding_biometrics_body">Open de wallet en keur betalingen goed met je vingerafdruk of gezicht. Je pincode werkt ook nog.</string>
+    <string name="onboarding_biometrics_enable">Aanzetten</string>
+    <string name="onboarding_biometrics_skip">Niet nu</string>
+    <string name="onboarding_biometrics_prompt_title">Ontgrendelen met vingerafdruk aanzetten</string>
+    <string name="onboarding_biometrics_prompt_cancel">Annuleren</string>
+
+    <string name="onboarding_saving">Je wallet wordt beveiligd…</string>
+    <string name="onboarding_done_title">Je wallet is klaar</string>
+    <string name="onboarding_done_continue">Naar wallet</string>
+    <string name="onboarding_error_title">Er ging iets mis</string>
+    <string name="onboarding_error_body">De wallet kon niet op dit apparaat worden opgeslagen. Er is niets verloren. Probeer het opnieuw.</string>
+    <string name="onboarding_error_retry">Opnieuw beginnen</string>
+    <string name="onboarding_restore_drive">Herstellen vanuit Google Drive</string>
+    <string name="onboarding_restore_title">Herstellen vanuit Google Drive</string>
+    <string name="onboarding_restore_body">Als je een vergrendelde kopie van je herstelwoorden in Drive hebt opgeslagen, kan Gallium je wallet terughalen. Je hebt het back-upwachtwoord nodig dat je koos.</string>
+    <string name="onboarding_restore_continue">Doorgaan met Google</string>
+    <string name="onboarding_restore_connecting">Wachten op Google…</string>
+    <string name="onboarding_restore_working">Je back-up wordt geopend…</string>
+    <string name="onboarding_restore_password_title">Voer je back-upwachtwoord in</string>
+    <string name="onboarding_restore_password_body">Het wachtwoord dat je koos toen je de back-up maakte.</string>
+    <string name="onboarding_restore_password_label">Back-upwachtwoord</string>
+    <string name="onboarding_restore_wrong">Dat wachtwoord opende de back-up niet. Probeer het opnieuw.</string>
+    <string name="onboarding_restore_open">Back-up openen</string>
+    <string name="onboarding_restore_failed_title">Herstellen mislukt</string>
+    <string name="onboarding_restore_failed_google">Google gaf geen toegang. Probeer het opnieuw en sta de verborgen app-map toe.</string>
+    <string name="onboarding_restore_failed_none">Er is geen Gallium-back-up in dit Google-account. Controleer of je hetzelfde account hebt gekozen als voor de back-up.</string>
+    <string name="onboarding_restore_failed_damaged">Het back-upbestand is beschadigd en onbruikbaar. Gebruik in plaats daarvan je papieren kopie van de herstelwoorden.</string>
+    <string name="onboarding_restore_failed_network">We konden Google Drive niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="onboarding_restore_back">Terug</string>
+</resources>

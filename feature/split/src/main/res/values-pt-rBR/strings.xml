@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Dividir uma conta</string>
+    <string name="split_new">Nova conta</string>
+    <string name="split_empty">Nenhuma conta ainda</string>
+    <string name="split_empty_hint">Pagou pizza, aluguel ou ingressos? Digite o valor, escolha os amigos e cada um recebe um pedido pela parte dele.</string>
+    <string name="split_row_paid">%1$d de %2$d pagaram</string>
+    <string name="split_row_all_paid">Todos pagaram</string>
+
+    <string name="split_amount_question">Quanto foi a conta?</string>
+    <string name="split_continue">Continuar</string>
+    <string name="split_people_question">Quem divide esta conta de %1$s?</string>
+    <string name="split_include_me">Eu também pago uma parte</string>
+    <string name="split_no_contacts">Você ainda não tem contatos</string>
+    <string name="split_no_contacts_hint">Uma conta é dividida entre pessoas dos seus contatos. Primeiro salve os endereços dos seus amigos.</string>
+    <string name="split_add_contacts">Adicionar contatos</string>
+    <string name="split_friends">Amigos</string>
+    <string name="split_share_custom">%1$s · definido por você</string>
+    <string name="split_change">Alterar</string>
+    <string name="split_change_description">Alterar o valor de %1$s</string>
+    <string name="split_my_part">Sua parte</string>
+    <string name="split_pick_someone">Escolha pelo menos um amigo.</string>
+    <string name="split_too_much">Estes valores passam do total da conta, ou alguém ficou sem nada.</string>
+    <string name="split_create">Criar pedidos</string>
+
+    <string name="split_share_question">Quanto %1$s paga?</string>
+    <string name="split_share_done">Concluir</string>
+    <string name="split_share_equal">Dividir igualmente</string>
+    <string name="split_share_too_much">Isso é mais do que a conta permite.</string>
+
+    <string name="split_bill_title">Conta</string>
+    <string name="split_bill_date">Dividida em %1$s</string>
+    <string name="split_bill_manual_note">Nesta rede a carteira ainda não consegue ver quem pagou. Toque em um amigo para marcá-lo você mesmo.</string>
+    <string name="split_status_waiting">Aguardando</string>
+    <string name="split_status_paid">Pago</string>
+    <string name="split_status_paid_by_hand">Pago · marcado por você</string>
+    <string name="split_send_all">Enviar pedidos</string>
+    <string name="split_delete">Excluir conta</string>
+    <string name="split_delete_title">Excluir esta conta?</string>
+    <string name="split_delete_text">Só a sua anotação é excluída. Os pedidos que você já enviou continuam funcionando.</string>
+    <string name="split_delete_confirm">Excluir</string>
+    <string name="split_cancel">Cancelar</string>
+    <string name="split_gone">Esta conta foi excluída.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s pode ler este código para pagar.</string>
+    <string name="split_person_qr_description">QR code de um pedido de pagamento</string>
+    <string name="split_person_send">Enviar pedido</string>
+    <string name="split_person_mark_paid">Marcar como pago</string>
+    <string name="split_person_mark_unpaid">Marcar como não pago</string>
+    <string name="split_person_paid_seen">A carteira viu este pagamento chegar.</string>
+    <string name="split_person_paid_by_hand">Você marcou isto por conta própria.</string>
+    <string name="split_close">Fechar</string>
+
+    <string name="split_message_one">Oi, %1$s! A sua parte da nossa conta é %2$s. Por favor, envie para mim na %3$s.\n\nEndereço: %4$s\nLink de pagamento: %5$s</string>
+    <string name="split_message_all_header">Dividi a nossa conta de %1$s. Por favor, me enviem a sua parte na %2$s.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">Meu endereço: %1$s</string>
+</resources>

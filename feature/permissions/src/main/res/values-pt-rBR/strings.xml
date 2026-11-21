@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Permissões de apps</string>
+    <string name="permissions_intro">Quando você usa um app (uma casa de câmbio, uma ponte), pode deixá-lo levar os seus tokens depois. Remova as permissões de que não precisa mais — uma permissão antiga é como as carteiras são esvaziadas.</string>
+    <string name="permissions_loading">Procurando permissões…</string>
+    <string name="permissions_empty">Nenhum app pode levar os seus tokens. Está tudo certo.</string>
+    <string name="permissions_error">Não foi possível carregar as permissões. Verifique a conexão.</string>
+    <string name="permissions_unavailable">Ainda não é possível listar as permissões na %1$s. Isso precisa do explorador da rede, que até agora não permite o uso por apps.</string>
+    <string name="permissions_retry">Tentar de novo</string>
+    <string name="permissions_unknown_app">App desconhecido</string>
+    <string name="permissions_unlimited">Pode levar TODO o seu %1$s</string>
+    <string name="permissions_limited">Pode levar até %1$s</string>
+    <string name="permissions_foreign_token">Um token que não é da Circle. Isso não pode levar os seus dólares nem euros.</string>
+    <string name="permissions_given">Concedida em %1$s</string>
+    <string name="permissions_revoke">Remover</string>
+    <string name="permissions_confirm_title">Remover esta permissão?</string>
+    <string name="permissions_confirm_button">Remover permissão</string>
+    <string name="permissions_checking">Verificando o que esta transação vai fazer…</string>
+    <string name="permissions_pin_title">Digite o PIN para remover a permissão</string>
+    <string name="permissions_biometrics_title">Aprovar remoção</string>
+    <string name="permissions_biometrics_cancel">Usar PIN</string>
+    <string name="permissions_working">Removendo…</string>
+    <string name="permissions_done">Permissão removida</string>
+    <string name="permissions_not_enough">USDC insuficiente para a taxa de rede.</string>
+    <string name="permissions_failed_not_sent">A rede recusou isto. Nada mudou.</string>
+    <string name="permissions_failed_reverted">Falhou na rede. Só a pequena taxa foi gasta.</string>
+    <string name="permissions_failed_unknown">A conexão caiu. Puxe para atualizar e ver se foi concluído.</string>
+    <string name="permissions_back">Voltar à lista</string>
+</resources>

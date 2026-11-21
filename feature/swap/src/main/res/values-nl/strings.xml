@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Dollars en euro\'s omwisselen</string>
+    <string name="swap_you_get_asset">Je krijgt %1$s</string>
+    <string name="swap_available">Je hebt %1$s</string>
+    <string name="swap_max">Max</string>
+    <string name="swap_continue">Doorgaan</string>
+    <string name="swap_amount_not_a_number">Voer een bedrag in zoals 12.50.</string>
+    <string name="swap_amount_zero">Voer een bedrag boven nul in.</string>
+    <string name="swap_amount_too_much">Dat is meer dan je hebt.</string>
+    <string name="swap_amount_fee">Er blijft te weinig over voor de kosten. Probeer iets minder, of tik op Max.</string>
+    <string name="swap_amount_no_usdc">De kosten betaal je in dollars (USDC) en daar heb je niet genoeg voor over. Voeg eerst wat USDC toe.</string>
+    <string name="swap_amount_network">Kon het netwerk niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
+
+    <string name="swap_review_title">Controleren en omwisselen</string>
+    <string name="swap_you_pay">Jij betaalt</string>
+    <string name="swap_you_receive">Je krijgt minstens</string>
+    <string name="swap_expected">Waarschijnlijk ongeveer %1$s</string>
+    <string name="swap_rate">Wisselkoers</string>
+    <string name="swap_market_rate">Normale koers (Europese Centrale Bank)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Kosten, maximaal</string>
+    <string name="swap_fee_paid">Het meeste wat dit kan kosten, afgehaald van je dollars. Meestal is het veel minder.</string>
+    <string name="swap_network">Netwerk</string>
+    <string name="swap_steps_note">Om om te wisselen doet de wallet %1$d snelle stappen achter elkaar. Je keurt ze allemaal in één keer goed, met je pincode of vingerafdruk. De wisseldienst (Uniswap) kan maar %2$s van je geld gebruiken, en alleen de komende 30 minuten.</string>
+    <string name="swap_slippage_note">Prijzen kunnen in een paar seconden een beetje veranderen. Krijg je meer dan 0.2% minder dan hier getoond (dat is 20 cent per 100 dollar), dan wordt het omwisselen geannuleerd en blijft je geld waar het is.</string>
+    <string name="swap_confirm">Omwisselen</string>
+    <string name="swap_use_pin">Liever pincode</string>
+    <string name="swap_biometrics_title">Omwisselen goedkeuren</string>
+    <string name="swap_biometrics_cancel">Pincode gebruiken</string>
+    <string name="swap_pin_title">Voer je pincode in om om te wisselen</string>
+
+    <string name="swap_bad_rate_title">De wisselkoers is nu slecht</string>
+    <string name="swap_bad_rate_body">Je zou %1$s per %2$s krijgen, maar de normale prijs is ongeveer %3$s per %2$s. We hebben het omwisselen gestopt zodat je geen geld verliest.</string>
+    <string name="swap_bad_rate_testnet">Dit is het oefennetwerk en er is bijna geen geld om mee om te wisselen. Omwisselen werkt alleen op het echte netwerk (Mainnet).</string>
+    <string name="swap_big_impact_title">Dit bedrag is nu te groot voor de pot</string>
+    <string name="swap_big_impact_body">Voor dit bedrag zou je %1$s per %2$s krijgen, maar een klein bedrag krijgt %3$s per %2$s. Probeer een kleiner bedrag, of wacht even en probeer het opnieuw. Het omwisselen is geblokkeerd zodat je geen geld verliest.</string>
+    <string name="swap_no_rate_title">Kan de koers van vandaag niet controleren</string>
+    <string name="swap_no_rate_body">Maak verbinding met internet en probeer het opnieuw. Gallium wisselt alleen om als de prijs eerlijk is.</string>
+
+    <string name="swap_swapping">Omwisselen… Houd de app open.</string>
+    <string name="swap_swapping_step">Stap %1$d van %2$d</string>
+
+    <string name="swap_done_title">Omgewisseld</string>
+    <string name="swap_done_summary">%1$s voor ongeveer %2$s</string>
+    <string name="swap_done_pending">Het netwerk heeft het. Je saldo wordt zo meteen bijgewerkt.</string>
+    <string name="swap_view_explorer">Dit omwisselen online bekijken (Arcscan)</string>
+    <string name="swap_close">Klaar</string>
+
+    <string name="swap_failed_title">Niet omgewisseld</string>
+    <string name="swap_failed_not_sent">Het omwisselen is niet gelukt, bijvoorbeeld doordat de prijs veranderde. Je geld is niet verplaatst.</string>
+    <string name="swap_failed_reverted">Het omwisselen mislukte. Je betaalde alleen kleine kosten en je geld is veilig.</string>
+    <string name="swap_failed_unknown">De verbinding viel weg, dus we weten niet zeker wat er gebeurde. Controleer je saldo voordat je het opnieuw probeert, zodat je niet twee keer omwisselt.</string>
+    <string name="swap_failed_approvals">Een eerdere stap is gelukt. Die geeft de wisseldienst alleen toegang tot dit bedrag en loopt na 30 minuten vanzelf af. Er is niets omgewisseld.</string>
+    <string name="swap_try_again">Terug naar wallet</string>
+</resources>

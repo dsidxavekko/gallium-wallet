@@ -1,0 +1,19 @@
+<resources>
+    <string name="tokens_entry_hint">Tempel alamat token di Arc untuk melihat apa yang bisa dilakukan kodenya.</string>
+    <string name="tokens_address">Alamat token</string>
+    <string name="tokens_paste">Tempel</string>
+    <string name="tokens_scan">Pindai QR</string>
+    <string name="tokens_check">Periksa token</string>
+    <string name="tokens_bad_format">Itu bukan alamat Arc (0x dan 40 karakter).</string>
+    <string name="tokens_bad_checksum">Alamat ini salah ketik: ada huruf dengan kapitalisasi yang salah.</string>
+    <string name="tokens_no_address">Tidak ada alamat di kode QR ini.</string>
+    <string name="tokens_checking">Membaca kode token…</string>
+    <string name="tokens_failed">Tidak dapat terhubung ke jaringan. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="tokens_try_again">Coba lagi</string>
+    <string name="tokens_token">Token</string>
+    <string name="tokens_found">Yang kami temukan</string>
+    <string name="tokens_nothing_found">Tidak ada yang mencurigakan di kodenya.</string>
+    <string name="tokens_hide">Sembunyikan dari aset saya</string>
+    <string name="tokens_show">Tampilkan di aset saya</string>
+    <string name="tokens_view_explorer">Lihat di Arcscan</string>
+</resources>

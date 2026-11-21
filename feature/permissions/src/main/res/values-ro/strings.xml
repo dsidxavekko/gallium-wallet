@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Permisiunile aplicațiilor</string>
+    <string name="permissions_intro">Când folosești o aplicație (un schimb valutar, un pod), poți s-o lași să-ți ia tokenurile mai târziu. Elimină permisiunile de care nu mai ai nevoie — o permisiune veche e modul în care portofelele sunt golite.</string>
+    <string name="permissions_loading">Se caută permisiuni…</string>
+    <string name="permissions_empty">Nicio aplicație nu-ți poate lua tokenurile. Totul e în regulă.</string>
+    <string name="permissions_error">Nu am putut încărca permisiunile. Verifică conexiunea.</string>
+    <string name="permissions_unavailable">Permisiunile nu pot fi listate încă pe %1$s. Are nevoie de exploratorul rețelei, care deocamdată nu permite aplicațiilor să-l folosească.</string>
+    <string name="permissions_retry">Încearcă din nou</string>
+    <string name="permissions_unknown_app">Aplicație necunoscută</string>
+    <string name="permissions_unlimited">Poate lua TOȚI %1$s ai tăi</string>
+    <string name="permissions_limited">Poate lua până la %1$s</string>
+    <string name="permissions_foreign_token">Un token care nu e de la Circle. Nu îți poate lua dolarii sau euro.</string>
+    <string name="permissions_given">Dată %1$s</string>
+    <string name="permissions_revoke">Elimină</string>
+    <string name="permissions_confirm_title">Elimini această permisiune?</string>
+    <string name="permissions_confirm_button">Elimină permisiunea</string>
+    <string name="permissions_checking">Se verifică ce va face această tranzacție…</string>
+    <string name="permissions_pin_title">Introdu PIN-ul pentru a elimina permisiunea</string>
+    <string name="permissions_biometrics_title">Aprobă eliminarea</string>
+    <string name="permissions_biometrics_cancel">Folosește PIN</string>
+    <string name="permissions_working">Se elimină…</string>
+    <string name="permissions_done">Permisiune eliminată</string>
+    <string name="permissions_not_enough">Nu ai destul USDC pentru taxa de rețea.</string>
+    <string name="permissions_failed_not_sent">Rețeaua a refuzat. Nimic nu s-a schimbat.</string>
+    <string name="permissions_failed_reverted">A eșuat în rețea. S-a cheltuit doar taxa mică.</string>
+    <string name="permissions_failed_unknown">Conexiunea s-a întrerupt. Trage pentru a reîmprospăta și a vedea dacă a trecut.</string>
+    <string name="permissions_back">Înapoi la listă</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Ler um endereço</string>
+    <string name="scan_no_permission">Para ler um QR code, permita o acesso à câmera. Você também pode colar o endereço.</string>
+    <string name="scan_allow">Permitir câmera</string>
+    <string name="scan_cancel">Cancelar</string>
+    <string name="scan_hint">Aponte a câmera para um QR code</string>
+</resources>

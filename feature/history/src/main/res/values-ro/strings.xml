@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Istoric</string>
+    <string name="history_details_title">Detalii</string>
+    <string name="history_empty">Încă nu e nimic aici. Banii pe care îi trimiți și îi primești vor apărea aici.</string>
+    <string name="history_unavailable">Istoricul nu este încă disponibil pe această rețea. Are nevoie de exploratorul rețelei, care deocamdată nu permite aplicațiilor să-l folosească. Banii și plățile tale nu sunt afectate.</string>
+    <string name="history_busy">Istoricul se va actualiza într-un minut — rețeaua este aglomerată.</string>
+    <string name="history_offline">Se arată istoricul salvat. Nu am putut contacta rețeaua.</string>
+    <string name="history_fees_title">Taxele de rețea plătite de tine</string>
+    <string name="history_fees_month">Luna aceasta</string>
+    <string name="history_fees_total">În total</string>
+    <string name="history_fees_total_note">%1$s din %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="one">%1$d tranzacție</item>
+        <item quantity="few">%1$d tranzacții</item>
+        <item quantity="other">%1$d de tranzacții</item>
+    </plurals>
+    <string name="history_fees_hint">Taxa mică pe care o ia rețeaua pentru fiecare tranzacție, plătită în dolari. Primirea banilor este gratuită.</string>
+    <string name="history_fees_truncated">Calculat doar din ultimele tale tranzacții. Cele mai vechi nu sunt în această listă.</string>
+    <string name="history_to">Către</string>
+    <string name="history_from">De la</string>
+    <string name="history_app">Aplicație</string>
+    <string name="history_contract">Contract</string>
+    <string name="history_date">Data</string>
+    <string name="history_fee">Taxă de rețea</string>
+    <string name="history_status">Stare</string>
+    <string name="history_status_done">Gata</string>
+    <string name="history_status_failed">Eșuat — nu s-a trimis nimic, s-a plătit doar taxa</string>
+    <string name="history_send_again">Trimite din nou</string>
+    <string name="history_view_explorer">Vezi pe Arcscan</string>
+    <string name="history_unknown_token">Acest token se numește %1$s, dar nu e de la Circle. Tokenurile ca acesta sunt adesea fără valoare sau parte dintr-o înșelătorie: nu încerca să-l vinzi sau să-l trimiți și nu vizita linkuri în numele lui.</string>
+    <string name="history_note">Notă</string>
+    <string name="history_note_locked">Atinge pentru a citi nota</string>
+    <string name="history_note_unreadable">Această notă nu a putut fi deschisă.</string>
+    <string name="history_note_hidden">Această notă nu are text lizibil.</string>
+    <string name="history_note_hidden_risky">Această notă este ascunsă pentru că are un link sau o adresă în ea. Escrocii folosesc astfel de note.</string>
+    <string name="history_note_show_anyway">Arată oricum</string>
+    <string name="history_note_warning">Atenție: nu deschide linkuri și nu trimite bani din cauza unui mesaj. Aici este doar text.</string>
+    <string name="history_note_not_kept">Ai adăugat o notă. O poate citi doar persoana căreia i-ai trimis-o.</string>
+    <string name="history_note_biometrics_title">Citește nota</string>
+    <string name="history_note_biometrics_cancel">Folosește PIN</string>
+    <string name="history_note_pin_title">Introdu PIN-ul pentru a citi nota</string>
+</resources>

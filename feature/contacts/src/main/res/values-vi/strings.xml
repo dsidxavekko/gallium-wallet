@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Danh bạ</string>
+    <string name="contacts_empty">Chưa có liên hệ nào. Hãy thêm những người bạn gửi tiền, và bạn sẽ thấy tên của họ thay vì địa chỉ dài.</string>
+    <string name="contacts_add">Thêm liên hệ</string>
+    <string name="contacts_add_title">Liên hệ mới</string>
+    <string name="contacts_address">Địa chỉ Arc (0x…)</string>
+    <string name="contacts_name">Tên</string>
+    <string name="contacts_paste">Dán</string>
+    <string name="contacts_scan">Quét QR</string>
+    <string name="contacts_save">Lưu</string>
+    <string name="contacts_bad_format">Đây không phải địa chỉ Arc. Địa chỉ bắt đầu bằng 0x và có 42 ký tự.</string>
+    <string name="contacts_bad_checksum">Địa chỉ này có lỗi gõ (chữ hoa không khớp). Hãy sao chép lại từ nguồn.</string>
+    <string name="contacts_already_saved">Địa chỉ này đã có trong danh bạ của bạn.</string>
+    <string name="contacts_no_address">Mã QR này không chứa địa chỉ ví.</string>
+</resources>

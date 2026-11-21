@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">Masukkan PIN Anda</string>
+    <string name="lock_wrong_pin">PIN salah.</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="other">PIN salah. Sisa %1$d percobaan sebelum jeda singkat.</item>
+    </plurals>
+    <string name="lock_wait">Terlalu banyak percobaan salah. Coba lagi dalam %1$s.</string>
+    <string name="lock_use_biometrics">Pakai sidik jari</string>
+    <string name="lock_biometrics_prompt_title">Buka Gallium Wallet</string>
+    <string name="lock_biometrics_prompt_cancel">Pakai PIN</string>
+    <string name="lock_forgot_pin">Lupa PIN?</string>
+    <string name="lock_forgot_title">Lupa PIN Anda?</string>
+    <string name="lock_forgot_body">PIN Anda tidak dapat dipulihkan. Untuk masuk kembali, instal ulang Gallium Wallet dan pulihkan dompet Anda dengan kata-kata rahasia Anda.</string>
+    <string name="lock_forgot_ok">OK</string>
+</resources>

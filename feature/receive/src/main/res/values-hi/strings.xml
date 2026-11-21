@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">पाएँ</string>
+    <string name="receive_network">नेटवर्क: %1$s</string>
+    <string name="receive_qr_description">आपके वॉलेट के पते का QR कोड</string>
+    <string name="receive_address_label">आपका पता</string>
+    <string name="receive_copy">पता कॉपी करें</string>
+    <string name="receive_copied">पता कॉपी हो गया</string>
+    <string name="receive_share">शेयर करें</string>
+    <string name="receive_hint">इस पते पर सिर्फ़ Arc नेटवर्क के USDC, EURC और दूसरे टोकन भेजें। किसी दूसरे नेटवर्क से भेजा पैसा खो सकता है।</string>
+    <string name="receive_clip_label">वॉलेट का पता</string>
+    <string name="receive_request">राशि माँगें</string>
+    <string name="receive_split">बिल बाँटें</string>
+    <string name="receive_request_question">आप कितना पाना चाहते हैं?</string>
+    <string name="receive_request_show">QR कोड दिखाएँ</string>
+    <string name="receive_requesting">%1$s माँगा जा रहा है</string>
+    <string name="receive_request_qr_description">भुगतान रिक्वेस्ट का QR कोड</string>
+    <string name="receive_request_clip_label">भुगतान रिक्वेस्ट</string>
+    <string name="receive_copy_link">लिंक कॉपी करें</string>
+    <string name="receive_link_copied">लिंक कॉपी हो गया</string>
+    <string name="receive_change_amount">राशि बदलें</string>
+    <string name="receive_clear_amount">राशि हटाएँ</string>
+    <string name="receive_usyc_note">USYC सिर्फ़ वही पते रख सकते हैं जिन्हें Circle ने मंज़ूरी दी है।</string>
+    <string name="receive_share_request">कृपया मुझे %2$s पर %1$s भेज दें।\n\nपता: %3$s\nभुगतान लिंक: %4$s</string>
+</resources>

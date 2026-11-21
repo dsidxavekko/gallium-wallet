@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">Nhận</string>
+    <string name="receive_network">Mạng: %1$s</string>
+    <string name="receive_qr_description">Mã QR địa chỉ ví của bạn</string>
+    <string name="receive_address_label">Địa chỉ của bạn</string>
+    <string name="receive_copy">Sao chép địa chỉ</string>
+    <string name="receive_copied">Đã sao chép địa chỉ</string>
+    <string name="receive_share">Chia sẻ</string>
+    <string name="receive_hint">Chỉ gửi USDC, EURC và các token khác trên mạng Arc đến địa chỉ này. Tiền gửi từ mạng khác có thể bị mất.</string>
+    <string name="receive_clip_label">Địa chỉ ví</string>
+    <string name="receive_request">Yêu cầu một số tiền</string>
+    <string name="receive_split">Chia hóa đơn</string>
+    <string name="receive_request_question">Bạn muốn nhận bao nhiêu?</string>
+    <string name="receive_request_show">Hiện mã QR</string>
+    <string name="receive_requesting">Yêu cầu %1$s</string>
+    <string name="receive_request_qr_description">Mã QR của yêu cầu thanh toán</string>
+    <string name="receive_request_clip_label">Yêu cầu thanh toán</string>
+    <string name="receive_copy_link">Sao chép liên kết</string>
+    <string name="receive_link_copied">Đã sao chép liên kết</string>
+    <string name="receive_change_amount">Đổi số tiền</string>
+    <string name="receive_clear_amount">Xóa số tiền</string>
+    <string name="receive_usyc_note">Chỉ các địa chỉ được Circle duyệt mới giữ được USYC.</string>
+    <string name="receive_share_request">Vui lòng gửi cho tôi %1$s trên %2$s.\n\nĐịa chỉ: %3$s\nLiên kết thanh toán: %4$s</string>
+</resources>

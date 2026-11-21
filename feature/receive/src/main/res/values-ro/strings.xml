@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">Primește</string>
+    <string name="receive_network">Rețea: %1$s</string>
+    <string name="receive_qr_description">Cod QR al adresei portofelului tău</string>
+    <string name="receive_address_label">Adresa ta</string>
+    <string name="receive_copy">Copiază adresa</string>
+    <string name="receive_copied">Adresă copiată</string>
+    <string name="receive_share">Distribuie</string>
+    <string name="receive_hint">Trimite la această adresă doar USDC, EURC și alte tokenuri din rețeaua Arc. Banii trimiși dintr-o altă rețea se pot pierde.</string>
+    <string name="receive_clip_label">Adresă de portofel</string>
+    <string name="receive_request">Cere o sumă</string>
+    <string name="receive_split">Împarte nota</string>
+    <string name="receive_request_question">Cât vrei să primești?</string>
+    <string name="receive_request_show">Arată codul QR</string>
+    <string name="receive_requesting">Ceri %1$s</string>
+    <string name="receive_request_qr_description">Cod QR al unei cereri de plată</string>
+    <string name="receive_request_clip_label">Cerere de plată</string>
+    <string name="receive_copy_link">Copiază linkul</string>
+    <string name="receive_link_copied">Link copiat</string>
+    <string name="receive_change_amount">Schimbă suma</string>
+    <string name="receive_clear_amount">Șterge suma</string>
+    <string name="receive_usyc_note">USYC poate fi deținut doar de adresele aprobate de Circle.</string>
+    <string name="receive_share_request">Te rog să-mi trimiți %1$s pe %2$s.\n\nAdresă: %3$s\nLink de plată: %4$s</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gallium Wallet</string>
+    <string name="alert_channel_name">Binnenkomend geld</string>
+    <string name="alert_incoming_title">Je hebt geld ontvangen</string>
+    <string name="alert_incoming_text">%1$s is aangekomen in je wallet</string>
+
+    <string name="alert_suspicious_channel_name">Verdachte activiteit</string>
+    <string name="alert_suspicious_public_title">Mogelijk probleem met je wallet</string>
+    <string name="alert_suspicious_unknown_title">Een betaling die jij niet deed</string>
+    <string name="alert_suspicious_unknown_text">Je wallet heeft een betaling verstuurd, maar niet vanuit deze app. Als jij dat niet was, heeft iemand anders misschien je herstelzin.</string>
+    <string name="alert_suspicious_money_title">Er is geld je wallet uit gegaan</string>
+    <string name="alert_suspicious_money_text">%1$s is weggegaan zonder betaling vanuit deze app.</string>
+    <string name="alert_suspicious_permission_title">Een nieuwe app kan jouw geld uitgeven</string>
+    <string name="alert_suspicious_permission_all">Een app kan nu AL je %1$s uitgeven. Verwijder de toestemming via Instellingen → App-toestemmingen als je de app niet kent.</string>
+    <string name="alert_suspicious_permission_some">Een app kan nu een deel van je %1$s uitgeven. Bekijk het via Instellingen → App-toestemmingen.</string>
+    <string name="alert_suspicious_token_other">tokens</string>
+    <string name="scheduled_channel_name">Geplande betalingen</string>
+    <string name="scheduled_alert_title">Tijd om een betaling te versturen</string>
+    <string name="scheduled_alert_text">%1$s naar %2$s. Tik om te bekijken en te bevestigen.</string>
+
+    <string name="widget_name">Saldo</string>
+    <string name="widget_description">Je totale saldo, met snelkoppelingen om te versturen en te ontvangen.</string>
+    <string name="widget_total">Totaal saldo</string>
+    <string name="widget_total_at">%1$s · %2$s</string>
+    <string name="widget_preview_balance" translatable="false">$1,234.56</string>
+    <string name="widget_no_wallet">Open Gallium Wallet om je wallet in te stellen.</string>
+    <string name="widget_hide_balance">Saldo verbergen</string>
+    <string name="widget_show_balance">Saldo tonen</string>
+    <string name="widget_send">Versturen</string>
+    <string name="widget_receive">Ontvangen</string>
+</resources>

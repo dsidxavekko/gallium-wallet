@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Izin aplikasi</string>
+    <string name="permissions_intro">Saat Anda memakai aplikasi (penukar, jembatan), Anda mungkin mengizinkannya mengambil token Anda nanti. Hapus izin yang tidak lagi Anda perlukan — izin lama adalah cara dompet dikuras.</string>
+    <string name="permissions_loading">Mencari izin…</string>
+    <string name="permissions_empty">Tidak ada aplikasi yang dapat mengambil token Anda. Semuanya aman.</string>
+    <string name="permissions_error">Tidak dapat memuat izin. Periksa koneksi Anda.</string>
+    <string name="permissions_unavailable">Izin belum dapat ditampilkan di %1$s. Ini memerlukan penjelajah blok jaringan, yang sejauh ini belum mengizinkan aplikasi memakainya.</string>
+    <string name="permissions_retry">Coba lagi</string>
+    <string name="permissions_unknown_app">Aplikasi tidak dikenal</string>
+    <string name="permissions_unlimited">Dapat mengambil SEMUA %1$s Anda</string>
+    <string name="permissions_limited">Dapat mengambil hingga %1$s</string>
+    <string name="permissions_foreign_token">Token bukan dari Circle. Ini tidak dapat mengambil dolar atau euro Anda.</string>
+    <string name="permissions_given">Diberikan %1$s</string>
+    <string name="permissions_revoke">Hapus</string>
+    <string name="permissions_confirm_title">Hapus izin ini?</string>
+    <string name="permissions_confirm_button">Hapus izin</string>
+    <string name="permissions_checking">Memeriksa apa yang akan dilakukan transaksi ini…</string>
+    <string name="permissions_pin_title">Masukkan PIN untuk menghapus izin</string>
+    <string name="permissions_biometrics_title">Setujui penghapusan</string>
+    <string name="permissions_biometrics_cancel">Pakai PIN</string>
+    <string name="permissions_working">Menghapus…</string>
+    <string name="permissions_done">Izin dihapus</string>
+    <string name="permissions_not_enough">USDC tidak cukup untuk biaya jaringan.</string>
+    <string name="permissions_failed_not_sent">Jaringan menolaknya. Tidak ada yang berubah.</string>
+    <string name="permissions_failed_reverted">Gagal di jaringan. Hanya biaya kecil yang terpakai.</string>
+    <string name="permissions_failed_unknown">Koneksi terputus. Tarik ke bawah untuk menyegarkan dan melihat apakah berhasil.</string>
+    <string name="permissions_back">Kembali ke daftar</string>
+</resources>

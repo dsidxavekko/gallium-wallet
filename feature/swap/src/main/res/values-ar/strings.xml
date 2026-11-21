@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">مبادلة الدولار واليورو</string>
+    <string name="swap_you_get_asset">تحصل على %1$s</string>
+    <string name="swap_available">لديك %1$s</string>
+    <string name="swap_max">الحد الأقصى</string>
+    <string name="swap_continue">متابعة</string>
+    <string name="swap_amount_not_a_number">أدخل مبلغًا مثل 12.50.</string>
+    <string name="swap_amount_zero">أدخل مبلغًا أكبر من صفر.</string>
+    <string name="swap_amount_too_much">هذا أكثر مما لديك.</string>
+    <string name="swap_amount_fee">لا يتبقى ما يكفي للرسوم. جرّب مبلغًا أقل قليلًا، أو اضغط «الحد الأقصى».</string>
+    <string name="swap_amount_no_usdc">تُدفع الرسوم بالدولار (USDC)، ولا يتبقى لديك ما يكفي لها. أضف قليلًا من USDC أولًا.</string>
+    <string name="swap_amount_network">تعذّر الوصول إلى الشبكة. تحقق من اتصالك وحاول مرة أخرى.</string>
+
+    <string name="swap_review_title">راجع ثم بادِل</string>
+    <string name="swap_you_pay">تدفع</string>
+    <string name="swap_you_receive">ستحصل على الأقل على</string>
+    <string name="swap_expected">الأرجح نحو %1$s</string>
+    <string name="swap_rate">سعر الصرف</string>
+    <string name="swap_market_rate">السعر العادي (البنك المركزي الأوروبي)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">الرسوم، بحد أقصى</string>
+    <string name="swap_fee_paid">أقصى ما قد تكلّفه، وتُخصم من دولاراتك. وهي عادة أقل بكثير.</string>
+    <string name="swap_network">الشبكة</string>
+    <string name="swap_steps_note">للمبادلة، تنفذ المحفظة %1$d خطوات سريعة متتالية. توافق عليها كلها مرة واحدة برمز PIN أو بصمتك. تستطيع خدمة التبادل (Uniswap) استخدام %2$s فقط من أموالك، ولمدة 30 دقيقة القادمة فقط.</string>
+    <string name="swap_slippage_note">قد تتغير الأسعار قليلًا خلال ثوانٍ. إذا كنت ستحصل على أقل من المعروض هنا بأكثر من 0.2% (أي 20 سنتًا على كل 100 دولار)، تُلغى المبادلة وتبقى أموالك مكانها.</string>
+    <string name="swap_confirm">مبادلة</string>
+    <string name="swap_use_pin">استخدام PIN بدلًا من ذلك</string>
+    <string name="swap_biometrics_title">الموافقة على المبادلة</string>
+    <string name="swap_biometrics_cancel">استخدام PIN</string>
+    <string name="swap_pin_title">أدخل رمز PIN للمبادلة</string>
+
+    <string name="swap_bad_rate_title">سعر الصرف سيئ الآن</string>
+    <string name="swap_bad_rate_body">ستحصل على %1$s مقابل كل %2$s، لكن السعر العادي نحو %3$s مقابل كل %2$s. أوقفنا المبادلة حتى لا تخسر مالًا.</string>
+    <string name="swap_bad_rate_testnet">هذه شبكة تدريب، وفيها أموال قليلة جدًا للمبادلة. تعمل المبادلة على الشبكة الحقيقية فقط (الشبكة الرئيسية).</string>
+    <string name="swap_big_impact_title">هذه المبادلة كبيرة جدًا على المجمّع الآن</string>
+    <string name="swap_big_impact_body">بهذا المبلغ ستحصل على %1$s مقابل كل %2$s، بينما تحصل مبادلة صغيرة على %3$s مقابل كل %2$s. جرّب مبلغًا أصغر، أو انتظر قليلًا وحاول مرة أخرى. حُجبت المبادلة حتى لا تخسر مالًا.</string>
+    <string name="swap_no_rate_title">تعذّر فحص سعر اليوم</string>
+    <string name="swap_no_rate_body">اتصل بالإنترنت وحاول مرة أخرى. لا يبادل Gallium إلا عندما يكون السعر عادلًا.</string>
+
+    <string name="swap_swapping">جارٍ المبادلة… أبقِ التطبيق مفتوحًا.</string>
+    <string name="swap_swapping_step">الخطوة %1$d من %2$d</string>
+
+    <string name="swap_done_title">تمت المبادلة</string>
+    <string name="swap_done_summary">%1$s مقابل نحو %2$s</string>
+    <string name="swap_done_pending">استلمتها الشبكة. سيتحدث رصيدك بعد لحظات.</string>
+    <string name="swap_view_explorer">عرض هذه المبادلة على الإنترنت (Arcscan)</string>
+    <string name="swap_close">تم</string>
+
+    <string name="swap_failed_title">لم تتم المبادلة</string>
+    <string name="swap_failed_not_sent">لم تحدث المبادلة، مثلًا لأن السعر تغيّر. لم تتحرك أموالك.</string>
+    <string name="swap_failed_reverted">فشلت المبادلة. دفعت رسومًا صغيرة جدًا فقط، وأموالك بأمان.</string>
+    <string name="swap_failed_unknown">انقطع الاتصال، فلسنا متأكدين مما حدث. تحقق من رصيدك قبل المحاولة مرة أخرى، حتى لا تبادل مرتين.</string>
+    <string name="swap_failed_approvals">نجحت خطوة سابقة. هي تتيح لخدمة التبادل استخدام هذا المبلغ فقط، وتنتهي من تلقاء نفسها خلال 30 دقيقة. لم تتم أي مبادلة.</string>
+    <string name="swap_try_again">العودة إلى المحفظة</string>
+</resources>

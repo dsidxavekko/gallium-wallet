@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome_title">Đô la trong túi bạn</string>
+    <string name="onboarding_welcome_body">Gửi và nhận USDC trên Arc chỉ trong vài giây. Phí cũng trả bằng đô la.</string>
+    <string name="onboarding_welcome_point_dollars">Số dư tính bằng đô la, phí cũng vậy</string>
+    <string name="onboarding_welcome_point_fast">Thanh toán đến trong khoảng một giây</string>
+    <string name="onboarding_welcome_point_keys">Chìa khóa của bạn nằm trên điện thoại này</string>
+    <string name="onboarding_create_wallet">Tạo ví mới</string>
+    <string name="onboarding_import_wallet">Tôi đã có ví</string>
+
+    <string name="onboarding_import_title">Nhập cụm từ bí mật của bạn</string>
+    <string name="onboarding_import_paste">Dán</string>
+    <string name="onboarding_import_continue">Tiếp tục</string>
+    <string name="onboarding_import_unknown_words">Kiểm tra từ %1$s — từ này không có trong danh sách.</string>
+    <string name="onboarding_import_bad_checksum">Tất cả các từ đều hợp lệ, nhưng đây không phải cụm từ đúng. Hãy kiểm tra thứ tự và chính tả.</string>
+
+    <string name="onboarding_confirm_title">Đây có phải ví của bạn?</string>
+    <string name="onboarding_confirm_body">Đây là địa chỉ ứng với cụm từ của bạn trên Arc. Nó phải khớp với địa chỉ trong ví khác của bạn (MetaMask, Rabby và các ví khác).</string>
+    <string name="onboarding_confirm_import">Nhập ví</string>
+    <string name="onboarding_confirm_edit">Sửa cụm từ</string>
+    <string name="onboarding_done_imported_title">Ví của bạn đã được khôi phục</string>
+
+    <string name="onboarding_warning_title">Cụm từ bí mật của bạn</string>
+    <string name="onboarding_warning_body">Tiếp theo bạn sẽ thấy 12 từ. Đây là cách duy nhất để khôi phục ví nếu bạn mất điện thoại này.</string>
+    <string name="onboarding_warning_point_paper">Hãy chép ra giấy, theo đúng thứ tự.</string>
+    <string name="onboarding_warning_point_never_share">Đừng bao giờ chia sẻ. Ai có các từ này đều lấy được tiền của bạn.</string>
+    <string name="onboarding_warning_point_no_recovery">Chúng tôi không thể lấy lại giúp bạn.</string>
+    <string name="onboarding_warning_accept">Tôi hiểu, hiện các từ</string>
+
+    <string name="onboarding_phrase_title">Hãy chép lại 12 từ này</string>
+    <string name="onboarding_phrase_body">Giữ chúng ngoại tuyến. Màn hình này chặn chụp ảnh màn hình.</string>
+    <string name="onboarding_phrase_retry">Từ đó không khớp. Hãy đối chiếu ghi chép của bạn với cụm từ rồi thử lại.</string>
+    <string name="onboarding_phrase_done">Tôi đã chép xong</string>
+
+    <string name="onboarding_verify_title">Kiểm tra cụm từ của bạn</string>
+    <string name="onboarding_verify_question">Từ số %1$d là gì?</string>
+    <string name="onboarding_verify_progress">Câu hỏi %1$d/%2$d</string>
+
+    <string name="onboarding_pin_create_title">Tạo PIN</string>
+    <string name="onboarding_pin_create_body">6 chữ số. Bạn dùng nó để mở ví và duyệt thanh toán.</string>
+    <string name="onboarding_pin_confirm_title">Nhập lại PIN</string>
+    <string name="onboarding_pin_weak">PIN này quá dễ đoán. Hãy thử PIN không lặp số, không có dãy như 123456 hay ngày tháng.</string>
+    <string name="onboarding_pin_mismatch">Hai PIN không khớp. Hãy tạo lại PIN.</string>
+
+    <string name="onboarding_biometrics_title">Mở khóa bằng vân tay?</string>
+    <string name="onboarding_biometrics_body">Mở ví và duyệt thanh toán bằng vân tay hoặc khuôn mặt. PIN vẫn dùng được.</string>
+    <string name="onboarding_biometrics_enable">Bật</string>
+    <string name="onboarding_biometrics_skip">Không phải bây giờ</string>
+    <string name="onboarding_biometrics_prompt_title">Bật mở khóa bằng vân tay</string>
+    <string name="onboarding_biometrics_prompt_cancel">Hủy</string>
+
+    <string name="onboarding_saving">Đang bảo mật ví của bạn…</string>
+    <string name="onboarding_done_title">Ví của bạn đã sẵn sàng</string>
+    <string name="onboarding_done_continue">Vào ví</string>
+    <string name="onboarding_error_title">Đã xảy ra lỗi</string>
+    <string name="onboarding_error_body">Không lưu được ví trên thiết bị này. Bạn không mất gì. Vui lòng thử lại.</string>
+    <string name="onboarding_error_retry">Bắt đầu lại</string>
+    <string name="onboarding_restore_drive">Khôi phục từ Google Drive</string>
+    <string name="onboarding_restore_title">Khôi phục từ Google Drive</string>
+    <string name="onboarding_restore_body">Nếu bạn đã lưu bản sao khóa các từ khôi phục trong Drive, Gallium có thể đưa ví của bạn trở lại. Bạn sẽ cần mật khẩu sao lưu đã chọn.</string>
+    <string name="onboarding_restore_continue">Tiếp tục với Google</string>
+    <string name="onboarding_restore_connecting">Đang chờ Google…</string>
+    <string name="onboarding_restore_working">Đang mở bản sao lưu của bạn…</string>
+    <string name="onboarding_restore_password_title">Nhập mật khẩu sao lưu</string>
+    <string name="onboarding_restore_password_body">Mật khẩu bạn đã chọn khi tạo bản sao lưu.</string>
+    <string name="onboarding_restore_password_label">Mật khẩu sao lưu</string>
+    <string name="onboarding_restore_wrong">Mật khẩu đó không mở được bản sao lưu. Hãy thử lại.</string>
+    <string name="onboarding_restore_open">Mở bản sao lưu</string>
+    <string name="onboarding_restore_failed_title">Không khôi phục được</string>
+    <string name="onboarding_restore_failed_google">Google không cấp quyền truy cập. Hãy thử lại và cho phép thư mục ứng dụng ẩn.</string>
+    <string name="onboarding_restore_failed_none">Tài khoản Google này không có bản sao lưu Gallium. Hãy kiểm tra bạn đã chọn đúng tài khoản dùng để sao lưu.</string>
+    <string name="onboarding_restore_failed_damaged">Tệp sao lưu bị hỏng và không dùng được. Hãy dùng bản chép tay các từ khôi phục của bạn.</string>
+    <string name="onboarding_restore_failed_network">Chúng tôi không kết nối được Google Drive. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="onboarding_restore_back">Quay lại</string>
+</resources>

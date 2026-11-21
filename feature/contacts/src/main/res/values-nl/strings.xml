@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Contacten</string>
+    <string name="contacts_empty">Nog geen contacten. Voeg de mensen toe aan wie je geld stuurt, dan zie je hun namen in plaats van lange adressen.</string>
+    <string name="contacts_add">Contact toevoegen</string>
+    <string name="contacts_add_title">Nieuw contact</string>
+    <string name="contacts_address">Arc-adres (0x…)</string>
+    <string name="contacts_name">Naam</string>
+    <string name="contacts_paste">Plakken</string>
+    <string name="contacts_scan">QR scannen</string>
+    <string name="contacts_save">Opslaan</string>
+    <string name="contacts_bad_format">Dat is geen Arc-adres. Een adres begint met 0x en heeft 42 tekens.</string>
+    <string name="contacts_bad_checksum">Dit adres bevat een typefout (de hoofdletters kloppen niet). Kopieer het opnieuw vanaf de bron.</string>
+    <string name="contacts_already_saved">Dit adres staat al in je contacten.</string>
+    <string name="contacts_no_address">Deze QR-code bevat geen walletadres.</string>
+</resources>

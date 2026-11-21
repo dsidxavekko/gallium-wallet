@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">PINを入力</string>
+    <string name="lock_wrong_pin">PINが違います。</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="other">PINが違います。あと%1$d回で、しばらく入力できなくなります。</item>
+    </plurals>
+    <string name="lock_wait">間違いが多すぎます。%1$s後にもう一度お試しください。</string>
+    <string name="lock_use_biometrics">指紋を使う</string>
+    <string name="lock_biometrics_prompt_title">Gallium Walletのロック解除</string>
+    <string name="lock_biometrics_prompt_cancel">PINを使う</string>
+    <string name="lock_forgot_pin">PINを忘れた？</string>
+    <string name="lock_forgot_title">PINを忘れましたか？</string>
+    <string name="lock_forgot_body">PINは復元できません。再び使うには、Gallium Walletを入れ直し、リカバリーフレーズでウォレットを復元してください。</string>
+    <string name="lock_forgot_ok">OK</string>
+</resources>

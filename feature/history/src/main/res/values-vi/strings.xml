@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Lịch sử</string>
+    <string name="history_details_title">Chi tiết</string>
+    <string name="history_empty">Chưa có gì ở đây. Tiền bạn gửi và nhận sẽ hiện ở đây.</string>
+    <string name="history_unavailable">Lịch sử chưa có trên mạng này. Nó cần trình khám phá của mạng, hiện chưa cho phép ứng dụng dùng. Tiền và các khoản thanh toán của bạn không bị ảnh hưởng.</string>
+    <string name="history_busy">Lịch sử sẽ cập nhật sau một phút — mạng đang bận.</string>
+    <string name="history_offline">Đang hiện lịch sử đã lưu. Không kết nối được với mạng.</string>
+    <string name="history_fees_title">Phí mạng bạn đã trả</string>
+    <string name="history_fees_month">Tháng này</string>
+    <string name="history_fees_total">Tổng cộng</string>
+    <string name="history_fees_total_note">%1$s kể từ %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="other">%1$d giao dịch</item>
+    </plurals>
+    <string name="history_fees_hint">Khoản phí nhỏ mà mạng thu cho mỗi giao dịch, trả bằng đô la. Nhận tiền thì miễn phí.</string>
+    <string name="history_fees_truncated">Chỉ tính từ các giao dịch gần nhất của bạn. Các giao dịch cũ hơn không có trong danh sách này.</string>
+    <string name="history_to">Đến</string>
+    <string name="history_from">Từ</string>
+    <string name="history_app">Ứng dụng</string>
+    <string name="history_contract">Hợp đồng</string>
+    <string name="history_date">Ngày</string>
+    <string name="history_fee">Phí mạng</string>
+    <string name="history_status">Trạng thái</string>
+    <string name="history_status_done">Xong</string>
+    <string name="history_status_failed">Thất bại — không gửi gì, chỉ mất phí</string>
+    <string name="history_send_again">Gửi lại</string>
+    <string name="history_view_explorer">Xem trên Arcscan</string>
+    <string name="history_unknown_token">Token này tự nhận là %1$s, nhưng không phải của Circle. Token như vậy thường vô giá trị hoặc là lừa đảo: đừng cố bán hay gửi nó, và đừng truy cập liên kết mang tên nó.</string>
+    <string name="history_note">Ghi chú</string>
+    <string name="history_note_locked">Chạm để đọc ghi chú</string>
+    <string name="history_note_unreadable">Không mở được ghi chú này.</string>
+    <string name="history_note_hidden">Ghi chú này không có văn bản đọc được.</string>
+    <string name="history_note_hidden_risky">Ghi chú này bị ẩn vì có liên kết hoặc địa chỉ trong đó. Kẻ lừa đảo hay dùng ghi chú như vậy.</string>
+    <string name="history_note_show_anyway">Vẫn hiện</string>
+    <string name="history_note_warning">Cẩn thận: đừng mở liên kết hay gửi tiền chỉ vì một tin nhắn. Ở đây nó chỉ là văn bản.</string>
+    <string name="history_note_not_kept">Bạn đã thêm một ghi chú. Chỉ người nhận mới đọc được.</string>
+    <string name="history_note_biometrics_title">Đọc ghi chú</string>
+    <string name="history_note_biometrics_cancel">Dùng PIN</string>
+    <string name="history_note_pin_title">Nhập PIN để đọc ghi chú</string>
+</resources>

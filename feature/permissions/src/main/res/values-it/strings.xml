@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Autorizzazioni delle app</string>
+    <string name="permissions_intro">Quando usi un\'app (uno scambio, un bridge), puoi permetterle di prendere i tuoi token in seguito. Rimuovi le autorizzazioni che non ti servono più: è con una vecchia autorizzazione che si svuotano i portafogli.</string>
+    <string name="permissions_loading">Cerco le autorizzazioni…</string>
+    <string name="permissions_empty">Nessuna app può prendere i tuoi token. Sei a posto.</string>
+    <string name="permissions_error">Impossibile caricare le autorizzazioni. Controlla la connessione.</string>
+    <string name="permissions_unavailable">Le autorizzazioni non si possono ancora elencare su %1$s. Serve l\'explorer della rete, che finora non permette alle app di usarlo.</string>
+    <string name="permissions_retry">Riprova</string>
+    <string name="permissions_unknown_app">App sconosciuta</string>
+    <string name="permissions_unlimited">Può prendere TUTTO il tuo %1$s</string>
+    <string name="permissions_limited">Può prendere fino a %1$s</string>
+    <string name="permissions_foreign_token">Un token non di Circle. Non può prendere i tuoi dollari o euro.</string>
+    <string name="permissions_given">Data il %1$s</string>
+    <string name="permissions_revoke">Rimuovi</string>
+    <string name="permissions_confirm_title">Rimuovere questa autorizzazione?</string>
+    <string name="permissions_confirm_button">Rimuovi autorizzazione</string>
+    <string name="permissions_checking">Controllo cosa farà questa transazione…</string>
+    <string name="permissions_pin_title">Inserisci il PIN per rimuovere l\'autorizzazione</string>
+    <string name="permissions_biometrics_title">Approva la rimozione</string>
+    <string name="permissions_biometrics_cancel">Usa il PIN</string>
+    <string name="permissions_working">Rimozione in corso…</string>
+    <string name="permissions_done">Autorizzazione rimossa</string>
+    <string name="permissions_not_enough">USDC insufficienti per la commissione di rete.</string>
+    <string name="permissions_failed_not_sent">La rete l\'ha rifiutata. Non è cambiato nulla.</string>
+    <string name="permissions_failed_reverted">Non è riuscita sulla rete. È stata spesa solo la piccola commissione.</string>
+    <string name="permissions_failed_unknown">La connessione è caduta. Scorri verso il basso per aggiornare e vedere se è andata a buon fine.</string>
+    <string name="permissions_back">Torna all\'elenco</string>
+</resources>

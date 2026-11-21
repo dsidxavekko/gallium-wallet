@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">はじめての送金</string>
+    <string name="tutorial_clip_label">ウォレットアドレス</string>
+
+    <string name="tutorial_intro_title">テストドルで試してみましょう</string>
+    <string name="tutorial_intro_body">テストドルは無料で本物のお金ではないので、失敗の心配はありません。1分ほどで終わります。</string>
+    <string name="tutorial_intro_step_receive">テストドルを受け取る</string>
+    <string name="tutorial_intro_step_receive_hint">USDCを発行するCircleから無料で受け取れます</string>
+    <string name="tutorial_intro_step_send">$1を送る</string>
+    <string name="tutorial_intro_step_send_hint">自分宛てなので、すぐ戻ってきます</string>
+    <string name="tutorial_start">始める</string>
+    <string name="tutorial_not_now">今はしない</string>
+
+    <string name="tutorial_receive_title">無料のテストドルを受け取る</string>
+    <string name="tutorial_receive_hint">お金を受け取るには、相手にアドレスを伝えます。アドレスは受け取り専用なので、教えても安全です。Circleのフォーセットは、どのアドレスにもテストドルを送ってくれます。</string>
+    <string name="tutorial_receive_step_open">「フォーセットを開く」をタップします。アドレスは自動でコピーされます。</string>
+    <string name="tutorial_receive_step_network">ページで、Arc TestnetとUSDCを選びます。</string>
+    <string name="tutorial_receive_step_paste">アドレスを貼り付けて送信し、ここに戻ってきます。</string>
+    <string name="tutorial_your_address">あなたのアドレス</string>
+    <string name="tutorial_open_faucet">フォーセットを開く</string>
+    <string name="tutorial_waiting">ドルが届くのを待っています…</string>
+    <string name="tutorial_offline">接続がありません。再試行中…</string>
+    <string name="tutorial_already_have">すでに%1$sあるので、先に進めます。</string>
+    <string name="tutorial_skip_receive">テストドルはすでにあります</string>
+
+    <string name="tutorial_received_title">%1$s受け取りました</string>
+    <string name="tutorial_received_body">1秒かからずに届きました。Arcでは、確認を待つ必要がありません。</string>
+    <string name="tutorial_received_hint">次からは、ホーム画面の「受け取る」をタップしてください。アドレスと、共有できるQRコードが表示されます。</string>
+    <string name="tutorial_next_send">次へ: $1を送る</string>
+
+    <string name="tutorial_send_title">では$1を送りましょう</string>
+    <string name="tutorial_send_body">自分のアドレス宛てなので、すぐ戻ってきます。ウォレットから出ていくのは手数料だけで、1セント未満です。</string>
+    <string name="tutorial_send_step_address">送り先を確認する</string>
+    <string name="tutorial_send_step_amount">金額と手数料を確認する</string>
+    <string name="tutorial_send_step_confirm">指紋またはPINで承認する</string>
+    <string name="tutorial_send_button">$1を送る</string>
+    <string name="tutorial_not_enough">最低%1$s必要ですが、今は%2$sです。</string>
+    <string name="tutorial_more_dollars">テストドルをもっと受け取る</string>
+
+    <string name="tutorial_finished_title">できました！</string>
+    <string name="tutorial_finished_body">お金を受け取って、送りました。送金はどれも同じ流れです。送金、確認、承認。</string>
+    <string name="tutorial_finished_hint">テストドルは練習用です。本物のドルも、まったく同じように使えます。</string>
+    <string name="tutorial_finish">完了</string>
+</resources>

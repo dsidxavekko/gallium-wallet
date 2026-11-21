@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">PIN\'inizi girin</string>
+    <string name="lock_wrong_pin">Yanlış PIN.</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="one">Yanlış PIN. Kısa bir beklemeden önce %1$d hakkınız kaldı.</item>
+        <item quantity="other">Yanlış PIN. Kısa bir beklemeden önce %1$d hakkınız kaldı.</item>
+    </plurals>
+    <string name="lock_wait">Çok fazla yanlış deneme. %1$s sonra tekrar deneyin.</string>
+    <string name="lock_use_biometrics">Parmak izi kullan</string>
+    <string name="lock_biometrics_prompt_title">Gallium Wallet\'ın kilidini aç</string>
+    <string name="lock_biometrics_prompt_cancel">PIN kullan</string>
+    <string name="lock_forgot_pin">PIN\'i unuttunuz mu?</string>
+    <string name="lock_forgot_title">PIN\'inizi mi unuttunuz?</string>
+    <string name="lock_forgot_body">PIN\'iniz geri getirilemez. Tekrar girmek için Gallium Wallet\'ı yeniden yükleyin ve cüzdanınızı gizli kelimelerinizle geri yükleyin.</string>
+    <string name="lock_forgot_ok">Tamam</string>
+</resources>

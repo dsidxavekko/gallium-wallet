@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Riwayat</string>
+    <string name="history_details_title">Detail</string>
+    <string name="history_empty">Belum ada apa pun. Uang yang Anda kirim dan terima akan tampil di sini.</string>
+    <string name="history_unavailable">Riwayat belum tersedia di jaringan ini. Riwayat memerlukan penjelajah blok jaringan, yang sejauh ini belum mengizinkan aplikasi memakainya. Uang dan pembayaran Anda tidak terpengaruh.</string>
+    <string name="history_busy">Riwayat akan diperbarui dalam semenit — jaringan sedang sibuk.</string>
+    <string name="history_offline">Menampilkan riwayat tersimpan. Tidak dapat terhubung ke jaringan.</string>
+    <string name="history_fees_title">Biaya jaringan yang Anda bayar</string>
+    <string name="history_fees_month">Bulan ini</string>
+    <string name="history_fees_total">Secara total</string>
+    <string name="history_fees_total_note">%1$s sejak %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="other">%1$d transaksi</item>
+    </plurals>
+    <string name="history_fees_hint">Biaya kecil yang diambil jaringan untuk setiap transaksi, dibayar dengan dolar. Menerima uang gratis.</string>
+    <string name="history_fees_truncated">Dihitung hanya dari transaksi terbaru Anda. Yang lebih lama tidak ada di daftar ini.</string>
+    <string name="history_to">Kepada</string>
+    <string name="history_from">Dari</string>
+    <string name="history_app">Aplikasi</string>
+    <string name="history_contract">Kontrak</string>
+    <string name="history_date">Tanggal</string>
+    <string name="history_fee">Biaya jaringan</string>
+    <string name="history_status">Status</string>
+    <string name="history_status_done">Selesai</string>
+    <string name="history_status_failed">Gagal — tidak ada yang terkirim, hanya biaya yang dibayar</string>
+    <string name="history_send_again">Kirim lagi</string>
+    <string name="history_view_explorer">Lihat di Arcscan</string>
+    <string name="history_unknown_token">Token ini menyebut dirinya %1$s, tetapi bukan dari Circle. Token seperti ini sering tak bernilai atau bagian dari penipuan: jangan coba menjual atau mengirimnya, dan jangan buka tautan atas namanya.</string>
+    <string name="history_note">Catatan</string>
+    <string name="history_note_locked">Ketuk untuk membaca catatan</string>
+    <string name="history_note_unreadable">Catatan ini tidak dapat dibuka.</string>
+    <string name="history_note_hidden">Catatan ini tidak memiliki teks yang bisa dibaca.</string>
+    <string name="history_note_hidden_risky">Catatan ini disembunyikan karena berisi tautan atau alamat. Penipu memakai catatan seperti ini.</string>
+    <string name="history_note_show_anyway">Tampilkan saja</string>
+    <string name="history_note_warning">Hati-hati: jangan buka tautan atau kirim uang karena sebuah pesan. Di sini hanya berupa teks.</string>
+    <string name="history_note_not_kept">Anda menambahkan catatan. Hanya orang yang Anda kirimi yang bisa membacanya.</string>
+    <string name="history_note_biometrics_title">Baca catatan</string>
+    <string name="history_note_biometrics_cancel">Pakai PIN</string>
+    <string name="history_note_pin_title">Masukkan PIN untuk membaca catatan</string>
+</resources>

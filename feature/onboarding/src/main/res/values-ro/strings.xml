@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome_title">Dolari în buzunar</string>
+    <string name="onboarding_welcome_body">Trimite și primește USDC pe Arc în câteva secunde. Și taxele se plătesc în dolari.</string>
+    <string name="onboarding_welcome_point_dollars">Soldul tău este în dolari, la fel și taxele</string>
+    <string name="onboarding_welcome_point_fast">Plățile ajung în aproximativ o secundă</string>
+    <string name="onboarding_welcome_point_keys">Cheile tale rămân pe acest telefon</string>
+    <string name="onboarding_create_wallet">Creează un portofel nou</string>
+    <string name="onboarding_import_wallet">Am deja un portofel</string>
+
+    <string name="onboarding_import_title">Introdu fraza ta secretă</string>
+    <string name="onboarding_import_paste">Lipește</string>
+    <string name="onboarding_import_continue">Continuă</string>
+    <string name="onboarding_import_unknown_words">Verifică cuvântul %1$s — nu se află în lista de cuvinte.</string>
+    <string name="onboarding_import_bad_checksum">Toate cuvintele sunt valide, dar aceasta nu este o frază corectă. Verifică ordinea și scrierea.</string>
+
+    <string name="onboarding_confirm_title">Este acesta portofelul tău?</string>
+    <string name="onboarding_confirm_body">Aceasta este adresa frazei tale pe Arc. Ar trebui să se potrivească cu adresa din celălalt portofel al tău (MetaMask, Rabby și altele).</string>
+    <string name="onboarding_confirm_import">Importă portofelul</string>
+    <string name="onboarding_confirm_edit">Editează fraza</string>
+    <string name="onboarding_done_imported_title">Portofelul tău este restaurat</string>
+
+    <string name="onboarding_warning_title">Fraza ta secretă</string>
+    <string name="onboarding_warning_body">În continuare vei vedea 12 cuvinte. Sunt singura cale de a-ți restaura portofelul dacă pierzi acest telefon.</string>
+    <string name="onboarding_warning_point_paper">Scrie-le pe hârtie, în ordine.</string>
+    <string name="onboarding_warning_point_never_share">Nu le da nimănui. Oricine are aceste cuvinte îți poate lua banii.</string>
+    <string name="onboarding_warning_point_no_recovery">Nu le putem recupera pentru tine.</string>
+    <string name="onboarding_warning_accept">Am înțeles, arată cuvintele</string>
+
+    <string name="onboarding_phrase_title">Notează aceste 12 cuvinte</string>
+    <string name="onboarding_phrase_body">Ține-le offline. Capturile de ecran sunt blocate pe acest ecran.</string>
+    <string name="onboarding_phrase_retry">Acel cuvânt nu s-a potrivit. Compară notițele cu fraza și încearcă din nou.</string>
+    <string name="onboarding_phrase_done">Le-am notat</string>
+
+    <string name="onboarding_verify_title">Verifică-ți fraza</string>
+    <string name="onboarding_verify_question">Care este cuvântul nr. %1$d?</string>
+    <string name="onboarding_verify_progress">Întrebarea %1$d din %2$d</string>
+
+    <string name="onboarding_pin_create_title">Creează un PIN</string>
+    <string name="onboarding_pin_create_body">6 cifre. Îl vei folosi ca să-ți deschizi portofelul și să aprobi plăți.</string>
+    <string name="onboarding_pin_confirm_title">Introdu din nou PIN-ul</string>
+    <string name="onboarding_pin_weak">Acest PIN e prea ușor de ghicit. Încearcă unul fără repetiții, șiruri ca 123456 sau date.</string>
+    <string name="onboarding_pin_mismatch">PIN-urile nu s-au potrivit. Creează-ți din nou PIN-ul.</string>
+
+    <string name="onboarding_biometrics_title">Deblochezi cu amprenta?</string>
+    <string name="onboarding_biometrics_body">Deschide portofelul și aprobă plățile cu amprenta sau cu fața. PIN-ul funcționează în continuare.</string>
+    <string name="onboarding_biometrics_enable">Activează</string>
+    <string name="onboarding_biometrics_skip">Nu acum</string>
+    <string name="onboarding_biometrics_prompt_title">Activează deblocarea cu amprenta</string>
+    <string name="onboarding_biometrics_prompt_cancel">Anulează</string>
+
+    <string name="onboarding_saving">Se securizează portofelul…</string>
+    <string name="onboarding_done_title">Portofelul tău este gata</string>
+    <string name="onboarding_done_continue">Mergi la portofel</string>
+    <string name="onboarding_error_title">Ceva nu a mers bine</string>
+    <string name="onboarding_error_body">Portofelul nu a putut fi salvat pe acest dispozitiv. Nu s-a pierdut nimic. Te rugăm să încerci din nou.</string>
+    <string name="onboarding_error_retry">Începe din nou</string>
+    <string name="onboarding_restore_drive">Restaurează din Google Drive</string>
+    <string name="onboarding_restore_title">Restaurează din Google Drive</string>
+    <string name="onboarding_restore_body">Dacă ai salvat în Drive o copie blocată a cuvintelor de recuperare, Gallium îți poate readuce portofelul. Vei avea nevoie de parola copiei pe care ai ales-o.</string>
+    <string name="onboarding_restore_continue">Continuă cu Google</string>
+    <string name="onboarding_restore_connecting">Se așteaptă Google…</string>
+    <string name="onboarding_restore_working">Se deschide copia ta…</string>
+    <string name="onboarding_restore_password_title">Introdu parola copiei</string>
+    <string name="onboarding_restore_password_body">Parola pe care ai ales-o când ai făcut copia.</string>
+    <string name="onboarding_restore_password_label">Parola copiei</string>
+    <string name="onboarding_restore_wrong">Parola aceea nu a deschis copia. Încearcă din nou.</string>
+    <string name="onboarding_restore_open">Deschide copia</string>
+    <string name="onboarding_restore_failed_title">Nu s-a putut restaura</string>
+    <string name="onboarding_restore_failed_google">Google nu a dat acces. Încearcă din nou și permite dosarul ascuns al aplicației.</string>
+    <string name="onboarding_restore_failed_none">Nu există nicio copie Gallium în acest cont Google. Verifică dacă ai ales același cont pe care l-ai folosit pentru copie.</string>
+    <string name="onboarding_restore_failed_damaged">Fișierul copiei este deteriorat și nu poate fi folosit. Folosește în schimb copia de pe hârtie a cuvintelor de recuperare.</string>
+    <string name="onboarding_restore_failed_network">Nu am putut contacta Google Drive. Verifică conexiunea și încearcă din nou.</string>
+    <string name="onboarding_restore_back">Înapoi</string>
+</resources>

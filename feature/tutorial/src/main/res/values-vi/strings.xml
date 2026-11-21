@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">Lần chuyển tiền đầu tiên</string>
+    <string name="tutorial_clip_label">Địa chỉ ví</string>
+
+    <string name="tutorial_intro_title">Thử với đô la thử nghiệm</string>
+    <string name="tutorial_intro_body">Đô la thử nghiệm miễn phí và không phải tiền thật, nên không thể có gì sai. Chỉ mất khoảng một phút.</string>
+    <string name="tutorial_intro_step_receive">Nhận đô la thử nghiệm</string>
+    <string name="tutorial_intro_step_receive_hint">Miễn phí, từ Circle, công ty đứng sau USDC</string>
+    <string name="tutorial_intro_step_send">Gửi $1</string>
+    <string name="tutorial_intro_step_send_hint">Cho chính bạn, để nó quay lại ngay</string>
+    <string name="tutorial_start">Bắt đầu</string>
+    <string name="tutorial_not_now">Không phải bây giờ</string>
+
+    <string name="tutorial_receive_title">Nhận đô la thử nghiệm miễn phí</string>
+    <string name="tutorial_receive_hint">Để nhận tiền, mọi người cần địa chỉ của bạn. Chia sẻ nó là an toàn: nó chỉ để nhận. Faucet của Circle gửi đô la thử nghiệm đến bất kỳ địa chỉ nào.</string>
+    <string name="tutorial_receive_step_open">Chạm Mở faucet. Địa chỉ của bạn được sao chép sẵn.</string>
+    <string name="tutorial_receive_step_network">Trên trang đó, chọn Arc Testnet và USDC.</string>
+    <string name="tutorial_receive_step_paste">Dán địa chỉ của bạn, gửi, rồi quay lại đây.</string>
+    <string name="tutorial_your_address">Địa chỉ của bạn</string>
+    <string name="tutorial_open_faucet">Mở faucet</string>
+    <string name="tutorial_waiting">Đang chờ đô la của bạn…</string>
+    <string name="tutorial_offline">Không có kết nối. Vẫn đang thử…</string>
+    <string name="tutorial_already_have">Bạn đã có %1$s, đủ để tiếp tục.</string>
+    <string name="tutorial_skip_receive">Tôi đã có đô la thử nghiệm</string>
+
+    <string name="tutorial_received_title">Bạn đã nhận %1$s</string>
+    <string name="tutorial_received_body">Nó đến trong chưa đầy một giây. Trên Arc không phải chờ xác nhận.</string>
+    <string name="tutorial_received_hint">Lần sau, chạm Nhận trên màn hình chính: nó hiện địa chỉ và mã QR của bạn để chia sẻ.</string>
+    <string name="tutorial_next_send">Tiếp theo: gửi $1</string>
+
+    <string name="tutorial_send_title">Giờ hãy gửi $1</string>
+    <string name="tutorial_send_body">Nó đi đến địa chỉ của chính bạn, nên quay lại ngay. Chỉ phí rời khỏi ví của bạn: chưa tới một cent.</string>
+    <string name="tutorial_send_step_address">Kiểm tra tiền đi đến ai</string>
+    <string name="tutorial_send_step_amount">Kiểm tra số tiền và phí</string>
+    <string name="tutorial_send_step_confirm">Xác nhận bằng vân tay hoặc PIN</string>
+    <string name="tutorial_send_button">Gửi $1</string>
+    <string name="tutorial_not_enough">Bạn cần ít nhất %1$s, bạn đang có %2$s.</string>
+    <string name="tutorial_more_dollars">Nhận thêm đô la thử nghiệm</string>
+
+    <string name="tutorial_finished_title">Bạn làm được rồi!</string>
+    <string name="tutorial_finished_body">Bạn đã nhận tiền và gửi đi. Mọi lần chuyển tiền đều như vậy: Gửi, kiểm tra, xác nhận.</string>
+    <string name="tutorial_finished_hint">Đô la thử nghiệm chỉ để luyện tập. Đô la thật hoạt động y hệt.</string>
+    <string name="tutorial_finish">Xong</string>
+</resources>

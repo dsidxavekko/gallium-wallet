@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">संपर्क</string>
+    <string name="contacts_empty">अभी कोई संपर्क नहीं। जिन्हें आप पैसे भेजते हैं उन्हें जोड़ें, फिर लंबे पतों की जगह आपको उनके नाम दिखेंगे।</string>
+    <string name="contacts_add">संपर्क जोड़ें</string>
+    <string name="contacts_add_title">नया संपर्क</string>
+    <string name="contacts_address">Arc पता (0x…)</string>
+    <string name="contacts_name">नाम</string>
+    <string name="contacts_paste">पेस्ट करें</string>
+    <string name="contacts_scan">QR स्कैन करें</string>
+    <string name="contacts_save">सेव करें</string>
+    <string name="contacts_bad_format">यह Arc पता नहीं है। यह 0x से शुरू होता है और इसमें 42 अक्षर होते हैं।</string>
+    <string name="contacts_bad_checksum">इस पते में गलती है (बड़े अक्षर मेल नहीं खाते)। इसे स्रोत से दोबारा कॉपी करें।</string>
+    <string name="contacts_already_saved">यह पता पहले से आपके संपर्कों में है।</string>
+    <string name="contacts_no_address">इस QR कोड में वॉलेट का पता नहीं है।</string>
+</resources>

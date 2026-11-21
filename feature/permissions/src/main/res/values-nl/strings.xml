@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">App-toestemmingen</string>
+    <string name="permissions_intro">Als je een app gebruikt (een beurs, een brug), laat je die misschien later je tokens opnemen. Verwijder toestemmingen die je niet meer nodig hebt — zo worden wallets leeggehaald.</string>
+    <string name="permissions_loading">Toestemmingen zoeken…</string>
+    <string name="permissions_empty">Geen enkele app kan je tokens opnemen. Alles is in orde.</string>
+    <string name="permissions_error">Kon de toestemmingen niet laden. Controleer je verbinding.</string>
+    <string name="permissions_unavailable">Toestemmingen kunnen op %1$s nog niet worden getoond. Daarvoor is de explorer van het netwerk nodig, en die laat apps er nog niet in.</string>
+    <string name="permissions_retry">Probeer opnieuw</string>
+    <string name="permissions_unknown_app">Onbekende app</string>
+    <string name="permissions_unlimited">Kan AL je %1$s opnemen</string>
+    <string name="permissions_limited">Kan tot %1$s opnemen</string>
+    <string name="permissions_foreign_token">Een token dat niet van Circle is. Dit kan je dollars of euro\'s niet opnemen.</string>
+    <string name="permissions_given">Gegeven op %1$s</string>
+    <string name="permissions_revoke">Verwijderen</string>
+    <string name="permissions_confirm_title">Deze toestemming verwijderen?</string>
+    <string name="permissions_confirm_button">Toestemming verwijderen</string>
+    <string name="permissions_checking">Controleren wat deze transactie gaat doen…</string>
+    <string name="permissions_pin_title">Voer je pincode in om de toestemming te verwijderen</string>
+    <string name="permissions_biometrics_title">Verwijdering goedkeuren</string>
+    <string name="permissions_biometrics_cancel">Pincode gebruiken</string>
+    <string name="permissions_working">Verwijderen…</string>
+    <string name="permissions_done">Toestemming verwijderd</string>
+    <string name="permissions_not_enough">Te weinig USDC voor de netwerkkosten.</string>
+    <string name="permissions_failed_not_sent">Het netwerk weigerde dit. Er is niets veranderd.</string>
+    <string name="permissions_failed_reverted">Het mislukte op het netwerk. Alleen de kleine kosten zijn betaald.</string>
+    <string name="permissions_failed_unknown">De verbinding viel weg. Trek omlaag om te vernieuwen en te zien of het gelukt is.</string>
+    <string name="permissions_back">Terug naar de lijst</string>
+</resources>

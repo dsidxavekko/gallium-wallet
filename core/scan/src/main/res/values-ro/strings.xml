@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Scanează o adresă</string>
+    <string name="scan_no_permission">Ca să scanezi un cod QR, permite accesul la cameră. Poți și să lipești adresa.</string>
+    <string name="scan_allow">Permite camera</string>
+    <string name="scan_cancel">Anulează</string>
+    <string name="scan_hint">Îndreaptă camera spre un cod QR</string>
+</resources>

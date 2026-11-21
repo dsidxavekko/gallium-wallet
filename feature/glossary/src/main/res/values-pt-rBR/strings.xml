@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Glossário</string>
+    <string name="glossary_intro">Os termos que você vai encontrar no app, em palavras simples.</string>
+    <string name="glossary_expand">Mostrar significado</string>
+    <string name="glossary_collapse">Ocultar significado</string>
+
+    <string name="term_wallet">Carteira</string>
+    <string name="term_wallet_meaning">Um app que guarda as chaves do seu dinheiro e permite enviá-lo e recebê-lo. O dinheiro em si fica na rede, não no seu celular.</string>
+    <string name="term_recovery_phrase">Frase de recuperação</string>
+    <string name="term_recovery_phrase_meaning">12 ou 24 palavras que são a chave mestra da sua carteira. Quem as tiver pode levar o seu dinheiro, então nunca as compartilhe. Se você perder o celular, elas trazem a carteira de volta em um novo.</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">Os 6 dígitos que desbloqueiam o app e aprovam pagamentos. Ele fica só no seu celular. Se você o esquecer, pode restaurar a carteira com a frase de recuperação.</string>
+    <string name="term_address">Endereço</string>
+    <string name="term_address_meaning">O número da sua carteira, como o número de uma conta bancária. Compartilhe-o para que as pessoas possam enviar dinheiro para você. Ele começa com 0x e é seguro mostrá-lo a qualquer pessoa.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Um dólar digital emitido pela Circle. Um USDC sempre vale um dólar americano. Ele também paga a taxa de rede.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Um euro digital emitido pela Circle. Um EURC sempre vale um euro.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">Um token que rende juros. Só endereços aprovados pela Circle podem mantê-lo. Ele não é contado no seu saldo total.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">A rede em que esta carteira funciona. Ela foi criada pela Circle para dólares digitais: os pagamentos são confirmados em menos de um segundo e custam uma fração de centavo.</string>
+    <string name="term_network_fee">Taxa de rede</string>
+    <string name="term_network_fee_meaning">Uma cobrança minúscula para processar o seu pagamento. Na Arc você a paga em USDC, então nunca precisa de uma segunda moeda. Ela vai para a rede, não para nós.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">Uma versão de treino da rede. O dinheiro dela é grátis e não tem valor, então você pode experimentar com segurança.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">A rede real. O dinheiro dela é de verdade e um pagamento não pode ser desfeito.</string>
+    <string name="term_token">Token</string>
+    <string name="term_token_meaning">Um tipo de dinheiro ou ativo digital na rede, como USDC ou EURC. Qualquer pessoa pode criar um token, então só o nome não prova que ele é genuíno.</string>
+    <string name="term_permission">Permissão (aprovação)</string>
+    <string name="term_permission_meaning">Quando você deixa um app gastar os seus tokens, por exemplo para trocá-los. Algumas permissões não têm limite. Você pode removê-las a qualquer momento em Configurações.</string>
+    <string name="term_transaction">Transação</string>
+    <string name="term_transaction_meaning">Uma ação na rede, como um pagamento. Depois de confirmada, ela não pode ser alterada nem desfeita.</string>
+    <string name="term_contract">Contrato</string>
+    <string name="term_contract_meaning">Um pequeno programa que vive na rede e funciona sozinho, por exemplo um app que troca dinheiro. Enviar para um contrato é diferente de enviar para uma pessoa.</string>
+    <string name="term_faucet">Faucet</string>
+    <string name="term_faucet_meaning">Um site que distribui dinheiro de teste grátis na testnet, para você praticar.</string>
+    <string name="term_look_alike">Endereço parecido</string>
+    <string name="term_look_alike_meaning">Um golpe em que alguém cria um endereço que começa e termina como um que você conhece, esperando que você copie o errado. Sempre confira cada caractere antes de enviar.</string>
+    <string name="term_stablecoin">Stablecoin</string>
+    <string name="term_stablecoin_meaning">Dinheiro digital cujo preço é ligado a uma moeda comum, então não sobe e desce como o Bitcoin. O USDC acompanha o dólar, o EURC o euro.</string>
+    <string name="term_swap">Troca</string>
+    <string name="term_swap_meaning">Trocar um tipo de dinheiro por outro, por exemplo dólares por euros. A taxa de câmbio vem de um fundo de dinheiro na rede, então pode ser um pouco diferente da taxa do banco. O app cancela a troca se a taxa parecer ruim.</string>
+    <string name="term_explorer">Explorador de blocos</string>
+    <string name="term_explorer_meaning">Um site público onde qualquer pessoa pode consultar um endereço ou um pagamento. Tudo na rede é visível ali, mas só como um número longo, não como um nome.</string>
+    <string name="term_junk_token">Token lixo</string>
+    <string name="term_junk_token_meaning">Um token falso ou sem valor que alguém enviou para o seu endereço sem você pedir, muitas vezes esperando que você toque em um link ou tente vendê-lo. Ignore-o. O app oculta os que reconhece, e você pode mostrá-los de novo quando quiser.</string>
+    <string name="term_payment_note">Nota de pagamento</string>
+    <string name="term_payment_note_meaning">Uma mensagem curta enviada junto com um pagamento. Ela é trancada para que só quem recebe o dinheiro possa lê-la.</string>
+    <string name="term_unlimited_permission">Permissão ilimitada</string>
+    <string name="term_unlimited_permission_meaning">Uma permissão que deixa um app levar TODO um tipo do seu dinheiro, agora e depois, até você removê-la. Remova-a se você não usa mais esse app.</string>
+</resources>

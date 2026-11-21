@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Quyền của ứng dụng</string>
+    <string name="permissions_intro">Khi dùng một ứng dụng (sàn giao dịch, cầu nối), bạn có thể cho nó quyền lấy token của bạn sau này. Hãy gỡ những quyền không còn cần — quyền cũ là cách ví bị rút sạch.</string>
+    <string name="permissions_loading">Đang tìm các quyền…</string>
+    <string name="permissions_empty">Không ứng dụng nào lấy được token của bạn. Mọi thứ ổn.</string>
+    <string name="permissions_error">Không tải được các quyền. Hãy kiểm tra kết nối.</string>
+    <string name="permissions_unavailable">Chưa liệt kê được quyền trên %1$s. Việc này cần trình khám phá của mạng, hiện chưa cho phép ứng dụng dùng.</string>
+    <string name="permissions_retry">Thử lại</string>
+    <string name="permissions_unknown_app">Ứng dụng không rõ</string>
+    <string name="permissions_unlimited">Có thể lấy TOÀN BỘ %1$s của bạn</string>
+    <string name="permissions_limited">Có thể lấy tối đa %1$s</string>
+    <string name="permissions_foreign_token">Một token không phải của Circle. Nó không lấy được đô la hay euro của bạn.</string>
+    <string name="permissions_given">Đã cấp %1$s</string>
+    <string name="permissions_revoke">Gỡ</string>
+    <string name="permissions_confirm_title">Gỡ quyền này?</string>
+    <string name="permissions_confirm_button">Gỡ quyền</string>
+    <string name="permissions_checking">Đang kiểm tra giao dịch này sẽ làm gì…</string>
+    <string name="permissions_pin_title">Nhập PIN để gỡ quyền</string>
+    <string name="permissions_biometrics_title">Duyệt việc gỡ</string>
+    <string name="permissions_biometrics_cancel">Dùng PIN</string>
+    <string name="permissions_working">Đang gỡ…</string>
+    <string name="permissions_done">Đã gỡ quyền</string>
+    <string name="permissions_not_enough">Không đủ USDC để trả phí mạng.</string>
+    <string name="permissions_failed_not_sent">Mạng đã từ chối. Không có gì thay đổi.</string>
+    <string name="permissions_failed_reverted">Thao tác thất bại trên mạng. Chỉ mất khoản phí nhỏ.</string>
+    <string name="permissions_failed_unknown">Kết nối bị gián đoạn. Kéo để làm mới và xem thao tác có thành công không.</string>
+    <string name="permissions_back">Về danh sách</string>
+</resources>

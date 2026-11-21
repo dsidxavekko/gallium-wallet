@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Toplam bakiye</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Toplama dahil değil</string>
+    <string name="home_balance_error">Bakiyeniz güncellenemedi. Tekrar denemek için aşağı çekin.</string>
+    <string name="home_send">Gönder</string>
+    <string name="home_receive">Al</string>
+    <string name="home_swap">Dolar ve euro takası</string>
+    <string name="home_settings">Ayarlar</string>
+    <string name="home_lock">Cüzdanı kilitle</string>
+    <string name="home_dollars">Dolar</string>
+    <string name="home_euros">Euro</string>
+    <string name="home_assets">Varlıklar</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d gizli token</item>
+        <item quantity="other">%1$d gizli token</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Çöp, taklit ve sizin gizledikleriniz</string>
+    <string name="home_recent">Son işlemler</string>
+    <string name="home_see_all">Tümünü gör</string>
+    <string name="home_history_unavailable">Geçmiş bu ağda henüz kullanılamıyor. Bakiyeniz ve ödemeleriniz etkilenmez.</string>
+    <string name="home_no_activity">Henüz hareket yok. Para geldiğinde veya gittiğinde burada görürsünüz.</string>
+    <string name="home_backup_title">Kurtarma ifadeniz hâlâ sizde mi?</string>
+    <string name="home_backup_body">Bu telefonu kaybederseniz paranızı geri almanın tek yolu budur. Hızlı bir kontrol bir dakika sürer.</string>
+    <string name="home_backup_check">Kontrol et</string>
+    <string name="home_backup_later">Sonra</string>
+    <string name="home_backup_cloud">Google Drive\'a yedekle</string>
+    <string name="home_hint_receive">Adresinizi ve QR kodunuzu göstermek için Al\'a dokunun. Herkes bununla size para gönderebilir.</string>
+    <string name="home_hint_send">Birine ödeme yapmak için Gönder\'e dokunun. Para hareket etmeden önce her şeyi kontrol eder ve PIN\'inizle onaylarsınız.</string>
+    <string name="home_hint_dismiss">Anladım</string>
+    <string name="home_tutorial_title">İlk transferinizi deneyin</string>
+    <string name="home_tutorial_body">Ücretsiz test doları alın ve 1 $ gönderin. Yaklaşık bir dakika sürer.</string>
+    <string name="home_tutorial_start">Başla</string>
+    <string name="home_tutorial_dismiss">Şimdi değil</string>
+</resources>

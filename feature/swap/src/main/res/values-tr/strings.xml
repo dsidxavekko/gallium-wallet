@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Dolar ve euro takası</string>
+    <string name="swap_you_get_asset">Alacağınız: %1$s</string>
+    <string name="swap_available">Bakiyeniz: %1$s</string>
+    <string name="swap_max">Maks</string>
+    <string name="swap_continue">Devam</string>
+    <string name="swap_amount_not_a_number">12.50 gibi bir tutar girin.</string>
+    <string name="swap_amount_zero">Sıfırdan büyük bir tutar girin.</string>
+    <string name="swap_amount_too_much">Bu, sahip olduğunuzdan fazla.</string>
+    <string name="swap_amount_fee">Ücret için yeterli para kalmıyor. Biraz daha az deneyin veya Maks\'a dokunun.</string>
+    <string name="swap_amount_no_usdc">Ücret dolarla (USDC) ödenir ve buna yetecek kadar paranız kalmıyor. Önce biraz USDC ekleyin.</string>
+    <string name="swap_amount_network">Ağa ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
+
+    <string name="swap_review_title">Kontrol et ve takas et</string>
+    <string name="swap_you_pay">Ödeyeceğiniz</string>
+    <string name="swap_you_receive">En az alacağınız</string>
+    <string name="swap_expected">Büyük ihtimalle yaklaşık %1$s</string>
+    <string name="swap_rate">Döviz kuru</string>
+    <string name="swap_market_rate">Normal kur (Avrupa Merkez Bankası)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Ücret, en çok</string>
+    <string name="swap_fee_paid">Bunun mal olabileceği en yüksek tutar, dolarlarınızdan alınır. Genellikle çok daha azdır.</string>
+    <string name="swap_network">Ağ</string>
+    <string name="swap_steps_note">Takas için cüzdan arka arkaya %1$d hızlı adım yapar. Hepsini PIN\'inizle veya parmak izinizle bir kez onaylarsınız. Takas hizmeti (Uniswap) paranızın yalnızca %2$s kadarını ve yalnızca önümüzdeki 30 dakika boyunca kullanabilir.</string>
+    <string name="swap_slippage_note">Fiyatlar birkaç saniyede biraz değişebilir. Burada gösterilenden yüzde 0,2\'den fazla eksik alacaksanız (her 100 dolarda 20 sent), takas iptal edilir ve paranız olduğu yerde kalır.</string>
+    <string name="swap_confirm">Takas et</string>
+    <string name="swap_use_pin">Bunun yerine PIN kullan</string>
+    <string name="swap_biometrics_title">Takası onayla</string>
+    <string name="swap_biometrics_cancel">PIN kullan</string>
+    <string name="swap_pin_title">Takas için PIN\'inizi girin</string>
+
+    <string name="swap_bad_rate_title">Döviz kuru şu an kötü</string>
+    <string name="swap_bad_rate_body">%2$s başına %1$s alırdınız, ama normal fiyat %2$s başına yaklaşık %3$s. Para kaybetmemeniz için takası durdurduk.</string>
+    <string name="swap_bad_rate_testnet">Bu, deneme ağıdır ve takas için neredeyse hiç parası yok. Takas yalnızca gerçek ağda (Mainnet) çalışır.</string>
+    <string name="swap_big_impact_title">Bu takas şu an havuz için fazla büyük</string>
+    <string name="swap_big_impact_body">Bu tutarda %2$s başına %1$s alırdınız, ama küçük bir takasta %2$s başına %3$s alınıyor. Daha küçük bir tutar deneyin veya biraz bekleyip tekrar deneyin. Para kaybetmemeniz için takas engellendi.</string>
+    <string name="swap_no_rate_title">Bugünün kuru kontrol edilemiyor</string>
+    <string name="swap_no_rate_body">İnternete bağlanıp tekrar deneyin. Gallium yalnızca fiyat adil olduğunda takas yapar.</string>
+
+    <string name="swap_swapping">Takas ediliyor… Lütfen uygulamayı açık tutun.</string>
+    <string name="swap_swapping_step">Adım %1$d / %2$d</string>
+
+    <string name="swap_done_title">Takas edildi</string>
+    <string name="swap_done_summary">%1$s karşılığında yaklaşık %2$s</string>
+    <string name="swap_done_pending">Ağ işlemi aldı. Bakiyeniz birazdan güncellenecek.</string>
+    <string name="swap_view_explorer">Bu takası çevrimiçi gör (Arcscan)</string>
+    <string name="swap_close">Bitti</string>
+
+    <string name="swap_failed_title">Takas edilmedi</string>
+    <string name="swap_failed_not_sent">Takas gerçekleşmedi, örneğin fiyat değiştiği için. Paranız yerinden oynamadı.</string>
+    <string name="swap_failed_reverted">Takas başarısız oldu. Yalnızca küçük bir ücret ödediniz ve paranız güvende.</string>
+    <string name="swap_failed_unknown">Bağlantı koptu, bu yüzden ne olduğundan emin değiliz. İki kez takas etmemek için tekrar denemeden önce bakiyenizi kontrol edin.</string>
+    <string name="swap_failed_approvals">Önceki adımlardan biri tamamlandı. Yalnızca takas hizmetinin bu tutarı kullanmasına izin verir ve 30 dakika içinde kendiliğinden sona erer. Hiçbir şey takas edilmedi.</string>
+    <string name="swap_try_again">Cüzdana dön</string>
+</resources>

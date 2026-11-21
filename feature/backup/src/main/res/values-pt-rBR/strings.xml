@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Verificar o backup</string>
+    <string name="backup_intro_title">Você ainda tem a sua frase?</string>
+    <string name="backup_intro_body">Suas palavras de recuperação são a única forma de reaver o seu dinheiro se você perder ou quebrar este celular. Vamos pedir 3 delas. Deixe a sua cópia em papel à mão.</string>
+    <string name="backup_intro_privacy">O Gallium nunca mostra as palavras aqui. Você escolhe entre quatro opções.</string>
+    <string name="backup_start">Começar a verificação</string>
+    <string name="backup_progress">Pergunta %1$d de %2$d</string>
+    <string name="backup_question">Qual é a palavra nº %1$d?</string>
+    <string name="backup_passed_title">Seu backup funciona</string>
+    <string name="backup_passed_body">Vamos perguntar de novo em alguns meses. Mantenha as palavras seguras e em segredo.</string>
+    <string name="backup_done">Concluir</string>
+    <string name="backup_failed_title">Essa não é a palavra certa</string>
+    <string name="backup_failed_body">Pegue a sua cópia em papel e compare. Se não a encontrar ou se as palavras forem diferentes, envie o seu dinheiro para uma nova carteira antes de perder este celular.</string>
+    <string name="backup_try_again">Tentar de novo</string>
+    <string name="backup_close">Fechar</string>
+    <string name="backup_pin_title">Digite o seu PIN</string>
+    <string name="backup_biometrics_title">Verificar o backup</string>
+    <string name="backup_biometrics_cancel">Usar PIN</string>
+    <string name="cloud_title">Backup no Google Drive</string>
+    <string name="cloud_intro_title">Guarde uma cópia segura no seu Google Drive</string>
+    <string name="cloud_intro_body">O Gallium salva as suas palavras de recuperação em uma pasta oculta do Drive que só este app pode abrir. Elas são trancadas com uma senha antes de saírem do seu celular, então o Google não consegue lê-las.</string>
+    <string name="cloud_intro_password">Em seguida, você vai escolher uma senha de backup. Sem ela, a cópia não pode ser aberta, e ninguém pode redefini-la para você.</string>
+    <string name="cloud_continue">Continuar com o Google</string>
+    <string name="cloud_connecting">Aguardando o Google…</string>
+    <string name="cloud_unlocking">Confirme que é você</string>
+    <string name="cloud_unlock_again">Perguntar de novo</string>
+    <string name="cloud_biometrics_title">Backup no Google Drive</string>
+    <string name="cloud_password_title">Escolha uma senha de backup</string>
+    <string name="cloud_password_warning">Se você esquecer esta senha, o backup será perdido para sempre. Anote-a ou guarde-a em um gerenciador de senhas.</string>
+    <string name="cloud_password_label">Senha do backup</string>
+    <string name="cloud_password_repeat">Repita a senha</string>
+    <string name="cloud_password_rule">No mínimo 12 caracteres. Algumas palavras aleatórias funcionam bem.</string>
+    <string name="cloud_error_short">Use pelo menos 12 caracteres</string>
+    <string name="cloud_error_mismatch">As duas senhas são diferentes</string>
+    <string name="cloud_save">Fazer backup agora</string>
+    <string name="cloud_working">Trancando e salvando o seu backup…</string>
+    <string name="cloud_saved_title">Backup salvo</string>
+    <string name="cloud_saved_body">Abrimos a cópia no Drive com a sua senha para garantir que funciona. Guarde a senha em segurança.</string>
+    <string name="cloud_failed_title">Backup não salvo</string>
+    <string name="cloud_failed_google">O Google não deu acesso. Tente de novo e permita a pasta oculta do app.</string>
+    <string name="cloud_failed_upload">Não foi possível salvar a cópia. Verifique a conexão e tente de novo. Nada foi alterado.</string>
+</resources>

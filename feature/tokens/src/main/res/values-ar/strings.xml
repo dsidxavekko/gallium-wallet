@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tokens_entry_hint">الصق عنوان رمز مميز على Arc لترى ما تستطيع شيفرته فعله.</string>
+    <string name="tokens_address">عنوان الرمز المميز</string>
+    <string name="tokens_paste">لصق</string>
+    <string name="tokens_scan">مسح QR</string>
+    <string name="tokens_check">فحص الرمز المميز</string>
+    <string name="tokens_bad_format">هذا ليس عنوان Arc (0x و40 حرفًا).</string>
+    <string name="tokens_bad_checksum">في هذا العنوان خطأ مطبعي: بعض الأحرف بحالة خاطئة (كبيرة أو صغيرة).</string>
+    <string name="tokens_no_address">لا يوجد عنوان في رمز QR هذا.</string>
+    <string name="tokens_checking">جارٍ قراءة شيفرة الرمز المميز…</string>
+    <string name="tokens_failed">تعذّر الوصول إلى الشبكة. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="tokens_try_again">حاول مرة أخرى</string>
+    <string name="tokens_token">الرمز المميز</string>
+    <string name="tokens_found">ما وجدناه</string>
+    <string name="tokens_nothing_found">لا شيء مريب في شيفرته.</string>
+    <string name="tokens_hide">إخفاء من أصولي</string>
+    <string name="tokens_show">إظهار في أصولي</string>
+    <string name="tokens_view_explorer">عرض على Arcscan</string>
+</resources>

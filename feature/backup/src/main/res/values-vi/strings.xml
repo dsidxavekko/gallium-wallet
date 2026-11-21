@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Kiểm tra bản sao lưu</string>
+    <string name="backup_intro_title">Bạn còn giữ cụm từ của mình không?</string>
+    <string name="backup_intro_body">Các từ khôi phục là cách duy nhất để lấy lại tiền nếu bạn mất hoặc làm hỏng điện thoại này. Chúng tôi sẽ hỏi 3 từ. Hãy chuẩn bị bản chép tay của bạn.</string>
+    <string name="backup_intro_privacy">Gallium không bao giờ hiện các từ này ở đây. Bạn chọn từ trong bốn lựa chọn.</string>
+    <string name="backup_start">Bắt đầu kiểm tra</string>
+    <string name="backup_progress">Câu hỏi %1$d/%2$d</string>
+    <string name="backup_question">Từ số %1$d là gì?</string>
+    <string name="backup_passed_title">Bản sao lưu của bạn dùng được</string>
+    <string name="backup_passed_body">Vài tháng nữa chúng tôi sẽ hỏi lại. Hãy giữ các từ an toàn và bí mật.</string>
+    <string name="backup_done">Xong</string>
+    <string name="backup_failed_title">Đó không phải từ đúng</string>
+    <string name="backup_failed_body">Hãy tìm bản chép tay và so sánh. Nếu không tìm thấy hoặc các từ khác nhau, hãy chuyển tiền sang ví mới trước khi bạn mất điện thoại này.</string>
+    <string name="backup_try_again">Thử lại</string>
+    <string name="backup_close">Đóng</string>
+    <string name="backup_pin_title">Nhập PIN của bạn</string>
+    <string name="backup_biometrics_title">Kiểm tra bản sao lưu</string>
+    <string name="backup_biometrics_cancel">Dùng PIN</string>
+    <string name="cloud_title">Sao lưu lên Google Drive</string>
+    <string name="cloud_intro_title">Giữ một bản sao an toàn trong Google Drive</string>
+    <string name="cloud_intro_body">Gallium lưu các từ khôi phục của bạn trong một thư mục Drive ẩn mà chỉ ứng dụng này mở được. Chúng được khóa bằng mật khẩu trước khi rời khỏi điện thoại, nên Google không đọc được.</string>
+    <string name="cloud_intro_password">Tiếp theo bạn sẽ chọn mật khẩu sao lưu. Không có nó thì không mở được bản sao, và không ai đặt lại giúp bạn được.</string>
+    <string name="cloud_continue">Tiếp tục với Google</string>
+    <string name="cloud_connecting">Đang chờ Google…</string>
+    <string name="cloud_unlocking">Xác nhận là bạn</string>
+    <string name="cloud_unlock_again">Hỏi lại</string>
+    <string name="cloud_biometrics_title">Sao lưu lên Google Drive</string>
+    <string name="cloud_password_title">Chọn mật khẩu sao lưu</string>
+    <string name="cloud_password_warning">Nếu quên mật khẩu này, bản sao lưu sẽ mất vĩnh viễn. Hãy ghi ra giấy hoặc lưu trong trình quản lý mật khẩu.</string>
+    <string name="cloud_password_label">Mật khẩu sao lưu</string>
+    <string name="cloud_password_repeat">Nhập lại mật khẩu</string>
+    <string name="cloud_password_rule">Ít nhất 12 ký tự. Vài từ ngẫu nhiên là một lựa chọn tốt.</string>
+    <string name="cloud_error_short">Dùng ít nhất 12 ký tự</string>
+    <string name="cloud_error_mismatch">Hai mật khẩu không giống nhau</string>
+    <string name="cloud_save">Sao lưu ngay</string>
+    <string name="cloud_working">Đang khóa và lưu bản sao lưu của bạn…</string>
+    <string name="cloud_saved_title">Đã lưu bản sao lưu</string>
+    <string name="cloud_saved_body">Chúng tôi đã mở bản sao trong Drive bằng mật khẩu của bạn để chắc chắn nó dùng được. Hãy giữ mật khẩu an toàn.</string>
+    <string name="cloud_failed_title">Chưa lưu được bản sao lưu</string>
+    <string name="cloud_failed_google">Google không cấp quyền truy cập. Hãy thử lại và cho phép thư mục ứng dụng ẩn.</string>
+    <string name="cloud_failed_upload">Chúng tôi không lưu được bản sao. Hãy kiểm tra kết nối và thử lại. Không có gì bị thay đổi.</string>
+</resources>

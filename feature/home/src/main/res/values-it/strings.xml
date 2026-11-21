@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Saldo totale</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Non nel totale</string>
+    <string name="home_balance_error">Impossibile aggiornare il saldo. Scorri verso il basso per riprovare.</string>
+    <string name="home_send">Invia</string>
+    <string name="home_receive">Ricevi</string>
+    <string name="home_swap">Scambia dollari ed euro</string>
+    <string name="home_settings">Impostazioni</string>
+    <string name="home_lock">Blocca portafoglio</string>
+    <string name="home_dollars">Dollari</string>
+    <string name="home_euros">Euro</string>
+    <string name="home_assets">Risorse</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d token nascosto</item>
+        <item quantity="many">%1$d di token nascosti</item>
+        <item quantity="other">%1$d token nascosti</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Spazzatura, indirizzi simili e quelli che hai nascosto</string>
+    <string name="home_recent">Recenti</string>
+    <string name="home_see_all">Vedi tutto</string>
+    <string name="home_history_unavailable">La cronologia non è ancora disponibile su questa rete. Il saldo e i pagamenti non sono interessati.</string>
+    <string name="home_no_activity">Ancora nessuna attività. Quando entra o esce denaro, lo vedrai qui.</string>
+    <string name="home_backup_title">Hai ancora la tua frase?</string>
+    <string name="home_backup_body">È l\'unico modo per riavere il tuo denaro se perdi questo telefono. Un controllo veloce richiede un minuto.</string>
+    <string name="home_backup_check">Controlla</string>
+    <string name="home_backup_later">Più tardi</string>
+    <string name="home_backup_cloud">Backup su Google Drive</string>
+    <string name="home_hint_receive">Tocca Ricevi per mostrare il tuo indirizzo e il codice QR. Chiunque può inviarti denaro con questi.</string>
+    <string name="home_hint_send">Tocca Invia per pagare qualcuno. Controlli tutto e confermi con il PIN prima che si muova del denaro.</string>
+    <string name="home_hint_dismiss">Ho capito</string>
+    <string name="home_tutorial_title">Prova il tuo primo trasferimento</string>
+    <string name="home_tutorial_body">Ottieni dollari di prova gratis e invia $1. Ci vuole circa un minuto.</string>
+    <string name="home_tutorial_start">Inizia</string>
+    <string name="home_tutorial_dismiss">Non ora</string>
+</resources>

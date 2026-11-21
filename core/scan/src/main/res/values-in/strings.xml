@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Pindai alamat</string>
+    <string name="scan_no_permission">Untuk memindai kode QR, izinkan akses kamera. Anda juga bisa menempelkan alamat.</string>
+    <string name="scan_allow">Izinkan kamera</string>
+    <string name="scan_cancel">Batal</string>
+    <string name="scan_hint">Arahkan kamera ke kode QR</string>
+</resources>

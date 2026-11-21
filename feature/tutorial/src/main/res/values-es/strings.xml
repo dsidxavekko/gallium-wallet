@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">Primer envío</string>
+    <string name="tutorial_clip_label">Dirección de la billetera</string>
+
+    <string name="tutorial_intro_title">Pruébalo con dólares de prueba</string>
+    <string name="tutorial_intro_body">Los dólares de prueba son gratis y no son dinero real, así que nada puede salir mal. Lleva aproximadamente un minuto.</string>
+    <string name="tutorial_intro_step_receive">Consigue dólares de prueba</string>
+    <string name="tutorial_intro_step_receive_hint">Gratis, de Circle, la empresa detrás de USDC</string>
+    <string name="tutorial_intro_step_send">Envía $1</string>
+    <string name="tutorial_intro_step_send_hint">A ti mismo, para que vuelva enseguida</string>
+    <string name="tutorial_start">Empezar</string>
+    <string name="tutorial_not_now">Ahora no</string>
+
+    <string name="tutorial_receive_title">Consigue dólares de prueba gratis</string>
+    <string name="tutorial_receive_hint">Para recibir dinero, la gente necesita tu dirección. Es seguro compartirla: solo sirve para recibir. El grifo de Circle envía dólares de prueba a cualquier dirección.</string>
+    <string name="tutorial_receive_step_open">Toca Abrir grifo. Tu dirección se copia por ti.</string>
+    <string name="tutorial_receive_step_network">En la página, elige Arc Testnet y USDC.</string>
+    <string name="tutorial_receive_step_paste">Pega tu dirección, envía y vuelve aquí.</string>
+    <string name="tutorial_your_address">Tu dirección</string>
+    <string name="tutorial_open_faucet">Abrir grifo</string>
+    <string name="tutorial_waiting">Esperando tus dólares…</string>
+    <string name="tutorial_offline">Sin conexión. Sigo intentándolo…</string>
+    <string name="tutorial_already_have">Ya tienes %1$s, suficiente para continuar.</string>
+    <string name="tutorial_skip_receive">Ya tengo dólares de prueba</string>
+
+    <string name="tutorial_received_title">Recibiste %1$s</string>
+    <string name="tutorial_received_body">Llegó en menos de un segundo. En Arc no hay que esperar confirmaciones.</string>
+    <string name="tutorial_received_hint">La próxima vez, toca Recibir en la pantalla principal: muestra tu dirección y un código QR para compartir.</string>
+    <string name="tutorial_next_send">Siguiente: enviar $1</string>
+
+    <string name="tutorial_send_title">Ahora envía $1</string>
+    <string name="tutorial_send_body">Va a tu propia dirección, así que vuelve enseguida. Solo sale de tu billetera la comisión: menos de un centavo.</string>
+    <string name="tutorial_send_step_address">Revisa a quién va el dinero</string>
+    <string name="tutorial_send_step_amount">Revisa el importe y la comisión</string>
+    <string name="tutorial_send_step_confirm">Confirma con tu huella o tu PIN</string>
+    <string name="tutorial_send_button">Enviar $1</string>
+    <string name="tutorial_not_enough">Necesitas al menos %1$s y tienes %2$s.</string>
+    <string name="tutorial_more_dollars">Conseguir más dólares de prueba</string>
+
+    <string name="tutorial_finished_title">¡Lo lograste!</string>
+    <string name="tutorial_finished_body">Recibiste dinero y lo enviaste. Todos los envíos funcionan igual: Enviar, revisar, confirmar.</string>
+    <string name="tutorial_finished_hint">Los dólares de prueba son solo para practicar. Los dólares reales funcionan exactamente igual.</string>
+    <string name="tutorial_finish">Listo</string>
+</resources>

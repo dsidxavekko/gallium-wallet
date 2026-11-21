@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tokens_entry_hint">Kodunun neler yapabildiğini görmek için Arc üzerindeki bir tokenın adresini yapıştırın.</string>
+    <string name="tokens_address">Token adresi</string>
+    <string name="tokens_paste">Yapıştır</string>
+    <string name="tokens_scan">QR tara</string>
+    <string name="tokens_check">Tokenı kontrol et</string>
+    <string name="tokens_bad_format">Bu bir Arc adresi değil (0x ve 40 karakter).</string>
+    <string name="tokens_bad_checksum">Bu adreste bir yazım hatası var: bazı harflerin büyük/küçük hali yanlış.</string>
+    <string name="tokens_no_address">Bu QR kodunda adres yok.</string>
+    <string name="tokens_checking">Tokenın kodu okunuyor…</string>
+    <string name="tokens_failed">Ağa ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="tokens_try_again">Tekrar dene</string>
+    <string name="tokens_token">Token</string>
+    <string name="tokens_found">Bulduklarımız</string>
+    <string name="tokens_nothing_found">Kodunda şüpheli bir şey yok.</string>
+    <string name="tokens_hide">Varlıklarımdan gizle</string>
+    <string name="tokens_show">Varlıklarımda göster</string>
+    <string name="tokens_view_explorer">Arcscan\'da görüntüle</string>
+</resources>

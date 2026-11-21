@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">Nhập PIN của bạn</string>
+    <string name="lock_wrong_pin">Sai PIN.</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="other">Sai PIN. Còn %1$d lần thử trước khi tạm dừng.</item>
+    </plurals>
+    <string name="lock_wait">Bạn đã nhập sai quá nhiều lần. Hãy thử lại sau %1$s.</string>
+    <string name="lock_use_biometrics">Dùng vân tay</string>
+    <string name="lock_biometrics_prompt_title">Mở khóa Gallium Wallet</string>
+    <string name="lock_biometrics_prompt_cancel">Dùng PIN</string>
+    <string name="lock_forgot_pin">Quên PIN?</string>
+    <string name="lock_forgot_title">Quên PIN của bạn?</string>
+    <string name="lock_forgot_body">Không thể lấy lại PIN. Để vào lại, hãy cài lại Gallium Wallet và khôi phục ví bằng các từ bí mật của bạn.</string>
+    <string name="lock_forgot_ok">OK</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Total saldo</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Tidak dihitung</string>
+    <string name="home_balance_error">Tidak dapat memperbarui saldo Anda. Tarik ke bawah untuk mencoba lagi.</string>
+    <string name="home_send">Kirim</string>
+    <string name="home_receive">Terima</string>
+    <string name="home_swap">Tukar dolar dan euro</string>
+    <string name="home_settings">Pengaturan</string>
+    <string name="home_lock">Kunci dompet</string>
+    <string name="home_dollars">Dolar</string>
+    <string name="home_euros">Euro</string>
+    <string name="home_assets">Aset</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="other">%1$d token tersembunyi</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Token sampah, token mirip, dan yang Anda sembunyikan</string>
+    <string name="home_recent">Terbaru</string>
+    <string name="home_see_all">Lihat semua</string>
+    <string name="home_history_unavailable">Riwayat belum tersedia di jaringan ini. Saldo dan pembayaran Anda tidak terpengaruh.</string>
+    <string name="home_no_activity">Belum ada aktivitas. Saat uang masuk atau keluar, Anda akan melihatnya di sini.</string>
+    <string name="home_backup_title">Apakah Anda masih menyimpan frasa Anda?</string>
+    <string name="home_backup_body">Itu satu-satunya cara mendapatkan uang Anda kembali jika ponsel ini hilang. Pemeriksaan singkat hanya butuh semenit.</string>
+    <string name="home_backup_check">Periksa</string>
+    <string name="home_backup_later">Nanti</string>
+    <string name="home_backup_cloud">Cadangkan ke Google Drive</string>
+    <string name="home_hint_receive">Ketuk Terima untuk menampilkan alamat dan kode QR Anda. Siapa pun dapat mengirim uang kepada Anda dengan itu.</string>
+    <string name="home_hint_send">Ketuk Kirim untuk membayar seseorang. Anda memeriksa semuanya dan mengonfirmasi dengan PIN sebelum uang berpindah.</string>
+    <string name="home_hint_dismiss">Mengerti</string>
+    <string name="home_tutorial_title">Coba transfer pertama Anda</string>
+    <string name="home_tutorial_body">Dapatkan dolar uji coba gratis dan kirim $1. Hanya butuh sekitar satu menit.</string>
+    <string name="home_tutorial_start">Mulai</string>
+    <string name="home_tutorial_dismiss">Nanti saja</string>
+</resources>

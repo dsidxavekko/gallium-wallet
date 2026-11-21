@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Schimbă dolari și euro</string>
+    <string name="swap_you_get_asset">Primești %1$s</string>
+    <string name="swap_available">Ai %1$s</string>
+    <string name="swap_max">Max</string>
+    <string name="swap_continue">Continuă</string>
+    <string name="swap_amount_not_a_number">Introdu o sumă ca 12.50.</string>
+    <string name="swap_amount_zero">Introdu o sumă mai mare ca zero.</string>
+    <string name="swap_amount_too_much">Este mai mult decât ai.</string>
+    <string name="swap_amount_fee">Nu rămâne destul pentru taxă. Încearcă puțin mai puțin sau atinge Max.</string>
+    <string name="swap_amount_no_usdc">Taxa se plătește în dolari (USDC), iar tu nu mai ai destul pentru ea. Adaugă mai întâi puțin USDC.</string>
+    <string name="swap_amount_network">Nu am putut contacta rețeaua. Verifică conexiunea și încearcă din nou.</string>
+
+    <string name="swap_review_title">Verifică și schimbă</string>
+    <string name="swap_you_pay">Plătești</string>
+    <string name="swap_you_receive">Vei primi cel puțin</string>
+    <string name="swap_expected">Cel mai probabil cam %1$s</string>
+    <string name="swap_rate">Curs de schimb</string>
+    <string name="swap_market_rate">Curs normal (Banca Centrală Europeană)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Taxă, cel mult</string>
+    <string name="swap_fee_paid">Cel mult cât poate costa, luat din dolarii tăi. De obicei este mult mai puțin.</string>
+    <string name="swap_network">Rețea</string>
+    <string name="swap_steps_note">Pentru schimb, portofelul face %1$d pași rapizi la rând. Îi aprobi pe toți odată, cu PIN-ul sau amprenta. Serviciul de schimb (Uniswap) poate folosi doar %2$s din banii tăi și doar în următoarele 30 de minute.</string>
+    <string name="swap_slippage_note">Prețurile se pot schimba puțin în câteva secunde. Dacă ai primi cu mai mult de 0.2% mai puțin decât se arată aici (adică 20 de cenți la fiecare 100 de dolari), schimbul se anulează, iar banii tăi rămân unde sunt.</string>
+    <string name="swap_confirm">Schimbă</string>
+    <string name="swap_use_pin">Folosește PIN în schimb</string>
+    <string name="swap_biometrics_title">Aprobă schimbul</string>
+    <string name="swap_biometrics_cancel">Folosește PIN</string>
+    <string name="swap_pin_title">Introdu PIN-ul pentru a schimba</string>
+
+    <string name="swap_bad_rate_title">Cursul de schimb este prost acum</string>
+    <string name="swap_bad_rate_body">Ai primi %1$s pentru fiecare %2$s, dar prețul normal este cam %3$s pentru fiecare %2$s. Am oprit schimbul ca să nu pierzi bani.</string>
+    <string name="swap_bad_rate_testnet">Aceasta este rețeaua de probă și are aproape deloc bani pentru schimb. Schimbul funcționează doar pe rețeaua reală (Mainnet).</string>
+    <string name="swap_big_impact_title">Acest schimb este prea mare pentru fond acum</string>
+    <string name="swap_big_impact_body">Pentru această sumă ai primi %1$s pentru fiecare %2$s, dar un schimb mic primește %3$s pentru fiecare %2$s. Încearcă o sumă mai mică sau așteaptă puțin și încearcă din nou. Schimbul este blocat ca să nu pierzi bani.</string>
+    <string name="swap_no_rate_title">Nu pot verifica cursul de azi</string>
+    <string name="swap_no_rate_body">Conectează-te la internet și încearcă din nou. Gallium schimbă doar când prețul e corect.</string>
+
+    <string name="swap_swapping">Se schimbă… Ține aplicația deschisă.</string>
+    <string name="swap_swapping_step">Pasul %1$d din %2$d</string>
+
+    <string name="swap_done_title">Schimbat</string>
+    <string name="swap_done_summary">%1$s pentru aproximativ %2$s</string>
+    <string name="swap_done_pending">Rețeaua l-a primit. Soldul tău se va actualiza în scurt timp.</string>
+    <string name="swap_view_explorer">Vezi schimbul online (Arcscan)</string>
+    <string name="swap_close">Gata</string>
+
+    <string name="swap_failed_title">Neschimbat</string>
+    <string name="swap_failed_not_sent">Schimbul nu a avut loc, de exemplu pentru că prețul s-a schimbat. Banii tăi nu s-au mișcat.</string>
+    <string name="swap_failed_reverted">Schimbul a eșuat. Ai plătit doar o taxă mică, iar banii tăi sunt în siguranță.</string>
+    <string name="swap_failed_unknown">Conexiunea s-a întrerupt, așa că nu știm sigur ce s-a întâmplat. Verifică soldul înainte să încerci din nou, ca să nu schimbi de două ori.</string>
+    <string name="swap_failed_approvals">Un pas anterior a trecut. El doar lasă serviciul de schimb să folosească această sumă și expiră singur în 30 de minute. Nu s-a schimbat nimic.</string>
+    <string name="swap_try_again">Înapoi la portofel</string>
+</resources>

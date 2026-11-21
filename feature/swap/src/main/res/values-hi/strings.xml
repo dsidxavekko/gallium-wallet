@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">डॉलर और यूरो स्वैप करें</string>
+    <string name="swap_you_get_asset">आपको %1$s मिलेगा</string>
+    <string name="swap_available">आपके पास %1$s है</string>
+    <string name="swap_max">अधिकतम</string>
+    <string name="swap_continue">आगे बढ़ें</string>
+    <string name="swap_amount_not_a_number">12.50 जैसी राशि डालें।</string>
+    <string name="swap_amount_zero">शून्य से ज़्यादा राशि डालें।</string>
+    <string name="swap_amount_too_much">यह आपके पास मौजूद राशि से ज़्यादा है।</string>
+    <string name="swap_amount_fee">शुल्क के लिए पर्याप्त नहीं बचा। थोड़ी कम राशि आज़माएँ, या अधिकतम पर टैप करें।</string>
+    <string name="swap_amount_no_usdc">शुल्क डॉलर (USDC) में चुकाया जाता है, और उसके लिए आपके पास पर्याप्त नहीं बचा। पहले थोड़ा USDC जोड़ें।</string>
+    <string name="swap_amount_network">नेटवर्क तक नहीं पहुँच सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।</string>
+
+    <string name="swap_review_title">जाँचें और स्वैप करें</string>
+    <string name="swap_you_pay">आप देंगे</string>
+    <string name="swap_you_receive">आपको कम से कम मिलेगा</string>
+    <string name="swap_expected">सबसे संभव है लगभग %1$s</string>
+    <string name="swap_rate">विनिमय दर</string>
+    <string name="swap_market_rate">सामान्य दर (यूरोपीय सेंट्रल बैंक)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">शुल्क, ज़्यादा से ज़्यादा</string>
+    <string name="swap_fee_paid">इसकी अधिकतम लागत, जो आपके डॉलर से कटेगी। आमतौर पर यह इससे बहुत कम होती है।</string>
+    <string name="swap_network">नेटवर्क</string>
+    <string name="swap_steps_note">स्वैप के लिए वॉलेट लगातार %1$d तेज़ कदम उठाता है। आप सबको एक बार अपने PIN या फ़िंगरप्रिंट से मंज़ूर करते हैं। एक्सचेंज सेवा (Uniswap) आपके पैसे में से सिर्फ़ %2$s इस्तेमाल कर सकती है, और वह भी सिर्फ़ अगले 30 मिनट तक।</string>
+    <string name="swap_slippage_note">कुछ सेकंड में भाव थोड़ा बदल सकते हैं। अगर यहाँ दिखाई गई राशि से 0.2% से ज़्यादा कम मिलता (यानी हर 100 डॉलर पर 20 सेंट), तो स्वैप रद्द हो जाता है और आपका पैसा जहाँ था वहीं रहता है।</string>
+    <string name="swap_confirm">स्वैप करें</string>
+    <string name="swap_use_pin">इसके बजाय PIN इस्तेमाल करें</string>
+    <string name="swap_biometrics_title">स्वैप मंज़ूर करें</string>
+    <string name="swap_biometrics_cancel">PIN इस्तेमाल करें</string>
+    <string name="swap_pin_title">स्वैप के लिए अपना PIN डालें</string>
+
+    <string name="swap_bad_rate_title">अभी विनिमय दर खराब है</string>
+    <string name="swap_bad_rate_body">आपको हर %2$s पर %1$s मिलता, लेकिन सामान्य कीमत हर %2$s पर लगभग %3$s है। आपका नुकसान न हो, इसलिए हमने स्वैप रोक दिया।</string>
+    <string name="swap_bad_rate_testnet">यह अभ्यास वाला नेटवर्क है, और यहाँ स्वैप के लिए लगभग कोई पैसा नहीं है। स्वैप सिर्फ़ असली नेटवर्क (मेननेट) पर काम करता है।</string>
+    <string name="swap_big_impact_title">यह स्वैप अभी पूल के लिए बहुत बड़ा है</string>
+    <string name="swap_big_impact_body">इस राशि पर आपको हर %2$s पर %1$s मिलता, लेकिन छोटे स्वैप में हर %2$s पर %3$s मिलता है। कम राशि आज़माएँ, या थोड़ी देर रुककर फिर कोशिश करें। आपका नुकसान न हो, इसलिए स्वैप रोका गया है।</string>
+    <string name="swap_no_rate_title">आज की दर नहीं जाँच सकते</string>
+    <string name="swap_no_rate_body">इंटरनेट से जुड़ें और फिर कोशिश करें। Gallium तभी स्वैप करता है जब भाव ठीक हो।</string>
+
+    <string name="swap_swapping">स्वैप हो रहा है… कृपया ऐप खुला रखें।</string>
+    <string name="swap_swapping_step">कदम %1$d / %2$d</string>
+
+    <string name="swap_done_title">स्वैप हो गया</string>
+    <string name="swap_done_summary">%1$s के बदले लगभग %2$s</string>
+    <string name="swap_done_pending">नेटवर्क को मिल गया है। आपका बैलेंस थोड़ी देर में अपडेट होगा।</string>
+    <string name="swap_view_explorer">यह स्वैप ऑनलाइन देखें (Arcscan)</string>
+    <string name="swap_close">हो गया</string>
+
+    <string name="swap_failed_title">स्वैप नहीं हुआ</string>
+    <string name="swap_failed_not_sent">स्वैप नहीं हुआ, जैसे कि भाव बदल जाने की वजह से। आपका पैसा नहीं हिला।</string>
+    <string name="swap_failed_reverted">स्वैप नाकाम रहा। आपने सिर्फ़ छोटा सा शुल्क दिया, और आपका पैसा सुरक्षित है।</string>
+    <string name="swap_failed_unknown">कनेक्शन टूट गया, इसलिए हमें पक्का नहीं पता कि क्या हुआ। फिर कोशिश करने से पहले अपना बैलेंस देख लें, ताकि दो बार स्वैप न हो।</string>
+    <string name="swap_failed_approvals">इससे पहले का एक कदम पूरा हो गया था। वह एक्सचेंज सेवा को बस इतनी राशि इस्तेमाल करने देता है, और 30 मिनट में अपने आप खत्म हो जाता है। कुछ भी स्वैप नहीं हुआ।</string>
+    <string name="swap_try_again">वॉलेट पर वापस</string>
+</resources>

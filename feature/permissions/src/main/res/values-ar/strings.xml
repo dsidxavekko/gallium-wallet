@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">أذونات التطبيقات</string>
+    <string name="permissions_intro">عندما تستخدم تطبيقًا (منصة تبادل أو جسرًا)، قد تسمح له بأخذ رموزك المميزة لاحقًا. أزل الأذونات التي لم تعد بحاجة إليها — فالإذن القديم هو الطريقة التي تُستنزف بها المحافظ.</string>
+    <string name="permissions_loading">جارٍ البحث عن الأذونات…</string>
+    <string name="permissions_empty">لا يستطيع أي تطبيق أخذ رموزك المميزة. كل شيء على ما يرام.</string>
+    <string name="permissions_error">تعذّر تحميل الأذونات. تحقق من اتصالك.</string>
+    <string name="permissions_unavailable">لا يمكن عرض الأذونات على %1$s بعد. فهذا يحتاج إلى مستكشف الشبكة، وهو لا يسمح للتطبيقات باستخدامه حتى الآن.</string>
+    <string name="permissions_retry">حاول مرة أخرى</string>
+    <string name="permissions_unknown_app">تطبيق غير معروف</string>
+    <string name="permissions_unlimited">يستطيع أخذ كل ما لديك من %1$s</string>
+    <string name="permissions_limited">يستطيع أخذ ما يصل إلى %1$s</string>
+    <string name="permissions_foreign_token">رمز مميز ليس من Circle. لا يستطيع أخذ دولاراتك أو يوروهاتك.</string>
+    <string name="permissions_given">مُنح في %1$s</string>
+    <string name="permissions_revoke">إزالة</string>
+    <string name="permissions_confirm_title">إزالة هذا الإذن؟</string>
+    <string name="permissions_confirm_button">إزالة الإذن</string>
+    <string name="permissions_checking">جارٍ فحص ما ستفعله هذه المعاملة…</string>
+    <string name="permissions_pin_title">أدخل رمز PIN لإزالة الإذن</string>
+    <string name="permissions_biometrics_title">الموافقة على الإزالة</string>
+    <string name="permissions_biometrics_cancel">استخدام PIN</string>
+    <string name="permissions_working">جارٍ الإزالة…</string>
+    <string name="permissions_done">أُزيل الإذن</string>
+    <string name="permissions_not_enough">لا يكفي USDC لدفع رسوم الشبكة.</string>
+    <string name="permissions_failed_not_sent">رفضت الشبكة هذا الطلب. لم يتغير شيء.</string>
+    <string name="permissions_failed_reverted">فشلت العملية على الشبكة. أُنفقت الرسوم الصغيرة فقط.</string>
+    <string name="permissions_failed_unknown">انقطع الاتصال. اسحب للتحديث لترى هل تمت العملية.</string>
+    <string name="permissions_back">العودة إلى القائمة</string>
+</resources>

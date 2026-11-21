@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tokens_entry_hint">Arc上のトークンのアドレスを貼り付けると、そのコードで何ができるか確認できます。</string>
+    <string name="tokens_address">トークンのアドレス</string>
+    <string name="tokens_paste">貼り付け</string>
+    <string name="tokens_scan">QRを読み取る</string>
+    <string name="tokens_check">トークンをチェック</string>
+    <string name="tokens_bad_format">Arcアドレスではありません（0xと40文字）。</string>
+    <string name="tokens_bad_checksum">このアドレスには間違いがあります。大文字と小文字が合っていない文字があります。</string>
+    <string name="tokens_no_address">このQRコードにアドレスがありません。</string>
+    <string name="tokens_checking">トークンのコードを読み取っています…</string>
+    <string name="tokens_failed">ネットワークに接続できませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="tokens_try_again">もう一度</string>
+    <string name="tokens_token">トークン</string>
+    <string name="tokens_found">見つかったこと</string>
+    <string name="tokens_nothing_found">コードに不審な点はありません。</string>
+    <string name="tokens_hide">資産から隠す</string>
+    <string name="tokens_show">資産に表示する</string>
+    <string name="tokens_view_explorer">Arcscanで見る</string>
+</resources>

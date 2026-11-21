@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="send_to_title">Cui trimiți?</string>
+    <string name="send_to_label">Nume sau adresă (0x…)</string>
+    <string name="send_paste">Lipește</string>
+    <string name="send_scan">Scanează QR</string>
+    <string name="send_to_bad_format">Aceasta nu este o adresă Arc. Începe cu 0x și are încă 40 de litere și cifre.</string>
+    <string name="send_to_bad_checksum">Această adresă are o greșeală. Verifică fiecare caracter sau lipește-o din nou.</string>
+    <string name="send_to_unverified">Această adresă nu are verificare încorporată a greșelilor. Compară-o cu originalul înainte de a trimite.</string>
+    <string name="send_to_own">Aceasta este propria ta adresă.</string>
+    <string name="send_scan_other_network">Acest cod a fost făcut pentru altă rețea (chain %1$d). Banii vor ajunge pe Arc — asigură-te că și destinatarul folosește Arc.</string>
+    <string name="send_scan_other_token">Acest cod cere un token pe care Gallium nu-l trimite. Se pot trimite doar USDC, EURC și USYC.</string>
+    <string name="send_scan_not_address">Acest cod QR nu conține o adresă de portofel.</string>
+    <string name="send_check_button">Verifică această adresă</string>
+    <string name="send_check_privacy">Trimite serverului nostru doar această adresă. Nimic altceva.</string>
+    <string name="send_check_checking">Se verifică…</string>
+    <string name="send_check_failed">Nu am putut verifica acum. Poți trimite oricum.</string>
+    <string name="send_check_retry">Încearcă din nou</string>
+    <string name="send_check_green">Nimic nu pare în neregulă</string>
+    <string name="send_check_yellow">Fii atent</string>
+    <string name="send_check_red">Nu trimite aici</string>
+    <string name="send_check_green_text">Nu am găsit nimic suspect la această adresă.</string>
+    <string name="send_check_yellow_text">Nu am putut fi siguri de această adresă. Încearcă mai întâi o sumă mică.</string>
+    <string name="send_check_red_text">Această adresă pare periculoasă. Nu trimite bani aici.</string>
+    <string name="send_check_not_a_promise">O verificare în plus, nu o garanție.</string>
+    <string name="send_continue">Continuă</string>
+
+    <string name="send_amount_title">Cât?</string>
+    <string name="send_available">Disponibil: %1$s</string>
+    <string name="send_max">Max</string>
+    <string name="send_note_add">Adaugă o notă</string>
+    <string name="send_note_remove">Elimină nota</string>
+    <string name="send_note_not_yet">Această persoană nu poate primi încă note</string>
+    <string name="send_note_not_yet_why">Notele funcționează după ce ea a trimis o plată din acest portofel.</string>
+    <string name="send_note_only_they">Doar %1$s o poate citi</string>
+    <string name="send_note_only_they_count">Doar %1$s o poate citi · %2$d / %3$d</string>
+    <string name="send_review_note">Notă</string>
+    <string name="send_review_note_private">O poate citi doar persoana căreia i-o trimiți.</string>
+    <string name="send_amount_not_a_number">Introdu o sumă ca 12.50 (cel mult 6 zecimale).</string>
+    <string name="send_amount_zero">Introdu o sumă mai mare ca zero.</string>
+    <string name="send_amount_too_much">Este mai mult decât ai.</string>
+    <string name="send_amount_fee">Nu rămâne destul pentru taxă. Încearcă o sumă puțin mai mică sau atinge Max.</string>
+    <string name="send_amount_no_usdc">Taxa de rețea se plătește în USDC, iar tu nu ai destul. Adaugă mai întâi puțin USDC.</string>
+    <string name="send_usyc_note">USYC poate fi trimis doar la adrese aprobate de Circle. Dacă destinatarul nu e aprobat, verificarea de mai jos va spune că nu poate trece.</string>
+    <string name="send_amount_network">Nu am putut contacta rețeaua. Verifică conexiunea și încearcă din nou.</string>
+
+    <string name="send_review_title">Verifică și trimite</string>
+    <string name="send_review_to">Către</string>
+    <string name="send_review_amount">Suma</string>
+    <string name="send_review_fee">Taxă de rețea</string>
+    <string name="send_review_network">Rețea</string>
+    <string name="send_review_fee_paid">Plătită în USDC din soldul tău</string>
+    <string name="send_to_chip">Către %1$s</string>
+    <string name="send_confirm">Trimite %1$s</string>
+    <string name="send_use_pin">Folosește PIN în schimb</string>
+    <string name="send_biometrics_title">Aprobă plata</string>
+    <string name="send_biometrics_cancel">Folosește PIN</string>
+
+    <string name="send_pin_title">Introdu PIN-ul pentru a trimite</string>
+
+    <string name="send_checking">Se verifică ce va face această tranzacție…</string>
+    <string name="send_sending">Se trimite…</string>
+    <string name="send_countdown_title">Se trimite %1$s</string>
+    <string name="send_countdown_to">către %1$s</string>
+    <string name="send_countdown_hint">Te-ai răzgândit? Anulează acum și nu se trimite nimic.</string>
+    <string name="send_countdown_cancel">Anulează</string>
+
+    <string name="send_later">Trimite mai târziu</string>
+    <string name="schedule_next">Înainte</string>
+    <string name="schedule_cancel">Anulează</string>
+    <string name="schedule_back">Înapoi</string>
+    <string name="schedule_confirm">Programează</string>
+    <string name="schedule_time_title">La ce oră?</string>
+    <string name="schedule_too_soon">Alege o oră la cel puțin un minut de acum.</string>
+    <string name="scheduled_title">Programat</string>
+    <string name="scheduled_what">%1$s către %2$s</string>
+    <string name="scheduled_list_title">Transferuri programate</string>
+    <string name="scheduled_empty">Nimic programat</string>
+    <string name="scheduled_empty_hint">La ultimul pas din Trimite, alege Trimite mai târziu ca să stabilești ziua și ora. Te anunțăm, iar tu confirmi atunci.</string>
+    <string name="scheduled_due">Gata de trimis · %1$s</string>
+    <string name="scheduled_send_now">Trimite acum</string>
+    <string name="scheduled_cancel_transfer">Anulează transferul</string>
+    <string name="scheduled_note">Te vom anunța atunci. Nu se trimite nimic până nu confirmi cu PIN-ul sau amprenta. Telefoanele pot întârzia puțin, de exemplu în economisirea bateriei.</string>
+    <string name="scheduled_note_no_reminders">Notificările sunt oprite, deci nu vei primi memento. Nu se trimite nimic până nu confirmi. Îl găsești în Setări → Transferuri programate.</string>
+
+    <string name="send_done_title">Trimis %1$s</string>
+    <string name="send_done_to">către %1$s</string>
+    <string name="send_done_pending">Rețeaua a acceptat plata. Va apărea în sold la destinatar în scurt timp.</string>
+    <string name="send_view_explorer">Vezi pe Arcscan</string>
+    <string name="send_close">Gata</string>
+
+    <string name="send_failed_title">Netrimis</string>
+    <string name="send_failed_not_sent">Rețeaua a refuzat această plată. Niciun ban nu a părăsit portofelul tău.</string>
+    <string name="send_failed_reverted">Plata a eșuat în rețea. S-a cheltuit doar taxa mică.</string>
+    <string name="send_failed_unknown">Conexiunea s-a întrerupt în timpul trimiterii. Verifică soldul sau Arcscan înainte să încerci din nou, ca să nu plătești de două ori.</string>
+    <string name="send_try_again">Înapoi la portofel</string>
+
+    <string name="send_to_saved_as">Salvat ca %1$s</string>
+    <string name="send_contacts">Contacte</string>
+    <string name="send_review_address">Adresă</string>
+    <string name="send_save_contact">Salvează ca contact</string>
+    <string name="send_test_offer_title">Prima dată când trimiți la această adresă</string>
+    <string name="send_test_offer_body">O greșeală sau o adresă greșită nu se pot anula. Trimite mai întâi %1$s și verifică dacă a ajuns. Apoi trimite restul.</string>
+    <string name="send_test_offer_button">Trimite mai întâi %1$s de test</string>
+    <string name="send_test_offer_problem">Nu am putut pregăti testul. Verifică conexiunea și dacă ai puțin USDC pentru taxă.</string>
+    <string name="send_test_review_title">Transfer de test</string>
+    <string name="send_test_review_note">O sumă mică pentru a verifica adresa. Restul urmează.</string>
+    <string name="send_test_done_title">Test trimis: %1$s</string>
+    <string name="send_test_done_note">Roagă destinatarul să confirme că a primit. Dacă da, trimite restul.</string>
+    <string name="send_rest_button_amount">Trimite restul (%1$s)</string>
+    <string name="send_rest_button">Trimite restul</string>
+    <string name="send_tutorial_recipient">Propria ta adresă este completată, așa că dolarul se întoarce direct la tine. Data viitoare lipește sau scanează adresa persoanei pe care o plătești. Atinge Continuă.</string>
+    <string name="send_tutorial_amount">$1 este completat. Taxa se scade din aceiași dolari, deci nu ai nevoie de altă monedă. Atinge Continuă.</string>
+    <string name="send_tutorial_review">Ultima verificare înainte de trimitere: suma, adresa și taxa. Nimic nu părăsește portofelul până nu confirmi cu amprenta sau PIN-ul.</string>
+    <string name="send_tutorial_done">Trimis în mai puțin de o secundă: pe Arc nu se așteaptă. Atinge Gata pentru a încheia lecția.</string>
+</resources>

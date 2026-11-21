@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">Transfer pertama</string>
+    <string name="tutorial_clip_label">Alamat dompet</string>
+
+    <string name="tutorial_intro_title">Coba dengan dolar uji coba</string>
+    <string name="tutorial_intro_body">Dolar uji coba gratis dan bukan uang sungguhan, jadi tidak ada yang bisa salah. Hanya butuh sekitar satu menit.</string>
+    <string name="tutorial_intro_step_receive">Dapatkan dolar uji coba</string>
+    <string name="tutorial_intro_step_receive_hint">Gratis, dari Circle, perusahaan di balik USDC</string>
+    <string name="tutorial_intro_step_send">Kirim $1</string>
+    <string name="tutorial_intro_step_send_hint">Ke diri sendiri, jadi langsung kembali</string>
+    <string name="tutorial_start">Mulai</string>
+    <string name="tutorial_not_now">Nanti saja</string>
+
+    <string name="tutorial_receive_title">Dapatkan dolar uji coba gratis</string>
+    <string name="tutorial_receive_hint">Untuk menerima uang, orang perlu alamat Anda. Aman dibagikan: alamat hanya dapat menerima. Faucet Circle mengirim dolar uji coba ke alamat mana pun.</string>
+    <string name="tutorial_receive_step_open">Ketuk Buka faucet. Alamat Anda disalin otomatis.</string>
+    <string name="tutorial_receive_step_network">Di halaman itu, pilih Arc Testnet dan USDC.</string>
+    <string name="tutorial_receive_step_paste">Tempel alamat Anda, kirim, lalu kembali ke sini.</string>
+    <string name="tutorial_your_address">Alamat Anda</string>
+    <string name="tutorial_open_faucet">Buka faucet</string>
+    <string name="tutorial_waiting">Menunggu dolar Anda…</string>
+    <string name="tutorial_offline">Tidak ada koneksi. Masih mencoba…</string>
+    <string name="tutorial_already_have">Anda sudah punya %1$s, cukup untuk lanjut.</string>
+    <string name="tutorial_skip_receive">Saya sudah punya dolar uji coba</string>
+
+    <string name="tutorial_received_title">Anda mendapat %1$s</string>
+    <string name="tutorial_received_body">Uangnya sampai dalam waktu kurang dari satu detik. Di Arc tidak perlu menunggu konfirmasi.</string>
+    <string name="tutorial_received_hint">Lain kali, ketuk Terima di layar utama: akan tampil alamat Anda dan kode QR untuk dibagikan.</string>
+    <string name="tutorial_next_send">Berikutnya: kirim $1</string>
+
+    <string name="tutorial_send_title">Sekarang kirim $1</string>
+    <string name="tutorial_send_body">Uang dikirim ke alamat Anda sendiri, jadi langsung kembali. Hanya biayanya yang keluar dari dompet Anda: kurang dari satu sen.</string>
+    <string name="tutorial_send_step_address">Periksa ke siapa uang dikirim</string>
+    <string name="tutorial_send_step_amount">Periksa jumlah dan biayanya</string>
+    <string name="tutorial_send_step_confirm">Konfirmasi dengan sidik jari atau PIN</string>
+    <string name="tutorial_send_button">Kirim $1</string>
+    <string name="tutorial_not_enough">Anda butuh minimal %1$s, Anda punya %2$s.</string>
+    <string name="tutorial_more_dollars">Dapatkan lebih banyak dolar uji coba</string>
+
+    <string name="tutorial_finished_title">Berhasil!</string>
+    <string name="tutorial_finished_body">Anda menerima uang dan mengirimkannya. Setiap transfer bekerja dengan cara yang sama: Kirim, periksa, konfirmasi.</string>
+    <string name="tutorial_finished_hint">Dolar uji coba hanya untuk latihan. Dolar sungguhan bekerja dengan cara yang persis sama.</string>
+    <string name="tutorial_finish">Selesai</string>
+</resources>

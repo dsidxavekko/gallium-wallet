@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome_title">Dollari in tasca</string>
+    <string name="onboarding_welcome_body">Invia e ricevi USDC su Arc in pochi secondi. Anche le commissioni si pagano in dollari.</string>
+    <string name="onboarding_welcome_point_dollars">Il saldo è in dollari, e anche le commissioni</string>
+    <string name="onboarding_welcome_point_fast">I pagamenti arrivano in circa un secondo</string>
+    <string name="onboarding_welcome_point_keys">Le tue chiavi restano su questo telefono</string>
+    <string name="onboarding_create_wallet">Crea un nuovo portafoglio</string>
+    <string name="onboarding_import_wallet">Ho già un portafoglio</string>
+
+    <string name="onboarding_import_title">Inserisci la tua frase segreta</string>
+    <string name="onboarding_import_paste">Incolla</string>
+    <string name="onboarding_import_continue">Continua</string>
+    <string name="onboarding_import_unknown_words">Controlla la parola %1$s: non è nell\'elenco delle parole.</string>
+    <string name="onboarding_import_bad_checksum">Tutte le parole sono valide, ma la frase non è corretta. Controlla l\'ordine e l\'ortografia.</string>
+
+    <string name="onboarding_confirm_title">È il tuo portafoglio?</string>
+    <string name="onboarding_confirm_body">Questo è l\'indirizzo della tua frase su Arc. Dovrebbe coincidere con l\'indirizzo nel tuo altro portafoglio (MetaMask, Rabby e altri).</string>
+    <string name="onboarding_confirm_import">Importa portafoglio</string>
+    <string name="onboarding_confirm_edit">Modifica frase</string>
+    <string name="onboarding_done_imported_title">Il tuo portafoglio è stato ripristinato</string>
+
+    <string name="onboarding_warning_title">La tua frase segreta</string>
+    <string name="onboarding_warning_body">Ora vedrai 12 parole. Sono l\'unico modo per ripristinare il tuo portafoglio se perdi questo telefono.</string>
+    <string name="onboarding_warning_point_paper">Scrivile su carta, in ordine.</string>
+    <string name="onboarding_warning_point_never_share">Non condividerle mai. Chiunque abbia queste parole può prendere il tuo denaro.</string>
+    <string name="onboarding_warning_point_no_recovery">Non possiamo recuperarle per te.</string>
+    <string name="onboarding_warning_accept">Ho capito, mostra le parole</string>
+
+    <string name="onboarding_phrase_title">Scrivi queste 12 parole</string>
+    <string name="onboarding_phrase_body">Tienile offline. Gli screenshot sono bloccati in questa schermata.</string>
+    <string name="onboarding_phrase_retry">Quella parola non coincideva. Confronta i tuoi appunti con la frase e riprova.</string>
+    <string name="onboarding_phrase_done">Le ho scritte</string>
+
+    <string name="onboarding_verify_title">Controlla la tua frase</string>
+    <string name="onboarding_verify_question">Qual è la parola n. %1$d?</string>
+    <string name="onboarding_verify_progress">Domanda %1$d di %2$d</string>
+
+    <string name="onboarding_pin_create_title">Crea un PIN</string>
+    <string name="onboarding_pin_create_body">6 cifre. Le userai per aprire il portafoglio e approvare i pagamenti.</string>
+    <string name="onboarding_pin_confirm_title">Inserisci di nuovo il PIN</string>
+    <string name="onboarding_pin_weak">Questo PIN è troppo facile da indovinare. Provane uno senza ripetizioni, sequenze come 123456 o date.</string>
+    <string name="onboarding_pin_mismatch">I PIN non coincidono. Crea di nuovo il PIN.</string>
+
+    <string name="onboarding_biometrics_title">Sbloccare con l\'impronta?</string>
+    <string name="onboarding_biometrics_body">Apri il portafoglio e approva i pagamenti con l\'impronta o il volto. Anche il PIN funziona.</string>
+    <string name="onboarding_biometrics_enable">Attiva</string>
+    <string name="onboarding_biometrics_skip">Non ora</string>
+    <string name="onboarding_biometrics_prompt_title">Attiva lo sblocco con l\'impronta</string>
+    <string name="onboarding_biometrics_prompt_cancel">Annulla</string>
+
+    <string name="onboarding_saving">Metto al sicuro il tuo portafoglio…</string>
+    <string name="onboarding_done_title">Il tuo portafoglio è pronto</string>
+    <string name="onboarding_done_continue">Vai al portafoglio</string>
+    <string name="onboarding_error_title">Qualcosa è andato storto</string>
+    <string name="onboarding_error_body">Non è stato possibile salvare il portafoglio su questo dispositivo. Non è stato perso nulla. Riprova.</string>
+    <string name="onboarding_error_retry">Ricomincia</string>
+    <string name="onboarding_restore_drive">Ripristina da Google Drive</string>
+    <string name="onboarding_restore_title">Ripristina da Google Drive</string>
+    <string name="onboarding_restore_body">Se hai salvato su Drive una copia protetta delle tue parole di recupero, Gallium può riportare il tuo portafoglio. Ti servirà la password del backup che hai scelto.</string>
+    <string name="onboarding_restore_continue">Continua con Google</string>
+    <string name="onboarding_restore_connecting">In attesa di Google…</string>
+    <string name="onboarding_restore_working">Apro il tuo backup…</string>
+    <string name="onboarding_restore_password_title">Inserisci la password del backup</string>
+    <string name="onboarding_restore_password_body">La password che hai scelto quando hai fatto il backup.</string>
+    <string name="onboarding_restore_password_label">Password del backup</string>
+    <string name="onboarding_restore_wrong">Questa password non ha aperto il backup. Riprova.</string>
+    <string name="onboarding_restore_open">Apri backup</string>
+    <string name="onboarding_restore_failed_title">Impossibile ripristinare</string>
+    <string name="onboarding_restore_failed_google">Google non ha dato l\'accesso. Riprova e consenti la cartella nascosta dell\'app.</string>
+    <string name="onboarding_restore_failed_none">In questo account Google non c\'è alcun backup di Gallium. Controlla di aver scelto lo stesso account usato per il backup.</string>
+    <string name="onboarding_restore_failed_damaged">Il file del backup è danneggiato e non si può usare. Usa invece la copia su carta delle parole di recupero.</string>
+    <string name="onboarding_restore_failed_network">Non siamo riusciti a raggiungere Google Drive. Controlla la connessione e riprova.</string>
+    <string name="onboarding_restore_back">Indietro</string>
+</resources>

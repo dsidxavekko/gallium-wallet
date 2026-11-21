@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">कुल बैलेंस</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">कुल में नहीं</string>
+    <string name="home_balance_error">आपका बैलेंस अपडेट नहीं हो सका। फिर कोशिश करने के लिए नीचे खींचें।</string>
+    <string name="home_send">भेजें</string>
+    <string name="home_receive">पाएँ</string>
+    <string name="home_swap">डॉलर और यूरो स्वैप करें</string>
+    <string name="home_settings">सेटिंग</string>
+    <string name="home_lock">वॉलेट लॉक करें</string>
+    <string name="home_dollars">डॉलर</string>
+    <string name="home_euros">यूरो</string>
+    <string name="home_assets">एसेट</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d छिपा टोकन</item>
+        <item quantity="other">%1$d छिपे टोकन</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">बेकार, मिलते-जुलते और जो आपने छिपाए</string>
+    <string name="home_recent">हाल का</string>
+    <string name="home_see_all">सब देखें</string>
+    <string name="home_history_unavailable">इस नेटवर्क पर इतिहास अभी उपलब्ध नहीं है। आपके बैलेंस और भुगतानों पर कोई असर नहीं है।</string>
+    <string name="home_no_activity">अभी कोई गतिविधि नहीं। पैसा आने या जाने पर वह यहाँ दिखेगा।</string>
+    <string name="home_backup_title">क्या आपके पास अभी भी अपना फ़्रेज़ है?</string>
+    <string name="home_backup_body">यह फ़ोन खो जाए तो पैसा वापस पाने का यही एकमात्र तरीका है। एक झटपट जाँच में एक मिनट लगता है।</string>
+    <string name="home_backup_check">जाँचें</string>
+    <string name="home_backup_later">बाद में</string>
+    <string name="home_backup_cloud">Google Drive में बैकअप लें</string>
+    <string name="home_hint_receive">अपना पता और QR कोड दिखाने के लिए पाएँ पर टैप करें। इससे कोई भी आपको पैसे भेज सकता है।</string>
+    <string name="home_hint_send">किसी को भुगतान करने के लिए भेजें पर टैप करें। पैसा हिलने से पहले आप सब कुछ जाँचते हैं और अपने PIN से पक्का करते हैं।</string>
+    <string name="home_hint_dismiss">समझ गए</string>
+    <string name="home_tutorial_title">अपना पहला ट्रांसफ़र आज़माएँ</string>
+    <string name="home_tutorial_body">मुफ़्त टेस्ट डॉलर पाएँ और $1 भेजें। इसमें करीब एक मिनट लगता है।</string>
+    <string name="home_tutorial_start">शुरू करें</string>
+    <string name="home_tutorial_dismiss">अभी नहीं</string>
+</resources>

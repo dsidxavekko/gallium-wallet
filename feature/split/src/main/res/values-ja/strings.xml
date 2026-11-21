@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">割り勘</string>
+    <string name="split_new">新しい請求</string>
+    <string name="split_empty">請求はまだありません</string>
+    <string name="split_empty_hint">ピザ代や家賃、チケット代を立て替えた？ 金額を入力して友だちを選ぶと、それぞれに自分の分の請求が届きます。</string>
+    <string name="split_row_paid">%2$d人中%1$d人が支払い済み</string>
+    <string name="split_row_all_paid">全員支払い済み</string>
+
+    <string name="split_amount_question">請求はいくらでしたか？</string>
+    <string name="split_continue">次へ</string>
+    <string name="split_people_question">%1$sを誰と分けますか？</string>
+    <string name="split_include_me">自分も払う</string>
+    <string name="split_no_contacts">連絡先がまだありません</string>
+    <string name="split_no_contacts_hint">割り勘は連絡先の中の人たちで行います。先に友だちのアドレスを保存してください。</string>
+    <string name="split_add_contacts">連絡先を追加</string>
+    <string name="split_friends">友だち</string>
+    <string name="split_share_custom">%1$s · 手動で設定</string>
+    <string name="split_change">変更</string>
+    <string name="split_change_description">%1$sの金額を変更</string>
+    <string name="split_my_part">あなたの分</string>
+    <string name="split_pick_someone">友だちを1人以上選んでください。</string>
+    <string name="split_too_much">金額の合計が請求額を超えているか、0になる人がいます。</string>
+    <string name="split_create">請求を作成</string>
+
+    <string name="split_share_question">%1$sはいくら払いますか？</string>
+    <string name="split_share_done">完了</string>
+    <string name="split_share_equal">均等に分ける</string>
+    <string name="split_share_too_much">請求額を超えています。</string>
+
+    <string name="split_bill_title">請求</string>
+    <string name="split_bill_date">%1$sに分割</string>
+    <string name="split_bill_manual_note">このネットワークでは、誰が払ったかまだ自動で分かりません。友だちをタップして、自分でチェックしてください。</string>
+    <string name="split_status_waiting">待機中</string>
+    <string name="split_status_paid">支払い済み</string>
+    <string name="split_status_paid_by_hand">支払い済み · 手動チェック</string>
+    <string name="split_send_all">請求を送る</string>
+    <string name="split_delete">請求を削除</string>
+    <string name="split_delete_title">この請求を削除しますか？</string>
+    <string name="split_delete_text">削除されるのはあなたのメモだけです。すでに送った請求はそのまま使えます。</string>
+    <string name="split_delete_confirm">削除</string>
+    <string name="split_cancel">キャンセル</string>
+    <string name="split_gone">この請求は削除されました。</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$sはこのコードを読み取って支払えます。</string>
+    <string name="split_person_qr_description">支払いリクエストのQRコード</string>
+    <string name="split_person_send">請求を送る</string>
+    <string name="split_person_mark_paid">支払い済みにする</string>
+    <string name="split_person_mark_unpaid">未払いに戻す</string>
+    <string name="split_person_paid_seen">ウォレットでこの入金を確認しました。</string>
+    <string name="split_person_paid_by_hand">自分でチェックしました。</string>
+    <string name="split_close">閉じる</string>
+
+    <string name="split_message_one">%1$sさん、割り勘のあなたの分は%2$sです。%3$sで送ってください。\n\nアドレス: %4$s\n支払いリンク: %5$s</string>
+    <string name="split_message_all_header">%1$sの請求を割り勘にしました。自分の分を%2$sで送ってください。</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">私のアドレス: %1$s</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">استلام</string>
+    <string name="receive_network">الشبكة: %1$s</string>
+    <string name="receive_qr_description">رمز QR لعنوان محفظتك</string>
+    <string name="receive_address_label">عنوانك</string>
+    <string name="receive_copy">نسخ العنوان</string>
+    <string name="receive_copied">تم نسخ العنوان</string>
+    <string name="receive_share">مشاركة</string>
+    <string name="receive_hint">أرسل إلى هذا العنوان فقط USDC وEURC والرموز المميزة الأخرى على شبكة Arc. قد تضيع الأموال المرسلة من شبكة أخرى.</string>
+    <string name="receive_clip_label">عنوان المحفظة</string>
+    <string name="receive_request">طلب مبلغ</string>
+    <string name="receive_split">تقسيم فاتورة</string>
+    <string name="receive_request_question">كم تريد أن تستلم؟</string>
+    <string name="receive_request_show">إظهار رمز QR</string>
+    <string name="receive_requesting">طلب %1$s</string>
+    <string name="receive_request_qr_description">رمز QR لطلب دفع</string>
+    <string name="receive_request_clip_label">طلب دفع</string>
+    <string name="receive_copy_link">نسخ الرابط</string>
+    <string name="receive_link_copied">تم نسخ الرابط</string>
+    <string name="receive_change_amount">تغيير المبلغ</string>
+    <string name="receive_clear_amount">مسح المبلغ</string>
+    <string name="receive_usyc_note">لا يحتفظ بـ USYC سوى العناوين التي وافقت عليها Circle.</string>
+    <string name="receive_share_request">من فضلك أرسل لي %1$s على %2$s.\n\nالعنوان: %3$s\nرابط الدفع: %4$s</string>
+</resources>

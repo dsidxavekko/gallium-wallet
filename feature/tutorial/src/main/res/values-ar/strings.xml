@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">أول تحويل</string>
+    <string name="tutorial_clip_label">عنوان المحفظة</string>
+
+    <string name="tutorial_intro_title">جرّب بدولارات تجريبية</string>
+    <string name="tutorial_intro_body">الدولارات التجريبية مجانية وليست أموالًا حقيقية، فلا خطر في التجربة. تستغرق نحو دقيقة.</string>
+    <string name="tutorial_intro_step_receive">احصل على دولارات تجريبية</string>
+    <string name="tutorial_intro_step_receive_hint">مجانًا، من Circle، الشركة التي تصدر USDC</string>
+    <string name="tutorial_intro_step_send">أرسل دولارًا واحدًا</string>
+    <string name="tutorial_intro_step_send_hint">إلى نفسك، فيعود إليك مباشرة</string>
+    <string name="tutorial_start">ابدأ</string>
+    <string name="tutorial_not_now">ليس الآن</string>
+
+    <string name="tutorial_receive_title">احصل على دولارات تجريبية مجانية</string>
+    <string name="tutorial_receive_hint">ليستلم الناس المال يحتاجون إلى عنوانك. مشاركته آمنة: فهو يستقبل فقط. يرسل صنبور Circle دولارات تجريبية إلى أي عنوان.</string>
+    <string name="tutorial_receive_step_open">اضغط «فتح الصنبور». يُنسخ عنوانك لك.</string>
+    <string name="tutorial_receive_step_network">في الصفحة، اختر Arc Testnet وUSDC.</string>
+    <string name="tutorial_receive_step_paste">الصق عنوانك، وأرسل الطلب، ثم عد إلى هنا.</string>
+    <string name="tutorial_your_address">عنوانك</string>
+    <string name="tutorial_open_faucet">فتح الصنبور</string>
+    <string name="tutorial_waiting">في انتظار دولاراتك…</string>
+    <string name="tutorial_offline">لا اتصال. ما زلنا نحاول…</string>
+    <string name="tutorial_already_have">لديك بالفعل %1$s، وهذا يكفي للمتابعة.</string>
+    <string name="tutorial_skip_receive">لدي دولارات تجريبية بالفعل</string>
+
+    <string name="tutorial_received_title">استلمت %1$s</string>
+    <string name="tutorial_received_body">وصل في أقل من ثانية. على Arc لا انتظار للتأكيدات.</string>
+    <string name="tutorial_received_hint">في المرة القادمة، اضغط «استلام» في الشاشة الرئيسية: تعرض عنوانك ورمز QR للمشاركة.</string>
+    <string name="tutorial_next_send">التالي: أرسل دولارًا واحدًا</string>
+
+    <string name="tutorial_send_title">الآن أرسل دولارًا واحدًا</string>
+    <string name="tutorial_send_body">يذهب إلى عنوانك أنت، فيعود إليك مباشرة. لا يخرج من محفظتك سوى الرسوم: أقل من سنت.</string>
+    <string name="tutorial_send_step_address">تحقق ممن يذهب إليه المال</string>
+    <string name="tutorial_send_step_amount">تحقق من المبلغ والرسوم</string>
+    <string name="tutorial_send_step_confirm">أكّد ببصمتك أو رمز PIN</string>
+    <string name="tutorial_send_button">أرسل دولارًا واحدًا</string>
+    <string name="tutorial_not_enough">تحتاج إلى %1$s على الأقل، ولديك %2$s.</string>
+    <string name="tutorial_more_dollars">احصل على المزيد من الدولارات التجريبية</string>
+
+    <string name="tutorial_finished_title">أحسنت!</string>
+    <string name="tutorial_finished_body">استلمت مالًا وأرسلته. كل تحويل يعمل بالطريقة نفسها: أرسل، راجع، أكّد.</string>
+    <string name="tutorial_finished_hint">الدولارات التجريبية للتدريب فقط. الدولارات الحقيقية تعمل بالطريقة نفسها تمامًا.</string>
+    <string name="tutorial_finish">تم</string>
+</resources>

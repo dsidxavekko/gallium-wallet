@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gallium Wallet</string>
+    <string name="alert_channel_name">الأموال الواردة</string>
+    <string name="alert_incoming_title">وصلتك أموال</string>
+    <string name="alert_incoming_text">وصل %1$s إلى محفظتك</string>
+
+    <string name="alert_suspicious_channel_name">نشاط مشبوه</string>
+    <string name="alert_suspicious_public_title">قد تكون هناك مشكلة في محفظتك</string>
+    <string name="alert_suspicious_unknown_title">دفعة لم تُجرِها أنت</string>
+    <string name="alert_suspicious_unknown_text">أرسلت محفظتك دفعة، لكن ليس من هذا التطبيق. إن لم تكن أنت، فقد يملك شخص آخر عبارة الاسترداد الخاصة بك.</string>
+    <string name="alert_suspicious_money_title">خرجت أموال من محفظتك</string>
+    <string name="alert_suspicious_money_text">خرج %1$s دون دفعة من هذا التطبيق.</string>
+    <string name="alert_suspicious_permission_title">تطبيق جديد يستطيع إنفاق أموالك</string>
+    <string name="alert_suspicious_permission_all">صار بإمكان تطبيق إنفاق كل ما لديك من %1$s. أزِله من الإعدادات ← أذونات التطبيقات إن كنت لا تعرفه.</string>
+    <string name="alert_suspicious_permission_some">صار بإمكان تطبيق إنفاق جزء من %1$s لديك. راجعه في الإعدادات ← أذونات التطبيقات.</string>
+    <string name="alert_suspicious_token_other">الرموز المميزة</string>
+    <string name="scheduled_channel_name">الدفعات المجدولة</string>
+    <string name="scheduled_alert_title">حان وقت إرسال دفعة</string>
+    <string name="scheduled_alert_text">%1$s إلى %2$s. اضغط للمراجعة والتأكيد.</string>
+
+    <string name="widget_name">الرصيد</string>
+    <string name="widget_description">رصيدك الإجمالي مع اختصارات للإرسال والاستلام.</string>
+    <string name="widget_total">الرصيد الإجمالي</string>
+    <string name="widget_total_at">%1$s · %2$s</string>
+    <string name="widget_preview_balance" translatable="false">$1,234.56</string>
+    <string name="widget_no_wallet">افتح Gallium Wallet لإعداد محفظتك.</string>
+    <string name="widget_hide_balance">إخفاء الرصيد</string>
+    <string name="widget_show_balance">إظهار الرصيد</string>
+    <string name="widget_send">إرسال</string>
+    <string name="widget_receive">استلام</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Controleer je back-up</string>
+    <string name="backup_intro_title">Heb je je zin nog?</string>
+    <string name="backup_intro_body">Je herstelwoorden zijn de enige manier om je geld terug te krijgen als je deze telefoon kwijtraakt of kapotmaakt. We vragen naar 3 woorden. Houd je papieren kopie bij de hand.</string>
+    <string name="backup_intro_privacy">Gallium toont de woorden hier nooit. Je kiest ze uit vier opties.</string>
+    <string name="backup_start">Start de controle</string>
+    <string name="backup_progress">Vraag %1$d van %2$d</string>
+    <string name="backup_question">Welk woord is nummer %1$d?</string>
+    <string name="backup_passed_title">Je back-up werkt</string>
+    <string name="backup_passed_body">We vragen het over een paar maanden opnieuw. Bewaar de woorden veilig en privé.</string>
+    <string name="backup_done">Klaar</string>
+    <string name="backup_failed_title">Dat is niet het juiste woord</string>
+    <string name="backup_failed_body">Zoek je papieren kopie en vergelijk. Kun je die niet vinden of zijn de woorden anders? Stuur je geld dan naar een nieuwe wallet voordat je deze telefoon kwijtraakt.</string>
+    <string name="backup_try_again">Probeer opnieuw</string>
+    <string name="backup_close">Sluiten</string>
+    <string name="backup_pin_title">Voer je pincode in</string>
+    <string name="backup_biometrics_title">Controleer je back-up</string>
+    <string name="backup_biometrics_cancel">Pincode gebruiken</string>
+    <string name="cloud_title">Back-up naar Google Drive</string>
+    <string name="cloud_intro_title">Bewaar een veilige kopie in je Google Drive</string>
+    <string name="cloud_intro_body">Gallium bewaart je herstelwoorden in een verborgen Drive-map die alleen deze app kan openen. Ze worden met een wachtwoord vergrendeld voordat ze je telefoon verlaten, dus Google kan ze niet lezen.</string>
+    <string name="cloud_intro_password">Straks kies je een back-upwachtwoord. Zonder dat wachtwoord kan de kopie niet worden geopend, en niemand kan het voor je resetten.</string>
+    <string name="cloud_continue">Doorgaan met Google</string>
+    <string name="cloud_connecting">Wachten op Google…</string>
+    <string name="cloud_unlocking">Bevestig dat jij het bent</string>
+    <string name="cloud_unlock_again">Opnieuw vragen</string>
+    <string name="cloud_biometrics_title">Back-up naar Google Drive</string>
+    <string name="cloud_password_title">Kies een back-upwachtwoord</string>
+    <string name="cloud_password_warning">Als je dit wachtwoord vergeet, is de back-up voorgoed verloren. Schrijf het op of bewaar het in een wachtwoordmanager.</string>
+    <string name="cloud_password_label">Back-upwachtwoord</string>
+    <string name="cloud_password_repeat">Herhaal het wachtwoord</string>
+    <string name="cloud_password_rule">Minstens 12 tekens. Een paar willekeurige woorden werken goed.</string>
+    <string name="cloud_error_short">Gebruik minstens 12 tekens</string>
+    <string name="cloud_error_mismatch">De twee wachtwoorden zijn verschillend</string>
+    <string name="cloud_save">Nu back-uppen</string>
+    <string name="cloud_working">Je back-up wordt vergrendeld en opgeslagen…</string>
+    <string name="cloud_saved_title">Back-up opgeslagen</string>
+    <string name="cloud_saved_body">We hebben de kopie in Drive met je wachtwoord geopend om te controleren of het werkt. Bewaar het wachtwoord goed.</string>
+    <string name="cloud_failed_title">Back-up niet opgeslagen</string>
+    <string name="cloud_failed_google">Google gaf geen toegang. Probeer het opnieuw en sta de verborgen app-map toe.</string>
+    <string name="cloud_failed_upload">We konden de kopie niet opslaan. Controleer je verbinding en probeer het opnieuw. Er is niets veranderd.</string>
+</resources>

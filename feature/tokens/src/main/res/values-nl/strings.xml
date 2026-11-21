@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tokens_entry_hint">Plak het adres van een token op Arc om te zien wat de code kan doen.</string>
+    <string name="tokens_address">Tokenadres</string>
+    <string name="tokens_paste">Plakken</string>
+    <string name="tokens_scan">QR scannen</string>
+    <string name="tokens_check">Token controleren</string>
+    <string name="tokens_bad_format">Dat is geen Arc-adres (0x en 40 tekens).</string>
+    <string name="tokens_bad_checksum">Dit adres bevat een typefout: sommige letters hebben de verkeerde hoofdletter of kleine letter.</string>
+    <string name="tokens_no_address">Geen adres in deze QR-code.</string>
+    <string name="tokens_checking">De code van het token lezen…</string>
+    <string name="tokens_failed">Kon het netwerk niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="tokens_try_again">Probeer opnieuw</string>
+    <string name="tokens_token">Token</string>
+    <string name="tokens_found">Wat we vonden</string>
+    <string name="tokens_nothing_found">Niets verdachts in de code.</string>
+    <string name="tokens_hide">Verbergen uit mijn bezittingen</string>
+    <string name="tokens_show">Tonen in mijn bezittingen</string>
+    <string name="tokens_view_explorer">Bekijken op Arcscan</string>
+</resources>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="send_to_title">Anda mengirim ke siapa?</string>
+    <string name="send_to_label">Nama atau alamat (0x…)</string>
+    <string name="send_paste">Tempel</string>
+    <string name="send_scan">Pindai QR</string>
+    <string name="send_to_bad_format">Ini bukan alamat Arc. Alamat diawali 0x dan diikuti 40 huruf dan angka.</string>
+    <string name="send_to_bad_checksum">Alamat ini salah ketik. Periksa setiap karakter, atau tempel lagi.</string>
+    <string name="send_to_unverified">Alamat ini tidak punya pemeriksa salah ketik bawaan. Bandingkan dengan aslinya sebelum mengirim.</string>
+    <string name="send_to_own">Ini alamat Anda sendiri.</string>
+    <string name="send_scan_other_network">Kode ini dibuat untuk jaringan lain (chain %1$d). Uang akan sampai di Arc — pastikan penerima juga memakai Arc.</string>
+    <string name="send_scan_other_token">Kode ini meminta token yang tidak dikirim Gallium. Hanya USDC, EURC, dan USYC yang dapat dikirim.</string>
+    <string name="send_scan_not_address">Kode QR ini tidak berisi alamat dompet.</string>
+    <string name="send_check_button">Periksa alamat ini</string>
+    <string name="send_check_privacy">Hanya alamat ini yang dikirim ke server kami. Tidak ada yang lain.</string>
+    <string name="send_check_checking">Memeriksa…</string>
+    <string name="send_check_failed">Tidak dapat memeriksa sekarang. Anda tetap bisa mengirim.</string>
+    <string name="send_check_retry">Coba lagi</string>
+    <string name="send_check_green">Tidak ada yang mencurigakan</string>
+    <string name="send_check_yellow">Hati-hati</string>
+    <string name="send_check_red">Jangan kirim ke sini</string>
+    <string name="send_check_green_text">Kami tidak menemukan hal mencurigakan pada alamat ini.</string>
+    <string name="send_check_yellow_text">Kami tidak bisa memastikan alamat ini. Coba jumlah kecil dulu.</string>
+    <string name="send_check_red_text">Alamat ini tampak berbahaya. Jangan kirim uang ke sini.</string>
+    <string name="send_check_not_a_promise">Pemeriksaan tambahan, bukan jaminan.</string>
+    <string name="send_continue">Lanjut</string>
+
+    <string name="send_amount_title">Berapa jumlahnya?</string>
+    <string name="send_available">Tersedia: %1$s</string>
+    <string name="send_max">Maks</string>
+    <string name="send_note_add">Tambah catatan</string>
+    <string name="send_note_remove">Hapus catatan</string>
+    <string name="send_note_not_yet">Orang ini belum bisa menerima catatan</string>
+    <string name="send_note_not_yet_why">Catatan berfungsi setelah mereka mengirim pembayaran dari dompet ini.</string>
+    <string name="send_note_only_they">Hanya %1$s yang bisa membacanya</string>
+    <string name="send_note_only_they_count">Hanya %1$s yang bisa membacanya · %2$d / %3$d</string>
+    <string name="send_review_note">Catatan</string>
+    <string name="send_review_note_private">Hanya orang yang Anda kirimi yang bisa membaca ini.</string>
+    <string name="send_amount_not_a_number">Masukkan jumlah seperti 12.50 (maksimal 6 angka desimal).</string>
+    <string name="send_amount_zero">Masukkan jumlah di atas nol.</string>
+    <string name="send_amount_too_much">Jumlah ini melebihi saldo Anda.</string>
+    <string name="send_amount_fee">Sisa saldo tidak cukup untuk biaya. Coba jumlah yang sedikit lebih kecil atau ketuk Maks.</string>
+    <string name="send_amount_no_usdc">Biaya jaringan dibayar dengan USDC, dan saldo Anda tidak cukup. Tambahkan sedikit USDC dulu.</string>
+    <string name="send_usyc_note">USYC hanya dapat dikirim ke alamat yang disetujui Circle. Jika penerima belum disetujui, pemeriksaan di bawah akan menyatakan bahwa pengiriman tidak bisa berhasil.</string>
+    <string name="send_amount_network">Tidak dapat terhubung ke jaringan. Periksa koneksi Anda dan coba lagi.</string>
+
+    <string name="send_review_title">Periksa dan kirim</string>
+    <string name="send_review_to">Kepada</string>
+    <string name="send_review_amount">Jumlah</string>
+    <string name="send_review_fee">Biaya jaringan</string>
+    <string name="send_review_network">Jaringan</string>
+    <string name="send_review_fee_paid">Dibayar dengan USDC dari saldo Anda</string>
+    <string name="send_to_chip">Ke %1$s</string>
+    <string name="send_confirm">Kirim %1$s</string>
+    <string name="send_use_pin">Pakai PIN</string>
+    <string name="send_biometrics_title">Setujui pembayaran</string>
+    <string name="send_biometrics_cancel">Pakai PIN</string>
+
+    <string name="send_pin_title">Masukkan PIN untuk mengirim</string>
+
+    <string name="send_checking">Memeriksa apa yang akan dilakukan transaksi ini…</string>
+    <string name="send_sending">Mengirim…</string>
+    <string name="send_countdown_title">Mengirim %1$s</string>
+    <string name="send_countdown_to">ke %1$s</string>
+    <string name="send_countdown_hint">Berubah pikiran? Batalkan sekarang dan tidak ada yang terkirim.</string>
+    <string name="send_countdown_cancel">Batal</string>
+
+    <string name="send_later">Kirim nanti</string>
+    <string name="schedule_next">Berikutnya</string>
+    <string name="schedule_cancel">Batal</string>
+    <string name="schedule_back">Kembali</string>
+    <string name="schedule_confirm">Jadwalkan</string>
+    <string name="schedule_time_title">Jam berapa?</string>
+    <string name="schedule_too_soon">Pilih waktu minimal semenit dari sekarang.</string>
+    <string name="scheduled_title">Terjadwal</string>
+    <string name="scheduled_what">%1$s ke %2$s</string>
+    <string name="scheduled_list_title">Transfer terjadwal</string>
+    <string name="scheduled_empty">Belum ada yang dijadwalkan</string>
+    <string name="scheduled_empty_hint">Di langkah terakhir Kirim, pilih Kirim nanti untuk menentukan hari dan jam. Kami akan mengingatkan Anda, dan Anda mengonfirmasinya saat itu.</string>
+    <string name="scheduled_due">Siap dikirim · %1$s</string>
+    <string name="scheduled_send_now">Kirim sekarang</string>
+    <string name="scheduled_cancel_transfer">Batalkan transfer</string>
+    <string name="scheduled_note">Kami akan mengingatkan Anda saat itu. Tidak ada yang dikirim sampai Anda mengonfirmasinya dengan PIN atau sidik jari. Ponsel bisa sedikit terlambat, misalnya saat mode hemat baterai.</string>
+    <string name="scheduled_note_no_reminders">Notifikasi mati, jadi tidak akan ada pengingat. Tidak ada yang dikirim sampai Anda mengonfirmasinya. Temukan di Pengaturan → Transfer terjadwal.</string>
+
+    <string name="send_done_title">Terkirim %1$s</string>
+    <string name="send_done_to">ke %1$s</string>
+    <string name="send_done_pending">Jaringan sudah menerimanya. Sebentar lagi akan tampil di saldo penerima.</string>
+    <string name="send_view_explorer">Lihat di Arcscan</string>
+    <string name="send_close">Selesai</string>
+
+    <string name="send_failed_title">Tidak terkirim</string>
+    <string name="send_failed_not_sent">Jaringan menolak pembayaran ini. Tidak ada uang yang keluar dari dompet Anda.</string>
+    <string name="send_failed_reverted">Pembayaran gagal di jaringan. Hanya biaya kecil yang terpakai.</string>
+    <string name="send_failed_unknown">Koneksi terputus saat mengirim. Periksa saldo atau Arcscan sebelum mencoba lagi agar tidak membayar dua kali.</string>
+    <string name="send_try_again">Kembali ke dompet</string>
+
+    <string name="send_to_saved_as">Disimpan sebagai %1$s</string>
+    <string name="send_contacts">Kontak</string>
+    <string name="send_review_address">Alamat</string>
+    <string name="send_save_contact">Simpan sebagai kontak</string>
+    <string name="send_test_offer_title">Pertama kali mengirim ke alamat ini</string>
+    <string name="send_test_offer_body">Salah ketik atau alamat yang keliru tidak dapat dibatalkan. Kirim %1$s dulu dan pastikan sudah sampai. Lalu kirim sisanya.</string>
+    <string name="send_test_offer_button">Kirim tes %1$s dulu</string>
+    <string name="send_test_offer_problem">Tidak dapat menyiapkan tes. Periksa koneksi Anda dan pastikan Anda punya sedikit USDC untuk biaya.</string>
+    <string name="send_test_review_title">Transfer tes</string>
+    <string name="send_test_review_note">Jumlah kecil untuk memeriksa alamat. Sisanya menyusul.</string>
+    <string name="send_test_done_title">Tes terkirim: %1$s</string>
+    <string name="send_test_done_note">Minta penerima mengonfirmasi bahwa uangnya sudah masuk. Jika sudah, kirim sisanya.</string>
+    <string name="send_rest_button_amount">Kirim sisanya (%1$s)</string>
+    <string name="send_rest_button">Kirim sisanya</string>
+    <string name="send_tutorial_recipient">Alamat Anda sendiri sudah terisi, jadi satu dolar itu langsung kembali kepada Anda. Lain kali, tempel atau pindai alamat orang yang Anda bayar. Ketuk Lanjut.</string>
+    <string name="send_tutorial_amount">$1 sudah terisi. Biayanya diambil dari dolar yang sama, jadi Anda tidak perlu koin lain. Ketuk Lanjut.</string>
+    <string name="send_tutorial_review">Pemeriksaan terakhir sebelum mengirim: jumlah, alamat, dan biaya. Tidak ada yang keluar dari dompet Anda sampai Anda mengonfirmasi dengan sidik jari atau PIN.</string>
+    <string name="send_tutorial_done">Terkirim dalam waktu kurang dari satu detik: di Arc tidak perlu menunggu. Ketuk Selesai untuk mengakhiri tutorial.</string>
+</resources>

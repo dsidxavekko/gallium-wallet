@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">قاموس المصطلحات</string>
+    <string name="glossary_intro">كلمات بسيطة للمصطلحات التي ستصادفها في التطبيق.</string>
+    <string name="glossary_expand">إظهار المعنى</string>
+    <string name="glossary_collapse">إخفاء المعنى</string>
+
+    <string name="term_wallet">المحفظة</string>
+    <string name="term_wallet_meaning">تطبيق يحمل مفاتيح أموالك ويتيح لك إرسالها واستلامها. أموالك نفسها موجودة على الشبكة، وليست على هاتفك.</string>
+    <string name="term_recovery_phrase">عبارة الاسترداد</string>
+    <string name="term_recovery_phrase_meaning">12 أو 24 كلمة هي المفتاح الرئيسي لمحفظتك. من يملكها يستطيع أخذ أموالك، فلا تشاركها أبدًا. إن فقدت هاتفك، فهي تعيد المحفظة على هاتف جديد.</string>
+    <string name="term_pin">رمز PIN</string>
+    <string name="term_pin_meaning">الأرقام الستة التي تفتح التطبيق وتوافق على الدفعات. يبقى على هاتفك. إن نسيته، يمكنك استعادة المحفظة بعبارة الاسترداد.</string>
+    <string name="term_address">العنوان</string>
+    <string name="term_address_meaning">رقم محفظتك، مثل رقم الحساب المصرفي. شاركه ليتمكن الناس من إرسال الأموال إليك. يبدأ بـ 0x ويمكن إظهاره لأي شخص بأمان.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">دولار رقمي تصدره Circle. قيمة كل USDC تساوي دولارًا أمريكيًا واحدًا دائمًا. ويُدفع به أيضًا رسوم الشبكة.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">يورو رقمي تصدره Circle. قيمة كل EURC تساوي يورو واحدًا دائمًا.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">رمز مميز يدرّ فائدة. لا يحتفظ به سوى العناوين التي وافقت عليها Circle. ولا يُحتسب في رصيدك الإجمالي.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">الشبكة التي تعمل عليها هذه المحفظة. بنتها Circle للدولارات الرقمية: تُؤكَّد الدفعات في أقل من ثانية وتكلّف جزءًا من السنت.</string>
+    <string name="term_network_fee">رسوم الشبكة</string>
+    <string name="term_network_fee_meaning">مبلغ صغير جدًا مقابل تنفيذ دفعتك. على Arc تدفعه بـ USDC، فلا تحتاج إلى عملة ثانية. يذهب إلى الشبكة، وليس إلينا.</string>
+    <string name="term_testnet">الشبكة التجريبية</string>
+    <string name="term_testnet_meaning">نسخة تدريبية من الشبكة. أموالها مجانية وبلا قيمة، فيمكنك التجربة بأمان.</string>
+    <string name="term_mainnet">الشبكة الرئيسية</string>
+    <string name="term_mainnet_meaning">الشبكة الحقيقية. أموالها حقيقية، ولا يمكن استرجاع الدفعة بعد إرسالها.</string>
+    <string name="term_token">الرمز المميز</string>
+    <string name="term_token_meaning">نوع من الأموال أو الأصول الرقمية على الشبكة، مثل USDC أو EURC. يستطيع أي شخص إنشاء رمز مميز، لذلك لا يثبت الاسم وحده أنه أصلي.</string>
+    <string name="term_permission">الإذن (الموافقة)</string>
+    <string name="term_permission_meaning">عندما تسمح لتطبيق بإنفاق رموزك المميزة، مثلًا لمبادلتها. بعض الأذونات بلا حد. يمكنك إزالتها في أي وقت من الإعدادات.</string>
+    <string name="term_transaction">المعاملة</string>
+    <string name="term_transaction_meaning">إجراء واحد على الشبكة، مثل دفعة. بعد تأكيدها لا يمكن تغييرها أو استرجاعها.</string>
+    <string name="term_contract">العقد الذكي</string>
+    <string name="term_contract_meaning">برنامج صغير يعيش على الشبكة ويعمل من تلقاء نفسه، مثل تطبيق لمبادلة الأموال. الإرسال إلى عقد يختلف عن الإرسال إلى شخص.</string>
+    <string name="term_faucet">الصنبور</string>
+    <string name="term_faucet_meaning">موقع يمنح أموالًا تجريبية مجانية على الشبكة التجريبية لتتدرب.</string>
+    <string name="term_look_alike">العنوان المشابه</string>
+    <string name="term_look_alike_meaning">حيلة ينشئ فيها محتال عنوانًا يبدأ وينتهي مثل عنوان تعرفه، أملًا أن تنسخ العنوان الخطأ. تحقق من كل حرف قبل الإرسال.</string>
+    <string name="term_stablecoin">العملة المستقرة</string>
+    <string name="term_stablecoin_meaning">أموال رقمية يرتبط سعرها بعملة عادية، فلا يتقلب كثيرًا مثل بيتكوين. USDC يتبع الدولار، وEURC يتبع اليورو.</string>
+    <string name="term_swap">المبادلة</string>
+    <string name="term_swap_meaning">تحويل نوع من الأموال إلى آخر، مثل الدولارات إلى يورو. يأتي السعر من مجمّع أموال على الشبكة، فقد يختلف قليلًا عن سعر البنك. يوقف التطبيق المبادلة إذا بدا السعر سيئًا.</string>
+    <string name="term_explorer">مستكشف الكتل</string>
+    <string name="term_explorer_meaning">موقع عام يستطيع أي شخص البحث فيه عن عنوان أو دفعة. كل ما يجري على الشبكة ظاهر فيه، لكن برقم طويل وليس باسم.</string>
+    <string name="term_junk_token">رمز مميز عديم القيمة</string>
+    <string name="term_junk_token_meaning">رمز مميز مزيف أو عديم القيمة أرسله أحد إلى عنوانك دون طلب، غالبًا أملًا أن تضغط على رابط أو تحاول بيعه. تجاهله. يخفي التطبيق ما يتعرف عليه، ويمكنك إظهاره متى شئت.</string>
+    <string name="term_payment_note">ملاحظة الدفعة</string>
+    <string name="term_payment_note_meaning">رسالة قصيرة تُرسل مع الدفعة. تكون مقفلة بحيث لا يقرؤها سوى من يستلم المال.</string>
+    <string name="term_unlimited_permission">إذن غير محدود</string>
+    <string name="term_unlimited_permission_meaning">إذن يتيح لتطبيق أخذ كل ما لديك من نوع واحد من الأموال، الآن ولاحقًا، حتى تزيله. أزِله إن لم تعد تستخدم ذلك التطبيق.</string>
+</resources>

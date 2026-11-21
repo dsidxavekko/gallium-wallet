@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome_title">Dolarlar cebinizde</string>
+    <string name="onboarding_welcome_body">Arc üzerinde saniyeler içinde USDC gönderin ve alın. Ücretler de dolarla ödenir.</string>
+    <string name="onboarding_welcome_point_dollars">Bakiyeniz dolar cinsinden, ücretler de öyle</string>
+    <string name="onboarding_welcome_point_fast">Ödemeler yaklaşık bir saniyede ulaşır</string>
+    <string name="onboarding_welcome_point_keys">Anahtarlarınız bu telefonda kalır</string>
+    <string name="onboarding_create_wallet">Yeni cüzdan oluştur</string>
+    <string name="onboarding_import_wallet">Zaten bir cüzdanım var</string>
+
+    <string name="onboarding_import_title">Gizli ifadenizi girin</string>
+    <string name="onboarding_import_paste">Yapıştır</string>
+    <string name="onboarding_import_continue">Devam</string>
+    <string name="onboarding_import_unknown_words">%1$s kelimesini kontrol edin — kelime listesinde yok.</string>
+    <string name="onboarding_import_bad_checksum">Tüm kelimeler geçerli ama bu doğru bir ifade değil. Sırayı ve yazımı kontrol edin.</string>
+
+    <string name="onboarding_confirm_title">Bu sizin cüzdanınız mı?</string>
+    <string name="onboarding_confirm_body">Bu, ifadenizin Arc üzerindeki adresi. Diğer cüzdanınızdaki (MetaMask, Rabby ve benzerleri) adresle aynı olmalı.</string>
+    <string name="onboarding_confirm_import">Cüzdanı içe aktar</string>
+    <string name="onboarding_confirm_edit">İfadeyi düzenle</string>
+    <string name="onboarding_done_imported_title">Cüzdanınız geri yüklendi</string>
+
+    <string name="onboarding_warning_title">Gizli ifadeniz</string>
+    <string name="onboarding_warning_body">Şimdi 12 kelime göreceksiniz. Bu telefonu kaybederseniz cüzdanınızı geri yüklemenin tek yolu bunlardır.</string>
+    <string name="onboarding_warning_point_paper">Bunları sırayla kâğıda yazın.</string>
+    <string name="onboarding_warning_point_never_share">Asla paylaşmayın. Bu kelimelere sahip olan herkes paranızı alabilir.</string>
+    <string name="onboarding_warning_point_no_recovery">Bunları sizin için geri getiremeyiz.</string>
+    <string name="onboarding_warning_accept">Anladım, kelimeleri göster</string>
+
+    <string name="onboarding_phrase_title">Bu 12 kelimeyi yazın</string>
+    <string name="onboarding_phrase_body">Çevrimdışı saklayın. Bu ekranda ekran görüntüsü engellenir.</string>
+    <string name="onboarding_phrase_retry">Bu kelime uyuşmadı. Notlarınızı ifadeyle karşılaştırıp tekrar deneyin.</string>
+    <string name="onboarding_phrase_done">Yazdım</string>
+
+    <string name="onboarding_verify_title">İfadenizi kontrol edin</string>
+    <string name="onboarding_verify_question">%1$d. kelime hangisi?</string>
+    <string name="onboarding_verify_progress">Soru %1$d / %2$d</string>
+
+    <string name="onboarding_pin_create_title">PIN oluşturun</string>
+    <string name="onboarding_pin_create_body">6 rakam. Cüzdanınızı açmak ve ödemeleri onaylamak için kullanacaksınız.</string>
+    <string name="onboarding_pin_confirm_title">PIN\'i tekrar girin</string>
+    <string name="onboarding_pin_weak">Bu PIN tahmin etmek için fazla kolay. Tekrar eden rakamlar, 123456 gibi diziler veya tarihler olmayan birini deneyin.</string>
+    <string name="onboarding_pin_mismatch">PIN\'ler uyuşmadı. PIN\'inizi tekrar oluşturun.</string>
+
+    <string name="onboarding_biometrics_title">Parmak izinizle kilit açılsın mı?</string>
+    <string name="onboarding_biometrics_body">Cüzdanı açın ve ödemeleri parmak izinizle veya yüzünüzle onaylayın. PIN\'iniz hâlâ çalışır.</string>
+    <string name="onboarding_biometrics_enable">Aç</string>
+    <string name="onboarding_biometrics_skip">Şimdi değil</string>
+    <string name="onboarding_biometrics_prompt_title">Parmak iziyle kilit açmayı aç</string>
+    <string name="onboarding_biometrics_prompt_cancel">İptal</string>
+
+    <string name="onboarding_saving">Cüzdanınız güvene alınıyor…</string>
+    <string name="onboarding_done_title">Cüzdanınız hazır</string>
+    <string name="onboarding_done_continue">Cüzdana git</string>
+    <string name="onboarding_error_title">Bir şeyler ters gitti</string>
+    <string name="onboarding_error_body">Cüzdan bu cihaza kaydedilemedi. Hiçbir şey kaybolmadı. Lütfen tekrar deneyin.</string>
+    <string name="onboarding_error_retry">Baştan başla</string>
+    <string name="onboarding_restore_drive">Google Drive\'dan geri yükle</string>
+    <string name="onboarding_restore_title">Google Drive\'dan geri yükle</string>
+    <string name="onboarding_restore_body">Kurtarma kelimelerinizin kilitli bir kopyasını Drive\'a kaydettiyseniz Gallium cüzdanınızı geri getirebilir. Seçtiğiniz yedek parolası gerekecek.</string>
+    <string name="onboarding_restore_continue">Google ile devam et</string>
+    <string name="onboarding_restore_connecting">Google bekleniyor…</string>
+    <string name="onboarding_restore_working">Yedeğiniz açılıyor…</string>
+    <string name="onboarding_restore_password_title">Yedek parolanızı girin</string>
+    <string name="onboarding_restore_password_body">Yedeği yaparken seçtiğiniz parola.</string>
+    <string name="onboarding_restore_password_label">Yedek parolası</string>
+    <string name="onboarding_restore_wrong">Bu parola yedeği açmadı. Tekrar deneyin.</string>
+    <string name="onboarding_restore_open">Yedeği aç</string>
+    <string name="onboarding_restore_failed_title">Geri yüklenemedi</string>
+    <string name="onboarding_restore_failed_google">Google erişim vermedi. Tekrar deneyin ve gizli uygulama klasörüne izin verin.</string>
+    <string name="onboarding_restore_failed_none">Bu Google hesabında Gallium yedeği yok. Yedek için kullandığınız hesabı seçtiğinizden emin olun.</string>
+    <string name="onboarding_restore_failed_damaged">Yedek dosyası hasarlı ve kullanılamıyor. Bunun yerine kurtarma kelimelerinizin kâğıt kopyasını kullanın.</string>
+    <string name="onboarding_restore_failed_network">Google Drive\'a ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="onboarding_restore_back">Geri</string>
+</resources>

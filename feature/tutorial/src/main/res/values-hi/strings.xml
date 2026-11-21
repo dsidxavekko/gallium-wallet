@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">पहला ट्रांसफ़र</string>
+    <string name="tutorial_clip_label">वॉलेट का पता</string>
+
+    <string name="tutorial_intro_title">टेस्ट डॉलर से आज़माएँ</string>
+    <string name="tutorial_intro_body">टेस्ट डॉलर मुफ़्त हैं और असली पैसा नहीं हैं, इसलिए कुछ गलत नहीं हो सकता। इसमें करीब एक मिनट लगता है।</string>
+    <string name="tutorial_intro_step_receive">टेस्ट डॉलर पाएँ</string>
+    <string name="tutorial_intro_step_receive_hint">मुफ़्त, Circle से, जो USDC बनाने वाली कंपनी है</string>
+    <string name="tutorial_intro_step_send">$1 भेजें</string>
+    <string name="tutorial_intro_step_send_hint">खुद को, ताकि यह सीधा वापस आ जाए</string>
+    <string name="tutorial_start">शुरू करें</string>
+    <string name="tutorial_not_now">अभी नहीं</string>
+
+    <string name="tutorial_receive_title">मुफ़्त टेस्ट डॉलर पाएँ</string>
+    <string name="tutorial_receive_hint">पैसे पाने के लिए लोगों को आपका पता चाहिए। इसे बताना सुरक्षित है: इससे सिर्फ़ पैसे आ सकते हैं। Circle का फ़ॉसेट किसी भी पते पर टेस्ट डॉलर भेजता है।</string>
+    <string name="tutorial_receive_step_open">फ़ॉसेट खोलें पर टैप करें। आपका पता आपके लिए कॉपी हो जाता है।</string>
+    <string name="tutorial_receive_step_network">पेज पर Arc Testnet और USDC चुनें।</string>
+    <string name="tutorial_receive_step_paste">अपना पता पेस्ट करें, भेजें, फिर यहाँ लौट आएँ।</string>
+    <string name="tutorial_your_address">आपका पता</string>
+    <string name="tutorial_open_faucet">फ़ॉसेट खोलें</string>
+    <string name="tutorial_waiting">आपके डॉलर का इंतज़ार…</string>
+    <string name="tutorial_offline">कनेक्शन नहीं है। कोशिश जारी है…</string>
+    <string name="tutorial_already_have">आपके पास पहले से %1$s हैं, आगे बढ़ने के लिए काफ़ी।</string>
+    <string name="tutorial_skip_receive">मेरे पास टेस्ट डॉलर पहले से हैं</string>
+
+    <string name="tutorial_received_title">आपको %1$s मिले</string>
+    <string name="tutorial_received_body">यह एक सेकंड से कम में पहुँच गया। Arc पर पुष्टि का इंतज़ार नहीं करना पड़ता।</string>
+    <string name="tutorial_received_hint">अगली बार होम स्क्रीन पर पाएँ पर टैप करें: वह आपका पता और बाँटने के लिए QR कोड दिखाता है।</string>
+    <string name="tutorial_next_send">आगे: $1 भेजें</string>
+
+    <string name="tutorial_send_title">अब $1 भेजें</string>
+    <string name="tutorial_send_body">यह आपके अपने पते पर जाता है, इसलिए सीधा वापस आ जाता है। आपके वॉलेट से सिर्फ़ शुल्क जाता है: एक सेंट से भी कम।</string>
+    <string name="tutorial_send_step_address">देखें कि पैसा किसे जा रहा है</string>
+    <string name="tutorial_send_step_amount">राशि और शुल्क जाँचें</string>
+    <string name="tutorial_send_step_confirm">फ़िंगरप्रिंट या PIN से पक्का करें</string>
+    <string name="tutorial_send_button">$1 भेजें</string>
+    <string name="tutorial_not_enough">आपको कम से कम %1$s चाहिए, आपके पास %2$s है।</string>
+    <string name="tutorial_more_dollars">और टेस्ट डॉलर पाएँ</string>
+
+    <string name="tutorial_finished_title">आपने कर दिखाया!</string>
+    <string name="tutorial_finished_body">आपने पैसे पाए और भेजे। हर ट्रांसफ़र इसी तरह होता है: भेजें, जाँचें, पक्का करें।</string>
+    <string name="tutorial_finished_hint">टेस्ट डॉलर सिर्फ़ अभ्यास के लिए हैं। असली डॉलर ठीक इसी तरह काम करते हैं।</string>
+    <string name="tutorial_finish">हो गया</string>
+</resources>

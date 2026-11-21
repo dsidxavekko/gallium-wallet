@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Periksa cadangan Anda</string>
+    <string name="backup_intro_title">Apakah Anda masih menyimpan frasa Anda?</string>
+    <string name="backup_intro_body">Kata-kata pemulihan Anda adalah satu-satunya cara mendapatkan uang Anda kembali jika ponsel ini hilang atau rusak. Kami akan menanyakan 3 di antaranya. Siapkan salinan kertas Anda.</string>
+    <string name="backup_intro_privacy">Gallium tidak pernah menampilkan kata-kata itu di sini. Anda memilihnya dari empat pilihan.</string>
+    <string name="backup_start">Mulai pemeriksaan</string>
+    <string name="backup_progress">Pertanyaan %1$d dari %2$d</string>
+    <string name="backup_question">Kata nomor %1$d yang mana?</string>
+    <string name="backup_passed_title">Cadangan Anda berfungsi</string>
+    <string name="backup_passed_body">Kami akan bertanya lagi dalam beberapa bulan. Simpan kata-kata itu dengan aman dan rahasia.</string>
+    <string name="backup_done">Selesai</string>
+    <string name="backup_failed_title">Itu bukan kata yang benar</string>
+    <string name="backup_failed_body">Cari salinan kertas Anda dan bandingkan. Jika Anda tidak menemukannya atau kata-katanya berbeda, kirim uang Anda ke dompet baru sebelum ponsel ini hilang.</string>
+    <string name="backup_try_again">Coba lagi</string>
+    <string name="backup_close">Tutup</string>
+    <string name="backup_pin_title">Masukkan PIN Anda</string>
+    <string name="backup_biometrics_title">Periksa cadangan Anda</string>
+    <string name="backup_biometrics_cancel">Pakai PIN</string>
+    <string name="cloud_title">Cadangkan ke Google Drive</string>
+    <string name="cloud_intro_title">Simpan salinan aman di Google Drive Anda</string>
+    <string name="cloud_intro_body">Gallium menyimpan kata-kata pemulihan Anda di folder Drive tersembunyi yang hanya bisa dibuka aplikasi ini. Kata-kata itu dikunci dengan kata sandi sebelum meninggalkan ponsel Anda, jadi Google tidak dapat membacanya.</string>
+    <string name="cloud_intro_password">Selanjutnya Anda akan memilih kata sandi cadangan. Tanpa kata sandi itu, salinan tidak bisa dibuka, dan tidak ada yang bisa meresetnya untuk Anda.</string>
+    <string name="cloud_continue">Lanjutkan dengan Google</string>
+    <string name="cloud_connecting">Menunggu Google…</string>
+    <string name="cloud_unlocking">Konfirmasi bahwa ini Anda</string>
+    <string name="cloud_unlock_again">Tanya lagi</string>
+    <string name="cloud_biometrics_title">Cadangkan ke Google Drive</string>
+    <string name="cloud_password_title">Pilih kata sandi cadangan</string>
+    <string name="cloud_password_warning">Jika Anda lupa kata sandi ini, cadangan hilang selamanya. Tulis di kertas atau simpan di pengelola kata sandi.</string>
+    <string name="cloud_password_label">Kata sandi cadangan</string>
+    <string name="cloud_password_repeat">Ulangi kata sandi</string>
+    <string name="cloud_password_rule">Minimal 12 karakter. Beberapa kata acak cukup baik.</string>
+    <string name="cloud_error_short">Gunakan minimal 12 karakter</string>
+    <string name="cloud_error_mismatch">Kedua kata sandi berbeda</string>
+    <string name="cloud_save">Cadangkan sekarang</string>
+    <string name="cloud_working">Mengunci dan menyimpan cadangan Anda…</string>
+    <string name="cloud_saved_title">Cadangan tersimpan</string>
+    <string name="cloud_saved_body">Kami membuka salinan di Drive dengan kata sandi Anda untuk memastikan salinan itu berfungsi. Simpan kata sandi dengan aman.</string>
+    <string name="cloud_failed_title">Cadangan tidak tersimpan</string>
+    <string name="cloud_failed_google">Google tidak memberi akses. Coba lagi dan izinkan folder aplikasi tersembunyi.</string>
+    <string name="cloud_failed_upload">Kami tidak dapat menyimpan salinan. Periksa koneksi Anda dan coba lagi. Tidak ada yang berubah.</string>
+</resources>

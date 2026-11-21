@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Totaal saldo</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Niet in totaal</string>
+    <string name="home_balance_error">Kon je saldo niet bijwerken. Trek omlaag om het opnieuw te proberen.</string>
+    <string name="home_send">Versturen</string>
+    <string name="home_receive">Ontvangen</string>
+    <string name="home_swap">Dollars en euro\'s omwisselen</string>
+    <string name="home_settings">Instellingen</string>
+    <string name="home_lock">Wallet vergrendelen</string>
+    <string name="home_dollars">Dollars</string>
+    <string name="home_euros">Euro\'s</string>
+    <string name="home_assets">Bezittingen</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d verborgen token</item>
+        <item quantity="other">%1$d verborgen tokens</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Rommel, gelijkende tokens en tokens die je verborg</string>
+    <string name="home_recent">Recent</string>
+    <string name="home_see_all">Alles bekijken</string>
+    <string name="home_history_unavailable">Geschiedenis is op dit netwerk nog niet beschikbaar. Je saldo en betalingen blijven ongemoeid.</string>
+    <string name="home_no_activity">Nog geen activiteit. Zodra er geld binnenkomt of weggaat, zie je het hier.</string>
+    <string name="home_backup_title">Heb je je zin nog?</string>
+    <string name="home_backup_body">Het is de enige manier om je geld terug te krijgen als je deze telefoon kwijtraakt. Een snelle controle duurt een minuut.</string>
+    <string name="home_backup_check">Controleren</string>
+    <string name="home_backup_later">Later</string>
+    <string name="home_backup_cloud">Back-up naar Google Drive</string>
+    <string name="home_hint_receive">Tik op Ontvangen om je adres en QR-code te tonen. Daarmee kan iedereen je geld sturen.</string>
+    <string name="home_hint_send">Tik op Versturen om iemand te betalen. Je controleert alles en bevestigt met je pincode voordat er geld verdwijnt.</string>
+    <string name="home_hint_dismiss">Begrepen</string>
+    <string name="home_tutorial_title">Probeer je eerste overdracht</string>
+    <string name="home_tutorial_body">Haal gratis testdollars op en stuur $1. Het duurt ongeveer een minuut.</string>
+    <string name="home_tutorial_start">Start</string>
+    <string name="home_tutorial_dismiss">Niet nu</string>
+</resources>

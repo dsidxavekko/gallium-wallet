@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">ऐप अनुमतियाँ</string>
+    <string name="permissions_intro">जब आप किसी ऐप (एक्सचेंज, ब्रिज) का इस्तेमाल करते हैं, तो आप उसे बाद में अपने टोकन लेने की छूट दे सकते हैं। जो अनुमतियाँ अब ज़रूरी नहीं, उन्हें हटा दें — पुरानी अनुमति से ही वॉलेट खाली होते हैं।</string>
+    <string name="permissions_loading">अनुमतियाँ ढूँढी जा रही हैं…</string>
+    <string name="permissions_empty">कोई भी ऐप आपके टोकन नहीं ले सकता। सब ठीक है।</string>
+    <string name="permissions_error">अनुमतियाँ लोड नहीं हो सकीं। अपना कनेक्शन जाँचें।</string>
+    <string name="permissions_unavailable">%1$s पर अनुमतियों की सूची अभी नहीं दिख सकती। इसके लिए नेटवर्क का एक्सप्लोरर चाहिए, जो अभी तक ऐप्स को इस्तेमाल की छूट नहीं देता।</string>
+    <string name="permissions_retry">फिर कोशिश करें</string>
+    <string name="permissions_unknown_app">अनजान ऐप</string>
+    <string name="permissions_unlimited">आपके सारे %1$s ले सकता है</string>
+    <string name="permissions_limited">%1$s तक ले सकता है</string>
+    <string name="permissions_foreign_token">यह टोकन Circle का नहीं है। यह आपके डॉलर या यूरो नहीं ले सकता।</string>
+    <string name="permissions_given">%1$s को दी गई</string>
+    <string name="permissions_revoke">हटाएँ</string>
+    <string name="permissions_confirm_title">यह अनुमति हटाएँ?</string>
+    <string name="permissions_confirm_button">अनुमति हटाएँ</string>
+    <string name="permissions_checking">देखा जा रहा है कि यह ट्रांज़ैक्शन क्या करेगा…</string>
+    <string name="permissions_pin_title">अनुमति हटाने के लिए अपना PIN डालें</string>
+    <string name="permissions_biometrics_title">हटाने को मंज़ूर करें</string>
+    <string name="permissions_biometrics_cancel">PIN इस्तेमाल करें</string>
+    <string name="permissions_working">हटाया जा रहा है…</string>
+    <string name="permissions_done">अनुमति हटा दी गई</string>
+    <string name="permissions_not_enough">नेटवर्क शुल्क के लिए USDC कम है।</string>
+    <string name="permissions_failed_not_sent">नेटवर्क ने इसे मंज़ूर नहीं किया। कुछ नहीं बदला।</string>
+    <string name="permissions_failed_reverted">नेटवर्क पर यह नाकाम रहा। सिर्फ़ छोटा सा शुल्क लगा।</string>
+    <string name="permissions_failed_unknown">कनेक्शन टूट गया। देखने के लिए नीचे खींचकर रीफ़्रेश करें कि यह हुआ या नहीं।</string>
+    <string name="permissions_back">सूची पर वापस</string>
+</resources>

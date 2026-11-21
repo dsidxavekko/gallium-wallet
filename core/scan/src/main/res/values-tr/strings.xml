@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Adres tara</string>
+    <string name="scan_no_permission">QR kodu taramak için kamera erişimine izin verin. Bunun yerine adresi yapıştırabilirsiniz de.</string>
+    <string name="scan_allow">Kameraya izin ver</string>
+    <string name="scan_cancel">İptal</string>
+    <string name="scan_hint">Kamerayı bir QR koduna doğrultun</string>
+</resources>

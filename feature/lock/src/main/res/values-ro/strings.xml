@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">Introdu PIN-ul</string>
+    <string name="lock_wrong_pin">PIN greșit.</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="one">PIN greșit. Mai ai %1$d încercare înainte de o scurtă pauză.</item>
+        <item quantity="few">PIN greșit. Mai ai %1$d încercări înainte de o scurtă pauză.</item>
+        <item quantity="other">PIN greșit. Mai ai %1$d de încercări înainte de o scurtă pauză.</item>
+    </plurals>
+    <string name="lock_wait">Prea multe încercări greșite. Încearcă din nou peste %1$s.</string>
+    <string name="lock_use_biometrics">Folosește amprenta</string>
+    <string name="lock_biometrics_prompt_title">Deblochează Gallium Wallet</string>
+    <string name="lock_biometrics_prompt_cancel">Folosește PIN</string>
+    <string name="lock_forgot_pin">Ai uitat PIN-ul?</string>
+    <string name="lock_forgot_title">Ai uitat PIN-ul?</string>
+    <string name="lock_forgot_body">PIN-ul nu poate fi recuperat. Ca să intri din nou, reinstalează Gallium Wallet și restaurează-ți portofelul cu cuvintele secrete.</string>
+    <string name="lock_forgot_ok">OK</string>
+</resources>

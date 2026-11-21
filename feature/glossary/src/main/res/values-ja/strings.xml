@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">用語集</string>
+    <string name="glossary_intro">アプリに出てくる言葉を、やさしく説明します。</string>
+    <string name="glossary_expand">意味を表示</string>
+    <string name="glossary_collapse">意味を隠す</string>
+
+    <string name="term_wallet">ウォレット</string>
+    <string name="term_wallet_meaning">お金の鍵を持ち、送金や受け取りができるアプリです。お金そのものはスマホではなく、ネットワーク上にあります。</string>
+    <string name="term_recovery_phrase">リカバリーフレーズ</string>
+    <string name="term_recovery_phrase_meaning">ウォレットのマスターキーになる12個または24個の単語です。知っている人は誰でもお金を取れるので、絶対に教えないでください。スマホをなくしても、これで新しいスマホにウォレットを戻せます。</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">アプリのロック解除と支払いの承認に使う6桁の数字です。スマホの中だけに保存されます。忘れた場合は、リカバリーフレーズでウォレットを復元できます。</string>
+    <string name="term_address">アドレス</string>
+    <string name="term_address_meaning">ウォレットの番号で、銀行の口座番号のようなものです。お金を送ってもらうときに教えます。0xで始まり、誰に見せても安全です。</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Circleが発行するデジタルドルです。1 USDCは常に1米ドルの価値です。ネットワーク手数料の支払いにも使います。</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Circleが発行するデジタルユーロです。1 EURCは常に1ユーロの価値です。</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">利息がつくトークンです。Circleが承認したアドレスだけが持てます。合計残高には含まれません。</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">このウォレットが使うネットワークです。Circleがデジタルドルのために作りました。支払いは1秒以内に確定し、手数料は1セントにも満たない額です。</string>
+    <string name="term_network_fee">ネットワーク手数料</string>
+    <string name="term_network_fee_meaning">支払いを処理してもらうための、ごくわずかな料金です。ArcではUSDCで払うので、別のコインは要りません。手数料はネットワークに支払われ、私たちには入りません。</string>
+    <string name="term_testnet">テストネット</string>
+    <string name="term_testnet_meaning">練習用のネットワークです。お金は無料で価値がないので、安心して試せます。</string>
+    <string name="term_mainnet">メインネット</string>
+    <string name="term_mainnet_meaning">本物のネットワークです。お金は本物で、送った支払いは取り消せません。</string>
+    <string name="term_token">トークン</string>
+    <string name="term_token_meaning">USDCやEURCのような、ネットワーク上のデジタルなお金や資産です。誰でも作れるので、名前だけでは本物かどうか分かりません。</string>
+    <string name="term_permission">許可（承認）</string>
+    <string name="term_permission_meaning">スワップなどのために、アプリがあなたのトークンを使うことを認めることです。上限のない許可もあります。設定からいつでも取り消せます。</string>
+    <string name="term_transaction">トランザクション</string>
+    <string name="term_transaction_meaning">支払いなど、ネットワーク上での1回の操作です。確定すると、変更も取り消しもできません。</string>
+    <string name="term_contract">コントラクト</string>
+    <string name="term_contract_meaning">ネットワーク上にあり、自動で動く小さなプログラムです。たとえば、お金を交換するアプリなどです。コントラクトへの送金は、人への送金とは違います。</string>
+    <string name="term_faucet">フォーセット</string>
+    <string name="term_faucet_meaning">テストネットで、練習用のテストマネーを無料で配るウェブサイトです。</string>
+    <string name="term_look_alike">そっくりなアドレス</string>
+    <string name="term_look_alike_meaning">詐欺師が、あなたの知っているアドレスと最初と最後が同じアドレスを作り、間違ってコピーさせようとする手口です。送る前に、必ず1文字ずつ確認してください。</string>
+    <string name="term_stablecoin">ステーブルコイン</string>
+    <string name="term_stablecoin_meaning">価格が普通の通貨に連動するデジタルマネーで、ビットコインのように大きく上下しません。USDCはドル、EURCはユーロに連動します。</string>
+    <string name="term_swap">スワップ</string>
+    <string name="term_swap_meaning">ドルからユーロへなど、ある種類のお金を別のものに交換することです。レートはネットワーク上のお金のプールで決まるため、銀行のレートと少し違うことがあります。レートが悪いときは、アプリがスワップを止めます。</string>
+    <string name="term_explorer">ブロックエクスプローラー</string>
+    <string name="term_explorer_meaning">アドレスや支払いを誰でも調べられる公開ウェブサイトです。ネットワーク上のことはすべて見えますが、名前ではなく長い番号で表示されます。</string>
+    <string name="term_junk_token">ジャンクトークン</string>
+    <string name="term_junk_token_meaning">頼んでいないのに誰かがあなたのアドレスに送ってくる、価値のない偽のトークンです。リンクのタップや売却をさせるのが狙いのことが多いので、無視してください。アプリは見つけたものを隠します。いつでも再表示できます。</string>
+    <string name="term_payment_note">支払いメモ</string>
+    <string name="term_payment_note_meaning">支払いと一緒に送る短いメッセージです。暗号化されていて、お金を受け取る人だけが読めます。</string>
+    <string name="term_unlimited_permission">無制限の許可</string>
+    <string name="term_unlimited_permission_meaning">取り消すまで、今も今後も、ある種類のお金をすべてアプリが取れるようにする許可です。そのアプリを使わなくなったら取り消してください。</string>
+</resources>

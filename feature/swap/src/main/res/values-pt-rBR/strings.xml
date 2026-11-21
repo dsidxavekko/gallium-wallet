@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Trocar dólares e euros</string>
+    <string name="swap_you_get_asset">Você recebe %1$s</string>
+    <string name="swap_available">Você tem %1$s</string>
+    <string name="swap_max">Máx.</string>
+    <string name="swap_continue">Continuar</string>
+    <string name="swap_amount_not_a_number">Digite um valor como 12.50.</string>
+    <string name="swap_amount_zero">Digite um valor maior que zero.</string>
+    <string name="swap_amount_too_much">Isso é mais do que você tem.</string>
+    <string name="swap_amount_fee">Não sobra o bastante para a taxa. Tente um pouco menos ou toque em Máx.</string>
+    <string name="swap_amount_no_usdc">A taxa é paga em dólares (USDC), e você não tem o suficiente para ela. Adicione um pouco de USDC antes.</string>
+    <string name="swap_amount_network">Não foi possível acessar a rede. Verifique a conexão e tente de novo.</string>
+
+    <string name="swap_review_title">Conferir e trocar</string>
+    <string name="swap_you_pay">Você paga</string>
+    <string name="swap_you_receive">Você receberá no mínimo</string>
+    <string name="swap_expected">Provavelmente cerca de %1$s</string>
+    <string name="swap_rate">Taxa de câmbio</string>
+    <string name="swap_market_rate">Taxa normal (Banco Central Europeu)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Taxa, no máximo</string>
+    <string name="swap_fee_paid">O máximo que isso pode custar, descontado dos seus dólares. Normalmente é bem menos.</string>
+    <string name="swap_network">Rede</string>
+    <string name="swap_steps_note">Para trocar, a carteira faz %1$d passos rápidos seguidos. Você aprova todos de uma vez, com o PIN ou a impressão digital. O serviço de troca (Uniswap) pode usar apenas %2$s do seu dinheiro, e só pelos próximos 30 minutos.</string>
+    <string name="swap_slippage_note">Os preços podem mudar um pouco em poucos segundos. Se você fosse receber mais de 0.2 por cento a menos do que o mostrado aqui (são 20 centavos a cada 100 dólares), a troca é cancelada e o seu dinheiro fica onde está.</string>
+    <string name="swap_confirm">Trocar</string>
+    <string name="swap_use_pin">Usar PIN em vez disso</string>
+    <string name="swap_biometrics_title">Aprovar troca</string>
+    <string name="swap_biometrics_cancel">Usar PIN</string>
+    <string name="swap_pin_title">Digite o PIN para trocar</string>
+
+    <string name="swap_bad_rate_title">A taxa de câmbio está ruim agora</string>
+    <string name="swap_bad_rate_body">Você receberia %1$s por %2$s, mas o preço normal é cerca de %3$s por %2$s. Paramos a troca para você não perder dinheiro.</string>
+    <string name="swap_bad_rate_testnet">Esta é a rede de treino, e ela quase não tem dinheiro para trocas. A troca só funciona na rede real (Mainnet).</string>
+    <string name="swap_big_impact_title">Esta troca é grande demais para o fundo agora</string>
+    <string name="swap_big_impact_body">Para este valor você receberia %1$s por %2$s, mas uma troca pequena rende %3$s por %2$s. Tente um valor menor ou espere um pouco e tente de novo. A troca foi bloqueada para você não perder dinheiro.</string>
+    <string name="swap_no_rate_title">Não foi possível ver a taxa de hoje</string>
+    <string name="swap_no_rate_body">Conecte-se à internet e tente de novo. O Gallium só troca quando o preço é justo.</string>
+
+    <string name="swap_swapping">Trocando… Mantenha o app aberto.</string>
+    <string name="swap_swapping_step">Passo %1$d de %2$d</string>
+
+    <string name="swap_done_title">Troca feita</string>
+    <string name="swap_done_summary">%1$s por cerca de %2$s</string>
+    <string name="swap_done_pending">A rede recebeu. Seu saldo será atualizado em instantes.</string>
+    <string name="swap_view_explorer">Ver esta troca online (Arcscan)</string>
+    <string name="swap_close">Concluir</string>
+
+    <string name="swap_failed_title">Troca não feita</string>
+    <string name="swap_failed_not_sent">A troca não aconteceu, por exemplo porque o preço mudou. Seu dinheiro não saiu do lugar.</string>
+    <string name="swap_failed_reverted">A troca falhou. Você pagou apenas uma taxa minúscula, e o seu dinheiro está seguro.</string>
+    <string name="swap_failed_unknown">A conexão caiu, então não temos certeza do que aconteceu. Confira o seu saldo antes de tentar de novo, para não trocar duas vezes.</string>
+    <string name="swap_failed_approvals">Um passo anterior foi concluído. Ele só permite que o serviço de troca use este valor e termina sozinho em 30 minutos. Nada foi trocado.</string>
+    <string name="swap_try_again">Voltar à carteira</string>
+</resources>

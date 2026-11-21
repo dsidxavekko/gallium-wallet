@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tokens_entry_hint">Lipește adresa unui token de pe Arc ca să vezi ce poate face codul lui.</string>
+    <string name="tokens_address">Adresa tokenului</string>
+    <string name="tokens_paste">Lipește</string>
+    <string name="tokens_scan">Scanează QR</string>
+    <string name="tokens_check">Verifică tokenul</string>
+    <string name="tokens_bad_format">Aceasta nu este o adresă Arc (0x și 40 de caractere).</string>
+    <string name="tokens_bad_checksum">Această adresă are o greșeală: unele litere au majuscula greșită.</string>
+    <string name="tokens_no_address">Nicio adresă în acest cod QR.</string>
+    <string name="tokens_checking">Se citește codul tokenului…</string>
+    <string name="tokens_failed">Nu am putut contacta rețeaua. Verifică conexiunea și încearcă din nou.</string>
+    <string name="tokens_try_again">Încearcă din nou</string>
+    <string name="tokens_token">Token</string>
+    <string name="tokens_found">Ce am găsit</string>
+    <string name="tokens_nothing_found">Nimic suspect în codul lui.</string>
+    <string name="tokens_hide">Ascunde din activele mele</string>
+    <string name="tokens_show">Arată în activele mele</string>
+    <string name="tokens_view_explorer">Vezi pe Arcscan</string>
+</resources>

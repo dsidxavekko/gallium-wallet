@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Glosarium</string>
+    <string name="glossary_intro">Penjelasan sederhana untuk istilah yang akan Anda temui di aplikasi.</string>
+    <string name="glossary_expand">Tampilkan arti</string>
+    <string name="glossary_collapse">Sembunyikan arti</string>
+
+    <string name="term_wallet">Dompet</string>
+    <string name="term_wallet_meaning">Aplikasi yang menyimpan kunci uang Anda dan memungkinkan Anda mengirim serta menerimanya. Uangnya sendiri berada di jaringan, bukan di ponsel Anda.</string>
+    <string name="term_recovery_phrase">Frasa pemulihan</string>
+    <string name="term_recovery_phrase_meaning">12 atau 24 kata yang menjadi kunci utama dompet Anda. Siapa pun yang memilikinya dapat mengambil uang Anda, jadi jangan pernah membagikannya. Jika ponsel Anda hilang, kata-kata ini mengembalikan dompet di ponsel baru.</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">6 digit untuk membuka aplikasi dan menyetujui pembayaran. PIN hanya ada di ponsel Anda. Jika lupa, Anda dapat memulihkan dompet dengan frasa pemulihan.</string>
+    <string name="term_address">Alamat</string>
+    <string name="term_address_meaning">Nomor dompet Anda, seperti nomor rekening bank. Bagikan agar orang bisa mengirim uang kepada Anda. Alamat diawali 0x dan aman ditunjukkan kepada siapa pun.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Dolar digital yang diterbitkan oleh Circle. Satu USDC selalu bernilai satu dolar AS. USDC juga dipakai untuk membayar biaya jaringan.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Euro digital yang diterbitkan oleh Circle. Satu EURC selalu bernilai satu euro.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">Token yang menghasilkan bunga. Hanya alamat yang disetujui Circle yang dapat memilikinya. USYC tidak dihitung dalam total saldo Anda.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">Jaringan tempat dompet ini bekerja. Dibuat oleh Circle untuk dolar digital: pembayaran dikonfirmasi dalam waktu kurang dari satu detik dan biayanya sepersekian sen.</string>
+    <string name="term_network_fee">Biaya jaringan</string>
+    <string name="term_network_fee_meaning">Biaya kecil untuk memproses pembayaran Anda. Di Arc Anda membayarnya dengan USDC, jadi Anda tidak perlu koin kedua. Biaya ini masuk ke jaringan, bukan ke kami.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">Versi latihan dari jaringan. Uangnya gratis dan tidak bernilai, jadi Anda bisa mencoba dengan aman.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">Jaringan sungguhan. Uangnya nyata dan pembayaran tidak dapat dibatalkan.</string>
+    <string name="term_token">Token</string>
+    <string name="term_token_meaning">Jenis uang atau aset digital di jaringan, seperti USDC atau EURC. Siapa pun bisa membuat token, jadi nama saja tidak membuktikan bahwa token itu asli.</string>
+    <string name="term_permission">Izin (persetujuan)</string>
+    <string name="term_permission_meaning">Saat Anda mengizinkan aplikasi membelanjakan token Anda, misalnya untuk menukarnya. Sebagian izin tidak memiliki batas. Anda dapat menghapusnya kapan saja di Pengaturan.</string>
+    <string name="term_transaction">Transaksi</string>
+    <string name="term_transaction_meaning">Satu tindakan di jaringan, seperti pembayaran. Setelah dikonfirmasi, transaksi tidak dapat diubah atau dibatalkan.</string>
+    <string name="term_contract">Kontrak</string>
+    <string name="term_contract_meaning">Program kecil yang berada di jaringan dan berjalan sendiri, misalnya aplikasi penukar uang. Mengirim ke kontrak berbeda dengan mengirim ke seseorang.</string>
+    <string name="term_faucet">Faucet</string>
+    <string name="term_faucet_meaning">Situs web yang membagikan uang uji coba gratis di testnet, agar Anda bisa berlatih.</string>
+    <string name="term_look_alike">Alamat mirip</string>
+    <string name="term_look_alike_meaning">Trik penipu yang membuat alamat dengan awal dan akhir sama seperti alamat yang Anda kenal, berharap Anda menyalin yang salah. Selalu periksa setiap karakter sebelum mengirim.</string>
+    <string name="term_stablecoin">Stablecoin</string>
+    <string name="term_stablecoin_meaning">Uang digital yang harganya terikat pada mata uang biasa, sehingga tidak naik turun seperti Bitcoin. USDC mengikuti dolar, EURC mengikuti euro.</string>
+    <string name="term_swap">Tukar</string>
+    <string name="term_swap_meaning">Menukar satu jenis uang dengan jenis lain, misalnya dolar dengan euro. Kursnya berasal dari kumpulan uang di jaringan, jadi bisa sedikit berbeda dari kurs bank. Aplikasi menghentikan penukaran jika kursnya terlihat buruk.</string>
+    <string name="term_explorer">Penjelajah blok</string>
+    <string name="term_explorer_meaning">Situs web publik tempat siapa pun dapat mencari alamat atau pembayaran. Semua yang ada di jaringan terlihat di sana, tetapi hanya sebagai nomor panjang, bukan nama.</string>
+    <string name="term_junk_token">Token sampah</string>
+    <string name="term_junk_token_meaning">Token palsu atau tak bernilai yang dikirim seseorang ke alamat Anda tanpa diminta, sering kali berharap Anda mengetuk tautan atau mencoba menjualnya. Abaikan saja. Aplikasi menyembunyikan yang dikenalinya, dan Anda selalu dapat menampilkannya lagi.</string>
+    <string name="term_payment_note">Catatan pembayaran</string>
+    <string name="term_payment_note_meaning">Pesan singkat yang dikirim bersama pembayaran. Pesan ini dikunci agar hanya penerima uangnya yang dapat membacanya.</string>
+    <string name="term_unlimited_permission">Izin tanpa batas</string>
+    <string name="term_unlimited_permission_meaning">Izin yang memungkinkan aplikasi mengambil SEMUA satu jenis uang Anda, sekarang dan nanti, sampai Anda menghapusnya. Hapus jika Anda tidak lagi memakai aplikasi itu.</string>
+</resources>

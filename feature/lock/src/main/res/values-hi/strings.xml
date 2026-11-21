@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">अपना PIN डालें</string>
+    <string name="lock_wrong_pin">गलत PIN।</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="one">गलत PIN। छोटे विराम से पहले %1$d कोशिश बची है।</item>
+        <item quantity="other">गलत PIN। छोटे विराम से पहले %1$d कोशिशें बची हैं।</item>
+    </plurals>
+    <string name="lock_wait">बहुत ज़्यादा गलत कोशिशें। %1$s बाद फिर कोशिश करें।</string>
+    <string name="lock_use_biometrics">फ़िंगरप्रिंट इस्तेमाल करें</string>
+    <string name="lock_biometrics_prompt_title">Gallium Wallet अनलॉक करें</string>
+    <string name="lock_biometrics_prompt_cancel">PIN इस्तेमाल करें</string>
+    <string name="lock_forgot_pin">PIN भूल गए?</string>
+    <string name="lock_forgot_title">अपना PIN भूल गए?</string>
+    <string name="lock_forgot_body">आपका PIN वापस नहीं लाया जा सकता। अंदर आने के लिए Gallium Wallet दोबारा इंस्टॉल करें और अपने सीक्रेट शब्दों से वॉलेट रिस्टोर करें।</string>
+    <string name="lock_forgot_ok">ठीक है</string>
+</resources>

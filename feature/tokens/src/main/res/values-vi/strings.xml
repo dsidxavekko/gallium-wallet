@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tokens_entry_hint">Dán địa chỉ của một token trên Arc để xem mã của nó làm được gì.</string>
+    <string name="tokens_address">Địa chỉ token</string>
+    <string name="tokens_paste">Dán</string>
+    <string name="tokens_scan">Quét QR</string>
+    <string name="tokens_check">Kiểm tra token</string>
+    <string name="tokens_bad_format">Đây không phải địa chỉ Arc (0x và 40 ký tự).</string>
+    <string name="tokens_bad_checksum">Địa chỉ này có lỗi gõ: một số chữ cái sai chữ hoa/thường.</string>
+    <string name="tokens_no_address">Mã QR này không có địa chỉ.</string>
+    <string name="tokens_checking">Đang đọc mã của token…</string>
+    <string name="tokens_failed">Không kết nối được với mạng. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="tokens_try_again">Thử lại</string>
+    <string name="tokens_token">Token</string>
+    <string name="tokens_found">Chúng tôi tìm thấy</string>
+    <string name="tokens_nothing_found">Không có gì đáng ngờ trong mã của nó.</string>
+    <string name="tokens_hide">Ẩn khỏi tài sản của tôi</string>
+    <string name="tokens_show">Hiện trong tài sản của tôi</string>
+    <string name="tokens_view_explorer">Xem trên Arcscan</string>
+</resources>

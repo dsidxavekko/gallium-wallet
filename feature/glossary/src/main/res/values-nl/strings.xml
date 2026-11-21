@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Woordenlijst</string>
+    <string name="glossary_intro">Uitleg in gewone taal van de termen die je in de app tegenkomt.</string>
+    <string name="glossary_expand">Uitleg tonen</string>
+    <string name="glossary_collapse">Uitleg verbergen</string>
+
+    <string name="term_wallet">Wallet</string>
+    <string name="term_wallet_meaning">Een app die de sleutels van je geld bewaart en waarmee je geld kunt versturen en ontvangen. Je geld zelf staat op het netwerk, niet op je telefoon.</string>
+    <string name="term_recovery_phrase">Herstelzin</string>
+    <string name="term_recovery_phrase_meaning">12 of 24 woorden die de hoofdsleutel van je wallet zijn. Wie ze heeft, kan je geld meenemen, dus deel ze nooit. Raak je je telefoon kwijt, dan halen ze je wallet terug op een nieuwe telefoon.</string>
+    <string name="term_pin">Pincode</string>
+    <string name="term_pin_meaning">De 6 cijfers waarmee je de app ontgrendelt en betalingen goedkeurt. Ze blijven op je telefoon. Vergeet je de pincode, dan kun je de wallet herstellen met de herstelzin.</string>
+    <string name="term_address">Adres</string>
+    <string name="term_address_meaning">Het nummer van je wallet, zoals een bankrekeningnummer. Deel het zodat mensen je geld kunnen sturen. Het begint met 0x en je kunt het veilig aan iedereen laten zien.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Een digitale dollar, uitgegeven door Circle. Eén USDC is altijd één Amerikaanse dollar waard. Je betaalt er ook de netwerkkosten mee.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Een digitale euro, uitgegeven door Circle. Eén EURC is altijd één euro waard.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">Een token dat rente oplevert. Alleen adressen die Circle heeft goedgekeurd, kunnen het bezitten. Het telt niet mee in je totale saldo.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">Het netwerk waarop deze wallet werkt. Circle bouwde het voor digitale dollars: betalingen zijn in minder dan een seconde bevestigd en kosten een fractie van een cent.</string>
+    <string name="term_network_fee">Netwerkkosten</string>
+    <string name="term_network_fee_meaning">Een heel klein bedrag voor het verwerken van je betaling. Op Arc betaal je dat in USDC, dus je hebt nooit een tweede munt nodig. Het gaat naar het netwerk, niet naar ons.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">Een oefenversie van het netwerk. Het geld is gratis en niets waard, dus je kunt veilig dingen uitproberen.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">Het echte netwerk. Het geld is echt en een betaling kun je niet terugdraaien.</string>
+    <string name="term_token">Token</string>
+    <string name="term_token_meaning">Een soort digitaal geld of bezit op het netwerk, zoals USDC of EURC. Iedereen kan een token maken, dus een naam alleen bewijst niet dat het echt is.</string>
+    <string name="term_permission">Toestemming</string>
+    <string name="term_permission_meaning">Wanneer je een app toestaat om je tokens uit te geven, bijvoorbeeld om ze om te wisselen. Sommige toestemmingen hebben geen limiet. Je kunt ze op elk moment verwijderen in Instellingen.</string>
+    <string name="term_transaction">Transactie</string>
+    <string name="term_transaction_meaning">Eén actie op het netwerk, zoals een betaling. Is die eenmaal bevestigd, dan kun je hem niet meer wijzigen of terugdraaien.</string>
+    <string name="term_contract">Contract</string>
+    <string name="term_contract_meaning">Een klein programma dat op het netwerk staat en zelf draait, bijvoorbeeld een app die geld omwisselt. Naar een contract sturen is iets anders dan naar een persoon sturen.</string>
+    <string name="term_faucet">Faucet</string>
+    <string name="term_faucet_meaning">Een website die gratis testgeld uitdeelt op het testnet, zodat je kunt oefenen.</string>
+    <string name="term_look_alike">Gelijkend adres</string>
+    <string name="term_look_alike_meaning">Een truc waarbij een oplichter een adres maakt dat begint en eindigt als een adres dat je kent, in de hoop dat je het verkeerde kopieert. Controleer altijd elk teken voordat je verstuurt.</string>
+    <string name="term_stablecoin">Stablecoin</string>
+    <string name="term_stablecoin_meaning">Digitaal geld waarvan de waarde aan een gewone munteenheid is gekoppeld, dus het schommelt niet zoals Bitcoin. USDC volgt de dollar, EURC de euro.</string>
+    <string name="term_swap">Omwisselen</string>
+    <string name="term_swap_meaning">De ene soort geld inruilen voor een andere, bijvoorbeeld dollars voor euro\'s. De koers komt van een pot geld op het netwerk, dus hij kan een beetje afwijken van de bankkoers. De app stopt een omwisseling als de koers slecht lijkt.</string>
+    <string name="term_explorer">Blockexplorer</string>
+    <string name="term_explorer_meaning">Een openbare website waar iedereen een adres of betaling kan opzoeken. Alles op het netwerk is daar te zien, maar alleen als een lang nummer, niet als een naam.</string>
+    <string name="term_junk_token">Rommeltoken</string>
+    <string name="term_junk_token_meaning">Een waardeloos of nep token dat iemand ongevraagd naar je adres stuurde, vaak in de hoop dat je op een link tikt of het probeert te verkopen. Negeer het. De app verbergt de tokens die hij herkent, en je kunt ze altijd weer tonen.</string>
+    <string name="term_payment_note">Betaalnotitie</string>
+    <string name="term_payment_note_meaning">Een kort bericht dat met een betaling meegaat. Het is vergrendeld, zodat alleen de ontvanger van het geld het kan lezen.</string>
+    <string name="term_unlimited_permission">Onbeperkte toestemming</string>
+    <string name="term_unlimited_permission_meaning">Een toestemming waarmee een app AL je geld van één soort kan opnemen, nu en later, tot je de toestemming verwijdert. Verwijder haar als je die app niet meer gebruikt.</string>
+</resources>

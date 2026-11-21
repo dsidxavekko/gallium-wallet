@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">इतिहास</string>
+    <string name="history_details_title">ब्योरा</string>
+    <string name="history_empty">अभी यहाँ कुछ नहीं है। आपके भेजे और पाए पैसे यहाँ दिखेंगे।</string>
+    <string name="history_unavailable">इस नेटवर्क पर इतिहास अभी उपलब्ध नहीं है। इसके लिए नेटवर्क का एक्सप्लोरर चाहिए, जो अभी तक ऐप्स को इस्तेमाल की छूट नहीं देता। आपके पैसे और भुगतानों पर कोई असर नहीं है।</string>
+    <string name="history_busy">इतिहास एक मिनट में अपडेट होगा — नेटवर्क व्यस्त है।</string>
+    <string name="history_offline">सेव किया हुआ इतिहास दिख रहा है। नेटवर्क तक नहीं पहुँच सके।</string>
+    <string name="history_fees_title">आपके चुकाए नेटवर्क शुल्क</string>
+    <string name="history_fees_month">इस महीने</string>
+    <string name="history_fees_total">कुल मिलाकर</string>
+    <string name="history_fees_total_note">%2$s से %1$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="one">%1$d ट्रांज़ैक्शन</item>
+        <item quantity="other">%1$d ट्रांज़ैक्शन</item>
+    </plurals>
+    <string name="history_fees_hint">हर ट्रांज़ैक्शन पर नेटवर्क जो छोटा शुल्क लेता है, डॉलर में चुकाया हुआ। पैसे पाना मुफ़्त है।</string>
+    <string name="history_fees_truncated">गिनती सिर्फ़ आपके हाल के ट्रांज़ैक्शन से की गई है। पुराने इस सूची में नहीं हैं।</string>
+    <string name="history_to">किसे</string>
+    <string name="history_from">किससे</string>
+    <string name="history_app">ऐप</string>
+    <string name="history_contract">कॉन्ट्रैक्ट</string>
+    <string name="history_date">तारीख़</string>
+    <string name="history_fee">नेटवर्क शुल्क</string>
+    <string name="history_status">स्थिति</string>
+    <string name="history_status_done">हो गया</string>
+    <string name="history_status_failed">नाकाम — कुछ नहीं भेजा गया, सिर्फ़ शुल्क लगा</string>
+    <string name="history_send_again">फिर से भेजें</string>
+    <string name="history_view_explorer">Arcscan पर देखें</string>
+    <string name="history_unknown_token">यह टोकन खुद को %1$s कहता है, लेकिन यह Circle का नहीं है। ऐसे टोकन अक्सर बेकार या ठगी का हिस्सा होते हैं: इसे बेचने या भेजने की कोशिश न करें, और इसके नाम के लिंक न खोलें।</string>
+    <string name="history_note">नोट</string>
+    <string name="history_note_locked">नोट पढ़ने के लिए टैप करें</string>
+    <string name="history_note_unreadable">यह नोट खुल नहीं सका।</string>
+    <string name="history_note_hidden">इस नोट में पढ़ने लायक कोई लिखावट नहीं है।</string>
+    <string name="history_note_hidden_risky">यह नोट छिपा है क्योंकि इसमें कोई लिंक या पता है। ठग ऐसे नोट इस्तेमाल करते हैं।</string>
+    <string name="history_note_show_anyway">फिर भी दिखाएँ</string>
+    <string name="history_note_warning">सावधान: किसी संदेश के कहने पर लिंक न खोलें और पैसे न भेजें। यहाँ यह सिर्फ़ लिखावट है।</string>
+    <string name="history_note_not_kept">आपने एक नोट जोड़ा था। इसे सिर्फ़ वही पढ़ सकता है जिसे आपने भेजा।</string>
+    <string name="history_note_biometrics_title">नोट पढ़ें</string>
+    <string name="history_note_biometrics_cancel">PIN इस्तेमाल करें</string>
+    <string name="history_note_pin_title">नोट पढ़ने के लिए अपना PIN डालें</string>
+</resources>

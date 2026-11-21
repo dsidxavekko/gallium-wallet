@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">Eerste overdracht</string>
+    <string name="tutorial_clip_label">Walletadres</string>
+
+    <string name="tutorial_intro_title">Probeer het met testdollars</string>
+    <string name="tutorial_intro_body">Testdollars zijn gratis en geen echt geld, dus er kan niets misgaan. Het duurt ongeveer een minuut.</string>
+    <string name="tutorial_intro_step_receive">Haal testdollars op</string>
+    <string name="tutorial_intro_step_receive_hint">Gratis, van Circle, het bedrijf achter USDC</string>
+    <string name="tutorial_intro_step_send">Stuur $1</string>
+    <string name="tutorial_intro_step_send_hint">Naar jezelf, zodat het direct terugkomt</string>
+    <string name="tutorial_start">Start</string>
+    <string name="tutorial_not_now">Niet nu</string>
+
+    <string name="tutorial_receive_title">Haal gratis testdollars op</string>
+    <string name="tutorial_receive_hint">Om geld te krijgen, hebben mensen je adres nodig. Het is veilig om te delen: het kan alleen ontvangen. De faucet van Circle stuurt testdollars naar elk adres.</string>
+    <string name="tutorial_receive_step_open">Tik op Faucet openen. Je adres wordt voor je gekopieerd.</string>
+    <string name="tutorial_receive_step_network">Kies op de pagina Arc Testnet en USDC.</string>
+    <string name="tutorial_receive_step_paste">Plak je adres, verstuur en kom dan hier terug.</string>
+    <string name="tutorial_your_address">Je adres</string>
+    <string name="tutorial_open_faucet">Faucet openen</string>
+    <string name="tutorial_waiting">Wachten op je dollars…</string>
+    <string name="tutorial_offline">Geen verbinding. Nog bezig met proberen…</string>
+    <string name="tutorial_already_have">Je hebt al %1$s, genoeg om door te gaan.</string>
+    <string name="tutorial_skip_receive">Ik heb al testdollars</string>
+
+    <string name="tutorial_received_title">Je kreeg %1$s</string>
+    <string name="tutorial_received_body">Het kwam in minder dan een seconde aan. Op Arc hoef je niet op bevestigingen te wachten.</string>
+    <string name="tutorial_received_hint">Tik de volgende keer op Ontvangen op het startscherm: daar zie je je adres en een QR-code om te delen.</string>
+    <string name="tutorial_next_send">Volgende: stuur $1</string>
+
+    <string name="tutorial_send_title">Stuur nu $1</string>
+    <string name="tutorial_send_body">Het gaat naar je eigen adres, dus het komt direct terug. Alleen de kosten verlaten je wallet: minder dan een cent.</string>
+    <string name="tutorial_send_step_address">Controleer naar wie het geld gaat</string>
+    <string name="tutorial_send_step_amount">Controleer het bedrag en de kosten</string>
+    <string name="tutorial_send_step_confirm">Bevestig met je vingerafdruk of pincode</string>
+    <string name="tutorial_send_button">Stuur $1</string>
+    <string name="tutorial_not_enough">Je hebt minstens %1$s nodig, je hebt %2$s.</string>
+    <string name="tutorial_more_dollars">Haal meer testdollars op</string>
+
+    <string name="tutorial_finished_title">Gelukt!</string>
+    <string name="tutorial_finished_body">Je hebt geld ontvangen en verstuurd. Elke overdracht werkt zo: Versturen, controleren, bevestigen.</string>
+    <string name="tutorial_finished_hint">Testdollars zijn alleen om te oefenen. Echte dollars werken precies hetzelfde.</string>
+    <string name="tutorial_finish">Klaar</string>
+</resources>

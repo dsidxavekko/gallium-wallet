@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">أدخل رمز PIN</string>
+    <string name="lock_wrong_pin">رمز PIN خاطئ.</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="zero">رمز PIN خاطئ. تبقّت %1$d محاولات قبل توقف قصير.</item>
+        <item quantity="one">رمز PIN خاطئ. تبقّت %1$d محاولة قبل توقف قصير.</item>
+        <item quantity="two">رمز PIN خاطئ. تبقّت %1$d محاولتان قبل توقف قصير.</item>
+        <item quantity="few">رمز PIN خاطئ. تبقّت %1$d محاولات قبل توقف قصير.</item>
+        <item quantity="many">رمز PIN خاطئ. تبقّت %1$d محاولة قبل توقف قصير.</item>
+        <item quantity="other">رمز PIN خاطئ. تبقّت %1$d محاولة قبل توقف قصير.</item>
+    </plurals>
+    <string name="lock_wait">محاولات خاطئة كثيرة. حاول مرة أخرى بعد %1$s.</string>
+    <string name="lock_use_biometrics">استخدام البصمة</string>
+    <string name="lock_biometrics_prompt_title">فتح Gallium Wallet</string>
+    <string name="lock_biometrics_prompt_cancel">استخدام PIN</string>
+    <string name="lock_forgot_pin">نسيت رمز PIN؟</string>
+    <string name="lock_forgot_title">نسيت رمز PIN؟</string>
+    <string name="lock_forgot_body">لا يمكن استرداد رمز PIN. للعودة، أعد تثبيت Gallium Wallet واستعد محفظتك بكلماتك السرية.</string>
+    <string name="lock_forgot_ok">حسنًا</string>
+</resources>

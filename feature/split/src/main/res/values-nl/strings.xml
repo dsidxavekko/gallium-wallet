@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Rekening splitsen</string>
+    <string name="split_new">Nieuwe rekening</string>
+    <string name="split_empty">Nog geen rekeningen</string>
+    <string name="split_empty_hint">Pizza, huur of tickets betaald? Voer het bedrag in, kies je vrienden en ze krijgen elk een verzoek voor hun deel.</string>
+    <string name="split_row_paid">%1$d van %2$d betaald</string>
+    <string name="split_row_all_paid">Iedereen heeft betaald</string>
+
+    <string name="split_amount_question">Hoeveel was de rekening?</string>
+    <string name="split_continue">Doorgaan</string>
+    <string name="split_people_question">Wie deelt in deze %1$s?</string>
+    <string name="split_include_me">Ik betaal ook een deel</string>
+    <string name="split_no_contacts">Je hebt nog geen contacten</string>
+    <string name="split_no_contacts_hint">Een rekening wordt gesplitst tussen mensen uit je contacten. Sla eerst de adressen van je vrienden op.</string>
+    <string name="split_add_contacts">Contacten toevoegen</string>
+    <string name="split_friends">Vrienden</string>
+    <string name="split_share_custom">%1$s · door jou ingesteld</string>
+    <string name="split_change">Wijzigen</string>
+    <string name="split_change_description">Wijzig het bedrag voor %1$s</string>
+    <string name="split_my_part">Jouw deel</string>
+    <string name="split_pick_someone">Kies minstens één vriend.</string>
+    <string name="split_too_much">Deze bedragen zijn meer dan de rekening, of iemand houdt niets over.</string>
+    <string name="split_create">Verzoeken maken</string>
+
+    <string name="split_share_question">Hoeveel betaalt %1$s?</string>
+    <string name="split_share_done">Klaar</string>
+    <string name="split_share_equal">Gelijk verdelen</string>
+    <string name="split_share_too_much">Dit is meer dan de rekening toestaat.</string>
+
+    <string name="split_bill_title">Rekening</string>
+    <string name="split_bill_date">Gesplitst op %1$s</string>
+    <string name="split_bill_manual_note">Op dit netwerk kan de wallet nog niet zien wie heeft betaald. Tik op een vriend om hem of haar zelf af te vinken.</string>
+    <string name="split_status_waiting">Wachten</string>
+    <string name="split_status_paid">Betaald</string>
+    <string name="split_status_paid_by_hand">Betaald · door jou afgevinkt</string>
+    <string name="split_send_all">Verzoeken versturen</string>
+    <string name="split_delete">Rekening verwijderen</string>
+    <string name="split_delete_title">Deze rekening verwijderen?</string>
+    <string name="split_delete_text">Alleen jouw notitie wordt verwijderd. Verzoeken die je al hebt verstuurd, blijven werken.</string>
+    <string name="split_delete_confirm">Verwijderen</string>
+    <string name="split_cancel">Annuleren</string>
+    <string name="split_gone">Deze rekening is verwijderd.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s kan deze code scannen om te betalen.</string>
+    <string name="split_person_qr_description">QR-code van een betaalverzoek</string>
+    <string name="split_person_send">Verzoek versturen</string>
+    <string name="split_person_mark_paid">Markeren als betaald</string>
+    <string name="split_person_mark_unpaid">Markeren als niet betaald</string>
+    <string name="split_person_paid_seen">De wallet zag deze betaling binnenkomen.</string>
+    <string name="split_person_paid_by_hand">Je hebt dit zelf afgevinkt.</string>
+    <string name="split_close">Sluiten</string>
+
+    <string name="split_message_one">Hoi %1$s! Jouw deel van onze rekening is %2$s. Stuur het me alsjeblieft op %3$s.\n\nAdres: %4$s\nBetaallink: %5$s</string>
+    <string name="split_message_all_header">Ik heb onze rekening van %1$s gesplitst. Stuur me alsjeblieft je deel op %2$s.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">Mijn adres: %1$s</string>
+</resources>

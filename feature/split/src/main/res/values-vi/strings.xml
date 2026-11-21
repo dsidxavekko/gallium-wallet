@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Chia hóa đơn</string>
+    <string name="split_new">Hóa đơn mới</string>
+    <string name="split_empty">Chưa có hóa đơn nào</string>
+    <string name="split_empty_hint">Đã trả tiền pizza, tiền nhà hay vé? Nhập số tiền, chọn bạn bè, và mỗi người sẽ nhận một yêu cầu cho phần của mình.</string>
+    <string name="split_row_paid">Đã trả %1$d/%2$d</string>
+    <string name="split_row_all_paid">Mọi người đã trả</string>
+
+    <string name="split_amount_question">Hóa đơn là bao nhiêu?</string>
+    <string name="split_continue">Tiếp tục</string>
+    <string name="split_people_question">Ai chia %1$s này?</string>
+    <string name="split_include_me">Tôi cũng trả một phần</string>
+    <string name="split_no_contacts">Bạn chưa có liên hệ nào</string>
+    <string name="split_no_contacts_hint">Hóa đơn được chia giữa những người trong danh bạ của bạn. Hãy lưu địa chỉ của bạn bè trước.</string>
+    <string name="split_add_contacts">Thêm liên hệ</string>
+    <string name="split_friends">Bạn bè</string>
+    <string name="split_share_custom">%1$s · do bạn đặt</string>
+    <string name="split_change">Đổi</string>
+    <string name="split_change_description">Đổi số tiền của %1$s</string>
+    <string name="split_my_part">Phần của bạn</string>
+    <string name="split_pick_someone">Chọn ít nhất một người bạn.</string>
+    <string name="split_too_much">Các số tiền này nhiều hơn hóa đơn, hoặc có người không còn gì.</string>
+    <string name="split_create">Tạo yêu cầu</string>
+
+    <string name="split_share_question">%1$s trả bao nhiêu?</string>
+    <string name="split_share_done">Xong</string>
+    <string name="split_share_equal">Chia đều</string>
+    <string name="split_share_too_much">Số này nhiều hơn hóa đơn cho phép.</string>
+
+    <string name="split_bill_title">Hóa đơn</string>
+    <string name="split_bill_date">Chia vào %1$s</string>
+    <string name="split_bill_manual_note">Trên mạng này ví chưa thấy được ai đã trả. Chạm vào một người bạn để tự đánh dấu.</string>
+    <string name="split_status_waiting">Đang chờ</string>
+    <string name="split_status_paid">Đã trả</string>
+    <string name="split_status_paid_by_hand">Đã trả · bạn tự đánh dấu</string>
+    <string name="split_send_all">Gửi yêu cầu</string>
+    <string name="split_delete">Xóa hóa đơn</string>
+    <string name="split_delete_title">Xóa hóa đơn này?</string>
+    <string name="split_delete_text">Chỉ ghi chú của bạn bị xóa. Các yêu cầu đã gửi vẫn dùng được.</string>
+    <string name="split_delete_confirm">Xóa</string>
+    <string name="split_cancel">Hủy</string>
+    <string name="split_gone">Hóa đơn này đã bị xóa.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s có thể quét mã này để trả tiền.</string>
+    <string name="split_person_qr_description">Mã QR của yêu cầu thanh toán</string>
+    <string name="split_person_send">Gửi yêu cầu</string>
+    <string name="split_person_mark_paid">Đánh dấu đã trả</string>
+    <string name="split_person_mark_unpaid">Đánh dấu chưa trả</string>
+    <string name="split_person_paid_seen">Ví đã thấy khoản thanh toán này đến.</string>
+    <string name="split_person_paid_by_hand">Bạn tự đánh dấu khoản này.</string>
+    <string name="split_close">Đóng</string>
+
+    <string name="split_message_one">Chào %1$s! Phần của bạn trong hóa đơn của chúng ta là %2$s. Vui lòng gửi cho mình trên %3$s.\n\nĐịa chỉ: %4$s\nLiên kết thanh toán: %5$s</string>
+    <string name="split_message_all_header">Mình đã chia hóa đơn %1$s của chúng ta. Vui lòng gửi cho mình phần của bạn trên %2$s.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">Địa chỉ của mình: %1$s</string>
+</resources>
