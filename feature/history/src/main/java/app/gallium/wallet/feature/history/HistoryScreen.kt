@@ -91,7 +91,7 @@ import app.gallium.wallet.core.ui.theme.GalliumTheme
 // --- List ---
 
 @Composable
-fun HistoryRoute(onBack: () -> Unit, onActivity: (String) -> Unit, viewModel: HistoryViewModel = hiltViewModel()) {
+fun HistoryRoute(onActivity: (String) -> Unit, onBack: (() -> Unit)? = null, viewModel: HistoryViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val manual by viewModel.manualRefresh.collectAsStateWithLifecycle()
     LifecycleResumeEffect(Unit) {
@@ -107,7 +107,8 @@ internal fun HistoryScreen(
     state: HistoryUiState,
     refreshing: Boolean,
     onRefresh: () -> Unit,
-    onBack: () -> Unit,
+    /** Null when History is a tab of its own: nothing to go back to. */
+    onBack: (() -> Unit)?,
     onActivity: (String) -> Unit,
 ) {
     Scaffold(topBar = { BackBar(stringResource(R.string.history_title), onBack) }) { padding ->
@@ -219,12 +220,14 @@ private const val LOADING_ROWS = 5
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BackBar(title: String, onBack: () -> Unit) {
+private fun BackBar(title: String, onBack: (() -> Unit)?) {
     TopAppBar(
         title = { Text(title) },
         navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(painterResource(CoreUiR.drawable.ic_arrow_back), stringResource(CoreUiR.string.navigate_back))
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(painterResource(CoreUiR.drawable.ic_arrow_back), stringResource(CoreUiR.string.navigate_back))
+                }
             }
         },
     )

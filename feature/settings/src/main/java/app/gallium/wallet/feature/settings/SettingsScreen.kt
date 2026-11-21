@@ -87,13 +87,9 @@ fun SettingsRoute(
     onBack: () -> Unit,
     onPermissions: () -> Unit,
     onContacts: () -> Unit,
-    onTutorial: () -> Unit = {},
-    onCheckToken: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
     onCloudBackup: (() -> Unit)? = null,
-    onScheduled: () -> Unit = {},
     onSecurity: () -> Unit = {},
-    onGlossary: () -> Unit = {},
     onAccess: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -160,13 +156,9 @@ fun SettingsRoute(
         onBack = onBack,
         onPermissions = onPermissions,
         onContacts = onContacts,
-        onTutorial = if (viewModel.tutorialAvailable) onTutorial else null,
-        onCheckToken = onCheckToken,
         onBackupCheck = onBackupCheck,
         onCloudBackup = onCloudBackup,
-        onScheduled = onScheduled,
         onSecurity = onSecurity,
-        onGlossary = onGlossary,
         onAccess = onAccess,
         network = viewModel.network,
         onNetwork = { chosen ->
@@ -187,8 +179,6 @@ fun SettingsScreen(
     onContacts: () -> Unit = {},
     totalCurrency: Fiat? = Fiat.USD,
     onTotalCurrency: (Fiat) -> Unit = {},
-    onTutorial: (() -> Unit)? = null,
-    onCheckToken: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
     onCloudBackup: (() -> Unit)? = null,
     accentColor: AccentColor? = AccentColor.WALLPAPER,
@@ -199,15 +189,11 @@ fun SettingsScreen(
     onIncomingAlerts: (Boolean) -> Unit = {},
     suspiciousAlerts: Boolean? = false,
     onSuspiciousAlerts: (Boolean) -> Unit = {},
-    /** Simple mode hides the advanced rows (permissions, token check, scheduled transfers). Null until read. */
+    /** Simple mode hides the advanced rows (permissions). Null until read. */
     simpleMode: Boolean? = false,
     onSimpleMode: (Boolean) -> Unit = {},
-    /** The "Scheduled transfers" link; null hides it (previews, screenshots). */
-    onScheduled: (() -> Unit)? = null,
     /** The "PIN and fingerprint" link; null hides it (previews, screenshots). */
     onSecurity: (() -> Unit)? = null,
-    /** The "Glossary" link; null hides it (previews, screenshots). */
-    onGlossary: (() -> Unit)? = null,
     onAccess: (() -> Unit)? = null,
 ) {
     // The network is only changed after a confirmation: mainnet is real money, and the app restarts.
@@ -260,13 +246,9 @@ fun SettingsScreen(
             ListGroup {
                 SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts, Modifier.cascade(cascade, 0))
                 if (simpleMode != true) SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
-                if (simpleMode != true) SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken, Modifier.cascade(cascade, 2))
                 SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, onBackupCheck, Modifier.cascade(cascade, 3))
                 onCloudBackup?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_cloud_backup, R.string.settings_cloud_backup_hint, it, Modifier.cascade(cascade, 3)) }
                 onSecurity?.let { SettingsLink(CoreUiR.drawable.ic_lock, R.string.settings_security, R.string.settings_security_hint, it, Modifier.cascade(cascade, 3)) }
-                onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 4)) }
-                onScheduled?.takeIf { simpleMode != true }?.let { SettingsLink(CoreUiR.drawable.ic_schedule, R.string.settings_scheduled, R.string.settings_scheduled_hint, it, Modifier.cascade(cascade, 4)) }
-                onGlossary?.let { SettingsLink(CoreUiR.drawable.ic_info, R.string.settings_glossary, R.string.settings_glossary_hint, it, Modifier.cascade(cascade, 4)) }
                 onAccess?.let { SettingsLink(CoreUiR.drawable.ic_visibility, R.string.settings_access, R.string.settings_access_hint, it, Modifier.cascade(cascade, 4)) }
             }
             Spacer(Modifier.height(8.dp))
@@ -330,7 +312,7 @@ private fun AppVersion() {
 }
 
 @Composable
-private fun SettingsLink(@DrawableRes icon: Int, title: Int, hint: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SettingsLink(@DrawableRes icon: Int, title: Int, hint: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     GroupedItem(
         modifier = modifier,
         leading = { SettingsIcon(icon) },

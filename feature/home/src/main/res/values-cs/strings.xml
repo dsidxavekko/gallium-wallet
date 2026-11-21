@@ -35,4 +35,5 @@
     <string name="home_tutorial_body">Získejte zdarma testovací dolary a pošlete 1 $. Zabere to asi minutu.</string>
     <string name="home_tutorial_start">Začít</string>
     <string name="home_tutorial_dismiss">Teď ne</string>
+    <string name="home_swap_short">Výměna</string>
 </resources>

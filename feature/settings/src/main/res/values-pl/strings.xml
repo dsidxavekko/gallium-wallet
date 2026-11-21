@@ -83,4 +83,5 @@
     <string name="settings_version">Wersja %1$s (kompilacja %2$d)</string>
     <string name="settings_access">Do czego aplikacja ma dostęp</string>
     <string name="settings_access_hint">Internet, aparat i powiadomienia: po co są potrzebne i czy są włączone</string>
+    <string name="tools_title">Narzędzia</string>
 </resources>

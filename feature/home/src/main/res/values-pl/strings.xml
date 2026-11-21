@@ -35,4 +35,5 @@
     <string name="home_tutorial_body">Weź darmowe testowe dolary i wyślij 1 $. Zajmie to około minuty.</string>
     <string name="home_tutorial_start">Zacznij</string>
     <string name="home_tutorial_dismiss">Nie teraz</string>
+    <string name="home_swap_short">Wymiana</string>
 </resources>

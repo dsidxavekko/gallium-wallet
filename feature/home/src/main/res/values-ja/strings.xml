@@ -32,4 +32,5 @@
     <string name="home_tutorial_body">無料のテストドルを受け取って、$1を送ってみましょう。1分ほどで終わります。</string>
     <string name="home_tutorial_start">始める</string>
     <string name="home_tutorial_dismiss">今はしない</string>
+    <string name="home_swap_short">交換</string>
 </resources>

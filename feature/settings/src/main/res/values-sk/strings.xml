@@ -83,4 +83,5 @@
     <string name="settings_version">Verzia %1$s (zostavenie %2$d)</string>
     <string name="settings_access">K čomu má aplikácia prístup</string>
     <string name="settings_access_hint">Internet, fotoaparát a oznámenia: prečo sú potrebné a či sú zapnuté</string>
+    <string name="tools_title">Nástroje</string>
 </resources>

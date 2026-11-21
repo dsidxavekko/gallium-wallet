@@ -28,4 +28,7 @@
     <string name="widget_show_balance">Tampilkan saldo</string>
     <string name="widget_send">Kirim</string>
     <string name="widget_receive">Terima</string>
+    <string name="tab_home">Beranda</string>
+    <string name="tab_history">Riwayat</string>
+    <string name="tab_tools">Alat</string>
 </resources>

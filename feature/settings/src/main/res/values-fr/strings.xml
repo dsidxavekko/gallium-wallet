@@ -83,4 +83,5 @@
     <string name="settings_version">Version %1$s (build %2$d)</string>
     <string name="settings_access">À quoi l\'appli a accès</string>
     <string name="settings_access_hint">Internet, appareil photo et notifications : à quoi ils servent et s\'ils sont activés</string>
+    <string name="tools_title">Outils</string>
 </resources>

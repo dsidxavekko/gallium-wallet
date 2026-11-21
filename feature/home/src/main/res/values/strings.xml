@@ -33,4 +33,5 @@
     <string name="home_tutorial_body">Get free test dollars and send $1. It takes about a minute.</string>
     <string name="home_tutorial_start">Start</string>
     <string name="home_tutorial_dismiss">Not now</string>
+    <string name="home_swap_short">Swap</string>
 </resources>

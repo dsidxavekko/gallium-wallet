@@ -29,4 +29,7 @@
     <string name="widget_show_balance">बैलेंस दिखाएँ</string>
     <string name="widget_send">भेजें</string>
     <string name="widget_receive">पाएँ</string>
+    <string name="tab_home">होम</string>
+    <string name="tab_history">इतिहास</string>
+    <string name="tab_tools">टूल</string>
 </resources>

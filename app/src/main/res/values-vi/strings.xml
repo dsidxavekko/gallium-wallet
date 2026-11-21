@@ -29,4 +29,7 @@
     <string name="widget_show_balance">Hiện số dư</string>
     <string name="widget_send">Gửi</string>
     <string name="widget_receive">Nhận</string>
+    <string name="tab_home">Trang chủ</string>
+    <string name="tab_history">Lịch sử</string>
+    <string name="tab_tools">Công cụ</string>
 </resources>

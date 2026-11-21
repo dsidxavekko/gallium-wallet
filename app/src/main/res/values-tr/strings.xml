@@ -28,4 +28,7 @@
     <string name="widget_show_balance">Bakiyeyi göster</string>
     <string name="widget_send">Gönder</string>
     <string name="widget_receive">Al</string>
+    <string name="tab_home">Ana sayfa</string>
+    <string name="tab_history">Geçmiş</string>
+    <string name="tab_tools">Araçlar</string>
 </resources>

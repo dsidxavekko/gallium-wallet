@@ -37,4 +37,5 @@
     <string name="home_tutorial_body">احصل على دولارات تجريبية مجانية وأرسل منها دولارًا واحدًا. يستغرق نحو دقيقة.</string>
     <string name="home_tutorial_start">ابدأ</string>
     <string name="home_tutorial_dismiss">ليس الآن</string>
+    <string name="home_swap_short">تبديل</string>
 </resources>

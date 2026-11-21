@@ -28,4 +28,7 @@
     <string name="widget_show_balance">Показати баланс</string>
     <string name="widget_send">Надіслати</string>
     <string name="widget_receive">Отримати</string>
+    <string name="tab_home">Головна</string>
+    <string name="tab_history">Історія</string>
+    <string name="tab_tools">Інструменти</string>
 </resources>

@@ -33,4 +33,5 @@
     <string name="home_tutorial_body">Haal gratis testdollars op en stuur $1. Het duurt ongeveer een minuut.</string>
     <string name="home_tutorial_start">Start</string>
     <string name="home_tutorial_dismiss">Niet nu</string>
+    <string name="home_swap_short">Wisselen</string>
 </resources>

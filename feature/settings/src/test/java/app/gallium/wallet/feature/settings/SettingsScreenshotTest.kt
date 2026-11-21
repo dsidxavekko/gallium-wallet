@@ -35,9 +35,6 @@ class SettingsScreenshotTest {
             onBack = {},
             onPermissions = {},
             simpleMode = true,
-            // The advanced links are passed on purpose: simple mode is what hides them.
-            onScheduled = {},
-            onGlossary = {},
         )
     }
 }

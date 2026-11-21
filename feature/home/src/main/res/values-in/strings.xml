@@ -32,4 +32,5 @@
     <string name="home_tutorial_body">Dapatkan dolar uji coba gratis dan kirim $1. Hanya butuh sekitar satu menit.</string>
     <string name="home_tutorial_start">Mulai</string>
     <string name="home_tutorial_dismiss">Nanti saja</string>
+    <string name="home_swap_short">Tukar</string>
 </resources>

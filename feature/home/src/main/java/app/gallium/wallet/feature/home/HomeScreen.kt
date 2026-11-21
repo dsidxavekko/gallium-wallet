@@ -13,6 +13,8 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -200,13 +201,12 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 BalanceCard(state)
-                SendReceiveButtons(onSend, onReceive, big = state.simple)
+                ActionButtons(state.swapAvailable, onSend, onReceive, onSwap)
                 AnimatedVisibility(state.hint != null, enter = sectionEnter, exit = sectionExit) {
                     // Keeps the last hint while the card fades out.
                     val hint = rememberLast(state.hint)
                     if (hint != null) HintCard(hint, onDismissHint)
                 }
-                if (state.swapAvailable) SwapButton(onSwap)
                 AnimatedVisibility(state.showBackupCheck, enter = sectionEnter, exit = sectionExit) {
                     Column {
                         Spacer(Modifier.height(8.dp))
@@ -297,32 +297,54 @@ private fun BalanceCard(state: HomeUiState) {
 }
 
 /**
- * Send and Receive under the balance card, not on it: the card alone can later be swiped to switch wallets
- * (like cards in Google Pay) while the buttons stay put.
+ * Send, Receive and (when the network has a pool) Swap under the balance card, not on it: the card alone can
+ * later be swiped to switch wallets (like cards in Google Pay) while the buttons stay put. Square buttons
+ * sharing one row, icon over label.
  */
 @Composable
-private fun SendReceiveButtons(onSend: () -> Unit, onReceive: () -> Unit, big: Boolean = false) {
-    val height = if (big) 80.dp else 56.dp
+private fun ActionButtons(swapAvailable: Boolean, onSend: () -> Unit, onReceive: () -> Unit, onSwap: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val send = remember { MutableInteractionSource() }
         val receive = remember { MutableInteractionSource() }
-        // Each button grows into the screen it opens (see GalliumNavHost).
+        val swap = remember { MutableInteractionSource() }
+        // Send and Receive grow into the screen they open (see GalliumNavHost).
         Button(
             onClick = onSend,
-            modifier = Modifier.weight(1f).height(height).sharedContainerWith(SharedKeys.SEND).pressScale(send, pressedScale = 0.96f),
+            modifier = Modifier.weight(1f).aspectRatio(1f).sharedContainerWith(SharedKeys.SEND).pressScale(send, pressedScale = 0.96f),
+            shape = MaterialTheme.shapes.extraLarge,
+            contentPadding = ActionPadding,
             interactionSource = send,
         ) {
-            ButtonLabel(CoreUiR.drawable.ic_send, stringResource(R.string.home_send))
+            ActionLabel(CoreUiR.drawable.ic_send, stringResource(R.string.home_send))
         }
         FilledTonalButton(
             onClick = onReceive,
-            modifier = Modifier.weight(1f).height(height).sharedContainerWith(SharedKeys.RECEIVE).pressScale(receive, pressedScale = 0.96f),
+            modifier = Modifier.weight(1f).aspectRatio(1f).sharedContainerWith(SharedKeys.RECEIVE).pressScale(receive, pressedScale = 0.96f),
+            shape = MaterialTheme.shapes.extraLarge,
+            contentPadding = ActionPadding,
             interactionSource = receive,
         ) {
-            ButtonLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive))
+            ActionLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive))
+        }
+        if (swapAvailable) {
+            val swapName = stringResource(R.string.home_swap)
+            FilledTonalButton(
+                onClick = onSwap,
+                modifier = Modifier
+                    .weight(1f)
+                    .aspectRatio(1f)
+                    .pressScale(swap, pressedScale = 0.96f)
+                    // The label is short to fit; spoken, it says what the swap is.
+                    .semantics { contentDescription = swapName },
+                shape = MaterialTheme.shapes.extraLarge,
+                contentPadding = ActionPadding,
+                interactionSource = swap,
+            ) {
+                ActionLabel(CoreUiR.drawable.ic_currency_exchange, stringResource(R.string.home_swap_short))
+            }
         }
     }
 }
@@ -352,19 +374,6 @@ private fun HintCard(action: HomeAction, onDismiss: () -> Unit) {
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
             ) { Text(stringResource(R.string.home_hint_dismiss)) }
         }
-    }
-}
-
-/** Dollars to euros and back, under Send / Receive. */
-@Composable
-private fun SwapButton(onSwap: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    FilledTonalButton(
-        onClick = onSwap,
-        modifier = Modifier.fillMaxWidth().height(48.dp).pressScale(interaction, pressedScale = 0.97f),
-        interactionSource = interaction,
-    ) {
-        ButtonLabel(CoreUiR.drawable.ic_currency_exchange, stringResource(R.string.home_swap))
     }
 }
 
@@ -484,12 +493,22 @@ private fun BalanceText(text: String) {
     )
 }
 
+/** Icon over a one-line label, centered in a square button; a long translation shrinks instead of wrapping. */
 @Composable
-private fun ButtonLabel(@DrawableRes icon: Int, text: String) {
-    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-    Text(text, style = MaterialTheme.typography.titleMedium)
+private fun ActionLabel(@DrawableRes icon: Int, text: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(32.dp))
+        val style = MaterialTheme.typography.titleMedium
+        Text(
+            text = text,
+            style = style,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = style.fontSize),
+        )
+    }
 }
+
+private val ActionPadding = PaddingValues(8.dp)
 
 private const val RECENT_PLACEHOLDERS = 2
 

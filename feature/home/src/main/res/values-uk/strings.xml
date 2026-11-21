@@ -35,4 +35,5 @@
     <string name="home_tutorial_body">Отримайте безкоштовні тестові долари й надішліть $1. Це займе близько хвилини.</string>
     <string name="home_tutorial_start">Почати</string>
     <string name="home_tutorial_dismiss">Не зараз</string>
+    <string name="home_swap_short">Обмін</string>
 </resources>

@@ -29,4 +29,7 @@
     <string name="widget_show_balance">Saldo tonen</string>
     <string name="widget_send">Versturen</string>
     <string name="widget_receive">Ontvangen</string>
+    <string name="tab_home">Start</string>
+    <string name="tab_history">Geschiedenis</string>
+    <string name="tab_tools">Hulpmiddelen</string>
 </resources>

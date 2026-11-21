@@ -29,4 +29,7 @@
     <string name="widget_show_balance">Show balance</string>
     <string name="widget_send">Send</string>
     <string name="widget_receive">Receive</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_history">History</string>
+    <string name="tab_tools">Tools</string>
 </resources>

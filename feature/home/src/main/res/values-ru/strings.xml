@@ -35,4 +35,5 @@
     <string name="home_tutorial_body">Получите бесплатные тестовые доллары и отправьте $1. Это займёт около минуты.</string>
     <string name="home_tutorial_start">Начать</string>
     <string name="home_tutorial_dismiss">Не сейчас</string>
+    <string name="home_swap_short">Обмен</string>
 </resources>

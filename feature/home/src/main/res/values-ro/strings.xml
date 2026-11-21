@@ -34,4 +34,5 @@
     <string name="home_tutorial_body">Ia dolari de test gratuiți și trimite $1. Durează cam un minut.</string>
     <string name="home_tutorial_start">Începe</string>
     <string name="home_tutorial_dismiss">Nu acum</string>
+    <string name="home_swap_short">Schimb</string>
 </resources>

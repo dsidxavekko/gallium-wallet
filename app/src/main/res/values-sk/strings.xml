@@ -28,4 +28,7 @@
     <string name="widget_show_balance">Zobraziť zostatok</string>
     <string name="widget_send">Odoslať</string>
     <string name="widget_receive">Prijať</string>
+    <string name="tab_home">Domov</string>
+    <string name="tab_history">História</string>
+    <string name="tab_tools">Nástroje</string>
 </resources>

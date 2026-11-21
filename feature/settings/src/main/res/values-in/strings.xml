@@ -83,4 +83,5 @@
     <string name="settings_version">Versi %1$s (build %2$d)</string>
     <string name="settings_access">Apa yang bisa diakses aplikasi</string>
     <string name="settings_access_hint">Internet, kamera, dan notifikasi: untuk apa dan apakah aktif</string>
+    <string name="tools_title">Alat</string>
 </resources>

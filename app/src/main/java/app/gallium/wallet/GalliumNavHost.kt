@@ -1,5 +1,7 @@
 package app.gallium.wallet
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -8,7 +10,24 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.compose.currentBackStackEntryAsState
+import app.gallium.wallet.feature.settings.ToolsRoute
+import app.gallium.wallet.core.ui.R as CoreUiR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +86,26 @@ import app.gallium.wallet.feature.tokens.TokenCheckRoute
 import app.gallium.wallet.feature.tokens.TokenCheckViewModel
 import app.gallium.wallet.feature.tutorial.TutorialRoute
 
+/** The three top-level destinations of the bottom navigation bar. */
+private enum class Tab(val route: String, @DrawableRes val icon: Int, @StringRes val label: Int) {
+    HOME(Routes.HOME, CoreUiR.drawable.ic_home, R.string.tab_home),
+    HISTORY(Routes.HISTORY, CoreUiR.drawable.ic_history, R.string.tab_history),
+    TOOLS(Routes.TOOLS, CoreUiR.drawable.ic_build, R.string.tab_tools),
+}
+
+private fun tabOf(route: String?): Tab? = Tab.entries.firstOrNull { it.route == route }
+
+/** Switching tabs keeps each tab's own stack, and Back from any tab goes to Home. */
+private fun NavHostController.navigateToTab(tab: Tab) = navigate(tab.route) {
+    popUpTo(Routes.HOME) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
+}
+
+/** True when both screens are tabs: the content fades through instead of sliding (M3 for top-level destinations). */
+private fun NavBackStackEntry.isTabSwitchWith(other: NavBackStackEntry): Boolean =
+    tabOf(destination.route) != null && tabOf(other.destination.route) != null
+
 private object Routes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
@@ -76,6 +115,7 @@ private object Routes {
         "&${SendViewModel.REQUEST_ARG}={${SendViewModel.REQUEST_ARG}}&${SendViewModel.SCHEDULED_ARG}={${SendViewModel.SCHEDULED_ARG}}"
     const val SWAP = "swap"
     const val HISTORY = "history"
+    const val TOOLS = "tools"
     const val ACTIVITY = "activity/{${ActivityDetailsViewModel.HASH_ARG}}"
 
     fun send(
@@ -177,18 +217,58 @@ private fun GalliumNavGraph(
     val explain: (String) -> Unit = { id ->
         GlossaryTerm.byId(id)?.let { term -> navController.navigate(Routes.glossary(term)) { launchSingleTop = true } }
     }
+    val currentTab = tabOf(navController.currentBackStackEntryAsState().value?.destination?.route)
     CompositionLocalProvider(LocalExplain provides explain) {
+    Column(Modifier.fillMaxSize()) {
     NavHost(
         navController = navController,
+        // The bar below already covers the system navigation inset: screens above it must not pad for it again.
+        modifier = Modifier.weight(1f).then(if (currentTab != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
         startDestination = if (hasWallet) Routes.HOME else Routes.ONBOARDING,
-        enterTransition = { if (targetState.morphsFrom(initialState)) morphEnter else forwardEnter(offset) },
-        exitTransition = { if (targetState.morphsFrom(initialState)) morphExit else forwardExit(offset) },
-        popEnterTransition = { if (initialState.morphsFrom(targetState)) morphEnter else backEnter },
-        popExitTransition = { if (initialState.morphsFrom(targetState)) morphExit else backExit },
+        enterTransition = {
+            when {
+                targetState.isTabSwitchWith(initialState) -> fadeThrough().targetContentEnter
+                targetState.morphsFrom(initialState) -> morphEnter
+                else -> forwardEnter(offset)
+            }
+        },
+        exitTransition = {
+            when {
+                targetState.isTabSwitchWith(initialState) -> fadeThrough().initialContentExit
+                targetState.morphsFrom(initialState) -> morphExit
+                else -> forwardExit(offset)
+            }
+        },
+        popEnterTransition = {
+            when {
+                targetState.isTabSwitchWith(initialState) -> fadeThrough().targetContentEnter
+                initialState.morphsFrom(targetState) -> morphEnter
+                else -> backEnter
+            }
+        },
+        popExitTransition = {
+            when {
+                targetState.isTabSwitchWith(initialState) -> fadeThrough().initialContentExit
+                initialState.morphsFrom(targetState) -> morphExit
+                else -> backExit
+            }
+        },
         // The back gesture scrubs the same slide as the back button; the library default shrinks the
         // screen into a card instead.
-        predictivePopEnterTransition = { _ -> if (initialState.morphsFrom(targetState)) morphEnter else backEnter },
-        predictivePopExitTransition = { _ -> if (initialState.morphsFrom(targetState)) morphExit else backExit },
+        predictivePopEnterTransition = { _ ->
+            when {
+                targetState.isTabSwitchWith(initialState) -> fadeThrough().targetContentEnter
+                initialState.morphsFrom(targetState) -> morphEnter
+                else -> backEnter
+            }
+        },
+        predictivePopExitTransition = { _ ->
+            when {
+                targetState.isTabSwitchWith(initialState) -> fadeThrough().initialContentExit
+                initialState.morphsFrom(targetState) -> morphExit
+                else -> backExit
+            }
+        },
     ) {
         screen(
             Routes.ONBOARDING,
@@ -205,8 +285,9 @@ private fun GalliumNavGraph(
         // The wallet is ready: home fades in instead of sliding, it is a new start, not a nested screen.
         screen(
             Routes.HOME,
+            // Null elsewhere: the host decides (tab fade or the usual slide).
             enterTransition = {
-                if (initialState.destination.route == Routes.ONBOARDING) fadeThrough().targetContentEnter else forwardEnter(offset)
+                if (initialState.destination.route == Routes.ONBOARDING) fadeThrough().targetContentEnter else null
             },
         ) {
             HomeRoute(
@@ -214,7 +295,7 @@ private fun GalliumNavGraph(
                 onReceive = { navController.navigate(Routes.RECEIVE) { launchSingleTop = true } },
                 onSwap = { navController.navigate(Routes.SWAP) { launchSingleTop = true } },
                 onSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
-                onHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } },
+                onHistory = { navController.navigateToTab(Tab.HISTORY) },
                 onActivity = { hash -> navController.navigate(Routes.activity(hash)) { launchSingleTop = true } },
                 onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
                 onBackupCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
@@ -233,13 +314,9 @@ private fun GalliumNavGraph(
                 onBack = { navController.popBackStack() },
                 onPermissions = { navController.navigate(Routes.PERMISSIONS) { launchSingleTop = true } },
                 onContacts = { navController.navigate(Routes.CONTACTS) { launchSingleTop = true } },
-                onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
-                onCheckToken = { navController.navigate(Routes.tokenCheck()) { launchSingleTop = true } },
                 onBackupCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
                 onCloudBackup = { navController.navigate(Routes.CLOUD_BACKUP) { launchSingleTop = true } },
-                onScheduled = { navController.navigate(Routes.SCHEDULED) { launchSingleTop = true } },
                 onSecurity = { navController.navigate(Routes.SECURITY) { launchSingleTop = true } },
-                onGlossary = { navController.navigate(Routes.glossary()) { launchSingleTop = true } },
                 onAccess = { navController.navigate(Routes.ACCESS) { launchSingleTop = true } },
             )
         }
@@ -279,9 +356,16 @@ private fun GalliumNavGraph(
         ) {
             TokenCheckRoute(onBack = { navController.popBackStack() })
         }
+        screen(Routes.TOOLS) {
+            ToolsRoute(
+                onCheckToken = { navController.navigate(Routes.tokenCheck()) { launchSingleTop = true } },
+                onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
+                onScheduled = { navController.navigate(Routes.SCHEDULED) { launchSingleTop = true } },
+                onGlossary = { navController.navigate(Routes.glossary()) { launchSingleTop = true } },
+            )
+        }
         screen(Routes.HISTORY) {
             HistoryRoute(
-                onBack = { navController.popBackStack() },
                 onActivity = { hash -> navController.navigate(Routes.activity(hash)) { launchSingleTop = true } },
             )
         }
@@ -341,7 +425,25 @@ private fun GalliumNavGraph(
             SplitBillRoute(onBack = { navController.popBackStack() })
         }
     }
-
+    AnimatedVisibility(
+        visible = currentTab != null,
+        enter = slideInVertically(tween(Motion.MEDIUM, easing = Motion.EmphasizedDecelerate)) { it },
+        exit = slideOutVertically(tween(Motion.SHORT, easing = Motion.EmphasizedAccelerate)) { it },
+    ) {
+        // Keeps the last tab selected while the bar slides away.
+        val shown = rememberLastTab(currentTab)
+        NavigationBar {
+            Tab.entries.forEach { tab ->
+                NavigationBarItem(
+                    selected = tab == shown,
+                    onClick = { if (tab != shown) navController.navigateToTab(tab) },
+                    icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                    label = { Text(stringResource(tab.label)) },
+                )
+            }
+        }
+    }
+    }
     }
 
     // A payment link opens Send only once the lock is gone, so the wallet never shows before the PIN.
@@ -426,3 +528,11 @@ private fun NavBackStackEntry.morphsFrom(from: NavBackStackEntry): Boolean {
 
 private val morphEnter: EnterTransition = fadeIn(tween(Motion.MEDIUM, easing = Motion.EmphasizedDecelerate))
 private val morphExit: ExitTransition = fadeOut(tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate))
+
+/** [tab], or the last non-null one: the bar keeps its selection while it animates out. */
+@Composable
+private fun rememberLastTab(tab: Tab?): Tab? {
+    val last = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(tab) }
+    if (tab != null) last.value = tab
+    return last.value
+}

@@ -28,4 +28,7 @@
     <string name="widget_show_balance">Guthaben anzeigen</string>
     <string name="widget_send">Senden</string>
     <string name="widget_receive">Empfangen</string>
+    <string name="tab_home">Start</string>
+    <string name="tab_history">Verlauf</string>
+    <string name="tab_tools">Werkzeuge</string>
 </resources>

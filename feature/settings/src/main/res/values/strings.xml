@@ -83,4 +83,5 @@
     <string name="settings_version">Version %1$s (build %2$d)</string>
     <string name="settings_access">What this app can access</string>
     <string name="settings_access_hint">Internet, camera and notifications: why they are needed and whether they are on</string>
+    <string name="tools_title">Tools</string>
 </resources>

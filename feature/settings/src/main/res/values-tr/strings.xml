@@ -83,4 +83,5 @@
     <string name="settings_version">Sürüm %1$s (derleme %2$d)</string>
     <string name="settings_access">Uygulamanın erişebildikleri</string>
     <string name="settings_access_hint">İnternet, kamera ve bildirimler: neden gerekli oldukları ve açık olup olmadıkları</string>
+    <string name="tools_title">Araçlar</string>
 </resources>

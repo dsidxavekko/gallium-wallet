@@ -34,4 +34,5 @@
     <string name="home_tutorial_body">Consigue dólares de prueba gratis y envía $1. Lleva aproximadamente un minuto.</string>
     <string name="home_tutorial_start">Empezar</string>
     <string name="home_tutorial_dismiss">Ahora no</string>
+    <string name="home_swap_short">Cambiar</string>
 </resources>

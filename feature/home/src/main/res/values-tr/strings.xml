@@ -33,4 +33,5 @@
     <string name="home_tutorial_body">Ücretsiz test doları alın ve 1 $ gönderin. Yaklaşık bir dakika sürer.</string>
     <string name="home_tutorial_start">Başla</string>
     <string name="home_tutorial_dismiss">Şimdi değil</string>
+    <string name="home_swap_short">Takas</string>
 </resources>

@@ -35,4 +35,5 @@
     <string name="home_tutorial_body">Získajte testovacie doláre zadarmo a pošlite 1 $. Trvá to asi minútu.</string>
     <string name="home_tutorial_start">Začať</string>
     <string name="home_tutorial_dismiss">Teraz nie</string>
+    <string name="home_swap_short">Výmena</string>
 </resources>
