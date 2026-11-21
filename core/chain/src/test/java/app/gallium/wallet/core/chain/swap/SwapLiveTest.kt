@@ -22,26 +22,31 @@ class SwapLiveTest {
 
     private fun rpc(network: ArcNetwork) = ArcRpc(network, JsonRpcClient(OkHttpClient(), network.rpcUrl))
 
-    // About the ECB rate in early November 2026; the guard only needs it to be roughly right.
-    private val ecb = BigDecimal("1.115")
+    // Live ECB rate, with a recent fallback so the live test tracks real forex moves.
+    private suspend fun liveEcb(): BigDecimal = runCatching {
+        app.gallium.wallet.core.chain.FrankfurterApi(OkHttpClient()).eurToUsd().rate
+    }.getOrDefault(BigDecimal("1.099"))
 
     @Test
     fun mainnetPoolPaysAFairPrice() = runTest {
+        val ecb = liveEcb()
         val quote = SwapQuoter(rpc(ArcNetwork.MAINNET)).quote(Asset.USDC, requireNotNull(Asset.USDC.parse("100")))
-        println("Live mainnet: 100 USDC -> ${quote.amountOut.toBigDecimal()} EURC (rate ${quote.rate})")
+        println("Live mainnet: 100 USDC -> ${quote.amountOut.toBigDecimal()} EURC (rate ${quote.rate}, ecb $ecb)")
         assertTrue(quote.rate > BigDecimal("0.85") && quote.rate < BigDecimal("0.95"))
         assertEquals(RateCheck.Ok, RateGuard.check(quote, ecb))
     }
 
     @Test
     fun mainnetQuoteBackToUsdc() = runTest {
+        val ecb = liveEcb()
         val quote = SwapQuoter(rpc(ArcNetwork.MAINNET)).quote(Asset.EURC, requireNotNull(Asset.EURC.parse("100")))
-        println("Live mainnet: 100 EURC -> ${quote.amountOut.toBigDecimal()} USDC (rate ${quote.rate})")
+        println("Live mainnet: 100 EURC -> ${quote.amountOut.toBigDecimal()} USDC (rate ${quote.rate}, ecb $ecb)")
         assertEquals(RateCheck.Ok, RateGuard.check(quote, ecb))
     }
 
     @Test
     fun testnetPoolIsReadable() = runTest {
+        val ecb = liveEcb()
         val quote = SwapQuoter(rpc(ArcNetwork.TESTNET)).quote(Asset.USDC, requireNotNull(Asset.USDC.parse("1")))
         println("Live testnet: 1 USDC -> ${quote.amountOut.toBigDecimal()} EURC (guard: ${RateGuard.check(quote, ecb)})")
         assertTrue(quote.amountOut.units.signum() > 0)
