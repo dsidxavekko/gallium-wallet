@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -245,7 +246,7 @@ private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> U
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        item.lastApprovedAt?.let { stringResource(R.string.permissions_given, formatDate(it)) }.orEmpty(),
+                        item.lastApprovedAt?.let { stringResource(R.string.permissions_given, formatDate(it, LocalConfiguration.current.locales[0])) }.orEmpty(),
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -291,5 +292,5 @@ private fun Centered(content: @Composable () -> Unit) {
     ) { content() }
 }
 
-private fun formatDate(unixSeconds: Long): String =
-    DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.US).format(Date(unixSeconds * 1000))
+private fun formatDate(unixSeconds: Long, locale: Locale): String =
+    DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(unixSeconds * 1000))
