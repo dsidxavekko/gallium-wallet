@@ -66,12 +66,41 @@ internal class FakeContacts(initial: List<Contact> = emptyList()) : ContactBook 
     override suspend fun markUsed(address: EvmAddress) = Unit
 }
 
-internal class FakeScheduled : ScheduledTransfers {
-    override val transfers: StateFlow<List<ScheduledTransfer>> = MutableStateFlow(emptyList())
+/** An in-memory schedule. [failWrites] makes every write throw, like a full disk. */
+internal class FakeScheduled(initial: List<ScheduledTransfer> = emptyList(), var failWrites: Boolean = false) : ScheduledTransfers {
+    private val state = MutableStateFlow(initial)
+    override val transfers: StateFlow<List<ScheduledTransfer>> = state
     override suspend fun awaitLoaded() = Unit
-    override suspend fun get(id: String): ScheduledTransfer? = null
-    override suspend fun add(transfer: ScheduledTransfer) = error("unused")
-    override suspend fun remove(id: String) = error("unused")
+    override suspend fun get(id: String): ScheduledTransfer? = state.value.firstOrNull { it.id == id }
+
+    override suspend fun add(transfer: ScheduledTransfer) {
+        if (failWrites) throw java.io.IOException("disk full")
+        state.value = (state.value + transfer).sortedBy { it.at }
+    }
+
+    override suspend fun remove(id: String) {
+        if (failWrites) throw java.io.IOException("disk full")
+        state.value = state.value.filterNot { it.id == id }
+    }
+}
+
+/**
+ * A node that answers like a healthy one with a funded wallet: 100 USDC, no EURC / USYC, a plain transfer costs 21 000 gas.
+ * Broadcasting is not offered: nothing in these tests may reach the chain.
+ */
+internal class FundedRpc(override val network: ArcNetwork) : ChainRpc {
+    override suspend fun nativeBalance(address: EvmAddress): TokenAmount = TokenAmount(BigInteger.TEN.pow(20), 18)
+    override suspend fun gasPrice(): BigInteger = BigInteger.TEN.pow(9)
+    override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): BigInteger = BigInteger.valueOf(21_000)
+
+    // Token balances and the previews' dry runs read zeros.
+    override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray = ByteArray(32)
+    override suspend fun code(address: EvmAddress): ByteArray = ByteArray(0)
+    override suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray = ByteArray(32)
+    override suspend fun feeSuggestion(): FeeSuggestion = FeeSuggestion(BigInteger.TEN.pow(9), BigInteger.TEN.pow(8))
+    override suspend fun nonce(address: EvmAddress): BigInteger = BigInteger.ZERO
+    override suspend fun sendRawTransaction(raw: ByteArray): String = error("a test must not broadcast")
+    override suspend fun receiptStatus(hash: String): ReceiptStatus? = error("a test must not broadcast")
 }
 
 internal class FakeNotes : PaymentNotes {
