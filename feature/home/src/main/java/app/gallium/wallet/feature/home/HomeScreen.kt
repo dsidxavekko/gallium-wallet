@@ -97,6 +97,7 @@ fun HomeRoute(
     onActivity: (String) -> Unit = {},
     onTutorial: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
+    onCloudBackup: () -> Unit = {},
     onToken: (EvmAddress, hidden: Boolean) -> Unit = { _, _ -> },
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -125,6 +126,7 @@ fun HomeRoute(
         onTutorial = onTutorial,
         onDismissTutorial = viewModel::dismissTutorial,
         onBackupCheck = onBackupCheck,
+        onCloudBackup = onCloudBackup,
         onSnoozeBackupCheck = viewModel::snoozeBackupCheck,
         onLock = viewModel::lockNow,
         onDismissHint = viewModel::dismissHint,
@@ -152,6 +154,7 @@ fun HomeScreen(
     onTutorial: () -> Unit = {},
     onDismissTutorial: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
+    onCloudBackup: () -> Unit = {},
     onSnoozeBackupCheck: () -> Unit = {},
     onLock: () -> Unit = {},
     onDismissHint: () -> Unit = {},
@@ -207,7 +210,7 @@ fun HomeScreen(
                 AnimatedVisibility(state.showBackupCheck, enter = sectionEnter, exit = sectionExit) {
                     Column {
                         Spacer(Modifier.height(8.dp))
-                        BackupCard(onBackupCheck, onSnoozeBackupCheck)
+                        BackupCard(state.offerCloudBackup, onBackupCheck, onCloudBackup, onSnoozeBackupCheck)
                     }
                 }
                 AnimatedVisibility(state.showTutorial, enter = sectionEnter, exit = sectionExit) {
@@ -367,7 +370,7 @@ private fun SwapButton(onSwap: () -> Unit) {
 
 /** Now and then: "do you still have your recovery phrase?". Cautionary amber, not an alarm. */
 @Composable
-private fun BackupCard(onCheck: () -> Unit, onLater: () -> Unit) {
+private fun BackupCard(offerCloud: Boolean, onCheck: () -> Unit, onCloud: () -> Unit, onLater: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -386,6 +389,12 @@ private fun BackupCard(onCheck: () -> Unit, onLater: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 8.dp),
             )
+            if (offerCloud) {
+                TextButton(
+                    onClick = onCloud,
+                    colors = ButtonDefaults.textButtonColors(contentColor = GalliumTheme.colors.onWarningContainer),
+                ) { Text(stringResource(R.string.home_backup_cloud)) }
+            }
             Row(
                 Modifier.fillMaxWidth().padding(top = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),

@@ -90,6 +90,9 @@ interface AppSettings {
     suspend fun markBackupChecked(now: Long)
 
     suspend fun snoozeBackupReminder(until: Long)
+
+    /** A locked copy of the phrase was saved to Google Drive. */
+    suspend fun markCloudBackedUp(now: Long) = Unit
 }
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -154,7 +157,7 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
     }
 
     override val backupCheck: Flow<BackupCheckState> = store.data
-        .map { BackupCheckState(startedAt = it[BACKUP_STARTED], checkedAt = it[BACKUP_CHECKED], snoozedUntil = it[BACKUP_SNOOZED]) }
+        .map { BackupCheckState(startedAt = it[BACKUP_STARTED], checkedAt = it[BACKUP_CHECKED], snoozedUntil = it[BACKUP_SNOOZED], cloudBackedUpAt = it[BACKUP_CLOUD]) }
         .distinctUntilChanged()
 
     override suspend fun startBackupClock(now: Long) {
@@ -172,10 +175,15 @@ class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Cont
         store.edit { it[BACKUP_SNOOZED] = until }
     }
 
+    override suspend fun markCloudBackedUp(now: Long) {
+        store.edit { it[BACKUP_CLOUD] = now }
+    }
+
     private companion object {
         val BACKUP_STARTED = longPreferencesKey("backup_started")
         val BACKUP_CHECKED = longPreferencesKey("backup_checked")
         val BACKUP_SNOOZED = longPreferencesKey("backup_snoozed")
+        val BACKUP_CLOUD = longPreferencesKey("backup_cloud")
         val INCOMING_ALERTS = booleanPreferencesKey("incoming_alerts")
         val SUSPICIOUS_ALERTS = booleanPreferencesKey("suspicious_alerts")
         val SIMPLE_MODE = booleanPreferencesKey("simple_mode")

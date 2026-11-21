@@ -11,7 +11,12 @@ data class BackupCheckState(
     val checkedAt: Long? = null,
     /** "Later" was tapped: stay quiet until then. */
     val snoozedUntil: Long? = null,
-)
+    /** Last time a locked copy of the phrase was saved to Google Drive; null = never. */
+    val cloudBackedUpAt: Long? = null,
+) {
+    /** Home offers the Drive backup next to the phrase check until one exists. */
+    val offerCloudBackup: Boolean get() = cloudBackedUpAt == null
+}
 
 /**
  * Decides when Home gently asks "do you still have your phrase?". A lost phrase is the most common way

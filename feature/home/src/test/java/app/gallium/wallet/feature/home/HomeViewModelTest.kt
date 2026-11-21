@@ -376,6 +376,22 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun theBackupCardOffersDriveUntilACopyWasSaved() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        val vm = viewModel(Rpc { usdc("3") }, settings = settings)
+        advanceUntilIdle()
+        val old = clock - BackupReminder.FIRST_AFTER_DAYS * BackupReminder.DAY_MS
+        settings.backup.value = BackupCheckState(startedAt = old)
+        advanceUntilIdle()
+        assertEquals(true, vm.state.value.offerCloudBackup)
+
+        settings.backup.value = BackupCheckState(startedAt = old, cloudBackedUpAt = clock - 1)
+        advanceUntilIdle()
+        assertEquals(false, vm.state.value.offerCloudBackup)
+        assertEquals(true, vm.state.value.showBackupCheck)
+    }
+
+    @Test
     fun noWalletMeansNoBackupClock() = runTest(dispatcher) {
         val settings = Settings(Fiat.USD)
         viewModel(Rpc { usdc("3") }, vaultAddress = null, settings = settings)

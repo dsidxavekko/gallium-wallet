@@ -94,6 +94,8 @@ data class HomeUiState(
     val showTutorial: Boolean = false,
     /** Gently ask the person to prove they still have their recovery phrase (see [BackupReminder]). */
     val showBackupCheck: Boolean = false,
+    /** The backup card also offers a locked copy in Google Drive: none was saved yet. */
+    val offerCloudBackup: Boolean = false,
     /** Simple mode: no swap button and no third-party tokens. Money the wallet holds is never hidden (see [AppSettings.simpleMode]). */
     val simple: Boolean = false,
     /** Simple mode: the action to explain right now (Receive first, then Send), null once both were tried. */
@@ -168,6 +170,7 @@ class HomeViewModel internal constructor(
             names = activity.names + contacts.associate { it.address to it.name },
             showTutorial = rpc.network.faucetUrl != null && !tutorialDone,
             showBackupCheck = BackupReminder.isDue(backup, now()),
+            offerCloudBackup = backup.offerCloudBackup,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, _state.value)
     private var loading: Job? = null

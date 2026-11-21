@@ -64,6 +64,7 @@ class CloudBackupViewModelTest {
     }
 
     private val cloud = Cloud()
+    private val marks = mutableListOf<Long>()
     private val password = "correct horse battery staple"
 
     @After fun tearDown() = Dispatchers.resetMain()
@@ -71,7 +72,7 @@ class CloudBackupViewModelTest {
     private fun TestScope.viewModel(): CloudBackupViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
-        return CloudBackupViewModel(Vault(phrase), CloudBackup(cloud, dispatcher, iterations = 1000), dispatcher)
+        return CloudBackupViewModel(Vault(phrase), CloudBackup(cloud, dispatcher, iterations = 1000), { marks += it }, { 7_000L }, dispatcher)
     }
 
     private fun TestScope.toPasswordStep(vm: CloudBackupViewModel, pin: String = "482915") {
@@ -90,6 +91,7 @@ class CloudBackupViewModelTest {
         vm.onSubmit(password.toCharArray(), password.toCharArray())
         advanceUntilIdle()
         assertEquals(CloudStep.Saved, vm.step.value)
+        assertEquals(listOf(7_000L), marks)
         assertEquals("tok", cloud.lastToken)
         assertNotNull(cloud.file)
     }
@@ -153,6 +155,7 @@ class CloudBackupViewModelTest {
         vm.onSubmit(password.toCharArray(), password.toCharArray())
         advanceUntilIdle()
         assertEquals(CloudStep.Failed(CloudFailure.Upload), vm.step.value)
+        assertTrue(marks.isEmpty())
         vm.onTryAgain()
         assertEquals(CloudStep.Intro, vm.step.value)
     }
