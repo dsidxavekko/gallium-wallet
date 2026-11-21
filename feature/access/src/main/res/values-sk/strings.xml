@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">K čomu má aplikácia prístup</string>
+    <string name="access_intro">Telefón dovoľuje tejto peňaženke len to, čo je uvedené nižšie, a nič viac.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">Aby zobrazila zostatok a odoslala platby.</string>
+    <string name="access_camera">Fotoaparát</string>
+    <string name="access_camera_why">Na skenovanie QR kódov. Nič sa nenahráva ani neukladá.</string>
+    <string name="access_notifications">Oznámenia</string>
+    <string name="access_notifications_why">Len pre upozornenia, ktoré si zapnete sami.</string>
+    <string name="access_always_on">Vždy zapnuté</string>
+    <string name="access_allowed">Povolené</string>
+    <string name="access_not_allowed">Nepovolené</string>
+    <string name="access_never">Peňaženka nikdy nežiada o prístup ku kontaktom, polohe, mikrofónu, fotkám ani súborom. Ťuknutím na Fotoaparát alebo Oznámenia to zmeníte v nastaveniach telefónu.</string>
+</resources>

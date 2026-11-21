@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">O que o app pode acessar</string>
+    <string name="access_intro">Seu celular permite que esta carteira faça apenas o que está abaixo, e nada mais.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">Para ver seu saldo e enviar pagamentos.</string>
+    <string name="access_camera">Câmera</string>
+    <string name="access_camera_why">Para ler códigos QR. Nada é gravado nem salvo.</string>
+    <string name="access_notifications">Notificações</string>
+    <string name="access_notifications_why">Apenas para os avisos que você mesmo ativar.</string>
+    <string name="access_always_on">Sempre ativo</string>
+    <string name="access_allowed">Permitido</string>
+    <string name="access_not_allowed">Não permitido</string>
+    <string name="access_never">A carteira nunca pede acesso aos seus contatos, localização, microfone, fotos ou arquivos. Toque em Câmera ou Notificações para alterá-los nas configurações do celular.</string>
+</resources>

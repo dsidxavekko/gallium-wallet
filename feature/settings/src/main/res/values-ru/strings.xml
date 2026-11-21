@@ -81,4 +81,6 @@
     <string name="settings_tutorial">Первый перевод</string>
     <string name="settings_tutorial_hint">Потренируйтесь на бесплатных тестовых долларах</string>
     <string name="settings_version">Версия %1$s (сборка %2$d)</string>
+    <string name="settings_access">Что доступно приложению</string>
+    <string name="settings_access_hint">Интернет, камера и уведомления: зачем они нужны и включены ли</string>
 </resources>

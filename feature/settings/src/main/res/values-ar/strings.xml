@@ -81,4 +81,6 @@
     <string name="settings_tutorial">أول تحويل</string>
     <string name="settings_tutorial_hint">تدرّب بدولارات تجريبية مجانية</string>
     <string name="settings_version">الإصدار %1$s (البناء %2$d)</string>
+    <string name="settings_access">ما الذي يمكن للتطبيق الوصول إليه</string>
+    <string name="settings_access_hint">الإنترنت والكاميرا والإشعارات: لماذا نحتاجها وهل هي مفعّلة</string>
 </resources>

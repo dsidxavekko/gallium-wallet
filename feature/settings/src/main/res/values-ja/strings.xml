@@ -81,4 +81,6 @@
     <string name="settings_tutorial">はじめての送金</string>
     <string name="settings_tutorial_hint">無料のテストドルで練習します</string>
     <string name="settings_version">バージョン %1$s（ビルド %2$d）</string>
+    <string name="settings_access">アプリができること</string>
+    <string name="settings_access_hint">インターネット、カメラ、通知：必要な理由とオンかどうか</string>
 </resources>

@@ -81,4 +81,6 @@
     <string name="settings_tutorial">Primeira transferência</string>
     <string name="settings_tutorial_hint">Pratique com dólares de teste grátis</string>
     <string name="settings_version">Versão %1$s (build %2$d)</string>
+    <string name="settings_access">O que o app pode acessar</string>
+    <string name="settings_access_hint">Internet, câmera e notificações: para que servem e se estão ativados</string>
 </resources>

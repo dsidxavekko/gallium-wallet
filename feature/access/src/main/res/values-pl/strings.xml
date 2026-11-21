@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">Do czego aplikacja ma dostęp</string>
+    <string name="access_intro">Telefon pozwala tej portmonetce tylko na to, co poniżej, i na nic więcej.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">Aby pokazać saldo i wysyłać płatności.</string>
+    <string name="access_camera">Aparat</string>
+    <string name="access_camera_why">Do skanowania kodów QR. Nic nie jest nagrywane ani zapisywane.</string>
+    <string name="access_notifications">Powiadomienia</string>
+    <string name="access_notifications_why">Tylko dla alertów, które sam włączysz.</string>
+    <string name="access_always_on">Zawsze włączone</string>
+    <string name="access_allowed">Dozwolone</string>
+    <string name="access_not_allowed">Niedozwolone</string>
+    <string name="access_never">Portfel nigdy nie prosi o dostęp do kontaktów, lokalizacji, mikrofonu, zdjęć ani plików. Stuknij Aparat lub Powiadomienia, aby zmienić to w ustawieniach telefonu.</string>
+</resources>

@@ -81,4 +81,6 @@
     <string name="settings_tutorial">Перший переказ</string>
     <string name="settings_tutorial_hint">Потренуйтеся з безкоштовними тестовими доларами</string>
     <string name="settings_version">Версія %1$s (збірка %2$d)</string>
+    <string name="settings_access">До чого має доступ застосунок</string>
+    <string name="settings_access_hint">Інтернет, камера й сповіщення: навіщо вони потрібні й чи ввімкнені</string>
 </resources>

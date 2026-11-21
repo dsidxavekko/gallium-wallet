@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">Waar de app bij mag</string>
+    <string name="access_intro">Je telefoon laat deze portemonnee alleen toe wat hieronder staat, en niets anders.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">Om je saldo te zien en betalingen te sturen.</string>
+    <string name="access_camera">Camera</string>
+    <string name="access_camera_why">Om QR-codes te scannen. Er wordt niets opgenomen of bewaard.</string>
+    <string name="access_notifications">Meldingen</string>
+    <string name="access_notifications_why">Alleen voor waarschuwingen die je zelf aanzet.</string>
+    <string name="access_always_on">Altijd aan</string>
+    <string name="access_allowed">Toegestaan</string>
+    <string name="access_not_allowed">Niet toegestaan</string>
+    <string name="access_never">De wallet vraagt nooit toegang tot je contacten, locatie, microfoon, foto\'s of bestanden. Tik op Camera of Meldingen om ze te wijzigen in de instellingen van je telefoon.</string>
+</resources>

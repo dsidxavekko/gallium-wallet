@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">ऐप किस चीज़ तक पहुँच सकता है</string>
+    <string name="access_intro">आपका फ़ोन इस वॉलेट को सिर्फ़ नीचे दी गई चीज़ें करने देता है, और कुछ नहीं।</string>
+    <string name="access_internet">इंटरनेट</string>
+    <string name="access_internet_why">आपका बैलेंस देखने और भुगतान भेजने के लिए।</string>
+    <string name="access_camera">कैमरा</string>
+    <string name="access_camera_why">QR कोड स्कैन करने के लिए। कुछ भी रिकॉर्ड या सेव नहीं होता।</string>
+    <string name="access_notifications">सूचनाएँ</string>
+    <string name="access_notifications_why">सिर्फ़ उन अलर्ट के लिए जिन्हें आप खुद चालू करते हैं।</string>
+    <string name="access_always_on">हमेशा चालू</string>
+    <string name="access_allowed">अनुमति है</string>
+    <string name="access_not_allowed">अनुमति नहीं है</string>
+    <string name="access_never">वॉलेट कभी आपके कॉन्टैक्ट, लोकेशन, माइक्रोफ़ोन, फ़ोटो या फ़ाइलों की अनुमति नहीं माँगता। इन्हें फ़ोन की सेटिंग में बदलने के लिए कैमरा या सूचनाएँ पर टैप करें।</string>
+</resources>

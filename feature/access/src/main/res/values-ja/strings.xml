@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">アプリができること</string>
+    <string name="access_intro">このウォレットに許可されているのは、以下のことだけです。</string>
+    <string name="access_internet">インターネット</string>
+    <string name="access_internet_why">残高の確認と支払いの送信のため。</string>
+    <string name="access_camera">カメラ</string>
+    <string name="access_camera_why">QRコードの読み取りのため。録画や保存はしません。</string>
+    <string name="access_notifications">通知</string>
+    <string name="access_notifications_why">ご自身でオンにした通知のためだけです。</string>
+    <string name="access_always_on">常にオン</string>
+    <string name="access_allowed">許可済み</string>
+    <string name="access_not_allowed">許可されていません</string>
+    <string name="access_never">ウォレットが連絡先、位置情報、マイク、写真、ファイルへのアクセスを求めることはありません。変更するには「カメラ」または「通知」をタップして、スマートフォンの設定を開いてください。</string>
+</resources>

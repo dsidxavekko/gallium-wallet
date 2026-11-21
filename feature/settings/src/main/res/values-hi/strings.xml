@@ -81,4 +81,6 @@
     <string name="settings_tutorial">पहला ट्रांसफ़र</string>
     <string name="settings_tutorial_hint">मुफ़्त टेस्ट डॉलर से अभ्यास करें</string>
     <string name="settings_version">वर्शन %1$s (बिल्ड %2$d)</string>
+    <string name="settings_access">ऐप किस चीज़ तक पहुँच सकता है</string>
+    <string name="settings_access_hint">इंटरनेट, कैमरा और सूचनाएँ: ये क्यों ज़रूरी हैं और चालू हैं या नहीं</string>
 </resources>

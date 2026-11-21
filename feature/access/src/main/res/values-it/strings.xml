@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">A cosa può accedere l\'app</string>
+    <string name="access_intro">Il telefono consente a questo portafoglio solo ciò che trovi qui sotto, nient\'altro.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">Per vedere il saldo e inviare pagamenti.</string>
+    <string name="access_camera">Fotocamera</string>
+    <string name="access_camera_why">Per scansionare i codici QR. Non viene registrato né salvato nulla.</string>
+    <string name="access_notifications">Notifiche</string>
+    <string name="access_notifications_why">Solo per gli avvisi che attivi tu.</string>
+    <string name="access_always_on">Sempre attivo</string>
+    <string name="access_allowed">Consentito</string>
+    <string name="access_not_allowed">Non consentito</string>
+    <string name="access_never">Il portafoglio non chiede mai l\'accesso a contatti, posizione, microfono, foto o file. Tocca Fotocamera o Notifiche per modificarli nelle impostazioni del telefono.</string>
+</resources>

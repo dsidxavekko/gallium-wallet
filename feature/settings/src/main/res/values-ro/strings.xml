@@ -81,4 +81,6 @@
     <string name="settings_tutorial">Primul transfer</string>
     <string name="settings_tutorial_hint">Exersează cu dolari de test gratuiți</string>
     <string name="settings_version">Versiunea %1$s (build %2$d)</string>
+    <string name="settings_access">La ce are acces aplicația</string>
+    <string name="settings_access_hint">Internet, cameră și notificări: la ce servesc și dacă sunt activate</string>
 </resources>

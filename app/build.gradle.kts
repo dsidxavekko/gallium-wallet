@@ -94,6 +94,7 @@ dependencies {
     implementation(project(":feature:swap"))
     implementation(project(":feature:split"))
     implementation(project(":feature:glossary"))
+    implementation(project(":feature:access"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

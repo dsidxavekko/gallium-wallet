@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">До чого має доступ застосунок</string>
+    <string name="access_intro">Телефон дозволяє цьому гаманцю лише те, що вказано нижче, і більше нічого.</string>
+    <string name="access_internet">Інтернет</string>
+    <string name="access_internet_why">Щоб бачити баланс і надсилати платежі.</string>
+    <string name="access_camera">Камера</string>
+    <string name="access_camera_why">Щоб сканувати QR-коди. Нічого не записується й не зберігається.</string>
+    <string name="access_notifications">Сповіщення</string>
+    <string name="access_notifications_why">Лише для оповіщень, які ви вмикаєте самі.</string>
+    <string name="access_always_on">Завжди увімкнено</string>
+    <string name="access_allowed">Дозволено</string>
+    <string name="access_not_allowed">Не дозволено</string>
+    <string name="access_never">Гаманець ніколи не просить доступу до контактів, місцезнаходження, мікрофона, фото чи файлів. Торкніться «Камера» або «Сповіщення», щоб змінити це в налаштуваннях телефона.</string>
+</resources>

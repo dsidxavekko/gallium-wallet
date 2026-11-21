@@ -81,4 +81,6 @@
     <string name="settings_tutorial">Eerste overdracht</string>
     <string name="settings_tutorial_hint">Oefen met gratis testdollars</string>
     <string name="settings_version">Versie %1$s (build %2$d)</string>
+    <string name="settings_access">Waar de app bij mag</string>
+    <string name="settings_access_hint">Internet, camera en meldingen: waarvoor ze nodig zijn en of ze aan staan</string>
 </resources>

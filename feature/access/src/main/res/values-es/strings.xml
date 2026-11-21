@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">A qué puede acceder la app</string>
+    <string name="access_intro">Tu teléfono solo permite a esta cartera lo que aparece abajo, y nada más.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">Para ver tu saldo y enviar pagos.</string>
+    <string name="access_camera">Cámara</string>
+    <string name="access_camera_why">Para escanear códigos QR. No se graba ni se guarda nada.</string>
+    <string name="access_notifications">Notificaciones</string>
+    <string name="access_notifications_why">Solo para los avisos que actives tú.</string>
+    <string name="access_always_on">Siempre activo</string>
+    <string name="access_allowed">Permitido</string>
+    <string name="access_not_allowed">No permitido</string>
+    <string name="access_never">La cartera nunca pide acceso a tus contactos, ubicación, micrófono, fotos o archivos. Toca Cámara o Notificaciones para cambiarlos en los ajustes del teléfono.</string>
+</resources>

@@ -81,4 +81,6 @@
     <string name="settings_tutorial">První převod</string>
     <string name="settings_tutorial_hint">Vyzkoušejte si to s testovacími dolary zdarma</string>
     <string name="settings_version">Verze %1$s (sestavení %2$d)</string>
+    <string name="settings_access">K čemu má aplikace přístup</string>
+    <string name="settings_access_hint">Internet, fotoaparát a oznámení: proč jsou potřeba a zda jsou zapnuté</string>
 </resources>

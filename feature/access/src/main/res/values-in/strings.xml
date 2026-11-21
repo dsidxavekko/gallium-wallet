@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">Apa yang bisa diakses aplikasi</string>
+    <string name="access_intro">Ponsel Anda hanya mengizinkan dompet ini melakukan hal di bawah ini, dan tidak lebih.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">Untuk melihat saldo dan mengirim pembayaran.</string>
+    <string name="access_camera">Kamera</string>
+    <string name="access_camera_why">Untuk memindai kode QR. Tidak ada yang direkam atau disimpan.</string>
+    <string name="access_notifications">Notifikasi</string>
+    <string name="access_notifications_why">Hanya untuk peringatan yang Anda aktifkan sendiri.</string>
+    <string name="access_always_on">Selalu aktif</string>
+    <string name="access_allowed">Diizinkan</string>
+    <string name="access_not_allowed">Tidak diizinkan</string>
+    <string name="access_never">Dompet tidak pernah meminta akses ke kontak, lokasi, mikrofon, foto, atau file Anda. Ketuk Kamera atau Notifikasi untuk mengubahnya di pengaturan ponsel.</string>
+</resources>

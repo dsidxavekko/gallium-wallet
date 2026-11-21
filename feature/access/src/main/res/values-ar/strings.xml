@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">ما الذي يمكن للتطبيق الوصول إليه</string>
+    <string name="access_intro">يسمح هاتفك لهذه المحفظة بالأمور أدناه فقط، ولا شيء غير ذلك.</string>
+    <string name="access_internet">الإنترنت</string>
+    <string name="access_internet_why">لعرض رصيدك وإرسال المدفوعات.</string>
+    <string name="access_camera">الكاميرا</string>
+    <string name="access_camera_why">لمسح رموز QR. لا يتم تسجيل أي شيء أو حفظه.</string>
+    <string name="access_notifications">الإشعارات</string>
+    <string name="access_notifications_why">فقط للتنبيهات التي تفعّلها بنفسك.</string>
+    <string name="access_always_on">مفعّل دائمًا</string>
+    <string name="access_allowed">مسموح</string>
+    <string name="access_not_allowed">غير مسموح</string>
+    <string name="access_never">لا تطلب المحفظة أبدًا الوصول إلى جهات الاتصال أو الموقع أو الميكروفون أو الصور أو الملفات. اضغط على الكاميرا أو الإشعارات لتغييرها من إعدادات هاتفك.</string>
+</resources>

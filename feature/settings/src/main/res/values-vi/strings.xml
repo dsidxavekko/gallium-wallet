@@ -81,4 +81,6 @@
     <string name="settings_tutorial">Lần chuyển tiền đầu tiên</string>
     <string name="settings_tutorial_hint">Tập luyện với đô la thử miễn phí</string>
     <string name="settings_version">Phiên bản %1$s (bản dựng %2$d)</string>
+    <string name="settings_access">Ứng dụng có thể truy cập gì</string>
+    <string name="settings_access_hint">Internet, máy ảnh và thông báo: dùng để làm gì và có đang bật không</string>
 </resources>

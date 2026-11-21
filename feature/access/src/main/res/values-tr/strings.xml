@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">Uygulamanın erişebildikleri</string>
+    <string name="access_intro">Telefonunuz bu cüzdana yalnızca aşağıdakilere izin verir, başka hiçbir şeye değil.</string>
+    <string name="access_internet">İnternet</string>
+    <string name="access_internet_why">Bakiyenizi görmek ve ödeme göndermek için.</string>
+    <string name="access_camera">Kamera</string>
+    <string name="access_camera_why">QR kodları taramak için. Hiçbir şey kaydedilmez veya saklanmaz.</string>
+    <string name="access_notifications">Bildirimler</string>
+    <string name="access_notifications_why">Yalnızca kendi açtığınız uyarılar için.</string>
+    <string name="access_always_on">Her zaman açık</string>
+    <string name="access_allowed">İzin verildi</string>
+    <string name="access_not_allowed">İzin verilmedi</string>
+    <string name="access_never">Cüzdan hiçbir zaman kişilerinize, konumunuza, mikrofonunuza, fotoğraflarınıza veya dosyalarınıza erişim istemez. Telefon ayarlarında değiştirmek için Kamera veya Bildirimler\'e dokunun.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">Ứng dụng có thể truy cập gì</string>
+    <string name="access_intro">Điện thoại chỉ cho phép ví này làm những việc dưới đây, không gì khác.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">Để xem số dư và gửi thanh toán.</string>
+    <string name="access_camera">Máy ảnh</string>
+    <string name="access_camera_why">Để quét mã QR. Không có gì được ghi lại hay lưu.</string>
+    <string name="access_notifications">Thông báo</string>
+    <string name="access_notifications_why">Chỉ cho các cảnh báo do chính bạn bật.</string>
+    <string name="access_always_on">Luôn bật</string>
+    <string name="access_allowed">Được phép</string>
+    <string name="access_not_allowed">Không được phép</string>
+    <string name="access_never">Ví không bao giờ xin quyền truy cập danh bạ, vị trí, micrô, ảnh hay tệp của bạn. Chạm vào Máy ảnh hoặc Thông báo để thay đổi trong cài đặt điện thoại.</string>
+</resources>

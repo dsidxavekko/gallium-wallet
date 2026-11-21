@@ -81,4 +81,6 @@
     <string name="settings_tutorial">Primer envío</string>
     <string name="settings_tutorial_hint">Practica con dólares de prueba gratis</string>
     <string name="settings_version">Versión %1$s (compilación %2$d)</string>
+    <string name="settings_access">A qué puede acceder la app</string>
+    <string name="settings_access_hint">Internet, cámara y notificaciones: para qué sirven y si están activados</string>
 </resources>

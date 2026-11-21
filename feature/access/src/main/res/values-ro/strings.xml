@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">La ce are acces aplicația</string>
+    <string name="access_intro">Telefonul permite acestui portofel doar ce este mai jos, și nimic altceva.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">Ca să îți vezi soldul și să trimiți plăți.</string>
+    <string name="access_camera">Cameră</string>
+    <string name="access_camera_why">Pentru a scana coduri QR. Nu se înregistrează și nu se salvează nimic.</string>
+    <string name="access_notifications">Notificări</string>
+    <string name="access_notifications_why">Doar pentru alertele pe care le pornești tu.</string>
+    <string name="access_always_on">Mereu activ</string>
+    <string name="access_allowed">Permis</string>
+    <string name="access_not_allowed">Nepermis</string>
+    <string name="access_never">Portofelul nu cere niciodată acces la contacte, locație, microfon, poze sau fișiere. Atinge Cameră sau Notificări ca să le schimbi în setările telefonului.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">À quoi l\'appli a accès</string>
+    <string name="access_intro">Votre téléphone n\'autorise ce portefeuille qu\'à faire ce qui suit, et rien d\'autre.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">Pour voir votre solde et envoyer des paiements.</string>
+    <string name="access_camera">Appareil photo</string>
+    <string name="access_camera_why">Pour scanner les codes QR. Rien n\'est enregistré ni conservé.</string>
+    <string name="access_notifications">Notifications</string>
+    <string name="access_notifications_why">Uniquement pour les alertes que vous activez vous-même.</string>
+    <string name="access_always_on">Toujours activé</string>
+    <string name="access_allowed">Autorisé</string>
+    <string name="access_not_allowed">Non autorisé</string>
+    <string name="access_never">Le portefeuille ne demande jamais l\'accès à vos contacts, à votre position, au micro, aux photos ou aux fichiers. Touchez Appareil photo ou Notifications pour les modifier dans les réglages du téléphone.</string>
+</resources>

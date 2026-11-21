@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">What this app can access</string>
+    <string name="access_intro">Your phone lets this wallet do only the things below, and nothing else.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">To check your balance and send payments.</string>
+    <string name="access_camera">Camera</string>
+    <string name="access_camera_why">To scan QR codes. Nothing is recorded or saved.</string>
+    <string name="access_notifications">Notifications</string>
+    <string name="access_notifications_why">Only for alerts you switch on yourself.</string>
+    <string name="access_always_on">Always on</string>
+    <string name="access_allowed">Allowed</string>
+    <string name="access_not_allowed">Not allowed</string>
+    <string name="access_never">The wallet never asks for your contacts, location, microphone, photos or files. Tap Camera or Notifications to change them in your phone\'s settings.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_title">Worauf die App zugreifen darf</string>
+    <string name="access_intro">Dein Handy erlaubt dieser Wallet nur das Folgende und sonst nichts.</string>
+    <string name="access_internet">Internet</string>
+    <string name="access_internet_why">Um dein Guthaben zu sehen und Zahlungen zu senden.</string>
+    <string name="access_camera">Kamera</string>
+    <string name="access_camera_why">Zum Scannen von QR-Codes. Nichts wird aufgenommen oder gespeichert.</string>
+    <string name="access_notifications">Benachrichtigungen</string>
+    <string name="access_notifications_why">Nur für Hinweise, die du selbst einschaltest.</string>
+    <string name="access_always_on">Immer an</string>
+    <string name="access_allowed">Erlaubt</string>
+    <string name="access_not_allowed">Nicht erlaubt</string>
+    <string name="access_never">Die Wallet fragt nie nach deinen Kontakten, deinem Standort, dem Mikrofon, Fotos oder Dateien. Tippe auf Kamera oder Benachrichtigungen, um sie in den Handy-Einstellungen zu ändern.</string>
+</resources>
