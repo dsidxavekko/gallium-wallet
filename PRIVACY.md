@@ -1,0 +1,115 @@
+# Privacy
+
+Gallium Wallet is a self-custody wallet. This page says plainly what stays on the phone, what leaves it, who can see it
+and what is public by nature. It describes the app in this repository.
+
+_Last updated: 2026-11-21. The optional Gallium server described below is not hosted anywhere yet; the sections about it
+apply only to a build that is configured with a server address._
+
+## The short version
+
+- **No account, no email, no phone number, no name.** The app never asks for any of them.
+- **No analytics, no crash reports, no ads, no trackers.** A test in the build fails if one is added.
+- **Your recovery phrase and keys never leave the phone.** Not to us, not to anyone.
+- **Your wallet address is not secret from the network.** Reading your balance means asking a node about your address,
+  and payments are public by design (see [What the blockchain makes public](#what-the-blockchain-makes-public)).
+- **Backups are off.** The app's files are not copied to Google Drive or any other cloud backup.
+
+## What is stored on your phone
+
+Everything is stored in the app's private storage and is removed when you uninstall the app.
+
+| Data | How it is protected |
+|---|---|
+| Recovery phrase | Encrypted (AES-256-GCM) under a random wallet key. That key is itself locked by your PIN and, if you turn it on, by your fingerprint or face. |
+| PIN and failed-attempt counter | The PIN is never stored. Only a slot that can be opened with it is. |
+| Contacts (names and addresses you add) | Encrypted with an Android Keystore key. |
+| History cache, scheduled transfers, split bills, payment notes you wrote | Encrypted with Android Keystore keys. |
+| Settings (theme, currency, hidden tokens, which tips you have seen) | Plain app preferences. They contain no keys or phrases. |
+| Home-screen widget | The balance text it shows, when it was updated and the network. No address, no keys. |
+
+The app asks Android for three permissions: **Internet**, **Camera** (only to scan a QR code; no picture is stored or
+sent) and **Notifications** (only if you turn the alerts on).
+
+## What leaves the phone, and to whom
+
+| Who | When | What they can see |
+|---|---|---|
+| **Arc RPC node** (Circle: `rpc.testnet.arc.network`, `rpc.mainnet.arc.io`) | Whenever the app reads a balance, prepares a payment or sends one | Your IP address and your wallet address, the payments you send (as signed transactions) and what you ask about. Never your phrase or keys. |
+| **Arc block explorer** (testnet: `explorer.testnet.arc.io`) | History, permissions, token checks, hidden junk tokens, look-alike address warnings, payment notes | Your IP address and your wallet address, or the address of a token or recipient you look up. |
+| **Exchange-rate service** (`api.frankfurter.dev`, European Central Bank rates) | At most once a day, only when a total in another currency is needed | A request for the EUR/USD rate. Nothing about you or your wallet. |
+| **Circle's faucet** (`faucet.circle.com`, testnet only) | When you tap "Open faucet" in the tutorial | The app copies your address to the clipboard and opens the site in your browser. What you do there is between you and the site. |
+| **Gallium server** (optional, see below) | Only in a build configured with a server address | See the next section. |
+
+The app talks to no other servers. Operators of the services above have their own privacy policies and may log what
+they receive; we do not control them. Using a VPN hides your IP address from them.
+
+## The optional Gallium server
+
+A build can be pointed at a server run by the app's publisher (`gallium.server` at build time). Without one, none of
+this applies and the features below are simply absent. It does two things:
+
+1. **"Check this address"**: only when you tap the button on the recipient step of Send. The server receives the
+   **recipient's address and the chain ID**. It answers with a green, yellow or red advice card. It never receives your
+   own address, a phrase or keys, and the advice never blocks or approves a payment.
+2. **The explorer window**: on Arc Mainnet the public explorer cannot be used by apps, so history, permissions, token
+   checks and look-alike warnings go through the server, which asks the explorer for you. This means the server sees
+   **your own wallet address** whenever those screens or the background alerts refresh, together with the connection it
+   arrives on. **If you do not want a server to know which address is yours, use a build without one** (on Arc Testnet
+   the app then asks the public explorer directly).
+
+What the server does with it:
+
+- **No request logs and no IP logs.** The IP address is used only for rate limiting, in memory, as a salted hash that
+  is lost on restart. (A hosting provider or reverse proxy in front of the server may keep its own logs; the publisher
+  will say so here once a host is chosen.)
+- **It keeps a record of checked recipient addresses**: the address, the chain, the colour and reasons of the result,
+  the day (not the time) of the first and last check, and a counter. **Not** stored: IP address, any identifier of your
+  phone, time of day, the order of requests, or anything from the app. Records for explorer-window requests are not
+  kept at all. A record is reused for a few days to answer faster. Because it lists addresses people were about to pay,
+  it is treated as sensitive and access is restricted.
+- **Other services behind the server.** A block-explorer data provider (Blockscout) receives the queries the server
+  makes for you. A language model writes the short advice sentence; it is given only the colour and fixed reason
+  codes, never an address.
+- The server is outside this repository. Its own notes are in its project documentation.
+
+## What the blockchain makes public
+
+Payments on Arc are recorded on a public blockchain. Anyone can see the sender, the recipient, the token, the amount and
+the time of every payment, and this can never be erased. Payment notes are encrypted so that only the recipient can read
+them, but the encrypted bytes are public. An address is not a name, yet if someone learns which address is yours, they
+can see everything it ever did. Do not post your address publicly if you want your payments to stay unlinked from you.
+
+## Notifications and background checks
+
+Incoming-money and suspicious-activity alerts are **off** until you turn them on in Settings. When on, the app checks
+the chain about every 15 minutes in the background (asking the node and, where needed, the explorer or server as
+described above). The result is compared and shown on the phone only. Lock-screen versions of the notifications hide
+the amounts. Scheduled transfers are only reminders on your phone: nothing is signed ahead of time.
+
+## Clipboard
+
+"Copy address" and "Copy link" put what you asked for on the clipboard. When you paste a recovery phrase to import a
+wallet, the app clears the clipboard right after reading it. Screens that show the phrase or ask for the PIN block
+screenshots and screen recording.
+
+## Your choices
+
+- Do not use the optional check, or use a build without a server.
+- Keep alerts off.
+- Delete everything on the phone by uninstalling the app or clearing its storage. Your recovery phrase then remains the
+  only way back into the wallet, so keep it somewhere safe first.
+- Data already on the blockchain, or in third-party services above, cannot be deleted by us.
+
+## Children
+
+The app is not meant for children and does not knowingly collect anything from anyone.
+
+## Changes
+
+If this page changes, the date at the top changes, and the change is visible in this repository's history.
+
+## Contact
+
+For privacy questions or to report a problem, open an issue in this repository. For a security problem, use GitHub's
+private reporting as described in [SECURITY.md](SECURITY.md).

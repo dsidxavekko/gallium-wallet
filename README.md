@@ -6,7 +6,7 @@ and protection from the scams that hit beginners first.
 
 > **Status:** beta (v0.2.0). 20 of 21 v1 features are done; the last one is an external security audit, which is
 > planned and waiting for funding. The app starts on Arc Testnet. Arc Mainnet can be switched on in
-> Settings → Network, but Gallium has **not been audited**: keep to small amounts. See [SECURITY.md](SECURITY.md).
+> Settings → Network, but Gallium has **not been audited**: keep to small amounts. See [SECURITY.md](SECURITY.md). What data leaves the phone: [PRIVACY.md](PRIVACY.md).
 
 | Home | Check and send | Look-alike address | Fake token check |
 |---|---|---|---|
@@ -83,6 +83,8 @@ yellow or red card with one or two plain sentences.
 
 - **Opt-in per use.** Nothing is sent until the button is tapped. Without a configured server the button does not exist.
 - **What is sent:** the recipient's address and the chain ID. No recovery phrase, no keys, no own address.
+- **The explorer window is different.** In a build with a server, history, permissions and token checks also go through it,
+  so the server sees the wallet's own address on those requests (no logging of them; see [PRIVACY.md](PRIVACY.md)).
 - **Advisory only.** The check never blocks a payment, and "green" is not a promise of safety. The card says so.
 - **The answer is untrusted text.** An unknown colour is treated as an error (never as green), and the sentence is
   cleaned like any text written by someone else; a sentence with a link is dropped and replaced by the app's own words.

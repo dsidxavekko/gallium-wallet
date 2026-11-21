@@ -23,6 +23,7 @@ Never send a real recovery phrase or private key, even to prove a point: a throw
 | Addresses | EIP-55 checksum check; a bad checksum blocks sending. Look-alike (address poisoning) warning before sending. |
 | Network | The node's `eth_chainId` is checked before the first request; a mismatch is an error. |
 | Optional address check | Only if the build has a server configured, and only when the user taps "Check this address". Sends the recipient's address and the chain ID, never a phrase, keys or the wallet's own address. The answer is advisory, cannot block or approve a payment, and its text is treated as untrusted. Release builds accept HTTPS only. |
+| Optional explorer window | In a build with a server, history, permissions and token checks go through it (it holds the explorer key; the app holds none). The server therefore sees the wallet's own address on those requests, never a phrase or keys. Without a server the testnet uses the public explorer and mainnet has no history. See [PRIVACY.md](PRIVACY.md). |
 
 ## Audit scope
 
@@ -72,8 +73,9 @@ Two kinds of automatic checks run on every change (they are part of `testDebugUn
 - **Arc Mainnet has no history, permission list or look-alike data from past transfers.** The mainnet explorer's API
   sits behind a bot check that apps cannot pass, so those features are switched off there. Look-alike address
   warnings on mainnet only compare against contacts and the wallet's own address.
-- **The optional address check reveals the recipient to the server.** It is off unless a build is configured with a server
-  and the user taps the button. The server keeps the address and its status (day-precision dates, no IP or client
+- **A server, when configured, learns addresses.** The optional address check reveals the recipient (only when the user taps
+  the button), and the explorer window reveals the wallet's own address on every history, permission and token request.
+  Both are off in a build without a server. The server keeps the address and its status (day-precision dates, no IP or client
   identifier) and is outside this repository's audit scope. A "green" result is not a safety guarantee; a malicious or
   compromised server could only give wrong advice, never move funds or change what is signed.
 - **One recovery phrase gives one address** in v1.
