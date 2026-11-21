@@ -43,6 +43,7 @@ and protection from the scams that hit beginners first.
 - **Testnet / Mainnet switch** in Settings. On mainnet, history and permission lists are switched off for now,
   because the mainnet explorer's API cannot be used by apps yet.
 - **Material You**: dynamic color, System / Light / Dark / Black themes and accent colors.
+- **Multilingual**: 19 languages out of the box (English, Ukrainian, Spanish, Portuguese (BR), German, French, Polish, Russian, Czech, Slovak, Italian, Turkish, Dutch, Indonesian, Vietnamese, Romanian, Arabic with RTL support, Hindi, Japanese), selectable via Android per-app language settings (`Settings → System → Languages → App languages`).
 
 ## Security model
 
