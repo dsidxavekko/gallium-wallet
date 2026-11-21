@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import app.gallium.wallet.core.ui.TermIds
+import app.gallium.wallet.core.ui.ExplainLink
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
@@ -152,6 +155,7 @@ private fun EntryStep(entry: TokenCheckState.Entry, onText: (String) -> Unit, on
         bottom = { BigButton(stringResource(R.string.tokens_check), onClick = onSubmit, enabled = entry.text.isNotBlank()) },
     ) {
         Text(stringResource(R.string.tokens_entry_hint), style = MaterialTheme.typography.bodyLarge)
+        ExplainLink(TermIds.TOKEN, Modifier.offset(x = (-12).dp))
         OutlinedTextField(
             value = entry.text,
             onValueChange = onText,

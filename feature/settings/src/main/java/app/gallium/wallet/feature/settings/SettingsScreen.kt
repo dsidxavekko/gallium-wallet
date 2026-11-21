@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -68,11 +69,13 @@ import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.ThemeMode
+import app.gallium.wallet.core.ui.ExplainLink
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.GroupedTile
 import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.SectionHeader
+import app.gallium.wallet.core.ui.TermIds
 import app.gallium.wallet.core.ui.motion.Motion
 import app.gallium.wallet.core.ui.motion.cascade
 import app.gallium.wallet.core.ui.motion.rememberCascade
@@ -385,6 +388,7 @@ private fun NetworkChoice(selected: ArcNetwork, onSelect: (ArcNetwork) -> Unit) 
             color = if (real) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),
         )
+        ExplainLink(if (real) TermIds.MAINNET else TermIds.TESTNET, Modifier.offset(x = (-12).dp))
     }
 }
 

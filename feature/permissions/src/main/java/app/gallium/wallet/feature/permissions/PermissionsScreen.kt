@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,10 +46,12 @@ import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.ui.BigButton
+import app.gallium.wallet.core.ui.ExplainLink
 import app.gallium.wallet.core.ui.GroupedTile
 import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.StepLayout
+import app.gallium.wallet.core.ui.TermIds
 import app.gallium.wallet.core.ui.TransactionPreviewCard
 import app.gallium.wallet.core.ui.motion.cascade
 import app.gallium.wallet.core.ui.motion.rememberCascade
@@ -137,12 +140,14 @@ internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllo
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "intro") {
-            Text(
-                stringResource(R.string.permissions_intro),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
+            Column(Modifier.padding(horizontal = 8.dp)) {
+                Text(
+                    stringResource(R.string.permissions_intro),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ExplainLink(TermIds.PERMISSION, Modifier.offset(x = (-12).dp))
+            }
         }
         state.notice?.let { notice ->
             item(key = "notice") {

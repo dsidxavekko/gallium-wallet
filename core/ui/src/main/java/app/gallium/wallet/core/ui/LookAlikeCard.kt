@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Card
@@ -59,6 +60,7 @@ fun LookAlikeCard(
                 )
             }
             Text(stringResource(R.string.look_alike_body), style = MaterialTheme.typography.bodyMedium)
+            ExplainLink(TermIds.LOOK_ALIKE, Modifier.offset(x = (-12).dp))
             AddressLine(stringResource(R.string.look_alike_this), lookAlike.target, lookAlike.known.address)
             AddressLine(knownLabel(lookAlike.known.source), lookAlike.known.address, lookAlike.target)
             if (onCheckedChange != null) {

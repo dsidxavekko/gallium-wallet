@@ -72,6 +72,7 @@ import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.SkeletonRow
 import app.gallium.wallet.core.ui.StepLayout
+import app.gallium.wallet.core.ui.TermIds
 import app.gallium.wallet.core.ui.activityAmount
 import app.gallium.wallet.core.ui.activityDate
 import app.gallium.wallet.core.ui.activityMoney
@@ -415,7 +416,7 @@ internal fun ActivityDetailsScreen(
                 DetailRows {
                     DetailRow(stringResource(R.string.history_date), { Text(activityDate(activity.timestamp)) })
                     activity.fee?.let { fee ->
-                        DetailRow(stringResource(R.string.history_fee), { Text(DollarFormat.fee(fee)) })
+                        DetailRow(stringResource(R.string.history_fee), { Text(DollarFormat.fee(fee)) }, explain = TermIds.NETWORK_FEE)
                     }
                     DetailRow(
                         stringResource(R.string.history_status),

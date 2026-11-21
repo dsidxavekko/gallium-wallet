@@ -50,6 +50,7 @@ import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.DetailRow
 import app.gallium.wallet.core.ui.DetailRows
 import app.gallium.wallet.core.ui.ListGroup
+import app.gallium.wallet.core.ui.TermIds
 import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.ResultHeader
 import app.gallium.wallet.core.ui.StepLayout
@@ -312,6 +313,7 @@ internal fun ReviewStep(
                 DetailRow(
                     label = stringResource(R.string.swap_rate),
                     value = { Text(stringResource(R.string.swap_rate_value, quote.pay.symbol, rate(quote.rate), quote.get.symbol)) },
+                    explain = TermIds.SWAP,
                 )
                 step.dollarsPerEuro?.let { ecb ->
                     val fair = if (quote.pay == Asset.USDC) BigDecimal.ONE.divide(ecb, java.math.MathContext.DECIMAL64) else ecb

@@ -42,10 +42,12 @@ import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SeedQuiz
 import app.gallium.wallet.core.ui.BadgeIcon
 import app.gallium.wallet.core.ui.BigButton
+import app.gallium.wallet.core.ui.ExplainLink
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.SecureWindow
+import app.gallium.wallet.core.ui.TermIds
 import app.gallium.wallet.core.ui.motion.StepMotion
 import app.gallium.wallet.core.ui.motion.StepTransition
 import app.gallium.wallet.core.ui.motion.cascade
@@ -244,6 +246,7 @@ private fun WarningStep(onAccept: () -> Unit) = StepLayout(
         PointTile(CoreUiR.drawable.ic_shield, R.string.onboarding_warning_point_never_share, Modifier.cascade(cascade, 1), danger = true)
         PointTile(CoreUiR.drawable.ic_error, R.string.onboarding_warning_point_no_recovery, Modifier.cascade(cascade, 2), danger = true)
     }
+    ExplainLink(TermIds.RECOVERY_PHRASE)
 }
 
 /** One short point on a tile with a tinted icon; [danger] uses the error tint. */

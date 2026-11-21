@@ -1,6 +1,7 @@
 package app.gallium.wallet.feature.glossary
 
 import androidx.test.core.app.ApplicationProvider
+import app.gallium.wallet.core.ui.TermIds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -36,5 +37,17 @@ class GlossaryTermTest {
         assertNull(GlossaryTerm.byId(null))
         assertNull(GlossaryTerm.byId(""))
         assertNull(GlossaryTerm.byId("no-such-term"))
+    }
+
+    @Test
+    fun everyIdOtherScreensLinkToHasATerm() {
+        // Screens link by these ids; one without a term would open the plain list instead of the explanation.
+        val linked = TermIds::class.java.declaredFields
+            .filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.type == String::class.java }
+            .map { it.get(null) as String }
+        assertTrue(linked.isNotEmpty())
+        linked.forEach { assertTrue("no term for $it", GlossaryTerm.byId(it) != null) }
+        // And the other way round: a term nobody can link to would be dead weight in the shared list.
+        GlossaryTerm.entries.forEach { assertTrue("${it.id} missing from TermIds", it.id in linked) }
     }
 }

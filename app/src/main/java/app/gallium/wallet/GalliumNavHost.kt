@@ -27,6 +27,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.ui.LocalExplain
 import app.gallium.wallet.core.ui.motion.LocalNavAnimatedScope
 import app.gallium.wallet.core.ui.motion.LocalSharedTransitionScope
 import app.gallium.wallet.core.ui.motion.Motion
@@ -168,6 +169,11 @@ private fun GalliumNavGraph(
     shortcut: String?,
     onShortcutOpened: () -> Unit,
 ) {
+    // Every "What is this?" link on any screen opens the glossary at its term.
+    val explain: (String) -> Unit = { id ->
+        GlossaryTerm.byId(id)?.let { term -> navController.navigate(Routes.glossary(term)) { launchSingleTop = true } }
+    }
+    CompositionLocalProvider(LocalExplain provides explain) {
     NavHost(
         navController = navController,
         startDestination = if (hasWallet) Routes.HOME else Routes.ONBOARDING,
@@ -321,6 +327,8 @@ private fun GalliumNavGraph(
         screen(Routes.SPLIT_BILL, arguments = listOf(navArgument(SplitBillViewModel.ID_ARG) { type = NavType.StringType })) {
             SplitBillRoute(onBack = { navController.popBackStack() })
         }
+    }
+
     }
 
     // A payment link opens Send only once the lock is gone, so the wallet never shows before the PIN.

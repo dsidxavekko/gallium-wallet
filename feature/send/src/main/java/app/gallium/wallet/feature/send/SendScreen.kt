@@ -110,6 +110,7 @@ import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.ResultHeader
 import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.StepLayout
+import app.gallium.wallet.core.ui.TermIds
 import app.gallium.wallet.core.ui.TransactionPreviewCard
 import app.gallium.wallet.core.ui.TutorialHint
 import app.gallium.wallet.core.ui.groupTileColor
@@ -783,6 +784,7 @@ internal fun ReviewStep(
                     label = stringResource(R.string.send_review_fee),
                     value = { Text(DollarFormat.fee(step.quote.expectedFee)) },
                     note = stringResource(R.string.send_review_fee_paid),
+                    explain = TermIds.NETWORK_FEE,
                 )
                 DetailRow(label = stringResource(R.string.send_review_network), value = { Text(networkName) })
             }

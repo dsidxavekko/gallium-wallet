@@ -39,4 +39,16 @@
     <string name="term_faucet_meaning">A website that gives out free test money on the testnet, so you can practice.</string>
     <string name="term_look_alike">Look-alike address</string>
     <string name="term_look_alike_meaning">A trick where a scammer makes an address that starts and ends like one you know, hoping you copy the wrong one. Always check every character before you send.</string>
+    <string name="term_stablecoin">Stablecoin</string>
+    <string name="term_stablecoin_meaning">Digital money whose price is tied to a normal currency, so it doesn\'t jump up and down like Bitcoin. USDC follows the dollar, EURC the euro.</string>
+    <string name="term_swap">Swap</string>
+    <string name="term_swap_meaning">Changing one kind of money for another, for example dollars for euros. The rate comes from a pool of money on the network, so it can differ a little from the bank rate. The app stops a swap if the rate looks bad.</string>
+    <string name="term_explorer">Block explorer</string>
+    <string name="term_explorer_meaning">A public website where anyone can look up an address or a payment. Everything on the network is visible there, but only as a long number, not as a name.</string>
+    <string name="term_junk_token">Junk token</string>
+    <string name="term_junk_token_meaning">A worthless or fake token that someone sent to your address without asking, often hoping you will tap a link or try to sell it. Ignore it. The app hides the ones it recognizes, and you can always show them again.</string>
+    <string name="term_payment_note">Payment note</string>
+    <string name="term_payment_note_meaning">A short message sent together with a payment. It is locked so that only the person who gets the money can read it.</string>
+    <string name="term_unlimited_permission">Unlimited permission</string>
+    <string name="term_unlimited_permission_meaning">A permission that lets an app take ALL of one kind of your money, now and later, until you remove it. Remove it if you no longer use that app.</string>
 </resources>

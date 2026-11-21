@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ListItem
@@ -87,9 +88,12 @@ fun DetailRows(modifier: Modifier = Modifier, content: @Composable ColumnScope.(
     }
 }
 
-/** A label on the left, its value on the right; an optional [note] under the label explains it. */
+/**
+ * A label on the left, its value on the right; an optional [note] under the label explains it, and [explain]
+ * (a [TermIds] id) adds a "What is this?" link to that glossary term.
+ */
 @Composable
-fun DetailRow(label: String, value: @Composable () -> Unit, modifier: Modifier = Modifier, note: String? = null) {
+fun DetailRow(label: String, value: @Composable () -> Unit, modifier: Modifier = Modifier, note: String? = null, explain: String? = null) {
     Row(
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -98,6 +102,7 @@ fun DetailRow(label: String, value: @Composable () -> Unit, modifier: Modifier =
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            explain?.let { ExplainLink(it, Modifier.offset(x = (-12).dp)) }
         }
         ProvideTextStyle(MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.End)) { value() }
     }

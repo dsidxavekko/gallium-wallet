@@ -57,7 +57,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.ui.ExplainLink
 import app.gallium.wallet.core.ui.NetworkLabel
+import app.gallium.wallet.core.ui.TermIds
 import app.gallium.wallet.core.ui.groupTileColor
 import app.gallium.wallet.core.ui.qr.QrCode
 import app.gallium.wallet.core.ui.qr.QrMatrix
@@ -219,6 +221,7 @@ internal fun ReceiveContent(
                     }
                 }
             }
+            ExplainLink(TermIds.ADDRESS)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (request != null) {
                     Button(onClick = { onCopyLink(request) }, modifier = Modifier.weight(1f).height(56.dp)) {
