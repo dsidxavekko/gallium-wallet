@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Partager une addition</string>
+    <string name="split_new">Nouvelle addition</string>
+    <string name="split_empty">Aucune addition pour l\'instant</string>
+    <string name="split_empty_hint">Vous avez payé une pizza, le loyer ou des billets ? Saisissez le montant, choisissez vos amis, et chacun reçoit une demande pour sa part.</string>
+    <string name="split_row_paid">%1$d sur %2$d ont payé</string>
+    <string name="split_row_all_paid">Tout le monde a payé</string>
+
+    <string name="split_amount_question">Quel était le montant de l\'addition ?</string>
+    <string name="split_continue">Continuer</string>
+    <string name="split_people_question">Qui partage cette addition de %1$s ?</string>
+    <string name="split_include_me">Je paie aussi une part</string>
+    <string name="split_no_contacts">Vous n\'avez pas encore de contacts</string>
+    <string name="split_no_contacts_hint">Une addition se partage entre des personnes de vos contacts. Enregistrez d\'abord les adresses de vos amis.</string>
+    <string name="split_add_contacts">Ajouter des contacts</string>
+    <string name="split_friends">Amis</string>
+    <string name="split_share_custom">%1$s · fixé par vous</string>
+    <string name="split_change">Modifier</string>
+    <string name="split_change_description">Modifier le montant pour %1$s</string>
+    <string name="split_my_part">Votre part</string>
+    <string name="split_pick_someone">Choisissez au moins un ami.</string>
+    <string name="split_too_much">Ces montants dépassent l\'addition, ou quelqu\'un se retrouve sans rien à payer.</string>
+    <string name="split_create">Créer les demandes</string>
+
+    <string name="split_share_question">Combien paie %1$s ?</string>
+    <string name="split_share_done">Terminé</string>
+    <string name="split_share_equal">Partager à parts égales</string>
+    <string name="split_share_too_much">C\'est plus que ce que permet l\'addition.</string>
+
+    <string name="split_bill_title">Addition</string>
+    <string name="split_bill_date">Partagée le %1$s</string>
+    <string name="split_bill_manual_note">Sur ce réseau, le portefeuille ne peut pas encore voir qui a payé. Touchez un ami pour le cocher vous-même.</string>
+    <string name="split_status_waiting">En attente</string>
+    <string name="split_status_paid">Payé</string>
+    <string name="split_status_paid_by_hand">Payé · coché par vous</string>
+    <string name="split_send_all">Envoyer les demandes</string>
+    <string name="split_delete">Supprimer l\'addition</string>
+    <string name="split_delete_title">Supprimer cette addition ?</string>
+    <string name="split_delete_text">Seule votre note est supprimée. Les demandes déjà envoyées continuent de fonctionner.</string>
+    <string name="split_delete_confirm">Supprimer</string>
+    <string name="split_cancel">Annuler</string>
+    <string name="split_gone">Cette addition a été supprimée.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s peut scanner ce code pour payer.</string>
+    <string name="split_person_qr_description">Code QR d\'une demande de paiement</string>
+    <string name="split_person_send">Envoyer la demande</string>
+    <string name="split_person_mark_paid">Marquer comme payé</string>
+    <string name="split_person_mark_unpaid">Marquer comme non payé</string>
+    <string name="split_person_paid_seen">Le portefeuille a vu arriver ce paiement.</string>
+    <string name="split_person_paid_by_hand">Vous l\'avez coché vous-même.</string>
+    <string name="split_close">Fermer</string>
+
+    <string name="split_message_one">Salut %1$s ! Ta part de notre addition est de %2$s. Envoie-la-moi sur %3$s, s\'il te plaît.\n\nAdresse : %4$s\nLien de paiement : %5$s</string>
+    <string name="split_message_all_header">J\'ai partagé notre addition de %1$s. Envoyez-moi votre part sur %2$s, s\'il vous plaît.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">Mon adresse : %1$s</string>
+</resources>

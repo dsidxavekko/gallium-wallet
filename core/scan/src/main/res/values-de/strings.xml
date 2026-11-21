@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Adresse scannen</string>
+    <string name="scan_no_permission">Erlaube den Kamerazugriff, um einen QR-Code zu scannen. Du kannst die Adresse auch einfügen.</string>
+    <string name="scan_allow">Kamera erlauben</string>
+    <string name="scan_cancel">Abbrechen</string>
+    <string name="scan_hint">Richte die Kamera auf einen QR-Code</string>
+</resources>

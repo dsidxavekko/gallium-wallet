@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Solde total</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Non compté</string>
+    <string name="home_balance_error">Impossible de mettre à jour votre solde. Tirez vers le bas pour réessayer.</string>
+    <string name="home_send">Envoyer</string>
+    <string name="home_receive">Recevoir</string>
+    <string name="home_swap">Échanger dollars et euros</string>
+    <string name="home_settings">Réglages</string>
+    <string name="home_lock">Verrouiller le portefeuille</string>
+    <string name="home_dollars">Dollars</string>
+    <string name="home_euros">Euros</string>
+    <string name="home_assets">Actifs</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d jeton masqué</item>
+        <item quantity="many">%1$d jetons masqués</item>
+        <item quantity="other">%1$d jetons masqués</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Indésirables, sosies et ceux que vous avez masqués</string>
+    <string name="home_recent">Récent</string>
+    <string name="home_see_all">Tout voir</string>
+    <string name="home_history_unavailable">L\'historique n\'est pas encore disponible sur ce réseau. Votre solde et vos paiements ne sont pas affectés.</string>
+    <string name="home_no_activity">Aucune activité pour l\'instant. Quand de l\'argent entre ou sort, vous le verrez ici.</string>
+    <string name="home_backup_title">Avez-vous toujours votre phrase ?</string>
+    <string name="home_backup_body">C\'est le seul moyen de retrouver votre argent si vous perdez ce téléphone. Une vérification rapide prend une minute.</string>
+    <string name="home_backup_check">Vérifier</string>
+    <string name="home_backup_later">Plus tard</string>
+    <string name="home_backup_cloud">Sauvegarder sur Google Drive</string>
+    <string name="home_hint_receive">Touchez Recevoir pour afficher votre adresse et votre code QR. Tout le monde peut vous envoyer de l\'argent avec.</string>
+    <string name="home_hint_send">Touchez Envoyer pour payer quelqu\'un. Vous vérifiez tout et confirmez avec votre code PIN avant que l\'argent ne bouge.</string>
+    <string name="home_hint_dismiss">Compris</string>
+    <string name="home_tutorial_title">Essayez votre premier transfert</string>
+    <string name="home_tutorial_body">Obtenez des dollars de test gratuits et envoyez 1 $. Cela prend environ une minute.</string>
+    <string name="home_tutorial_start">Commencer</string>
+    <string name="home_tutorial_dismiss">Pas maintenant</string>
+</resources>

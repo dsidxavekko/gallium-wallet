@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">App-Berechtigungen</string>
+    <string name="permissions_intro">Wenn du eine App nutzt (eine Börse, eine Bridge), erlaubst du ihr vielleicht, später deine Token zu nehmen. Entferne Berechtigungen, die du nicht mehr brauchst – alte Berechtigungen sind der Weg, auf dem Wallets geleert werden.</string>
+    <string name="permissions_loading">Suche nach Berechtigungen…</string>
+    <string name="permissions_empty">Keine App kann deine Token nehmen. Alles in Ordnung.</string>
+    <string name="permissions_error">Berechtigungen konnten nicht geladen werden. Prüfe deine Verbindung.</string>
+    <string name="permissions_unavailable">Berechtigungen können auf %1$s noch nicht aufgelistet werden. Dafür braucht es den Explorer des Netzwerks, der Apps bisher nicht erlaubt, ihn zu nutzen.</string>
+    <string name="permissions_retry">Erneut versuchen</string>
+    <string name="permissions_unknown_app">Unbekannte App</string>
+    <string name="permissions_unlimited">Kann dein GESAMTES %1$s nehmen</string>
+    <string name="permissions_limited">Kann bis zu %1$s nehmen</string>
+    <string name="permissions_foreign_token">Ein Token, der nicht von Circle stammt. Damit können deine Dollar oder Euro nicht genommen werden.</string>
+    <string name="permissions_given">Erteilt: %1$s</string>
+    <string name="permissions_revoke">Entfernen</string>
+    <string name="permissions_confirm_title">Diese Berechtigung entfernen?</string>
+    <string name="permissions_confirm_button">Berechtigung entfernen</string>
+    <string name="permissions_checking">Prüfe, was diese Transaktion bewirkt…</string>
+    <string name="permissions_pin_title">Gib deine PIN ein, um die Berechtigung zu entfernen</string>
+    <string name="permissions_biometrics_title">Entfernen freigeben</string>
+    <string name="permissions_biometrics_cancel">PIN nutzen</string>
+    <string name="permissions_working">Wird entfernt…</string>
+    <string name="permissions_done">Berechtigung entfernt</string>
+    <string name="permissions_not_enough">Nicht genug USDC für die Netzwerkgebühr.</string>
+    <string name="permissions_failed_not_sent">Das Netzwerk hat dies abgelehnt. Nichts hat sich geändert.</string>
+    <string name="permissions_failed_reverted">Im Netzwerk ist es fehlgeschlagen. Nur die kleine Gebühr wurde ausgegeben.</string>
+    <string name="permissions_failed_unknown">Die Verbindung ist abgebrochen. Zieh zum Aktualisieren, um zu sehen, ob es geklappt hat.</string>
+    <string name="permissions_back">Zurück zur Liste</string>
+</resources>

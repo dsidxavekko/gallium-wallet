@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Autorisations des applis</string>
+    <string name="permissions_intro">Quand vous utilisez une appli (une bourse d\'échange, un pont), vous pouvez lui permettre de prendre vos jetons plus tard. Retirez les autorisations dont vous n\'avez plus besoin — une vieille autorisation est la façon dont les portefeuilles sont vidés.</string>
+    <string name="permissions_loading">Recherche des autorisations…</string>
+    <string name="permissions_empty">Aucune appli ne peut prendre vos jetons. Tout est en ordre.</string>
+    <string name="permissions_error">Impossible de charger les autorisations. Vérifiez votre connexion.</string>
+    <string name="permissions_unavailable">Les autorisations ne peuvent pas encore être listées sur %1$s. Cela nécessite l\'explorateur du réseau, qui n\'autorise pas encore les applis à l\'utiliser.</string>
+    <string name="permissions_retry">Réessayer</string>
+    <string name="permissions_unknown_app">Appli inconnue</string>
+    <string name="permissions_unlimited">Peut prendre TOUS vos %1$s</string>
+    <string name="permissions_limited">Peut prendre jusqu\'à %1$s</string>
+    <string name="permissions_foreign_token">Un jeton qui ne vient pas de Circle. Il ne peut pas prendre vos dollars ou vos euros.</string>
+    <string name="permissions_given">Donnée le %1$s</string>
+    <string name="permissions_revoke">Retirer</string>
+    <string name="permissions_confirm_title">Retirer cette autorisation ?</string>
+    <string name="permissions_confirm_button">Retirer l\'autorisation</string>
+    <string name="permissions_checking">Vérification de ce que fera cette transaction…</string>
+    <string name="permissions_pin_title">Saisissez votre PIN pour retirer l\'autorisation</string>
+    <string name="permissions_biometrics_title">Valider le retrait</string>
+    <string name="permissions_biometrics_cancel">Utiliser le PIN</string>
+    <string name="permissions_working">Retrait en cours…</string>
+    <string name="permissions_done">Autorisation retirée</string>
+    <string name="permissions_not_enough">Pas assez d\'USDC pour les frais de réseau.</string>
+    <string name="permissions_failed_not_sent">Le réseau a refusé. Rien n\'a changé.</string>
+    <string name="permissions_failed_reverted">Échec sur le réseau. Seuls les petits frais ont été dépensés.</string>
+    <string name="permissions_failed_unknown">La connexion a été coupée. Tirez pour actualiser et voir si cela est passé.</string>
+    <string name="permissions_back">Retour à la liste</string>
+</resources>

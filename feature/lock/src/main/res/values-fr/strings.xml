@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">Saisissez votre code PIN</string>
+    <string name="lock_wrong_pin">Code PIN incorrect.</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="one">Code PIN incorrect. %1$d essai restant avant une courte pause.</item>
+        <item quantity="many">Code PIN incorrect. %1$d essais restants avant une courte pause.</item>
+        <item quantity="other">Code PIN incorrect. %1$d essais restants avant une courte pause.</item>
+    </plurals>
+    <string name="lock_wait">Trop d\'essais incorrects. Réessayez dans %1$s.</string>
+    <string name="lock_use_biometrics">Utiliser l\'empreinte</string>
+    <string name="lock_biometrics_prompt_title">Déverrouiller Gallium Wallet</string>
+    <string name="lock_biometrics_prompt_cancel">Utiliser le PIN</string>
+    <string name="lock_forgot_pin">PIN oublié ?</string>
+    <string name="lock_forgot_title">Code PIN oublié ?</string>
+    <string name="lock_forgot_body">Votre code PIN ne peut pas être récupéré. Pour revenir, réinstallez Gallium Wallet et restaurez votre portefeuille avec vos mots secrets.</string>
+    <string name="lock_forgot_ok">OK</string>
+</resources>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Wymień dolary i euro</string>
+    <string name="swap_you_get_asset">Dostajesz %1$s</string>
+    <string name="swap_available">Masz %1$s</string>
+    <string name="swap_max">Maks.</string>
+    <string name="swap_continue">Dalej</string>
+    <string name="swap_amount_not_a_number">Wpisz kwotę, na przykład 12.50.</string>
+    <string name="swap_amount_zero">Wpisz kwotę większą od zera.</string>
+    <string name="swap_amount_too_much">To więcej, niż masz.</string>
+    <string name="swap_amount_fee">Zostaje za mało na opłatę. Spróbuj trochę mniej lub dotknij Maks.</string>
+    <string name="swap_amount_no_usdc">Opłata jest płatna w dolarach (USDC), a nie zostaje ich dość. Najpierw dodaj trochę USDC.</string>
+    <string name="swap_amount_network">Nie udało się połączyć z siecią. Sprawdź połączenie i spróbuj ponownie.</string>
+
+    <string name="swap_review_title">Sprawdź i wymień</string>
+    <string name="swap_you_pay">Płacisz</string>
+    <string name="swap_you_receive">Dostaniesz co najmniej</string>
+    <string name="swap_expected">Najpewniej około %1$s</string>
+    <string name="swap_rate">Kurs wymiany</string>
+    <string name="swap_market_rate">Zwykły kurs (Europejski Bank Centralny)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Opłata, najwyżej</string>
+    <string name="swap_fee_paid">Najwięcej, ile to może kosztować, pobrane z Twoich dolarów. Zwykle jest dużo mniej.</string>
+    <string name="swap_network">Sieć</string>
+    <string name="swap_steps_note">Aby wymienić, portfel wykonuje %1$d szybkie kroki z rzędu. Zatwierdzasz je wszystkie raz, PIN-em lub odciskiem palca. Usługa wymiany (Uniswap) może użyć tylko %2$s Twoich pieniędzy i tylko przez najbliższe 30 minut.</string>
+    <string name="swap_slippage_note">Ceny mogą się trochę zmienić w kilka sekund. Jeśli dostałbyś o ponad 0,2% mniej, niż tu widać (czyli 20 centów na każde 100 dolarów), wymiana zostanie anulowana, a Twoje pieniądze zostaną tam, gdzie są.</string>
+    <string name="swap_confirm">Wymień</string>
+    <string name="swap_use_pin">Użyj PIN-u</string>
+    <string name="swap_biometrics_title">Zatwierdź wymianę</string>
+    <string name="swap_biometrics_cancel">Użyj PIN-u</string>
+    <string name="swap_pin_title">Wpisz PIN, aby wymienić</string>
+
+    <string name="swap_bad_rate_title">Kurs wymiany jest teraz zły</string>
+    <string name="swap_bad_rate_body">Dostałbyś %1$s za %2$s, a zwykła cena to około %3$s za %2$s. Zatrzymaliśmy wymianę, żebyś nie stracił pieniędzy.</string>
+    <string name="swap_bad_rate_testnet">To sieć treningowa i prawie nie ma w niej pieniędzy do wymiany. Wymiana działa tylko w prawdziwej sieci (Mainnet).</string>
+    <string name="swap_big_impact_title">Ta wymiana jest teraz za duża dla puli</string>
+    <string name="swap_big_impact_body">Za tę kwotę dostałbyś %1$s za %2$s, a mała wymiana daje %3$s za %2$s. Spróbuj mniejszej kwoty lub poczekaj chwilę i spróbuj ponownie. Wymiana jest zablokowana, żebyś nie stracił pieniędzy.</string>
+    <string name="swap_no_rate_title">Nie można sprawdzić dzisiejszego kursu</string>
+    <string name="swap_no_rate_body">Połącz się z internetem i spróbuj ponownie. Gallium wymienia tylko wtedy, gdy cena jest uczciwa.</string>
+
+    <string name="swap_swapping">Wymieniam… Nie zamykaj aplikacji.</string>
+    <string name="swap_swapping_step">Krok %1$d z %2$d</string>
+
+    <string name="swap_done_title">Wymieniono</string>
+    <string name="swap_done_summary">%1$s za około %2$s</string>
+    <string name="swap_done_pending">Sieć to ma. Twoje saldo zaktualizuje się za chwilę.</string>
+    <string name="swap_view_explorer">Zobacz tę wymianę online (Arcscan)</string>
+    <string name="swap_close">Gotowe</string>
+
+    <string name="swap_failed_title">Nie wymieniono</string>
+    <string name="swap_failed_not_sent">Wymiana się nie odbyła, na przykład dlatego, że zmieniła się cena. Twoje pieniądze się nie ruszyły.</string>
+    <string name="swap_failed_reverted">Wymiana się nie udała. Zapłaciłeś tylko drobną opłatę, a Twoje pieniądze są bezpieczne.</string>
+    <string name="swap_failed_unknown">Połączenie się zerwało, więc nie mamy pewności, co się stało. Zanim spróbujesz ponownie, sprawdź saldo, żeby nie wymienić dwa razy.</string>
+    <string name="swap_failed_approvals">Jeden wcześniejszy krok się udał. Pozwala tylko usłudze wymiany użyć tej kwoty i sam wygaśnie za 30 minut. Nic nie zostało wymienione.</string>
+    <string name="swap_try_again">Wróć do portfela</string>
+</resources>

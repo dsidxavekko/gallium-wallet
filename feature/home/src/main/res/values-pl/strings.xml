@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Łączne saldo</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Nie wlicza się</string>
+    <string name="home_balance_error">Nie udało się odświeżyć salda. Pociągnij w dół, aby spróbować ponownie.</string>
+    <string name="home_send">Wyślij</string>
+    <string name="home_receive">Odbierz</string>
+    <string name="home_swap">Wymień dolary i euro</string>
+    <string name="home_settings">Ustawienia</string>
+    <string name="home_lock">Zablokuj portfel</string>
+    <string name="home_dollars">Dolary</string>
+    <string name="home_euros">Euro</string>
+    <string name="home_assets">Aktywa</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d ukryty token</item>
+        <item quantity="few">%1$d ukryte tokeny</item>
+        <item quantity="many">%1$d ukrytych tokenów</item>
+        <item quantity="other">%1$d ukrytych tokenów</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Śmieci, podróbki i te, które ukryłeś</string>
+    <string name="home_recent">Ostatnie</string>
+    <string name="home_see_all">Zobacz wszystko</string>
+    <string name="home_history_unavailable">Historia nie jest jeszcze dostępna w tej sieci. Twoje saldo i płatności nie są zagrożone.</string>
+    <string name="home_no_activity">Na razie brak aktywności. Gdy pieniądze wpłyną lub wyjdą, zobaczysz to tutaj.</string>
+    <string name="home_backup_title">Masz jeszcze swoją frazę?</string>
+    <string name="home_backup_body">To jedyny sposób na odzyskanie pieniędzy, gdy zgubisz ten telefon. Szybkie sprawdzenie zajmuje minutę.</string>
+    <string name="home_backup_check">Sprawdź</string>
+    <string name="home_backup_later">Później</string>
+    <string name="home_backup_cloud">Kopia w Google Drive</string>
+    <string name="home_hint_receive">Dotknij Odbierz, aby zobaczyć swój adres i kod QR. Każdy może za ich pomocą wysłać Ci pieniądze.</string>
+    <string name="home_hint_send">Dotknij Wyślij, aby komuś zapłacić. Wszystko sprawdzasz i potwierdzasz PIN-em, zanim pieniądze ruszą.</string>
+    <string name="home_hint_dismiss">Rozumiem</string>
+    <string name="home_tutorial_title">Wypróbuj pierwszy przelew</string>
+    <string name="home_tutorial_body">Weź darmowe testowe dolary i wyślij 1 $. Zajmie to około minuty.</string>
+    <string name="home_tutorial_start">Zacznij</string>
+    <string name="home_tutorial_dismiss">Nie teraz</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gallium Wallet</string>
+    <string name="alert_channel_name">Входящие деньги</string>
+    <string name="alert_incoming_title">Вам пришли деньги</string>
+    <string name="alert_incoming_text">%1$s поступили в ваш кошелёк</string>
+
+    <string name="alert_suspicious_channel_name">Подозрительная активность</string>
+    <string name="alert_suspicious_public_title">Возможная проблема с вашим кошельком</string>
+    <string name="alert_suspicious_unknown_title">Платёж, который вы не делали</string>
+    <string name="alert_suspicious_unknown_text">Ваш кошелёк отправил платёж, но не из этого приложения. Если это были не вы, возможно, ваша фраза восстановления есть у кого-то ещё.</string>
+    <string name="alert_suspicious_money_title">Деньги ушли из кошелька</string>
+    <string name="alert_suspicious_money_text">%1$s ушли без платежа из этого приложения.</string>
+    <string name="alert_suspicious_permission_title">Новое приложение может тратить ваши деньги</string>
+    <string name="alert_suspicious_permission_all">Приложение теперь может потратить ВСЕ ваши %1$s. Если вы его не знаете, отзовите разрешение в Настройки → Разрешения приложений.</string>
+    <string name="alert_suspicious_permission_some">Приложение теперь может потратить часть ваших %1$s. Проверьте в Настройки → Разрешения приложений.</string>
+    <string name="alert_suspicious_token_other">токенов</string>
+    <string name="scheduled_channel_name">Запланированные платежи</string>
+    <string name="scheduled_alert_title">Пора отправить платёж</string>
+    <string name="scheduled_alert_text">%1$s — %2$s. Нажмите, чтобы проверить и подтвердить.</string>
+
+    <string name="widget_name">Баланс</string>
+    <string name="widget_description">Ваш общий баланс и быстрые кнопки отправки и получения.</string>
+    <string name="widget_total">Общий баланс</string>
+    <string name="widget_total_at">%1$s · %2$s</string>
+    <string name="widget_preview_balance" translatable="false">$1,234.56</string>
+    <string name="widget_no_wallet">Откройте Gallium Wallet, чтобы создать кошелёк.</string>
+    <string name="widget_hide_balance">Скрыть баланс</string>
+    <string name="widget_show_balance">Показать баланс</string>
+    <string name="widget_send">Отправить</string>
+    <string name="widget_receive">Получить</string>
+</resources>

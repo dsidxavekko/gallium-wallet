@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Gesamtguthaben</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Nicht enthalten</string>
+    <string name="home_balance_error">Dein Guthaben konnte nicht aktualisiert werden. Zieh nach unten, um es erneut zu versuchen.</string>
+    <string name="home_send">Senden</string>
+    <string name="home_receive">Empfangen</string>
+    <string name="home_swap">Dollar und Euro tauschen</string>
+    <string name="home_settings">Einstellungen</string>
+    <string name="home_lock">Wallet sperren</string>
+    <string name="home_dollars">Dollar</string>
+    <string name="home_euros">Euro</string>
+    <string name="home_assets">Werte</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d verborgener Token</item>
+        <item quantity="other">%1$d verborgene Token</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Spam, Fälschungen und von dir verborgene</string>
+    <string name="home_recent">Zuletzt</string>
+    <string name="home_see_all">Alle ansehen</string>
+    <string name="home_history_unavailable">Der Verlauf ist in diesem Netzwerk noch nicht verfügbar. Dein Guthaben und deine Zahlungen sind nicht betroffen.</string>
+    <string name="home_no_activity">Noch keine Aktivität. Wenn Geld eingeht oder ausgeht, siehst du es hier.</string>
+    <string name="home_backup_title">Hast du deine Phrase noch?</string>
+    <string name="home_backup_body">Sie ist der einzige Weg, dein Geld zurückzubekommen, wenn du dieses Handy verlierst. Ein kurzer Check dauert eine Minute.</string>
+    <string name="home_backup_check">Prüfen</string>
+    <string name="home_backup_later">Später</string>
+    <string name="home_backup_cloud">In Google Drive sichern</string>
+    <string name="home_hint_receive">Tippe auf Empfangen, um deine Adresse und deinen QR-Code zu zeigen. Damit kann dir jeder Geld senden.</string>
+    <string name="home_hint_send">Tippe auf Senden, um jemanden zu bezahlen. Du prüfst alles und bestätigst mit deiner PIN, bevor Geld fließt.</string>
+    <string name="home_hint_dismiss">Verstanden</string>
+    <string name="home_tutorial_title">Probiere deine erste Überweisung</string>
+    <string name="home_tutorial_body">Hol dir kostenlose Test-Dollar und sende 1 $. Das dauert etwa eine Minute.</string>
+    <string name="home_tutorial_start">Start</string>
+    <string name="home_tutorial_dismiss">Nicht jetzt</string>
+</resources>

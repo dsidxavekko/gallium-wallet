@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Vérifier votre sauvegarde</string>
+    <string name="backup_intro_title">Avez-vous toujours votre phrase ?</string>
+    <string name="backup_intro_body">Vos mots de récupération sont le seul moyen de retrouver votre argent si vous perdez ou cassez ce téléphone. Nous vous en demanderons 3. Gardez votre copie papier à portée de main.</string>
+    <string name="backup_intro_privacy">Gallium n\'affiche jamais les mots ici. Vous les choisissez parmi quatre propositions.</string>
+    <string name="backup_start">Lancer la vérification</string>
+    <string name="backup_progress">Question %1$d sur %2$d</string>
+    <string name="backup_question">Quel est le mot n° %1$d ?</string>
+    <string name="backup_passed_title">Votre sauvegarde fonctionne</string>
+    <string name="backup_passed_body">Nous vous le redemanderons dans quelques mois. Gardez les mots en sécurité et privés.</string>
+    <string name="backup_done">Terminé</string>
+    <string name="backup_failed_title">Ce n\'est pas le bon mot</string>
+    <string name="backup_failed_body">Retrouvez votre copie papier et comparez. Si vous ne la trouvez pas ou si les mots sont différents, envoyez votre argent vers un nouveau portefeuille avant de perdre ce téléphone.</string>
+    <string name="backup_try_again">Réessayer</string>
+    <string name="backup_close">Fermer</string>
+    <string name="backup_pin_title">Saisissez votre code PIN</string>
+    <string name="backup_biometrics_title">Vérifier votre sauvegarde</string>
+    <string name="backup_biometrics_cancel">Utiliser le PIN</string>
+    <string name="cloud_title">Sauvegarder sur Google Drive</string>
+    <string name="cloud_intro_title">Gardez une copie sûre dans votre Google Drive</string>
+    <string name="cloud_intro_body">Gallium enregistre vos mots de récupération dans un dossier Drive caché que seule cette appli peut ouvrir. Ils sont verrouillés par un mot de passe avant de quitter votre téléphone, donc Google ne peut pas les lire.</string>
+    <string name="cloud_intro_password">Vous allez choisir un mot de passe de sauvegarde. Sans lui, la copie ne peut pas être ouverte, et personne ne peut le réinitialiser pour vous.</string>
+    <string name="cloud_continue">Continuer avec Google</string>
+    <string name="cloud_connecting">En attente de Google…</string>
+    <string name="cloud_unlocking">Confirmez que c\'est vous</string>
+    <string name="cloud_unlock_again">Redemander</string>
+    <string name="cloud_biometrics_title">Sauvegarder sur Google Drive</string>
+    <string name="cloud_password_title">Choisissez un mot de passe de sauvegarde</string>
+    <string name="cloud_password_warning">Si vous oubliez ce mot de passe, la sauvegarde est perdue définitivement. Notez-le ou gardez-le dans un gestionnaire de mots de passe.</string>
+    <string name="cloud_password_label">Mot de passe de sauvegarde</string>
+    <string name="cloud_password_repeat">Répétez le mot de passe</string>
+    <string name="cloud_password_rule">Au moins 12 caractères. Quelques mots au hasard conviennent bien.</string>
+    <string name="cloud_error_short">Utilisez au moins 12 caractères</string>
+    <string name="cloud_error_mismatch">Les deux mots de passe sont différents</string>
+    <string name="cloud_save">Sauvegarder maintenant</string>
+    <string name="cloud_working">Verrouillage et enregistrement de votre sauvegarde…</string>
+    <string name="cloud_saved_title">Sauvegarde enregistrée</string>
+    <string name="cloud_saved_body">Nous avons ouvert la copie dans Drive avec votre mot de passe pour vérifier qu\'elle fonctionne. Gardez le mot de passe en lieu sûr.</string>
+    <string name="cloud_failed_title">Sauvegarde non enregistrée</string>
+    <string name="cloud_failed_google">Google n\'a pas donné l\'accès. Réessayez et autorisez le dossier caché de l\'appli.</string>
+    <string name="cloud_failed_upload">Nous n\'avons pas pu enregistrer la copie. Vérifiez votre connexion et réessayez. Rien n\'a été modifié.</string>
+</resources>

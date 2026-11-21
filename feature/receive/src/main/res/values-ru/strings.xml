@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">Получить</string>
+    <string name="receive_network">Сеть: %1$s</string>
+    <string name="receive_qr_description">QR-код адреса вашего кошелька</string>
+    <string name="receive_address_label">Ваш адрес</string>
+    <string name="receive_copy">Скопировать адрес</string>
+    <string name="receive_copied">Адрес скопирован</string>
+    <string name="receive_share">Поделиться</string>
+    <string name="receive_hint">Отправляйте на этот адрес только USDC, EURC и другие токены в сети Arc. Деньги, отправленные из другой сети, могут пропасть.</string>
+    <string name="receive_clip_label">Адрес кошелька</string>
+    <string name="receive_request">Запросить сумму</string>
+    <string name="receive_split">Разделить счёт</string>
+    <string name="receive_request_question">Сколько вы хотите получить?</string>
+    <string name="receive_request_show">Показать QR-код</string>
+    <string name="receive_requesting">Запрашиваем %1$s</string>
+    <string name="receive_request_qr_description">QR-код запроса на оплату</string>
+    <string name="receive_request_clip_label">Запрос на оплату</string>
+    <string name="receive_copy_link">Скопировать ссылку</string>
+    <string name="receive_link_copied">Ссылка скопирована</string>
+    <string name="receive_change_amount">Изменить сумму</string>
+    <string name="receive_clear_amount">Убрать сумму</string>
+    <string name="receive_usyc_note">USYC могут хранить только адреса, одобренные Circle.</string>
+    <string name="receive_share_request">Пожалуйста, отправьте мне %1$s в сети %2$s.\n\nАдрес: %3$s\nСсылка на оплату: %4$s</string>
+</resources>

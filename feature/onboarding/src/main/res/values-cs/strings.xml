@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome_title">Dolary v kapse</string>
+    <string name="onboarding_welcome_body">Posílejte a přijímejte USDC v síti Arc během sekund. Poplatky se platí také v dolarech.</string>
+    <string name="onboarding_welcome_point_dollars">Zůstatek je v dolarech a poplatky také</string>
+    <string name="onboarding_welcome_point_fast">Platby dorazí asi za sekundu</string>
+    <string name="onboarding_welcome_point_keys">Vaše klíče zůstávají v tomto telefonu</string>
+    <string name="onboarding_create_wallet">Vytvořit novou peněženku</string>
+    <string name="onboarding_import_wallet">Už peněženku mám</string>
+
+    <string name="onboarding_import_title">Zadejte svou tajnou frázi</string>
+    <string name="onboarding_import_paste">Vložit</string>
+    <string name="onboarding_import_continue">Pokračovat</string>
+    <string name="onboarding_import_unknown_words">Zkontrolujte slovo %1$s – není v seznamu slov.</string>
+    <string name="onboarding_import_bad_checksum">Všechna slova jsou platná, ale fráze není správná. Zkontrolujte pořadí a pravopis.</string>
+
+    <string name="onboarding_confirm_title">Je to vaše peněženka?</string>
+    <string name="onboarding_confirm_body">Toto je adresa vaší fráze v síti Arc. Měla by se shodovat s adresou ve vaší druhé peněžence (MetaMask, Rabby a další).</string>
+    <string name="onboarding_confirm_import">Importovat peněženku</string>
+    <string name="onboarding_confirm_edit">Upravit frázi</string>
+    <string name="onboarding_done_imported_title">Vaše peněženka je obnovena</string>
+
+    <string name="onboarding_warning_title">Vaše tajná fráze</string>
+    <string name="onboarding_warning_body">Dále uvidíte 12 slov. Jsou jediným způsobem, jak peněženku obnovit, když tento telefon ztratíte.</string>
+    <string name="onboarding_warning_point_paper">Opište si je na papír, ve správném pořadí.</string>
+    <string name="onboarding_warning_point_never_share">Nikdy je nesdílejte. Kdokoli s těmito slovy může vzít vaše peníze.</string>
+    <string name="onboarding_warning_point_no_recovery">Nemůžeme je pro vás obnovit.</string>
+    <string name="onboarding_warning_accept">Rozumím, zobrazit slova</string>
+
+    <string name="onboarding_phrase_title">Zapište si těchto 12 slov</string>
+    <string name="onboarding_phrase_body">Uchovejte je offline. Na této obrazovce jsou snímky obrazovky zablokované.</string>
+    <string name="onboarding_phrase_retry">Slovo nesedělo. Porovnejte své poznámky s frází a zkuste to znovu.</string>
+    <string name="onboarding_phrase_done">Zapsal(a) jsem si je</string>
+
+    <string name="onboarding_verify_title">Zkontrolujte svou frázi</string>
+    <string name="onboarding_verify_question">Které je slovo č. %1$d?</string>
+    <string name="onboarding_verify_progress">Otázka %1$d z %2$d</string>
+
+    <string name="onboarding_pin_create_title">Vytvořte PIN</string>
+    <string name="onboarding_pin_create_body">6 číslic. Použijete ho k otevření peněženky a potvrzení plateb.</string>
+    <string name="onboarding_pin_confirm_title">Zadejte PIN znovu</string>
+    <string name="onboarding_pin_weak">Tento PIN se příliš snadno hádá. Zkuste PIN bez opakování, řad jako 123456 a dat.</string>
+    <string name="onboarding_pin_mismatch">PINy se neshodovaly. Vytvořte PIN znovu.</string>
+
+    <string name="onboarding_biometrics_title">Odemykat otiskem prstu?</string>
+    <string name="onboarding_biometrics_body">Otevírejte peněženku a potvrzujte platby otiskem prstu nebo obličejem. PIN funguje i nadále.</string>
+    <string name="onboarding_biometrics_enable">Zapnout</string>
+    <string name="onboarding_biometrics_skip">Teď ne</string>
+    <string name="onboarding_biometrics_prompt_title">Zapnout odemykání otiskem prstu</string>
+    <string name="onboarding_biometrics_prompt_cancel">Zrušit</string>
+
+    <string name="onboarding_saving">Zabezpečuji peněženku…</string>
+    <string name="onboarding_done_title">Vaše peněženka je připravena</string>
+    <string name="onboarding_done_continue">Přejít do peněženky</string>
+    <string name="onboarding_error_title">Něco se pokazilo</string>
+    <string name="onboarding_error_body">Peněženku se nepodařilo uložit do tohoto zařízení. Nic se neztratilo. Zkuste to prosím znovu.</string>
+    <string name="onboarding_error_retry">Začít znovu</string>
+    <string name="onboarding_restore_drive">Obnovit z Google Disku</string>
+    <string name="onboarding_restore_title">Obnovit z Google Disku</string>
+    <string name="onboarding_restore_body">Pokud jste na Disk uložili zamčenou kopii obnovovacích slov, Gallium vám peněženku vrátí. Budete potřebovat heslo zálohy, které jste zvolili.</string>
+    <string name="onboarding_restore_continue">Pokračovat přes Google</string>
+    <string name="onboarding_restore_connecting">Čekáme na Google…</string>
+    <string name="onboarding_restore_working">Otevírám zálohu…</string>
+    <string name="onboarding_restore_password_title">Zadejte heslo zálohy</string>
+    <string name="onboarding_restore_password_body">Heslo, které jste zvolili při vytvoření zálohy.</string>
+    <string name="onboarding_restore_password_label">Heslo zálohy</string>
+    <string name="onboarding_restore_wrong">Toto heslo zálohu neotevřelo. Zkuste to znovu.</string>
+    <string name="onboarding_restore_open">Otevřít zálohu</string>
+    <string name="onboarding_restore_failed_title">Obnovení se nezdařilo</string>
+    <string name="onboarding_restore_failed_google">Google nepovolil přístup. Zkuste to znovu a povolte skrytou složku aplikace.</string>
+    <string name="onboarding_restore_failed_none">V tomto účtu Google není žádná záloha Gallium. Zkontrolujte, zda jste vybrali stejný účet, jaký jste použili k záloze.</string>
+    <string name="onboarding_restore_failed_damaged">Soubor zálohy je poškozený a nelze ho použít. Použijte místo něj papírovou kopii obnovovacích slov.</string>
+    <string name="onboarding_restore_failed_network">Nepodařilo se spojit s Google Diskem. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="onboarding_restore_back">Zpět</string>
+</resources>

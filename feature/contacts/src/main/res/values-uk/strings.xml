@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Контакти</string>
+    <string name="contacts_empty">Контактів поки немає. Додайте людей, яким надсилаєте кошти, і ви бачитимете їхні імена замість довгих адрес.</string>
+    <string name="contacts_add">Додати контакт</string>
+    <string name="contacts_add_title">Новий контакт</string>
+    <string name="contacts_address">Адреса Arc (0x…)</string>
+    <string name="contacts_name">Ім’я</string>
+    <string name="contacts_paste">Вставити</string>
+    <string name="contacts_scan">Сканувати QR</string>
+    <string name="contacts_save">Зберегти</string>
+    <string name="contacts_bad_format">Це не адреса Arc. Вона починається з 0x і має 42 символи.</string>
+    <string name="contacts_bad_checksum">В адресі помилка (великі літери не збігаються). Скопіюйте її ще раз із джерела.</string>
+    <string name="contacts_already_saved">Ця адреса вже є у ваших контактах.</string>
+    <string name="contacts_no_address">У цьому QR-коді немає адреси гаманця.</string>
+</resources>

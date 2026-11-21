@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Skenovať adresu</string>
+    <string name="scan_no_permission">Na skenovanie QR kódu povoľte prístup k fotoaparátu. Adresu môžete aj vložiť.</string>
+    <string name="scan_allow">Povoliť fotoaparát</string>
+    <string name="scan_cancel">Zrušiť</string>
+    <string name="scan_hint">Namierte fotoaparát na QR kód</string>
+</resources>

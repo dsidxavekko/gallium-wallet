@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Échanger dollars et euros</string>
+    <string name="swap_you_get_asset">Vous recevez %1$s</string>
+    <string name="swap_available">Vous avez %1$s</string>
+    <string name="swap_max">Max</string>
+    <string name="swap_continue">Continuer</string>
+    <string name="swap_amount_not_a_number">Saisissez un montant comme 12,50.</string>
+    <string name="swap_amount_zero">Saisissez un montant supérieur à zéro.</string>
+    <string name="swap_amount_too_much">C\'est plus que ce que vous avez.</string>
+    <string name="swap_amount_fee">Il ne reste pas assez pour les frais. Essayez un peu moins, ou touchez Max.</string>
+    <string name="swap_amount_no_usdc">Les frais se paient en dollars (USDC), et il ne vous en reste pas assez. Ajoutez d\'abord un peu d\'USDC.</string>
+    <string name="swap_amount_network">Impossible de joindre le réseau. Vérifiez votre connexion et réessayez.</string>
+
+    <string name="swap_review_title">Vérifier et échanger</string>
+    <string name="swap_you_pay">Vous payez</string>
+    <string name="swap_you_receive">Vous recevrez au moins</string>
+    <string name="swap_expected">Probablement environ %1$s</string>
+    <string name="swap_rate">Taux de change</string>
+    <string name="swap_market_rate">Taux normal (Banque centrale européenne)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Frais, au maximum</string>
+    <string name="swap_fee_paid">Le maximum que cela peut coûter, prélevé sur vos dollars. En général, c\'est bien moins.</string>
+    <string name="swap_network">Réseau</string>
+    <string name="swap_steps_note">Pour échanger, le portefeuille effectue %1$d étapes rapides à la suite. Vous les validez toutes d\'un coup, avec votre PIN ou votre empreinte. Le service d\'échange (Uniswap) ne peut utiliser que %2$s de votre argent, et seulement pendant les 30 prochaines minutes.</string>
+    <string name="swap_slippage_note">Les prix peuvent varier un peu en quelques secondes. Si vous receviez plus de 0,2 % de moins que ce qui est affiché ici (soit 20 centimes pour 100 dollars), l\'échange est annulé et votre argent reste où il est.</string>
+    <string name="swap_confirm">Échanger</string>
+    <string name="swap_use_pin">Utiliser le PIN</string>
+    <string name="swap_biometrics_title">Valider l\'échange</string>
+    <string name="swap_biometrics_cancel">Utiliser le PIN</string>
+    <string name="swap_pin_title">Saisissez votre PIN pour échanger</string>
+
+    <string name="swap_bad_rate_title">Le taux de change est mauvais en ce moment</string>
+    <string name="swap_bad_rate_body">Vous recevriez %1$s pour %2$s, mais le prix normal est d\'environ %3$s pour %2$s. Nous avons arrêté l\'échange pour que vous ne perdiez pas d\'argent.</string>
+    <string name="swap_bad_rate_testnet">C\'est le réseau d\'entraînement, et il n\'a presque pas d\'argent pour échanger. L\'échange ne fonctionne que sur le vrai réseau (Mainnet).</string>
+    <string name="swap_big_impact_title">Cet échange est trop gros pour la réserve en ce moment</string>
+    <string name="swap_big_impact_body">Pour ce montant, vous recevriez %1$s pour %2$s, alors qu\'un petit échange donne %3$s pour %2$s. Essayez un montant plus petit, ou patientez un peu et réessayez. L\'échange est bloqué pour que vous ne perdiez pas d\'argent.</string>
+    <string name="swap_no_rate_title">Impossible de vérifier le taux du jour</string>
+    <string name="swap_no_rate_body">Connectez-vous à Internet et réessayez. Gallium n\'échange que lorsque le prix est correct.</string>
+
+    <string name="swap_swapping">Échange en cours… Gardez l\'appli ouverte.</string>
+    <string name="swap_swapping_step">Étape %1$d sur %2$d</string>
+
+    <string name="swap_done_title">Échangé</string>
+    <string name="swap_done_summary">%1$s contre environ %2$s</string>
+    <string name="swap_done_pending">Le réseau l\'a reçu. Votre solde sera mis à jour dans un instant.</string>
+    <string name="swap_view_explorer">Voir cet échange en ligne (Arcscan)</string>
+    <string name="swap_close">Terminé</string>
+
+    <string name="swap_failed_title">Non échangé</string>
+    <string name="swap_failed_not_sent">L\'échange n\'a pas eu lieu, par exemple parce que le prix a changé. Votre argent n\'a pas bougé.</string>
+    <string name="swap_failed_reverted">L\'échange a échoué. Vous n\'avez payé que de minuscules frais, et votre argent est en sécurité.</string>
+    <string name="swap_failed_unknown">La connexion a été coupée, nous ne savons donc pas ce qui s\'est passé. Vérifiez votre solde avant de réessayer, pour ne pas échanger deux fois.</string>
+    <string name="swap_failed_approvals">Une étape précédente est passée. Elle permet seulement au service d\'échange d\'utiliser ce montant, et elle prend fin toute seule en 30 minutes. Rien n\'a été échangé.</string>
+    <string name="swap_try_again">Retour au portefeuille</string>
+</resources>

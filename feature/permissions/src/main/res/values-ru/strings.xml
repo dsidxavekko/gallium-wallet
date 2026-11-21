@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Разрешения приложений</string>
+    <string name="permissions_intro">Когда вы пользуетесь приложением (биржей, мостом), вы можете позволить ему позже забирать ваши токены. Отзывайте ненужные разрешения: старое разрешение — так опустошают кошельки.</string>
+    <string name="permissions_loading">Ищем разрешения…</string>
+    <string name="permissions_empty">Ни одно приложение не может забрать ваши токены. Всё в порядке.</string>
+    <string name="permissions_error">Не удалось загрузить разрешения. Проверьте соединение.</string>
+    <string name="permissions_unavailable">Разрешения пока нельзя показать для сети %1$s. Для этого нужен обозреватель сети, который пока не пускает приложения.</string>
+    <string name="permissions_retry">Повторить</string>
+    <string name="permissions_unknown_app">Неизвестное приложение</string>
+    <string name="permissions_unlimited">Может забрать ВСЕ ваши %1$s</string>
+    <string name="permissions_limited">Может забрать до %1$s</string>
+    <string name="permissions_foreign_token">Токен не от Circle. Он не может забрать ваши доллары или евро.</string>
+    <string name="permissions_given">Выдано: %1$s</string>
+    <string name="permissions_revoke">Отозвать</string>
+    <string name="permissions_confirm_title">Отозвать это разрешение?</string>
+    <string name="permissions_confirm_button">Отозвать разрешение</string>
+    <string name="permissions_checking">Проверяем, что сделает эта транзакция…</string>
+    <string name="permissions_pin_title">Введите PIN, чтобы отозвать разрешение</string>
+    <string name="permissions_biometrics_title">Подтвердите отзыв</string>
+    <string name="permissions_biometrics_cancel">Ввести PIN</string>
+    <string name="permissions_working">Отзываем…</string>
+    <string name="permissions_done">Разрешение отозвано</string>
+    <string name="permissions_not_enough">Не хватает USDC на комиссию сети.</string>
+    <string name="permissions_failed_not_sent">Сеть отклонила запрос. Ничего не изменилось.</string>
+    <string name="permissions_failed_reverted">Не получилось в сети. Потрачена только небольшая комиссия.</string>
+    <string name="permissions_failed_unknown">Соединение прервалось. Потяните вниз, чтобы обновить и проверить, прошло ли.</string>
+    <string name="permissions_back">Назад к списку</string>
+</resources>

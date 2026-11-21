@@ -1,0 +1,19 @@
+<resources>
+    <string name="tokens_entry_hint">Vložte adresu tokenu v síti Arc a zjistěte, co jeho kód umí.</string>
+    <string name="tokens_address">Adresa tokenu</string>
+    <string name="tokens_paste">Vložit</string>
+    <string name="tokens_scan">Skenovat QR</string>
+    <string name="tokens_check">Zkontrolovat token</string>
+    <string name="tokens_bad_format">To není adresa v síti Arc (0x a 40 znaků).</string>
+    <string name="tokens_bad_checksum">V adrese je překlep: některá písmena mají špatnou velikost.</string>
+    <string name="tokens_no_address">V tomto QR kódu není žádná adresa.</string>
+    <string name="tokens_checking">Čtu kód tokenu…</string>
+    <string name="tokens_failed">Nepodařilo se spojit se sítí. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="tokens_try_again">Zkusit znovu</string>
+    <string name="tokens_token">Token</string>
+    <string name="tokens_found">Co jsme zjistili</string>
+    <string name="tokens_nothing_found">V jeho kódu nic podezřelého.</string>
+    <string name="tokens_hide">Skrýt z mých aktiv</string>
+    <string name="tokens_show">Zobrazit v mých aktivech</string>
+    <string name="tokens_view_explorer">Zobrazit na Arcscanu</string>
+</resources>

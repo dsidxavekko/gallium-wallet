@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tokens_entry_hint">Collez l\'adresse d\'un jeton sur Arc pour voir ce que son code peut faire.</string>
+    <string name="tokens_address">Adresse du jeton</string>
+    <string name="tokens_paste">Coller</string>
+    <string name="tokens_scan">Scanner un QR</string>
+    <string name="tokens_check">Vérifier le jeton</string>
+    <string name="tokens_bad_format">Ce n\'est pas une adresse Arc (0x et 40 caractères).</string>
+    <string name="tokens_bad_checksum">Cette adresse contient une faute de frappe : certaines lettres ont la mauvaise casse.</string>
+    <string name="tokens_no_address">Aucune adresse dans ce code QR.</string>
+    <string name="tokens_checking">Lecture du code du jeton…</string>
+    <string name="tokens_failed">Impossible de joindre le réseau. Vérifiez votre connexion et réessayez.</string>
+    <string name="tokens_try_again">Réessayer</string>
+    <string name="tokens_token">Jeton</string>
+    <string name="tokens_found">Ce que nous avons trouvé</string>
+    <string name="tokens_nothing_found">Rien de suspect dans son code.</string>
+    <string name="tokens_hide">Masquer de mes actifs</string>
+    <string name="tokens_show">Afficher dans mes actifs</string>
+    <string name="tokens_view_explorer">Voir sur Arcscan</string>
+</resources>

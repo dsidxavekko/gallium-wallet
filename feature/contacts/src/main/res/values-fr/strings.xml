@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Contacts</string>
+    <string name="contacts_empty">Aucun contact pour l\'instant. Ajoutez les personnes à qui vous envoyez de l\'argent et vous verrez leurs noms au lieu de longues adresses.</string>
+    <string name="contacts_add">Ajouter un contact</string>
+    <string name="contacts_add_title">Nouveau contact</string>
+    <string name="contacts_address">Adresse Arc (0x…)</string>
+    <string name="contacts_name">Nom</string>
+    <string name="contacts_paste">Coller</string>
+    <string name="contacts_scan">Scanner un QR</string>
+    <string name="contacts_save">Enregistrer</string>
+    <string name="contacts_bad_format">Ce n\'est pas une adresse Arc. Elle commence par 0x et compte 42 caractères.</string>
+    <string name="contacts_bad_checksum">Cette adresse contient une faute de frappe (les majuscules ne correspondent pas). Copiez-la de nouveau depuis la source.</string>
+    <string name="contacts_already_saved">Cette adresse est déjà dans vos contacts.</string>
+    <string name="contacts_no_address">Ce code QR ne contient pas d\'adresse de portefeuille.</string>
+</resources>

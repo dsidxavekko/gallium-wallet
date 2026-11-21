@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Поділити рахунок</string>
+    <string name="split_new">Новий рахунок</string>
+    <string name="split_empty">Рахунків поки немає</string>
+    <string name="split_empty_hint">Заплатили за піцу, оренду чи квитки? Введіть суму, оберіть друзів, і кожен отримає запит на свою частку.</string>
+    <string name="split_row_paid">Сплатили %1$d з %2$d</string>
+    <string name="split_row_all_paid">Усі сплатили</string>
+
+    <string name="split_amount_question">Скільки склав рахунок?</string>
+    <string name="split_continue">Далі</string>
+    <string name="split_people_question">Хто ділить цю суму: %1$s?</string>
+    <string name="split_include_me">Я теж плачу частку</string>
+    <string name="split_no_contacts">У вас ще немає контактів</string>
+    <string name="split_no_contacts_hint">Рахунок ділиться між людьми з ваших контактів. Спершу збережіть адреси друзів.</string>
+    <string name="split_add_contacts">Додати контакти</string>
+    <string name="split_friends">Друзі</string>
+    <string name="split_share_custom">%1$s · задано вами</string>
+    <string name="split_change">Змінити</string>
+    <string name="split_change_description">Змінити суму для %1$s</string>
+    <string name="split_my_part">Ваша частка</string>
+    <string name="split_pick_someone">Оберіть принаймні одного друга.</string>
+    <string name="split_too_much">Ці суми більші за рахунок, або комусь нічого не лишилось.</string>
+    <string name="split_create">Створити запити</string>
+
+    <string name="split_share_question">Скільки платить %1$s?</string>
+    <string name="split_share_done">Готово</string>
+    <string name="split_share_equal">Поділити порівну</string>
+    <string name="split_share_too_much">Це більше, ніж дозволяє рахунок.</string>
+
+    <string name="split_bill_title">Рахунок</string>
+    <string name="split_bill_date">Поділено %1$s</string>
+    <string name="split_bill_manual_note">У цій мережі гаманець поки не бачить, хто заплатив. Торкніться друга, щоб відмітити його самостійно.</string>
+    <string name="split_status_waiting">Очікуємо</string>
+    <string name="split_status_paid">Сплачено</string>
+    <string name="split_status_paid_by_hand">Сплачено · відмічено вами</string>
+    <string name="split_send_all">Надіслати запити</string>
+    <string name="split_delete">Видалити рахунок</string>
+    <string name="split_delete_title">Видалити цей рахунок?</string>
+    <string name="split_delete_text">Видаляється лише ваша нотатка. Запити, які ви вже надіслали, залишаються чинними.</string>
+    <string name="split_delete_confirm">Видалити</string>
+    <string name="split_cancel">Скасувати</string>
+    <string name="split_gone">Цей рахунок видалено.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s може просканувати цей код, щоб заплатити.</string>
+    <string name="split_person_qr_description">QR-код запиту на оплату</string>
+    <string name="split_person_send">Надіслати запит</string>
+    <string name="split_person_mark_paid">Позначити як сплачено</string>
+    <string name="split_person_mark_unpaid">Позначити як несплачено</string>
+    <string name="split_person_paid_seen">Гаманець побачив надходження цього платежу.</string>
+    <string name="split_person_paid_by_hand">Ви відмітили це самостійно.</string>
+    <string name="split_close">Закрити</string>
+
+    <string name="split_message_one">Привіт, %1$s! Твоя частка нашого рахунку — %2$s. Надішли її мені в мережі %3$s.\n\nАдреса: %4$s\nПосилання для оплати: %5$s</string>
+    <string name="split_message_all_header">Я поділив наш рахунок на %1$s. Надішліть мені свою частку в мережі %2$s.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">Моя адреса: %1$s</string>
+</resources>

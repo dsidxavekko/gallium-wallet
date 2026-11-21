@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Словник</string>
+    <string name="glossary_intro">Прості слова для понять, які ви зустрінете в застосунку.</string>
+    <string name="glossary_expand">Показати значення</string>
+    <string name="glossary_collapse">Сховати значення</string>
+
+    <string name="term_wallet">Гаманець</string>
+    <string name="term_wallet_meaning">Застосунок, що зберігає ключі до ваших коштів і дає змогу їх надсилати й отримувати. Самі кошти живуть у мережі, а не на вашому телефоні.</string>
+    <string name="term_recovery_phrase">Фраза відновлення</string>
+    <string name="term_recovery_phrase_meaning">12 або 24 слова, що є головним ключем до вашого гаманця. Хто їх має, той може забрати ваші кошти, тож нікому їх не показуйте. Якщо ви втратите телефон, за ними гаманець відновиться на новому.</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">6 цифр, які розблокують застосунок і підтверджують платежі. Він лишається на вашому телефоні. Якщо ви його забудете, гаманець можна відновити за фразою відновлення.</string>
+    <string name="term_address">Адреса</string>
+    <string name="term_address_meaning">Номер вашого гаманця, як номер банківського рахунку. Поділіться ним, щоб вам могли надсилати кошти. Він починається з 0x, і його безпечно показувати будь-кому.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Цифровий долар від Circle. Один USDC завжди коштує один долар США. Ним також сплачується комісія мережі.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Цифровий євро від Circle. Один EURC завжди коштує один євро.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">Токен, що приносить відсотки. Тримати його можуть лише адреси, схвалені Circle. Він не входить у ваш загальний баланс.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">Мережа, з якою працює цей гаманець. Її створила Circle для цифрових доларів: платежі підтверджуються менш ніж за секунду й коштують частки цента.</string>
+    <string name="term_network_fee">Комісія мережі</string>
+    <string name="term_network_fee_meaning">Крихітна плата за обробку вашого платежу. В Arc ви сплачуєте її в USDC, тож друга монета не потрібна. Вона йде мережі, а не нам.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">Навчальна версія мережі. Її гроші безкоштовні й нічого не варті, тож можна безпечно пробувати.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">Справжня мережа. Її гроші справжні, а платіж неможливо повернути.</string>
+    <string name="term_token">Токен</string>
+    <string name="term_token_meaning">Вид цифрових грошей чи активу в мережі, наприклад USDC або EURC. Токен може створити будь-хто, тож сама назва не доводить, що він справжній.</string>
+    <string name="term_permission">Дозвіл</string>
+    <string name="term_permission_meaning">Коли ви дозволяєте застосунку витрачати ваші токени, наприклад, щоб їх обміняти. Деякі дозволи не мають обмеження. Ви можете вилучити їх будь-коли в Налаштуваннях.</string>
+    <string name="term_transaction">Транзакція</string>
+    <string name="term_transaction_meaning">Одна дія в мережі, наприклад платіж. Після підтвердження її неможливо змінити чи скасувати.</string>
+    <string name="term_contract">Контракт</string>
+    <string name="term_contract_meaning">Невелика програма, що живе в мережі й працює сама, наприклад, застосунок для обміну коштів. Надсилати контракту — не те саме, що надсилати людині.</string>
+    <string name="term_faucet">Кран</string>
+    <string name="term_faucet_meaning">Вебсайт, що роздає безкоштовні тестові гроші в Testnet, щоб ви могли потренуватися.</string>
+    <string name="term_look_alike">Схожа адреса</string>
+    <string name="term_look_alike_meaning">Хитрість, коли шахрай створює адресу, що починається й закінчується так само, як відома вам, сподіваючись, що ви скопіюєте не ту. Завжди перевіряйте кожен символ перед надсиланням.</string>
+    <string name="term_stablecoin">Стейблкоїн</string>
+    <string name="term_stablecoin_meaning">Цифрові гроші, ціна яких прив’язана до звичайної валюти, тож вона не стрибає вгору-вниз, як у біткоїна. USDC слідує за доларом, EURC — за євро.</string>
+    <string name="term_swap">Обмін</string>
+    <string name="term_swap_meaning">Заміна одних грошей на інші, наприклад доларів на євро. Курс береться з пулу коштів у мережі, тож може трохи відрізнятися від банківського. Застосунок зупиняє обмін, якщо курс здається поганим.</string>
+    <string name="term_explorer">Оглядач блоків</string>
+    <string name="term_explorer_meaning">Відкритий вебсайт, де кожен може переглянути адресу чи платіж. Усе в мережі там видно, але лише як довгий номер, а не як ім’я.</string>
+    <string name="term_junk_token">Сміттєвий токен</string>
+    <string name="term_junk_token_meaning">Безвартісний або підроблений токен, який хтось надіслав на вашу адресу без запиту, часто сподіваючись, що ви торкнетеся посилання або спробуєте його продати. Ігноруйте його. Застосунок ховає ті, які впізнає, і ви завжди можете показати їх знову.</string>
+    <string name="term_payment_note">Нотатка до платежу</string>
+    <string name="term_payment_note_meaning">Коротке повідомлення, що надсилається разом із платежем. Воно закрите так, що прочитати його може лише той, хто отримує кошти.</string>
+    <string name="term_unlimited_permission">Необмежений дозвіл</string>
+    <string name="term_unlimited_permission_meaning">Дозвіл, що дає застосунку змогу взяти ВСІ ваші кошти одного виду, тепер і потім, доки ви його не вилучите. Вилучіть його, якщо більше не користуєтеся цим застосунком.</string>
+</resources>

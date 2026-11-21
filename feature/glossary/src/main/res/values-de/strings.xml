@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Glossar</string>
+    <string name="glossary_intro">Einfache Worte für die Begriffe, die dir in der App begegnen.</string>
+    <string name="glossary_expand">Bedeutung anzeigen</string>
+    <string name="glossary_collapse">Bedeutung ausblenden</string>
+
+    <string name="term_wallet">Wallet</string>
+    <string name="term_wallet_meaning">Eine App, die die Schlüssel zu deinem Geld verwahrt und mit der du es senden und empfangen kannst. Das Geld selbst liegt im Netzwerk, nicht auf deinem Handy.</string>
+    <string name="term_recovery_phrase">Wiederherstellungsphrase</string>
+    <string name="term_recovery_phrase_meaning">12 oder 24 Wörter, die der Hauptschlüssel zu deiner Wallet sind. Wer sie hat, kann dein Geld nehmen, also teile sie nie. Wenn du dein Handy verlierst, holen sie die Wallet auf einem neuen zurück.</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">Die 6 Ziffern, die die App entsperren und Zahlungen freigeben. Sie bleibt auf deinem Handy. Wenn du sie vergisst, kannst du die Wallet mit der Wiederherstellungsphrase wiederherstellen.</string>
+    <string name="term_address">Adresse</string>
+    <string name="term_address_meaning">Die Nummer deiner Wallet, wie eine Kontonummer. Teile sie, damit dir Leute Geld senden können. Sie beginnt mit 0x und kann bedenkenlos jedem gezeigt werden.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Ein digitaler Dollar von Circle. Ein USDC ist immer einen US-Dollar wert. Er bezahlt auch die Netzwerkgebühr.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Ein digitaler Euro von Circle. Ein EURC ist immer einen Euro wert.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">Ein Token, der Zinsen bringt. Nur von Circle zugelassene Adressen können ihn halten. Er wird nicht in dein Gesamtguthaben eingerechnet.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">Das Netzwerk, in dem diese Wallet arbeitet. Circle hat es für digitale Dollar gebaut: Zahlungen sind in unter einer Sekunde bestätigt und kosten den Bruchteil eines Cents.</string>
+    <string name="term_network_fee">Netzwerkgebühr</string>
+    <string name="term_network_fee_meaning">Eine winzige Gebühr für die Verarbeitung deiner Zahlung. Auf Arc zahlst du sie in USDC, also brauchst du nie eine zweite Münze. Sie geht ans Netzwerk, nicht an uns.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">Eine Übungsversion des Netzwerks. Ihr Geld ist kostenlos und hat keinen Wert, du kannst also gefahrlos ausprobieren.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">Das echte Netzwerk. Sein Geld ist echt, und eine Zahlung kann nicht zurückgeholt werden.</string>
+    <string name="term_token">Token</string>
+    <string name="term_token_meaning">Eine Art digitales Geld oder Wert im Netzwerk, etwa USDC oder EURC. Jeder kann einen Token erstellen, ein Name allein beweist also nicht, dass er echt ist.</string>
+    <string name="term_permission">Berechtigung (Freigabe)</string>
+    <string name="term_permission_meaning">Wenn du einer App erlaubst, deine Token auszugeben, zum Beispiel um sie zu tauschen. Manche Berechtigungen haben kein Limit. Du kannst sie jederzeit in den Einstellungen entfernen.</string>
+    <string name="term_transaction">Transaktion</string>
+    <string name="term_transaction_meaning">Eine Aktion im Netzwerk, etwa eine Zahlung. Sobald sie bestätigt ist, kann sie nicht mehr geändert oder zurückgeholt werden.</string>
+    <string name="term_contract">Contract</string>
+    <string name="term_contract_meaning">Ein kleines Programm, das im Netzwerk liegt und von selbst läuft, zum Beispiel eine App, die Geld tauscht. An einen Contract zu senden ist etwas anderes, als an eine Person zu senden.</string>
+    <string name="term_faucet">Faucet</string>
+    <string name="term_faucet_meaning">Eine Website, die im Testnet kostenloses Testgeld verteilt, damit du üben kannst.</string>
+    <string name="term_look_alike">Ähnliche Adresse</string>
+    <string name="term_look_alike_meaning">Ein Trick, bei dem ein Betrüger eine Adresse erstellt, die wie eine dir bekannte beginnt und endet, in der Hoffnung, dass du die falsche kopierst. Prüfe vor dem Senden immer jedes Zeichen.</string>
+    <string name="term_stablecoin">Stablecoin</string>
+    <string name="term_stablecoin_meaning">Digitales Geld, dessen Preis an eine normale Währung gebunden ist und das daher nicht wie Bitcoin auf und ab springt. USDC folgt dem Dollar, EURC dem Euro.</string>
+    <string name="term_swap">Tausch</string>
+    <string name="term_swap_meaning">Eine Geldart in eine andere umtauschen, zum Beispiel Dollar in Euro. Der Kurs kommt aus einem Geldpool im Netzwerk und kann daher etwas vom Bankkurs abweichen. Die App stoppt einen Tausch, wenn der Kurs schlecht aussieht.</string>
+    <string name="term_explorer">Block-Explorer</string>
+    <string name="term_explorer_meaning">Eine öffentliche Website, auf der jeder eine Adresse oder Zahlung nachschlagen kann. Alles im Netzwerk ist dort sichtbar, aber nur als lange Nummer, nicht mit Namen.</string>
+    <string name="term_junk_token">Spam-Token</string>
+    <string name="term_junk_token_meaning">Ein wertloser oder gefälschter Token, den dir jemand ungefragt an deine Adresse geschickt hat, oft in der Hoffnung, dass du einen Link antippst oder ihn verkaufen willst. Ignoriere ihn. Die App verbirgt die, die sie erkennt, und du kannst sie jederzeit wieder anzeigen.</string>
+    <string name="term_payment_note">Zahlungsnotiz</string>
+    <string name="term_payment_note_meaning">Eine kurze Nachricht, die mit einer Zahlung mitgesendet wird. Sie ist verschlüsselt, sodass nur die Person, die das Geld bekommt, sie lesen kann.</string>
+    <string name="term_unlimited_permission">Unbegrenzte Berechtigung</string>
+    <string name="term_unlimited_permission_meaning">Eine Berechtigung, mit der eine App ALLES einer Geldart von dir nehmen kann, jetzt und später, bis du sie entfernst. Entferne sie, wenn du die App nicht mehr nutzt.</string>
+</resources>

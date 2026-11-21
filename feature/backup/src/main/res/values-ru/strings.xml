@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Проверка резервной копии</string>
+    <string name="backup_intro_title">Фраза всё ещё у вас?</string>
+    <string name="backup_intro_body">Слова восстановления — единственный способ вернуть деньги, если вы потеряете или сломаете телефон. Мы спросим 3 из них. Приготовьте бумажную запись.</string>
+    <string name="backup_intro_privacy">Gallium никогда не показывает слова здесь. Вы выбираете их из четырёх вариантов.</string>
+    <string name="backup_start">Начать проверку</string>
+    <string name="backup_progress">Вопрос %1$d из %2$d</string>
+    <string name="backup_question">Какое слово №%1$d?</string>
+    <string name="backup_passed_title">Ваша копия работает</string>
+    <string name="backup_passed_body">Мы спросим снова через несколько месяцев. Храните слова в безопасности и тайне.</string>
+    <string name="backup_done">Готово</string>
+    <string name="backup_failed_title">Это неверное слово</string>
+    <string name="backup_failed_body">Найдите бумажную запись и сверьтесь. Если не можете найти её или слова другие, переведите деньги в новый кошелёк, пока не потеряли этот телефон.</string>
+    <string name="backup_try_again">Повторить</string>
+    <string name="backup_close">Закрыть</string>
+    <string name="backup_pin_title">Введите PIN</string>
+    <string name="backup_biometrics_title">Проверка резервной копии</string>
+    <string name="backup_biometrics_cancel">Ввести PIN</string>
+    <string name="cloud_title">Копия в Google Drive</string>
+    <string name="cloud_intro_title">Храните надёжную копию в Google Drive</string>
+    <string name="cloud_intro_body">Gallium сохраняет слова восстановления в скрытой папке Drive, которую может открыть только это приложение. Перед отправкой с телефона они защищаются паролем, так что Google их прочитать не может.</string>
+    <string name="cloud_intro_password">Далее вы придумаете пароль копии. Без него копию не открыть, и никто не сможет его сбросить.</string>
+    <string name="cloud_continue">Продолжить через Google</string>
+    <string name="cloud_connecting">Ждём Google…</string>
+    <string name="cloud_unlocking">Подтвердите, что это вы</string>
+    <string name="cloud_unlock_again">Спросить снова</string>
+    <string name="cloud_biometrics_title">Копия в Google Drive</string>
+    <string name="cloud_password_title">Придумайте пароль копии</string>
+    <string name="cloud_password_warning">Если вы забудете пароль, копия будет потеряна навсегда. Запишите его или храните в менеджере паролей.</string>
+    <string name="cloud_password_label">Пароль копии</string>
+    <string name="cloud_password_repeat">Повторите пароль</string>
+    <string name="cloud_password_rule">Не менее 12 символов. Хорошо подходит несколько случайных слов.</string>
+    <string name="cloud_error_short">Используйте не менее 12 символов</string>
+    <string name="cloud_error_mismatch">Пароли не совпадают</string>
+    <string name="cloud_save">Сохранить копию</string>
+    <string name="cloud_working">Защищаем и сохраняем вашу копию…</string>
+    <string name="cloud_saved_title">Копия сохранена</string>
+    <string name="cloud_saved_body">Мы открыли копию в Drive вашим паролем, чтобы убедиться, что она работает. Храните пароль в надёжном месте.</string>
+    <string name="cloud_failed_title">Копия не сохранена</string>
+    <string name="cloud_failed_google">Google не дал доступ. Повторите и разрешите скрытую папку приложения.</string>
+    <string name="cloud_failed_upload">Не удалось сохранить копию. Проверьте соединение и повторите. Ничего не изменилось.</string>
+</resources>

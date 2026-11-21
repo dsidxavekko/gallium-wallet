@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="send_to_title">À qui envoyez-vous ?</string>
+    <string name="send_to_label">Nom ou adresse (0x…)</string>
+    <string name="send_paste">Coller</string>
+    <string name="send_scan">Scanner un QR</string>
+    <string name="send_to_bad_format">Ce n\'est pas une adresse Arc. Elle commence par 0x suivi de 40 lettres et chiffres.</string>
+    <string name="send_to_bad_checksum">Cette adresse contient une faute de frappe. Vérifiez chaque caractère ou collez-la de nouveau.</string>
+    <string name="send_to_unverified">Cette adresse n\'a pas de contrôle de frappe intégré. Comparez-la avec l\'originale avant d\'envoyer.</string>
+    <string name="send_to_own">C\'est votre propre adresse.</string>
+    <string name="send_scan_other_network">Ce code a été créé pour un autre réseau (chaîne %1$d). L\'argent arrivera sur Arc — assurez-vous que le destinataire utilise aussi Arc.</string>
+    <string name="send_scan_other_token">Ce code demande un jeton que Gallium n\'envoie pas. Seuls l\'USDC, l\'EURC et l\'USYC peuvent être envoyés.</string>
+    <string name="send_scan_not_address">Ce code QR ne contient pas d\'adresse de portefeuille.</string>
+    <string name="send_check_button">Vérifier cette adresse</string>
+    <string name="send_check_privacy">Envoie uniquement cette adresse à notre serveur. Rien d\'autre.</string>
+    <string name="send_check_checking">Vérification…</string>
+    <string name="send_check_failed">Vérification impossible pour le moment. Vous pouvez quand même envoyer.</string>
+    <string name="send_check_retry">Réessayer</string>
+    <string name="send_check_green">Rien d\'anormal</string>
+    <string name="send_check_yellow">Soyez prudent</string>
+    <string name="send_check_red">N\'envoyez pas ici</string>
+    <string name="send_check_green_text">Nous n\'avons rien trouvé de suspect sur cette adresse.</string>
+    <string name="send_check_yellow_text">Nous n\'avons pas pu en être sûrs pour cette adresse. Essayez d\'abord un petit montant.</string>
+    <string name="send_check_red_text">Cette adresse semble dangereuse. N\'envoyez pas d\'argent ici.</string>
+    <string name="send_check_not_a_promise">Une vérification en plus, pas une garantie.</string>
+    <string name="send_continue">Continuer</string>
+
+    <string name="send_amount_title">Combien ?</string>
+    <string name="send_available">Disponible : %1$s</string>
+    <string name="send_max">Max</string>
+    <string name="send_note_add">Ajouter une note</string>
+    <string name="send_note_remove">Retirer la note</string>
+    <string name="send_note_not_yet">Cette personne ne peut pas encore recevoir de notes</string>
+    <string name="send_note_not_yet_why">Les notes fonctionnent une fois qu\'elle a envoyé un paiement depuis ce portefeuille.</string>
+    <string name="send_note_only_they">Seul %1$s peut la lire</string>
+    <string name="send_note_only_they_count">Seul %1$s peut la lire · %2$d / %3$d</string>
+    <string name="send_review_note">Note</string>
+    <string name="send_review_note_private">Seule la personne à qui vous l\'envoyez peut la lire.</string>
+    <string name="send_amount_not_a_number">Saisissez un montant comme 12,50 (jusqu\'à 6 décimales).</string>
+    <string name="send_amount_zero">Saisissez un montant supérieur à zéro.</string>
+    <string name="send_amount_too_much">C\'est plus que ce que vous avez.</string>
+    <string name="send_amount_fee">Il ne reste pas assez pour les frais. Essayez un montant un peu plus petit ou touchez Max.</string>
+    <string name="send_amount_no_usdc">Les frais de réseau se paient en USDC, et vous n\'en avez pas assez. Ajoutez d\'abord un peu d\'USDC.</string>
+    <string name="send_usyc_note">L\'USYC ne peut être envoyé qu\'à des adresses approuvées par Circle. Si le destinataire n\'est pas approuvé, la vérification ci-dessous indiquera que cela ne peut pas passer.</string>
+    <string name="send_amount_network">Impossible de joindre le réseau. Vérifiez votre connexion et réessayez.</string>
+
+    <string name="send_review_title">Vérifier et envoyer</string>
+    <string name="send_review_to">À</string>
+    <string name="send_review_amount">Montant</string>
+    <string name="send_review_fee">Frais de réseau</string>
+    <string name="send_review_network">Réseau</string>
+    <string name="send_review_fee_paid">Payés en USDC sur votre solde</string>
+    <string name="send_to_chip">À %1$s</string>
+    <string name="send_confirm">Envoyer %1$s</string>
+    <string name="send_use_pin">Utiliser le PIN</string>
+    <string name="send_biometrics_title">Valider le paiement</string>
+    <string name="send_biometrics_cancel">Utiliser le PIN</string>
+
+    <string name="send_pin_title">Saisissez votre PIN pour envoyer</string>
+
+    <string name="send_checking">Vérification de ce que fera cette transaction…</string>
+    <string name="send_sending">Envoi…</string>
+    <string name="send_countdown_title">Envoi de %1$s</string>
+    <string name="send_countdown_to">à %1$s</string>
+    <string name="send_countdown_hint">Vous avez changé d\'avis ? Annulez maintenant et rien ne sera envoyé.</string>
+    <string name="send_countdown_cancel">Annuler</string>
+
+    <string name="send_later">Envoyer plus tard</string>
+    <string name="schedule_next">Suivant</string>
+    <string name="schedule_cancel">Annuler</string>
+    <string name="schedule_back">Retour</string>
+    <string name="schedule_confirm">Programmer</string>
+    <string name="schedule_time_title">À quelle heure ?</string>
+    <string name="schedule_too_soon">Choisissez une heure au moins une minute dans le futur.</string>
+    <string name="scheduled_title">Programmé</string>
+    <string name="scheduled_what">%1$s à %2$s</string>
+    <string name="scheduled_list_title">Transferts programmés</string>
+    <string name="scheduled_empty">Rien de programmé</string>
+    <string name="scheduled_empty_hint">À la dernière étape de l\'envoi, choisissez Envoyer plus tard pour fixer un jour et une heure. Nous vous le rappelons, et vous confirmez à ce moment-là.</string>
+    <string name="scheduled_due">Prêt à envoyer · %1$s</string>
+    <string name="scheduled_send_now">Envoyer maintenant</string>
+    <string name="scheduled_cancel_transfer">Annuler le transfert</string>
+    <string name="scheduled_note">Nous vous le rappellerons à ce moment-là. Rien n\'est envoyé tant que vous ne confirmez pas avec votre PIN ou votre empreinte. Les téléphones peuvent avoir un peu de retard, par exemple en mode économie de batterie.</string>
+    <string name="scheduled_note_no_reminders">Les notifications sont désactivées, il n\'y aura donc pas de rappel. Rien n\'est envoyé tant que vous ne confirmez pas. Retrouvez-le dans Réglages → Transferts programmés.</string>
+
+    <string name="send_done_title">%1$s envoyé</string>
+    <string name="send_done_to">à %1$s</string>
+    <string name="send_done_pending">Le réseau l\'a accepté. Cela apparaîtra dans le solde du destinataire dans un instant.</string>
+    <string name="send_view_explorer">Voir sur Arcscan</string>
+    <string name="send_close">Terminé</string>
+
+    <string name="send_failed_title">Non envoyé</string>
+    <string name="send_failed_not_sent">Le réseau a refusé ce paiement. Aucun argent n\'a quitté votre portefeuille.</string>
+    <string name="send_failed_reverted">Le paiement a échoué sur le réseau. Seuls les petits frais ont été dépensés.</string>
+    <string name="send_failed_unknown">La connexion a été coupée pendant l\'envoi. Vérifiez votre solde ou Arcscan avant de réessayer, pour ne pas payer deux fois.</string>
+    <string name="send_try_again">Retour au portefeuille</string>
+
+    <string name="send_to_saved_as">Enregistré sous %1$s</string>
+    <string name="send_contacts">Contacts</string>
+    <string name="send_review_address">Adresse</string>
+    <string name="send_save_contact">Enregistrer comme contact</string>
+    <string name="send_test_offer_title">Premier envoi à cette adresse</string>
+    <string name="send_test_offer_body">Une faute de frappe ou une mauvaise adresse ne peut pas être annulée. Envoyez d\'abord %1$s et vérifiez que c\'est bien arrivé. Envoyez ensuite le reste.</string>
+    <string name="send_test_offer_button">Envoyer d\'abord %1$s de test</string>
+    <string name="send_test_offer_problem">Impossible de préparer le test. Vérifiez votre connexion et que vous avez un peu d\'USDC pour les frais.</string>
+    <string name="send_test_review_title">Transfert de test</string>
+    <string name="send_test_review_note">Un petit montant pour vérifier l\'adresse. Le reste viendra ensuite.</string>
+    <string name="send_test_done_title">Test envoyé : %1$s</string>
+    <string name="send_test_done_note">Demandez au destinataire de confirmer qu\'il l\'a reçu. Si c\'est le cas, envoyez le reste.</string>
+    <string name="send_rest_button_amount">Envoyer le reste (%1$s)</string>
+    <string name="send_rest_button">Envoyer le reste</string>
+    <string name="send_tutorial_recipient">Votre propre adresse est déjà remplie, le dollar vous revient donc directement. La prochaine fois, collez ou scannez l\'adresse de la personne que vous payez. Touchez Continuer.</string>
+    <string name="send_tutorial_amount">1 $ est déjà rempli. Les frais sont prélevés sur les mêmes dollars, vous n\'avez donc besoin d\'aucune autre monnaie. Touchez Continuer.</string>
+    <string name="send_tutorial_review">Dernière vérification avant l\'envoi : le montant, l\'adresse et les frais. Rien ne quitte votre portefeuille tant que vous ne confirmez pas avec votre empreinte ou votre PIN.</string>
+    <string name="send_tutorial_done">Envoyé en moins d\'une seconde : il n\'y a pas d\'attente sur Arc. Touchez Terminé pour finir le tutoriel.</string>
+</resources>

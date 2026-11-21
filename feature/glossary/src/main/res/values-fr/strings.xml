@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Glossaire</string>
+    <string name="glossary_intro">Des mots simples pour les termes que vous rencontrerez dans l\'appli.</string>
+    <string name="glossary_expand">Afficher la définition</string>
+    <string name="glossary_collapse">Masquer la définition</string>
+
+    <string name="term_wallet">Portefeuille</string>
+    <string name="term_wallet_meaning">Une appli qui détient les clés de votre argent et vous permet de l\'envoyer et de le recevoir. Votre argent lui-même se trouve sur le réseau, pas sur votre téléphone.</string>
+    <string name="term_recovery_phrase">Phrase de récupération</string>
+    <string name="term_recovery_phrase_meaning">12 ou 24 mots qui sont la clé maîtresse de votre portefeuille. Quiconque les possède peut prendre votre argent, ne les partagez donc jamais. Si vous perdez votre téléphone, ils font revenir le portefeuille sur un nouvel appareil.</string>
+    <string name="term_pin">Code PIN</string>
+    <string name="term_pin_meaning">Les 6 chiffres qui déverrouillent l\'appli et valident les paiements. Il reste sur votre téléphone. Si vous l\'oubliez, vous pouvez restaurer le portefeuille avec la phrase de récupération.</string>
+    <string name="term_address">Adresse</string>
+    <string name="term_address_meaning">Le numéro de votre portefeuille, comme un numéro de compte bancaire. Partagez-le pour que l\'on puisse vous envoyer de l\'argent. Elle commence par 0x et peut être montrée à n\'importe qui.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Un dollar numérique émis par Circle. Un USDC vaut toujours un dollar américain. Il sert aussi à payer les frais de réseau.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Un euro numérique émis par Circle. Un EURC vaut toujours un euro.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">Un jeton qui rapporte des intérêts. Seules les adresses approuvées par Circle peuvent en détenir. Il n\'est pas compté dans votre solde total.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">Le réseau sur lequel fonctionne ce portefeuille. Circle l\'a conçu pour les dollars numériques : les paiements sont confirmés en moins d\'une seconde et coûtent une fraction de centime.</string>
+    <string name="term_network_fee">Frais de réseau</string>
+    <string name="term_network_fee_meaning">Une toute petite somme pour traiter votre paiement. Sur Arc, vous la payez en USDC, donc vous n\'avez jamais besoin d\'une deuxième monnaie. Elle va au réseau, pas à nous.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">Une version d\'entraînement du réseau. Son argent est gratuit et n\'a aucune valeur, vous pouvez donc essayer en toute sécurité.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">Le vrai réseau. Son argent est réel et un paiement ne peut pas être annulé.</string>
+    <string name="term_token">Jeton</string>
+    <string name="term_token_meaning">Un type de monnaie ou d\'actif numérique sur le réseau, comme l\'USDC ou l\'EURC. N\'importe qui peut créer un jeton, donc un nom seul ne prouve pas qu\'il est authentique.</string>
+    <string name="term_permission">Autorisation (approbation)</string>
+    <string name="term_permission_meaning">Quand vous laissez une appli dépenser vos jetons, par exemple pour les échanger. Certaines autorisations n\'ont aucune limite. Vous pouvez les retirer à tout moment dans les Réglages.</string>
+    <string name="term_transaction">Transaction</string>
+    <string name="term_transaction_meaning">Une action sur le réseau, comme un paiement. Une fois confirmée, elle ne peut plus être modifiée ni annulée.</string>
+    <string name="term_contract">Contrat</string>
+    <string name="term_contract_meaning">Un petit programme qui vit sur le réseau et s\'exécute tout seul, par exemple une appli qui échange de l\'argent. Envoyer à un contrat n\'est pas la même chose qu\'envoyer à une personne.</string>
+    <string name="term_faucet">Faucet</string>
+    <string name="term_faucet_meaning">Un site web qui distribue gratuitement de l\'argent de test sur le testnet, pour que vous puissiez vous entraîner.</string>
+    <string name="term_look_alike">Adresse sosie</string>
+    <string name="term_look_alike_meaning">Une astuce où un escroc crée une adresse qui commence et finit comme une adresse que vous connaissez, en espérant que vous copiiez la mauvaise. Vérifiez toujours chaque caractère avant d\'envoyer.</string>
+    <string name="term_stablecoin">Stablecoin</string>
+    <string name="term_stablecoin_meaning">Une monnaie numérique dont le prix est lié à une monnaie ordinaire, donc elle ne monte et ne descend pas comme le Bitcoin. L\'USDC suit le dollar, l\'EURC l\'euro.</string>
+    <string name="term_swap">Échange</string>
+    <string name="term_swap_meaning">Changer une monnaie contre une autre, par exemple des dollars contre des euros. Le taux vient d\'une réserve d\'argent sur le réseau, il peut donc différer un peu du taux bancaire. L\'appli bloque un échange si le taux semble mauvais.</string>
+    <string name="term_explorer">Explorateur de blocs</string>
+    <string name="term_explorer_meaning">Un site web public où chacun peut consulter une adresse ou un paiement. Tout ce qui se passe sur le réseau y est visible, mais seulement sous forme de long numéro, pas de nom.</string>
+    <string name="term_junk_token">Jeton indésirable</string>
+    <string name="term_junk_token_meaning">Un jeton sans valeur ou faux que quelqu\'un a envoyé à votre adresse sans que vous l\'ayez demandé, souvent en espérant que vous touchiez un lien ou essayiez de le vendre. Ignorez-le. L\'appli masque ceux qu\'elle reconnaît, et vous pouvez toujours les réafficher.</string>
+    <string name="term_payment_note">Note de paiement</string>
+    <string name="term_payment_note_meaning">Un court message envoyé avec un paiement. Il est verrouillé pour que seule la personne qui reçoit l\'argent puisse le lire.</string>
+    <string name="term_unlimited_permission">Autorisation illimitée</string>
+    <string name="term_unlimited_permission_meaning">Une autorisation qui permet à une appli de prendre TOUT un type de votre argent, maintenant et plus tard, jusqu\'à ce que vous la retiriez. Retirez-la si vous n\'utilisez plus cette appli.</string>
+</resources>

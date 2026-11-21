@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">PIN eingeben</string>
+    <string name="lock_wrong_pin">Falsche PIN.</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="one">Falsche PIN. Noch %1$d Versuch vor einer kurzen Pause.</item>
+        <item quantity="other">Falsche PIN. Noch %1$d Versuche vor einer kurzen Pause.</item>
+    </plurals>
+    <string name="lock_wait">Zu viele falsche Versuche. Versuche es in %1$s erneut.</string>
+    <string name="lock_use_biometrics">Fingerabdruck nutzen</string>
+    <string name="lock_biometrics_prompt_title">Gallium Wallet entsperren</string>
+    <string name="lock_biometrics_prompt_cancel">PIN nutzen</string>
+    <string name="lock_forgot_pin">PIN vergessen?</string>
+    <string name="lock_forgot_title">PIN vergessen?</string>
+    <string name="lock_forgot_body">Deine PIN lässt sich nicht wiederherstellen. Um wieder hineinzukommen, installiere Gallium Wallet neu und stelle deine Wallet mit deinen geheimen Wörtern wieder her.</string>
+    <string name="lock_forgot_ok">OK</string>
+</resources>

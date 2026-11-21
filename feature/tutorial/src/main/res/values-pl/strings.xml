@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">Pierwszy przelew</string>
+    <string name="tutorial_clip_label">Adres portfela</string>
+
+    <string name="tutorial_intro_title">Wypróbuj na testowych dolarach</string>
+    <string name="tutorial_intro_body">Testowe dolary są darmowe i nie są prawdziwymi pieniędzmi, więc nic nie może pójść źle. Zajmie to około minuty.</string>
+    <string name="tutorial_intro_step_receive">Weź testowe dolary</string>
+    <string name="tutorial_intro_step_receive_hint">Za darmo, od Circle, firmy stojącej za USDC</string>
+    <string name="tutorial_intro_step_send">Wyślij 1 $</string>
+    <string name="tutorial_intro_step_send_hint">Do siebie, więc wróci od razu</string>
+    <string name="tutorial_start">Zacznij</string>
+    <string name="tutorial_not_now">Nie teraz</string>
+
+    <string name="tutorial_receive_title">Weź darmowe testowe dolary</string>
+    <string name="tutorial_receive_hint">Aby dostać pieniądze, ludzie potrzebują Twojego adresu. Można go bezpiecznie podać: służy tylko do odbierania. Kranik Circle wysyła testowe dolary na dowolny adres.</string>
+    <string name="tutorial_receive_step_open">Dotknij Otwórz kranik. Twój adres zostanie skopiowany.</string>
+    <string name="tutorial_receive_step_network">Na stronie wybierz Arc Testnet i USDC.</string>
+    <string name="tutorial_receive_step_paste">Wklej swój adres, wyślij, a potem wróć tutaj.</string>
+    <string name="tutorial_your_address">Twój adres</string>
+    <string name="tutorial_open_faucet">Otwórz kranik</string>
+    <string name="tutorial_waiting">Czekam na Twoje dolary…</string>
+    <string name="tutorial_offline">Brak połączenia. Nadal próbuję…</string>
+    <string name="tutorial_already_have">Masz już %1$s, to wystarczy, by iść dalej.</string>
+    <string name="tutorial_skip_receive">Mam już testowe dolary</string>
+
+    <string name="tutorial_received_title">Dostałeś %1$s</string>
+    <string name="tutorial_received_body">Dotarło w mniej niż sekundę. W Arc nie czeka się na potwierdzenia.</string>
+    <string name="tutorial_received_hint">Następnym razem dotknij Odbierz na ekranie głównym: pokaże Twój adres i kod QR do udostępnienia.</string>
+    <string name="tutorial_next_send">Dalej: wyślij 1 $</string>
+
+    <string name="tutorial_send_title">Teraz wyślij 1 $</string>
+    <string name="tutorial_send_body">Trafi na Twój własny adres, więc wróci od razu. Z portfela ubędzie tylko opłata: mniej niż cent.</string>
+    <string name="tutorial_send_step_address">Sprawdź, do kogo idą pieniądze</string>
+    <string name="tutorial_send_step_amount">Sprawdź kwotę i opłatę</string>
+    <string name="tutorial_send_step_confirm">Potwierdź odciskiem palca lub PIN-em</string>
+    <string name="tutorial_send_button">Wyślij 1 $</string>
+    <string name="tutorial_not_enough">Potrzebujesz co najmniej %1$s, a masz %2$s.</string>
+    <string name="tutorial_more_dollars">Weź więcej testowych dolarów</string>
+
+    <string name="tutorial_finished_title">Udało się!</string>
+    <string name="tutorial_finished_body">Odebrałeś pieniądze i je wysłałeś. Każdy przelew działa tak samo: Wyślij, sprawdź, potwierdź.</string>
+    <string name="tutorial_finished_hint">Testowe dolary służą tylko do ćwiczeń. Prawdziwe dolary działają dokładnie tak samo.</string>
+    <string name="tutorial_finish">Gotowe</string>
+</resources>

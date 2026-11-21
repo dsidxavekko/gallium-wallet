@@ -1,0 +1,19 @@
+<resources>
+    <string name="tokens_entry_hint">Вставте адресу токена в Arc, щоб побачити, що може його код.</string>
+    <string name="tokens_address">Адреса токена</string>
+    <string name="tokens_paste">Вставити</string>
+    <string name="tokens_scan">Сканувати QR</string>
+    <string name="tokens_check">Перевірити токен</string>
+    <string name="tokens_bad_format">Це не адреса Arc (0x і 40 символів).</string>
+    <string name="tokens_bad_checksum">В адресі помилка: у деяких літер неправильний регістр.</string>
+    <string name="tokens_no_address">У цьому QR-коді немає адреси.</string>
+    <string name="tokens_checking">Читаємо код токена…</string>
+    <string name="tokens_failed">Не вдалося з’єднатися з мережею. Перевірте з’єднання й спробуйте ще раз.</string>
+    <string name="tokens_try_again">Спробувати ще раз</string>
+    <string name="tokens_token">Токен</string>
+    <string name="tokens_found">Що ми знайшли</string>
+    <string name="tokens_nothing_found">У його коді нічого підозрілого.</string>
+    <string name="tokens_hide">Сховати з моїх активів</string>
+    <string name="tokens_show">Показати в моїх активах</string>
+    <string name="tokens_view_explorer">Дивитися в Arcscan</string>
+</resources>

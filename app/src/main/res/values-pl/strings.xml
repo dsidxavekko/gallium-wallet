@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gallium Wallet</string>
+    <string name="alert_channel_name">Wpływy</string>
+    <string name="alert_incoming_title">Dostałeś pieniądze</string>
+    <string name="alert_incoming_text">%1$s wpłynęło do Twojego portfela</string>
+
+    <string name="alert_suspicious_channel_name">Podejrzana aktywność</string>
+    <string name="alert_suspicious_public_title">Możliwy problem z Twoim portfelem</string>
+    <string name="alert_suspicious_unknown_title">Płatność, której nie wykonałeś</string>
+    <string name="alert_suspicious_unknown_text">Z Twojego portfela wysłano płatność, ale nie z tej aplikacji. Jeśli to nie Ty, ktoś inny może znać Twoją frazę odzyskiwania.</string>
+    <string name="alert_suspicious_money_title">Pieniądze wyszły z portfela</string>
+    <string name="alert_suspicious_money_text">%1$s zniknęło bez płatności z tej aplikacji.</string>
+    <string name="alert_suspicious_permission_title">Nowa aplikacja może wydawać Twoje pieniądze</string>
+    <string name="alert_suspicious_permission_all">Aplikacja może teraz wydać WSZYSTKIE Twoje %1$s. Jeśli jej nie znasz, usuń ją w Ustawieniach → Uprawnienia aplikacji.</string>
+    <string name="alert_suspicious_permission_some">Aplikacja może teraz wydać część Twoich %1$s. Sprawdź to w Ustawieniach → Uprawnienia aplikacji.</string>
+    <string name="alert_suspicious_token_other">tokenów</string>
+    <string name="scheduled_channel_name">Zaplanowane płatności</string>
+    <string name="scheduled_alert_title">Czas wysłać płatność</string>
+    <string name="scheduled_alert_text">%1$s do %2$s. Dotknij, aby sprawdzić i potwierdzić.</string>
+
+    <string name="widget_name">Saldo</string>
+    <string name="widget_description">Twoje łączne saldo ze skrótami do wysyłania i odbierania.</string>
+    <string name="widget_total">Łączne saldo</string>
+    <string name="widget_total_at">%1$s · %2$s</string>
+    <string name="widget_no_wallet">Otwórz Gallium Wallet, aby założyć portfel.</string>
+    <string name="widget_hide_balance">Ukryj saldo</string>
+    <string name="widget_show_balance">Pokaż saldo</string>
+    <string name="widget_send">Wyślij</string>
+    <string name="widget_receive">Odbierz</string>
+</resources>

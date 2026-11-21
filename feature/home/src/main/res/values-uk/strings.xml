@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Загальний баланс</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Не входить у суму</string>
+    <string name="home_balance_error">Не вдалося оновити баланс. Потягніть вниз, щоб спробувати ще раз.</string>
+    <string name="home_send">Надіслати</string>
+    <string name="home_receive">Отримати</string>
+    <string name="home_swap">Обмін доларів і євро</string>
+    <string name="home_settings">Налаштування</string>
+    <string name="home_lock">Заблокувати гаманець</string>
+    <string name="home_dollars">Долари</string>
+    <string name="home_euros">Євро</string>
+    <string name="home_assets">Активи</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d прихований токен</item>
+        <item quantity="few">%1$d приховані токени</item>
+        <item quantity="many">%1$d прихованих токенів</item>
+        <item quantity="other">%1$d прихованого токена</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Сміттєві, підробки та приховані вами</string>
+    <string name="home_recent">Нещодавні</string>
+    <string name="home_see_all">Усі</string>
+    <string name="home_history_unavailable">Історія в цій мережі ще недоступна. Ваш баланс і платежі не постраждали.</string>
+    <string name="home_no_activity">Поки що нічого немає. Коли кошти надійдуть або підуть, ви побачите це тут.</string>
+    <string name="home_backup_title">Фраза ще у вас?</string>
+    <string name="home_backup_body">Це єдиний спосіб повернути кошти, якщо ви втратите цей телефон. Швидка перевірка займе хвилину.</string>
+    <string name="home_backup_check">Перевірити</string>
+    <string name="home_backup_later">Пізніше</string>
+    <string name="home_backup_cloud">Резервна копія в Google Drive</string>
+    <string name="home_hint_receive">Торкніться «Отримати», щоб показати свою адресу й QR-код. За ними будь-хто може надіслати вам кошти.</string>
+    <string name="home_hint_send">Торкніться «Надіслати», щоб комусь заплатити. Ви все перевіряєте й підтверджуєте PIN-кодом, перш ніж кошти підуть.</string>
+    <string name="home_hint_dismiss">Зрозуміло</string>
+    <string name="home_tutorial_title">Спробуйте перший переказ</string>
+    <string name="home_tutorial_body">Отримайте безкоштовні тестові долари й надішліть $1. Це займе близько хвилини.</string>
+    <string name="home_tutorial_start">Почати</string>
+    <string name="home_tutorial_dismiss">Не зараз</string>
+</resources>

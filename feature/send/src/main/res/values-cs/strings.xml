@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="send_to_title">Komu posíláte?</string>
+    <string name="send_to_label">Jméno nebo adresa (0x…)</string>
+    <string name="send_paste">Vložit</string>
+    <string name="send_scan">Skenovat QR</string>
+    <string name="send_to_bad_format">To není adresa v síti Arc. Začíná 0x a má dalších 40 písmen a číslic.</string>
+    <string name="send_to_bad_checksum">V adrese je překlep. Zkontrolujte každý znak nebo ji vložte znovu.</string>
+    <string name="send_to_unverified">Tato adresa nemá vestavěnou kontrolu překlepů. Před odesláním ji porovnejte s originálem.</string>
+    <string name="send_to_own">Toto je vaše vlastní adresa.</string>
+    <string name="send_scan_other_network">Tento kód vznikl pro jinou síť (řetězec %1$d). Peníze dorazí do sítě Arc – ujistěte se, že ji příjemce používá také.</string>
+    <string name="send_scan_other_token">Tento kód žádá token, který Gallium neposílá. Odeslat lze jen USDC, EURC a USYC.</string>
+    <string name="send_scan_not_address">Tento QR kód neobsahuje adresu peněženky.</string>
+    <string name="send_check_button">Zkontrolovat tuto adresu</string>
+    <string name="send_check_privacy">Na náš server se pošle jen tato adresa. Nic jiného.</string>
+    <string name="send_check_checking">Kontroluji…</string>
+    <string name="send_check_failed">Teď se kontrolu nepodařilo provést. Můžete přesto odeslat.</string>
+    <string name="send_check_retry">Zkusit znovu</string>
+    <string name="send_check_green">Nic nevypadá špatně</string>
+    <string name="send_check_yellow">Buďte opatrní</string>
+    <string name="send_check_red">Neposílejte sem</string>
+    <string name="send_check_green_text">U této adresy jsme nenašli nic podezřelého.</string>
+    <string name="send_check_yellow_text">U této adresy si nejsme jistí. Zkuste nejdřív malou částku.</string>
+    <string name="send_check_red_text">Tato adresa vypadá nebezpečně. Neposílejte sem peníze.</string>
+    <string name="send_check_not_a_promise">Doplňková kontrola, ne záruka.</string>
+    <string name="send_continue">Pokračovat</string>
+
+    <string name="send_amount_title">Kolik?</string>
+    <string name="send_available">K dispozici: %1$s</string>
+    <string name="send_max">Max</string>
+    <string name="send_note_add">Přidat poznámku</string>
+    <string name="send_note_remove">Odebrat poznámku</string>
+    <string name="send_note_not_yet">Tento člověk zatím nemůže přijímat poznámky</string>
+    <string name="send_note_not_yet_why">Poznámky fungují, až když z této peněženky odešle platbu.</string>
+    <string name="send_note_only_they">Přečíst ji může jen %1$s</string>
+    <string name="send_note_only_they_count">Přečíst ji může jen %1$s · %2$d / %3$d</string>
+    <string name="send_review_note">Poznámka</string>
+    <string name="send_review_note_private">Přečíst ji může jen ten, komu platbu posíláte.</string>
+    <string name="send_amount_not_a_number">Zadejte částku například 12.50 (nejvýše 6 desetinných míst).</string>
+    <string name="send_amount_zero">Zadejte částku větší než nula.</string>
+    <string name="send_amount_too_much">To je víc, než máte.</string>
+    <string name="send_amount_fee">Nezbývá dost na poplatek. Zkuste o něco menší částku nebo klepněte na Max.</string>
+    <string name="send_amount_no_usdc">Poplatek sítě se platí v USDC a vy ho nemáte dost. Nejdřív si přidejte trochu USDC.</string>
+    <string name="send_usyc_note">USYC lze poslat jen na adresy schválené společností Circle. Pokud příjemce schválený není, kontrola níže ukáže, že to nepůjde.</string>
+    <string name="send_amount_network">Nepodařilo se spojit se sítí. Zkontrolujte připojení a zkuste to znovu.</string>
+
+    <string name="send_review_title">Zkontrolovat a odeslat</string>
+    <string name="send_review_to">Komu</string>
+    <string name="send_review_amount">Částka</string>
+    <string name="send_review_fee">Poplatek sítě</string>
+    <string name="send_review_network">Síť</string>
+    <string name="send_review_fee_paid">Placeno v USDC z vašeho zůstatku</string>
+    <string name="send_to_chip">Komu: %1$s</string>
+    <string name="send_confirm">Odeslat %1$s</string>
+    <string name="send_use_pin">Použít místo toho PIN</string>
+    <string name="send_biometrics_title">Potvrdit platbu</string>
+    <string name="send_biometrics_cancel">Použít PIN</string>
+
+    <string name="send_pin_title">Zadejte PIN a odešlete</string>
+
+    <string name="send_checking">Kontroluji, co tato transakce udělá…</string>
+    <string name="send_sending">Odesílám…</string>
+    <string name="send_countdown_title">Odesílám %1$s</string>
+    <string name="send_countdown_to">příjemci %1$s</string>
+    <string name="send_countdown_hint">Rozmysleli jste si to? Zrušte teď a nic se neodešle.</string>
+    <string name="send_countdown_cancel">Zrušit</string>
+
+    <string name="send_later">Odeslat později</string>
+    <string name="schedule_next">Další</string>
+    <string name="schedule_cancel">Zrušit</string>
+    <string name="schedule_back">Zpět</string>
+    <string name="schedule_confirm">Naplánovat</string>
+    <string name="schedule_time_title">V kolik hodin?</string>
+    <string name="schedule_too_soon">Vyberte čas alespoň minutu od teď.</string>
+    <string name="scheduled_title">Naplánováno</string>
+    <string name="scheduled_what">%1$s příjemci %2$s</string>
+    <string name="scheduled_list_title">Naplánované převody</string>
+    <string name="scheduled_empty">Nic není naplánováno</string>
+    <string name="scheduled_empty_hint">V posledním kroku odeslání zvolte Odeslat později a vyberte den a čas. Připomeneme vám to a vy to tehdy potvrdíte.</string>
+    <string name="scheduled_due">Připraveno k odeslání · %1$s</string>
+    <string name="scheduled_send_now">Odeslat hned</string>
+    <string name="scheduled_cancel_transfer">Zrušit převod</string>
+    <string name="scheduled_note">Připomeneme vám to. Nic se neodešle, dokud to nepotvrdíte PINem nebo otiskem prstu. Telefony mohou mít drobné zpoždění, například v úsporném režimu.</string>
+    <string name="scheduled_note_no_reminders">Oznámení jsou vypnutá, takže žádná připomínka nepřijde. Nic se neodešle, dokud to nepotvrdíte. Najdete to v Nastavení → Naplánované převody.</string>
+
+    <string name="send_done_title">Odesláno %1$s</string>
+    <string name="send_done_to">příjemci %1$s</string>
+    <string name="send_done_pending">Síť to přijala. V zůstatku příjemce se to za chvíli objeví.</string>
+    <string name="send_view_explorer">Zobrazit na Arcscanu</string>
+    <string name="send_close">Hotovo</string>
+
+    <string name="send_failed_title">Neodesláno</string>
+    <string name="send_failed_not_sent">Síť tuto platbu odmítla. Z peněženky neodešly žádné peníze.</string>
+    <string name="send_failed_reverted">Platba v síti selhala. Utratil se jen malý poplatek.</string>
+    <string name="send_failed_unknown">Při odesílání se přerušilo spojení. Než to zkusíte znovu, zkontrolujte zůstatek nebo Arcscan, abyste neplatili dvakrát.</string>
+    <string name="send_try_again">Zpět do peněženky</string>
+
+    <string name="send_to_saved_as">Uloženo jako %1$s</string>
+    <string name="send_contacts">Kontakty</string>
+    <string name="send_review_address">Adresa</string>
+    <string name="send_save_contact">Uložit jako kontakt</string>
+    <string name="send_test_offer_title">Poprvé posíláte na tuto adresu</string>
+    <string name="send_test_offer_body">Překlep nebo špatnou adresu nelze vrátit zpět. Pošlete nejdřív %1$s a ověřte, že to dorazilo. Pak pošlete zbytek.</string>
+    <string name="send_test_offer_button">Nejdřív poslat zkušebních %1$s</string>
+    <string name="send_test_offer_problem">Zkoušku se nepodařilo připravit. Zkontrolujte připojení a že máte trochu USDC na poplatek.</string>
+    <string name="send_test_review_title">Zkušební převod</string>
+    <string name="send_test_review_note">Malá částka k ověření adresy. Zbytek přijde potom.</string>
+    <string name="send_test_done_title">Zkouška odeslána: %1$s</string>
+    <string name="send_test_done_note">Požádejte příjemce, aby potvrdil přijetí. Pokud ano, pošlete zbytek.</string>
+    <string name="send_rest_button_amount">Poslat zbytek (%1$s)</string>
+    <string name="send_rest_button">Poslat zbytek</string>
+    <string name="send_tutorial_recipient">Je vyplněna vaše vlastní adresa, takže dolar se vám hned vrátí. Příště vložte nebo naskenujte adresu člověka, kterému platíte. Klepněte na Pokračovat.</string>
+    <string name="send_tutorial_amount">Je vyplněn 1 $. Poplatek se strhne ze stejných dolarů, takže žádnou další minci nepotřebujete. Klepněte na Pokračovat.</string>
+    <string name="send_tutorial_review">Poslední kontrola před odesláním: částka, adresa a poplatek. Z peněženky nic neodejde, dokud nepotvrdíte otiskem prstu nebo PINem.</string>
+    <string name="send_tutorial_done">Odesláno za méně než sekundu: v síti Arc se nečeká. Klepnutím na Hotovo dokončíte návod.</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">Перший переказ</string>
+    <string name="tutorial_clip_label">Адреса гаманця</string>
+
+    <string name="tutorial_intro_title">Спробуйте з тестовими доларами</string>
+    <string name="tutorial_intro_body">Тестові долари безкоштовні й не є справжніми грошима, тож нічого не піде не так. Це займе близько хвилини.</string>
+    <string name="tutorial_intro_step_receive">Отримайте тестові долари</string>
+    <string name="tutorial_intro_step_receive_hint">Безкоштовно, від Circle — компанії за USDC</string>
+    <string name="tutorial_intro_step_send">Надішліть $1</string>
+    <string name="tutorial_intro_step_send_hint">Собі, щоб він одразу повернувся</string>
+    <string name="tutorial_start">Почати</string>
+    <string name="tutorial_not_now">Не зараз</string>
+
+    <string name="tutorial_receive_title">Отримайте безкоштовні тестові долари</string>
+    <string name="tutorial_receive_hint">Щоб отримати кошти, людям потрібна ваша адреса. Нею безпечно ділитися: на неї можна лише отримувати. Кран Circle надсилає тестові долари на будь-яку адресу.</string>
+    <string name="tutorial_receive_step_open">Торкніться «Відкрити кран». Вашу адресу вже скопійовано.</string>
+    <string name="tutorial_receive_step_network">На сторінці оберіть Arc Testnet і USDC.</string>
+    <string name="tutorial_receive_step_paste">Вставте адресу, надішліть запит і поверніться сюди.</string>
+    <string name="tutorial_your_address">Ваша адреса</string>
+    <string name="tutorial_open_faucet">Відкрити кран</string>
+    <string name="tutorial_waiting">Очікуємо ваші долари…</string>
+    <string name="tutorial_offline">Немає з’єднання. Ще пробуємо…</string>
+    <string name="tutorial_already_have">У вас уже є %1$s — достатньо, щоб іти далі.</string>
+    <string name="tutorial_skip_receive">У мене вже є тестові долари</string>
+
+    <string name="tutorial_received_title">Ви отримали %1$s</string>
+    <string name="tutorial_received_body">Вони надійшли менш ніж за секунду. В Arc не треба чекати підтверджень.</string>
+    <string name="tutorial_received_hint">Наступного разу торкніться «Отримати» на головному екрані: там ваша адреса й QR-код, щоб поділитися.</string>
+    <string name="tutorial_next_send">Далі: надішліть $1</string>
+
+    <string name="tutorial_send_title">Тепер надішліть $1</string>
+    <string name="tutorial_send_body">Вони підуть на вашу власну адресу, тож одразу повернуться. З гаманця піде лише комісія: менше цента.</string>
+    <string name="tutorial_send_step_address">Перевірте, кому йдуть кошти</string>
+    <string name="tutorial_send_step_amount">Перевірте суму й комісію</string>
+    <string name="tutorial_send_step_confirm">Підтвердьте відбитком пальця чи PIN-кодом</string>
+    <string name="tutorial_send_button">Надіслати $1</string>
+    <string name="tutorial_not_enough">Потрібно щонайменше %1$s, а у вас %2$s.</string>
+    <string name="tutorial_more_dollars">Отримати ще тестових доларів</string>
+
+    <string name="tutorial_finished_title">Ви це зробили!</string>
+    <string name="tutorial_finished_body">Ви отримали кошти й надіслали їх. Кожен переказ працює так само: надіслати, перевірити, підтвердити.</string>
+    <string name="tutorial_finished_hint">Тестові долари лише для тренування. Справжні долари працюють так само.</string>
+    <string name="tutorial_finish">Готово</string>
+</resources>

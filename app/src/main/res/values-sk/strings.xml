@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gallium Wallet</string>
+    <string name="alert_channel_name">Prichádzajúce peniaze</string>
+    <string name="alert_incoming_title">Prijali ste peniaze</string>
+    <string name="alert_incoming_text">%1$s dorazilo do vašej peňaženky</string>
+
+    <string name="alert_suspicious_channel_name">Podozrivá aktivita</string>
+    <string name="alert_suspicious_public_title">Možný problém s vašou peňaženkou</string>
+    <string name="alert_suspicious_unknown_title">Platba, ktorú ste neurobili</string>
+    <string name="alert_suspicious_unknown_text">Vaša peňaženka odoslala platbu, ale nie z tejto aplikácie. Ak ste to neboli vy, vašu obnovovaciu frázu môže mať niekto iný.</string>
+    <string name="alert_suspicious_money_title">Peniaze opustili vašu peňaženku</string>
+    <string name="alert_suspicious_money_text">%1$s odišlo bez platby z tejto aplikácie.</string>
+    <string name="alert_suspicious_permission_title">Nová aplikácia môže míňať vaše peniaze</string>
+    <string name="alert_suspicious_permission_all">Aplikácia teraz môže míňať VŠETKY vaše %1$s. Ak ju nepoznáte, odstráňte ju v Nastavenia → Povolenia aplikácií.</string>
+    <string name="alert_suspicious_permission_some">Aplikácia teraz môže míňať časť vašich %1$s. Skontrolujte ju v Nastavenia → Povolenia aplikácií.</string>
+    <string name="alert_suspicious_token_other">tokeny</string>
+    <string name="scheduled_channel_name">Naplánované platby</string>
+    <string name="scheduled_alert_title">Čas poslať platbu</string>
+    <string name="scheduled_alert_text">%1$s komu: %2$s. Ťuknutím skontrolujte a potvrďte.</string>
+
+    <string name="widget_name">Zostatok</string>
+    <string name="widget_description">Váš celkový zostatok so skratkami na odoslanie a prijatie.</string>
+    <string name="widget_total">Celkový zostatok</string>
+    <string name="widget_total_at">%1$s · %2$s</string>
+    <string name="widget_no_wallet">Otvorte Gallium Wallet a nastavte si peňaženku.</string>
+    <string name="widget_hide_balance">Skryť zostatok</string>
+    <string name="widget_show_balance">Zobraziť zostatok</string>
+    <string name="widget_send">Odoslať</string>
+    <string name="widget_receive">Prijať</string>
+</resources>

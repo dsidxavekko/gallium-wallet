@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Vyměnit dolary a eura</string>
+    <string name="swap_you_get_asset">Získáte %1$s</string>
+    <string name="swap_available">Máte %1$s</string>
+    <string name="swap_max">Max</string>
+    <string name="swap_continue">Pokračovat</string>
+    <string name="swap_amount_not_a_number">Zadejte částku například 12.50.</string>
+    <string name="swap_amount_zero">Zadejte částku větší než nula.</string>
+    <string name="swap_amount_too_much">To je víc, než máte.</string>
+    <string name="swap_amount_fee">Nezbývá dost na poplatek. Zkuste o něco méně nebo klepněte na Max.</string>
+    <string name="swap_amount_no_usdc">Poplatek se platí v dolarech (USDC) a nezbývá vám na něj dost. Nejdřív si přidejte trochu USDC.</string>
+    <string name="swap_amount_network">Nepodařilo se spojit se sítí. Zkontrolujte připojení a zkuste to znovu.</string>
+
+    <string name="swap_review_title">Zkontrolovat a vyměnit</string>
+    <string name="swap_you_pay">Platíte</string>
+    <string name="swap_you_receive">Získáte nejméně</string>
+    <string name="swap_expected">Nejspíš asi %1$s</string>
+    <string name="swap_rate">Směnný kurz</string>
+    <string name="swap_market_rate">Běžný kurz (Evropská centrální banka)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Poplatek, nejvýše</string>
+    <string name="swap_fee_paid">Nejvíc, co to může stát, strhne se z vašich dolarů. Obvykle je to mnohem méně.</string>
+    <string name="swap_network">Síť</string>
+    <string name="swap_steps_note">K výměně peněženka provede %1$d rychlé kroky za sebou. Všechny schválíte najednou PINem nebo otiskem prstu. Směnárna (Uniswap) může použít jen %2$s vašich peněz, a to jen příštích 30 minut.</string>
+    <string name="swap_slippage_note">Ceny se během pár sekund mohou trochu pohnout. Pokud byste dostali o víc než 0,2 % méně, než je tu uvedeno (to je 20 centů ze 100 dolarů), výměna se zruší a vaše peníze zůstanou, kde jsou.</string>
+    <string name="swap_confirm">Vyměnit</string>
+    <string name="swap_use_pin">Použít místo toho PIN</string>
+    <string name="swap_biometrics_title">Potvrdit výměnu</string>
+    <string name="swap_biometrics_cancel">Použít PIN</string>
+    <string name="swap_pin_title">Zadejte PIN a proveďte výměnu</string>
+
+    <string name="swap_bad_rate_title">Směnný kurz je teď špatný</string>
+    <string name="swap_bad_rate_body">Dostali byste %1$s za %2$s, ale běžná cena je asi %3$s za %2$s. Výměnu jsme zastavili, abyste neprodělali.</string>
+    <string name="swap_bad_rate_testnet">Toto je cvičná síť a téměř nemá peníze na výměnu. Výměna funguje jen ve skutečné síti (Mainnet).</string>
+    <string name="swap_big_impact_title">Tato výměna je teď pro fond příliš velká</string>
+    <string name="swap_big_impact_body">Za tuto částku byste dostali %1$s za %2$s, ale malá výměna dostane %3$s za %2$s. Zkuste menší částku nebo chvíli počkejte a zkuste to znovu. Výměna je zablokovaná, abyste neprodělali.</string>
+    <string name="swap_no_rate_title">Dnešní kurz nelze ověřit</string>
+    <string name="swap_no_rate_body">Připojte se k internetu a zkuste to znovu. Gallium vyměňuje jen při férové ceně.</string>
+
+    <string name="swap_swapping">Vyměňuji… Nechte aplikaci otevřenou.</string>
+    <string name="swap_swapping_step">Krok %1$d z %2$d</string>
+
+    <string name="swap_done_title">Vyměněno</string>
+    <string name="swap_done_summary">%1$s za asi %2$s</string>
+    <string name="swap_done_pending">Síť to přijala. Zůstatek se za chvíli aktualizuje.</string>
+    <string name="swap_view_explorer">Zobrazit tuto výměnu online (Arcscan)</string>
+    <string name="swap_close">Hotovo</string>
+
+    <string name="swap_failed_title">Nevyměněno</string>
+    <string name="swap_failed_not_sent">K výměně nedošlo, například proto, že se změnila cena. Vaše peníze se nepohnuly.</string>
+    <string name="swap_failed_reverted">Výměna selhala. Zaplatili jste jen drobný poplatek a vaše peníze jsou v bezpečí.</string>
+    <string name="swap_failed_unknown">Spojení se přerušilo, takže si nejsme jistí, co se stalo. Než to zkusíte znovu, zkontrolujte zůstatek, abyste nevyměnili dvakrát.</string>
+    <string name="swap_failed_approvals">Jeden dřívější krok proběhl. Jen dovoluje směnárně použít tuto částku a za 30 minut sám skončí. Nic se nevyměnilo.</string>
+    <string name="swap_try_again">Zpět do peněženky</string>
+</resources>

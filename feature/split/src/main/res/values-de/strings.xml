@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Rechnung teilen</string>
+    <string name="split_new">Neue Rechnung</string>
+    <string name="split_empty">Noch keine Rechnungen</string>
+    <string name="split_empty_hint">Pizza, Miete oder Tickets bezahlt? Gib den Betrag ein, wähle deine Freunde, und jeder bekommt eine Anforderung für seinen Teil.</string>
+    <string name="split_row_paid">%1$d von %2$d bezahlt</string>
+    <string name="split_row_all_paid">Alle haben bezahlt</string>
+
+    <string name="split_amount_question">Wie hoch war die Rechnung?</string>
+    <string name="split_continue">Weiter</string>
+    <string name="split_people_question">Wer teilt sich diese %1$s?</string>
+    <string name="split_include_me">Ich zahle auch einen Teil</string>
+    <string name="split_no_contacts">Du hast noch keine Kontakte</string>
+    <string name="split_no_contacts_hint">Eine Rechnung wird zwischen Personen aus deinen Kontakten geteilt. Speichere zuerst die Adressen deiner Freunde.</string>
+    <string name="split_add_contacts">Kontakte hinzufügen</string>
+    <string name="split_friends">Freunde</string>
+    <string name="split_share_custom">%1$s · von dir festgelegt</string>
+    <string name="split_change">Ändern</string>
+    <string name="split_change_description">Betrag für %1$s ändern</string>
+    <string name="split_my_part">Dein Teil</string>
+    <string name="split_pick_someone">Wähle mindestens einen Freund.</string>
+    <string name="split_too_much">Diese Beträge sind höher als die Rechnung, oder jemandem bleibt nichts übrig.</string>
+    <string name="split_create">Anforderungen erstellen</string>
+
+    <string name="split_share_question">Wie viel zahlt %1$s?</string>
+    <string name="split_share_done">Fertig</string>
+    <string name="split_share_equal">Gleichmäßig teilen</string>
+    <string name="split_share_too_much">Das ist mehr, als die Rechnung zulässt.</string>
+
+    <string name="split_bill_title">Rechnung</string>
+    <string name="split_bill_date">Geteilt am %1$s</string>
+    <string name="split_bill_manual_note">In diesem Netzwerk kann die Wallet noch nicht sehen, wer bezahlt hat. Tippe auf einen Freund, um ihn selbst abzuhaken.</string>
+    <string name="split_status_waiting">Wartet</string>
+    <string name="split_status_paid">Bezahlt</string>
+    <string name="split_status_paid_by_hand">Bezahlt · von dir abgehakt</string>
+    <string name="split_send_all">Anforderungen senden</string>
+    <string name="split_delete">Rechnung löschen</string>
+    <string name="split_delete_title">Diese Rechnung löschen?</string>
+    <string name="split_delete_text">Nur deine Notiz wird gelöscht. Anforderungen, die du schon gesendet hast, funktionieren weiter.</string>
+    <string name="split_delete_confirm">Löschen</string>
+    <string name="split_cancel">Abbrechen</string>
+    <string name="split_gone">Diese Rechnung wurde gelöscht.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s kann diesen Code zum Bezahlen scannen.</string>
+    <string name="split_person_qr_description">QR-Code einer Zahlungsanforderung</string>
+    <string name="split_person_send">Anforderung senden</string>
+    <string name="split_person_mark_paid">Als bezahlt markieren</string>
+    <string name="split_person_mark_unpaid">Als unbezahlt markieren</string>
+    <string name="split_person_paid_seen">Die Wallet hat diese Zahlung eingehen sehen.</string>
+    <string name="split_person_paid_by_hand">Du hast das selbst abgehakt.</string>
+    <string name="split_close">Schließen</string>
+
+    <string name="split_message_one">Hi %1$s! Dein Anteil an unserer Rechnung ist %2$s. Bitte sende ihn mir auf %3$s.\n\nAdresse: %4$s\nZahlungslink: %5$s</string>
+    <string name="split_message_all_header">Ich habe unsere Rechnung über %1$s geteilt. Bitte sendet mir euren Anteil auf %2$s.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">Meine Adresse: %1$s</string>
+</resources>

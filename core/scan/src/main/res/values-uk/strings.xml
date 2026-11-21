@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Сканувати адресу</string>
+    <string name="scan_no_permission">Щоб сканувати QR-код, дозвольте доступ до камери. Ви також можете вставити адресу.</string>
+    <string name="scan_allow">Дозволити камеру</string>
+    <string name="scan_cancel">Скасувати</string>
+    <string name="scan_hint">Наведіть камеру на QR-код</string>
+</resources>

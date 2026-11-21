@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Dollar und Euro tauschen</string>
+    <string name="swap_you_get_asset">Du bekommst %1$s</string>
+    <string name="swap_available">Du hast %1$s</string>
+    <string name="swap_max">Max</string>
+    <string name="swap_continue">Weiter</string>
+    <string name="swap_amount_not_a_number">Gib einen Betrag wie 12,50 ein.</string>
+    <string name="swap_amount_zero">Gib einen Betrag über null ein.</string>
+    <string name="swap_amount_too_much">Das ist mehr, als du hast.</string>
+    <string name="swap_amount_fee">Nicht genug für die Gebühr übrig. Versuche etwas weniger oder tippe auf Max.</string>
+    <string name="swap_amount_no_usdc">Die Gebühr wird in Dollar (USDC) bezahlt, und dafür hast du nicht genug übrig. Hol dir zuerst etwas USDC.</string>
+    <string name="swap_amount_network">Das Netzwerk war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
+
+    <string name="swap_review_title">Prüfen und tauschen</string>
+    <string name="swap_you_pay">Du zahlst</string>
+    <string name="swap_you_receive">Du bekommst mindestens</string>
+    <string name="swap_expected">Wahrscheinlich etwa %1$s</string>
+    <string name="swap_rate">Wechselkurs</string>
+    <string name="swap_market_rate">Normaler Kurs (Europäische Zentralbank)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Gebühr, höchstens</string>
+    <string name="swap_fee_paid">Das Meiste, was das kosten kann, abgebucht von deinen Dollar. Meist ist es viel weniger.</string>
+    <string name="swap_network">Netzwerk</string>
+    <string name="swap_steps_note">Zum Tauschen macht die Wallet %1$d schnelle Schritte nacheinander. Du gibst sie alle auf einmal mit PIN oder Fingerabdruck frei. Der Tauschdienst (Uniswap) kann nur %2$s deines Geldes nutzen, und nur für die nächsten 30 Minuten.</string>
+    <string name="swap_slippage_note">Preise können sich in wenigen Sekunden etwas verschieben. Wenn du mehr als 0,2 % weniger bekämst als hier gezeigt (das sind 20 Cent pro 100 Dollar), wird der Tausch abgebrochen und dein Geld bleibt, wo es ist.</string>
+    <string name="swap_confirm">Tauschen</string>
+    <string name="swap_use_pin">Stattdessen PIN nutzen</string>
+    <string name="swap_biometrics_title">Tausch freigeben</string>
+    <string name="swap_biometrics_cancel">PIN nutzen</string>
+    <string name="swap_pin_title">Gib deine PIN zum Tauschen ein</string>
+
+    <string name="swap_bad_rate_title">Der Wechselkurs ist gerade schlecht</string>
+    <string name="swap_bad_rate_body">Du bekämst %1$s pro %2$s, aber der normale Preis liegt bei etwa %3$s pro %2$s. Wir haben den Tausch gestoppt, damit du kein Geld verlierst.</string>
+    <string name="swap_bad_rate_testnet">Das ist das Übungsnetzwerk, und es hat fast kein Geld zum Tauschen. Tauschen funktioniert nur im echten Netzwerk (Mainnet).</string>
+    <string name="swap_big_impact_title">Dieser Tausch ist gerade zu groß für den Pool</string>
+    <string name="swap_big_impact_body">Für diesen Betrag bekämst du %1$s pro %2$s, aber ein kleiner Tausch bringt %3$s pro %2$s. Versuche einen kleineren Betrag oder warte kurz und versuche es erneut. Der Tausch ist blockiert, damit du kein Geld verlierst.</string>
+    <string name="swap_no_rate_title">Der heutige Kurs lässt sich nicht prüfen</string>
+    <string name="swap_no_rate_body">Verbinde dich mit dem Internet und versuche es erneut. Gallium tauscht nur, wenn der Preis fair ist.</string>
+
+    <string name="swap_swapping">Tausche… Bitte lass die App geöffnet.</string>
+    <string name="swap_swapping_step">Schritt %1$d von %2$d</string>
+
+    <string name="swap_done_title">Getauscht</string>
+    <string name="swap_done_summary">%1$s gegen etwa %2$s</string>
+    <string name="swap_done_pending">Das Netzwerk hat es. Dein Guthaben wird gleich aktualisiert.</string>
+    <string name="swap_view_explorer">Diesen Tausch online ansehen (Arcscan)</string>
+    <string name="swap_close">Fertig</string>
+
+    <string name="swap_failed_title">Nicht getauscht</string>
+    <string name="swap_failed_not_sent">Der Tausch hat nicht stattgefunden, zum Beispiel weil sich der Preis geändert hat. Dein Geld hat sich nicht bewegt.</string>
+    <string name="swap_failed_reverted">Der Tausch ist fehlgeschlagen. Du hast nur eine winzige Gebühr bezahlt, und dein Geld ist sicher.</string>
+    <string name="swap_failed_unknown">Die Verbindung ist abgebrochen, daher wissen wir nicht genau, was passiert ist. Prüfe dein Guthaben, bevor du es erneut versuchst, damit du nicht doppelt tauschst.</string>
+    <string name="swap_failed_approvals">Ein früherer Schritt ist durchgegangen. Er erlaubt dem Tauschdienst nur, diesen Betrag zu nutzen, und endet nach 30 Minuten von selbst. Es wurde nichts getauscht.</string>
+    <string name="swap_try_again">Zurück zur Wallet</string>
+</resources>

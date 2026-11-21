@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Sprawdź kopię zapasową</string>
+    <string name="backup_intro_title">Masz jeszcze swoją frazę?</string>
+    <string name="backup_intro_body">Słowa odzyskiwania to jedyny sposób na odzyskanie pieniędzy, gdy zgubisz lub zepsujesz ten telefon. Zapytamy o 3 z nich. Przygotuj kartkę ze słowami.</string>
+    <string name="backup_intro_privacy">Gallium nigdy nie pokazuje tu słów. Wybierasz je spośród czterech opcji.</string>
+    <string name="backup_start">Zacznij sprawdzanie</string>
+    <string name="backup_progress">Pytanie %1$d z %2$d</string>
+    <string name="backup_question">Które to słowo nr %1$d?</string>
+    <string name="backup_passed_title">Twoja kopia działa</string>
+    <string name="backup_passed_body">Zapytamy ponownie za kilka miesięcy. Trzymaj słowa w bezpiecznym i tajnym miejscu.</string>
+    <string name="backup_done">Gotowe</string>
+    <string name="backup_failed_title">To nie to słowo</string>
+    <string name="backup_failed_body">Znajdź kartkę ze słowami i porównaj. Jeśli jej nie możesz znaleźć lub słowa się różnią, przenieś pieniądze do nowego portfela, zanim zgubisz ten telefon.</string>
+    <string name="backup_try_again">Spróbuj ponownie</string>
+    <string name="backup_close">Zamknij</string>
+    <string name="backup_pin_title">Wpisz swój PIN</string>
+    <string name="backup_biometrics_title">Sprawdź kopię zapasową</string>
+    <string name="backup_biometrics_cancel">Użyj PIN-u</string>
+    <string name="cloud_title">Kopia w Google Drive</string>
+    <string name="cloud_intro_title">Zachowaj bezpieczną kopię w Google Drive</string>
+    <string name="cloud_intro_body">Gallium zapisuje Twoje słowa odzyskiwania w ukrytym folderze Drive, który może otworzyć tylko ta aplikacja. Zanim opuszczą telefon, są zablokowane hasłem, więc Google nie może ich odczytać.</string>
+    <string name="cloud_intro_password">Za chwilę wybierzesz hasło kopii. Bez niego kopii nie da się otworzyć i nikt nie może go dla Ciebie zresetować.</string>
+    <string name="cloud_continue">Kontynuuj z Google</string>
+    <string name="cloud_connecting">Czekam na Google…</string>
+    <string name="cloud_unlocking">Potwierdź, że to Ty</string>
+    <string name="cloud_unlock_again">Zapytaj ponownie</string>
+    <string name="cloud_biometrics_title">Kopia w Google Drive</string>
+    <string name="cloud_password_title">Wybierz hasło kopii</string>
+    <string name="cloud_password_warning">Jeśli zapomnisz to hasło, kopia przepadnie na zawsze. Zapisz je na kartce lub w menedżerze haseł.</string>
+    <string name="cloud_password_label">Hasło kopii</string>
+    <string name="cloud_password_repeat">Powtórz hasło</string>
+    <string name="cloud_password_rule">Co najmniej 12 znaków. Dobrze sprawdza się kilka losowych słów.</string>
+    <string name="cloud_error_short">Użyj co najmniej 12 znaków</string>
+    <string name="cloud_error_mismatch">Oba hasła są różne</string>
+    <string name="cloud_save">Zrób kopię teraz</string>
+    <string name="cloud_working">Blokuję i zapisuję kopię…</string>
+    <string name="cloud_saved_title">Kopia zapisana</string>
+    <string name="cloud_saved_body">Otworzyliśmy kopię w Drive Twoim hasłem, aby sprawdzić, że działa. Trzymaj hasło w bezpiecznym miejscu.</string>
+    <string name="cloud_failed_title">Kopia nie została zapisana</string>
+    <string name="cloud_failed_google">Google nie dało dostępu. Spróbuj ponownie i zezwól na ukryty folder aplikacji.</string>
+    <string name="cloud_failed_upload">Nie udało się zapisać kopii. Sprawdź połączenie i spróbuj ponownie. Nic się nie zmieniło.</string>
+</resources>

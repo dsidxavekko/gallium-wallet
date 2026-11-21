@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Kontrola zálohy</string>
+    <string name="backup_intro_title">Máte ještě svou frázi?</string>
+    <string name="backup_intro_body">Obnovovací slova jsou jediný způsob, jak získat peníze zpět, když tento telefon ztratíte nebo rozbijete. Zeptáme se vás na 3 z nich. Připravte si papírovou kopii.</string>
+    <string name="backup_intro_privacy">Gallium slova nikdy nezobrazí. Vybíráte je ze čtyř možností.</string>
+    <string name="backup_start">Zahájit kontrolu</string>
+    <string name="backup_progress">Otázka %1$d z %2$d</string>
+    <string name="backup_question">Které je slovo č. %1$d?</string>
+    <string name="backup_passed_title">Vaše záloha funguje</string>
+    <string name="backup_passed_body">Za pár měsíců se zeptáme znovu. Slova uchovejte v bezpečí a v soukromí.</string>
+    <string name="backup_done">Hotovo</string>
+    <string name="backup_failed_title">To není správné slovo</string>
+    <string name="backup_failed_body">Najděte papírovou kopii a porovnejte. Pokud ji nemůžete najít nebo se slova liší, pošlete peníze do nové peněženky dřív, než tento telefon ztratíte.</string>
+    <string name="backup_try_again">Zkusit znovu</string>
+    <string name="backup_close">Zavřít</string>
+    <string name="backup_pin_title">Zadejte PIN</string>
+    <string name="backup_biometrics_title">Kontrola zálohy</string>
+    <string name="backup_biometrics_cancel">Použít PIN</string>
+    <string name="cloud_title">Záloha na Google Disk</string>
+    <string name="cloud_intro_title">Uložte si bezpečnou kopii na Google Disk</string>
+    <string name="cloud_intro_body">Gallium uloží vaše obnovovací slova do skryté složky na Disku, kterou může otevřít jen tato aplikace. Než opustí telefon, zamknou se heslem, takže je Google nepřečte.</string>
+    <string name="cloud_intro_password">Dále zvolíte heslo zálohy. Bez něj kopii nelze otevřít a nikdo vám ho nemůže obnovit.</string>
+    <string name="cloud_continue">Pokračovat přes Google</string>
+    <string name="cloud_connecting">Čekáme na Google…</string>
+    <string name="cloud_unlocking">Potvrďte, že jste to vy</string>
+    <string name="cloud_unlock_again">Zeptat se znovu</string>
+    <string name="cloud_biometrics_title">Záloha na Google Disk</string>
+    <string name="cloud_password_title">Zvolte heslo zálohy</string>
+    <string name="cloud_password_warning">Pokud heslo zapomenete, záloha je nenávratně ztracena. Zapište si ho nebo ho uložte ve správci hesel.</string>
+    <string name="cloud_password_label">Heslo zálohy</string>
+    <string name="cloud_password_repeat">Zopakujte heslo</string>
+    <string name="cloud_password_rule">Alespoň 12 znaků. Dobře funguje několik náhodných slov.</string>
+    <string name="cloud_error_short">Použijte alespoň 12 znaků</string>
+    <string name="cloud_error_mismatch">Obě hesla se liší</string>
+    <string name="cloud_save">Zálohovat</string>
+    <string name="cloud_working">Zamykám a ukládám zálohu…</string>
+    <string name="cloud_saved_title">Záloha uložena</string>
+    <string name="cloud_saved_body">Kopii na Disku jsme otevřeli vaším heslem, abychom ověřili, že funguje. Heslo uchovejte v bezpečí.</string>
+    <string name="cloud_failed_title">Záloha se neuložila</string>
+    <string name="cloud_failed_google">Google nepovolil přístup. Zkuste to znovu a povolte skrytou složku aplikace.</string>
+    <string name="cloud_failed_upload">Kopii se nepodařilo uložit. Zkontrolujte připojení a zkuste to znovu. Nic se nezměnilo.</string>
+</resources>

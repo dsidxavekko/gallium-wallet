@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Zeskanuj adres</string>
+    <string name="scan_no_permission">Aby zeskanować kod QR, zezwól na dostęp do aparatu. Możesz też wkleić adres.</string>
+    <string name="scan_allow">Zezwól na aparat</string>
+    <string name="scan_cancel">Anuluj</string>
+    <string name="scan_hint">Skieruj aparat na kod QR</string>
+</resources>

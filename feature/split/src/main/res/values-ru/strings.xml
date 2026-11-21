@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Разделить счёт</string>
+    <string name="split_new">Новый счёт</string>
+    <string name="split_empty">Счетов пока нет</string>
+    <string name="split_empty_hint">Заплатили за пиццу, аренду или билеты? Введите сумму, выберите друзей, и каждый получит запрос на свою часть.</string>
+    <string name="split_row_paid">Оплатили: %1$d из %2$d</string>
+    <string name="split_row_all_paid">Все оплатили</string>
+
+    <string name="split_amount_question">Какая сумма счёта?</string>
+    <string name="split_continue">Далее</string>
+    <string name="split_people_question">Кто делит этот счёт (%1$s)?</string>
+    <string name="split_include_me">Я тоже плачу свою часть</string>
+    <string name="split_no_contacts">У вас пока нет контактов</string>
+    <string name="split_no_contacts_hint">Счёт делится между людьми из ваших контактов. Сначала сохраните адреса друзей.</string>
+    <string name="split_add_contacts">Добавить контакты</string>
+    <string name="split_friends">Друзья</string>
+    <string name="split_share_custom">%1$s · задано вами</string>
+    <string name="split_change">Изменить</string>
+    <string name="split_change_description">Изменить сумму для контакта %1$s</string>
+    <string name="split_my_part">Ваша часть</string>
+    <string name="split_pick_someone">Выберите хотя бы одного друга.</string>
+    <string name="split_too_much">Эти суммы больше счёта, или кому-то ничего не осталось.</string>
+    <string name="split_create">Создать запросы</string>
+
+    <string name="split_share_question">Сколько платит %1$s?</string>
+    <string name="split_share_done">Готово</string>
+    <string name="split_share_equal">Поделить поровну</string>
+    <string name="split_share_too_much">Это больше, чем допускает счёт.</string>
+
+    <string name="split_bill_title">Счёт</string>
+    <string name="split_bill_date">Разделён %1$s</string>
+    <string name="split_bill_manual_note">В этой сети кошелёк пока не видит, кто заплатил. Нажмите на друга, чтобы отметить его самому.</string>
+    <string name="split_status_waiting">Ждём</string>
+    <string name="split_status_paid">Оплачено</string>
+    <string name="split_status_paid_by_hand">Оплачено · отметили вы</string>
+    <string name="split_send_all">Отправить запросы</string>
+    <string name="split_delete">Удалить счёт</string>
+    <string name="split_delete_title">Удалить этот счёт?</string>
+    <string name="split_delete_text">Удаляется только ваша заметка. Уже отправленные запросы продолжат работать.</string>
+    <string name="split_delete_confirm">Удалить</string>
+    <string name="split_cancel">Отмена</string>
+    <string name="split_gone">Этот счёт удалён.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s может отсканировать этот код, чтобы заплатить.</string>
+    <string name="split_person_qr_description">QR-код запроса на оплату</string>
+    <string name="split_person_send">Отправить запрос</string>
+    <string name="split_person_mark_paid">Отметить как оплаченный</string>
+    <string name="split_person_mark_unpaid">Отметить как неоплаченный</string>
+    <string name="split_person_paid_seen">Кошелёк увидел, что этот платёж пришёл.</string>
+    <string name="split_person_paid_by_hand">Вы отметили это сами.</string>
+    <string name="split_close">Закрыть</string>
+
+    <string name="split_message_one">Привет, %1$s! Твоя часть нашего счёта — %2$s. Пожалуйста, отправь её мне в сети %3$s.\n\nАдрес: %4$s\nСсылка на оплату: %5$s</string>
+    <string name="split_message_all_header">Я разделил(а) наш счёт на %1$s. Пожалуйста, отправьте мне свою часть в сети %2$s.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">Мой адрес: %1$s</string>
+</resources>

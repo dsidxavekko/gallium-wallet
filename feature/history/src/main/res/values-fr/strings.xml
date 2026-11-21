@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Historique</string>
+    <string name="history_details_title">Détails</string>
+    <string name="history_empty">Rien ici pour l\'instant. L\'argent que vous envoyez et recevez apparaîtra ici.</string>
+    <string name="history_unavailable">L\'historique n\'est pas encore disponible sur ce réseau. Il nécessite l\'explorateur du réseau, qui n\'autorise pas encore les applis à l\'utiliser. Votre argent et vos paiements ne sont pas affectés.</string>
+    <string name="history_busy">L\'historique sera mis à jour dans une minute — le réseau est occupé.</string>
+    <string name="history_offline">Affichage de l\'historique enregistré. Impossible de joindre le réseau.</string>
+    <string name="history_fees_title">Frais de réseau payés</string>
+    <string name="history_fees_month">Ce mois-ci</string>
+    <string name="history_fees_total">Au total</string>
+    <string name="history_fees_total_note">%1$s depuis le %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="many">%1$d transactions</item>
+        <item quantity="other">%1$d transactions</item>
+    </plurals>
+    <string name="history_fees_hint">Le petit montant que le réseau prélève pour chaque transaction, payé en dollars. Recevoir de l\'argent est gratuit.</string>
+    <string name="history_fees_truncated">Calculé uniquement sur vos dernières transactions. Les plus anciennes ne sont pas dans cette liste.</string>
+    <string name="history_to">À</string>
+    <string name="history_from">De</string>
+    <string name="history_app">Appli</string>
+    <string name="history_contract">Contrat</string>
+    <string name="history_date">Date</string>
+    <string name="history_fee">Frais de réseau</string>
+    <string name="history_status">Statut</string>
+    <string name="history_status_done">Terminé</string>
+    <string name="history_status_failed">Échec — rien n\'a été envoyé, seuls les frais ont été payés</string>
+    <string name="history_send_again">Renvoyer</string>
+    <string name="history_view_explorer">Voir sur Arcscan</string>
+    <string name="history_unknown_token">Ce jeton se fait appeler %1$s, mais il ne vient pas de Circle. Ces jetons sont souvent sans valeur ou liés à une arnaque : n\'essayez pas de le vendre ou de l\'envoyer, et ne visitez pas les liens de son nom.</string>
+    <string name="history_note">Note</string>
+    <string name="history_note_locked">Touchez pour lire la note</string>
+    <string name="history_note_unreadable">Cette note n\'a pas pu être ouverte.</string>
+    <string name="history_note_hidden">Cette note n\'a aucun texte lisible.</string>
+    <string name="history_note_hidden_risky">Cette note est masquée car elle contient un lien ou une adresse. Les escrocs utilisent de telles notes.</string>
+    <string name="history_note_show_anyway">Afficher quand même</string>
+    <string name="history_note_warning">Attention : n\'ouvrez pas de liens et n\'envoyez pas d\'argent à cause d\'un message. Ici, ce n\'est que du texte.</string>
+    <string name="history_note_not_kept">Vous avez ajouté une note. Seule la personne à qui vous l\'avez envoyée peut la lire.</string>
+    <string name="history_note_biometrics_title">Lire la note</string>
+    <string name="history_note_biometrics_cancel">Utiliser le PIN</string>
+    <string name="history_note_pin_title">Saisissez votre code PIN pour lire la note</string>
+</resources>

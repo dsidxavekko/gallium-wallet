@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome_title">Des dollars dans votre poche</string>
+    <string name="onboarding_welcome_body">Envoyez et recevez des USDC sur Arc en quelques secondes. Les frais se paient aussi en dollars.</string>
+    <string name="onboarding_welcome_point_dollars">Votre solde est en dollars, et les frais aussi</string>
+    <string name="onboarding_welcome_point_fast">Les paiements arrivent en environ une seconde</string>
+    <string name="onboarding_welcome_point_keys">Vos clés restent sur ce téléphone</string>
+    <string name="onboarding_create_wallet">Créer un nouveau portefeuille</string>
+    <string name="onboarding_import_wallet">J\'ai déjà un portefeuille</string>
+
+    <string name="onboarding_import_title">Saisissez votre phrase secrète</string>
+    <string name="onboarding_import_paste">Coller</string>
+    <string name="onboarding_import_continue">Continuer</string>
+    <string name="onboarding_import_unknown_words">Vérifiez le mot %1$s — il n\'est pas dans la liste de mots.</string>
+    <string name="onboarding_import_bad_checksum">Tous les mots sont valides, mais ce n\'est pas une phrase correcte. Vérifiez l\'ordre et l\'orthographe.</string>
+
+    <string name="onboarding_confirm_title">Est-ce votre portefeuille ?</string>
+    <string name="onboarding_confirm_body">Voici l\'adresse de votre phrase sur Arc. Elle doit correspondre à l\'adresse de votre autre portefeuille (MetaMask, Rabby et autres).</string>
+    <string name="onboarding_confirm_import">Importer le portefeuille</string>
+    <string name="onboarding_confirm_edit">Modifier la phrase</string>
+    <string name="onboarding_done_imported_title">Votre portefeuille est restauré</string>
+
+    <string name="onboarding_warning_title">Votre phrase secrète</string>
+    <string name="onboarding_warning_body">Vous allez voir 12 mots. C\'est le seul moyen de restaurer votre portefeuille si vous perdez ce téléphone.</string>
+    <string name="onboarding_warning_point_paper">Notez-les sur papier, dans l\'ordre.</string>
+    <string name="onboarding_warning_point_never_share">Ne les partagez jamais. Quiconque a ces mots peut prendre votre argent.</string>
+    <string name="onboarding_warning_point_no_recovery">Nous ne pouvons pas les récupérer pour vous.</string>
+    <string name="onboarding_warning_accept">J\'ai compris, afficher les mots</string>
+
+    <string name="onboarding_phrase_title">Notez ces 12 mots</string>
+    <string name="onboarding_phrase_body">Gardez-les hors ligne. Les captures d\'écran sont bloquées sur cet écran.</string>
+    <string name="onboarding_phrase_retry">Ce mot ne correspondait pas. Comparez vos notes avec la phrase et réessayez.</string>
+    <string name="onboarding_phrase_done">Je les ai notés</string>
+
+    <string name="onboarding_verify_title">Vérifiez votre phrase</string>
+    <string name="onboarding_verify_question">Quel est le mot n° %1$d ?</string>
+    <string name="onboarding_verify_progress">Question %1$d sur %2$d</string>
+
+    <string name="onboarding_pin_create_title">Créez un code PIN</string>
+    <string name="onboarding_pin_create_body">6 chiffres. Vous l\'utiliserez pour ouvrir votre portefeuille et valider les paiements.</string>
+    <string name="onboarding_pin_confirm_title">Saisissez à nouveau le PIN</string>
+    <string name="onboarding_pin_weak">Ce PIN est trop facile à deviner. Essayez-en un sans répétitions, suites comme 123456 ou dates.</string>
+    <string name="onboarding_pin_mismatch">Les codes PIN ne correspondaient pas. Créez à nouveau votre PIN.</string>
+
+    <string name="onboarding_biometrics_title">Déverrouiller avec votre empreinte ?</string>
+    <string name="onboarding_biometrics_body">Ouvrez le portefeuille et validez les paiements avec votre empreinte ou votre visage. Votre PIN fonctionne toujours aussi.</string>
+    <string name="onboarding_biometrics_enable">Activer</string>
+    <string name="onboarding_biometrics_skip">Pas maintenant</string>
+    <string name="onboarding_biometrics_prompt_title">Activer le déverrouillage par empreinte</string>
+    <string name="onboarding_biometrics_prompt_cancel">Annuler</string>
+
+    <string name="onboarding_saving">Sécurisation de votre portefeuille…</string>
+    <string name="onboarding_done_title">Votre portefeuille est prêt</string>
+    <string name="onboarding_done_continue">Aller au portefeuille</string>
+    <string name="onboarding_error_title">Un problème est survenu</string>
+    <string name="onboarding_error_body">Le portefeuille n\'a pas pu être enregistré sur cet appareil. Rien n\'a été perdu. Veuillez réessayer.</string>
+    <string name="onboarding_error_retry">Recommencer</string>
+    <string name="onboarding_restore_drive">Restaurer depuis Google Drive</string>
+    <string name="onboarding_restore_title">Restaurer depuis Google Drive</string>
+    <string name="onboarding_restore_body">Si vous avez enregistré une copie verrouillée de vos mots de récupération dans Drive, Gallium peut récupérer votre portefeuille. Vous aurez besoin du mot de passe de sauvegarde que vous avez choisi.</string>
+    <string name="onboarding_restore_continue">Continuer avec Google</string>
+    <string name="onboarding_restore_connecting">En attente de Google…</string>
+    <string name="onboarding_restore_working">Ouverture de votre sauvegarde…</string>
+    <string name="onboarding_restore_password_title">Saisissez votre mot de passe de sauvegarde</string>
+    <string name="onboarding_restore_password_body">Le mot de passe choisi lors de la sauvegarde.</string>
+    <string name="onboarding_restore_password_label">Mot de passe de sauvegarde</string>
+    <string name="onboarding_restore_wrong">Ce mot de passe n\'a pas ouvert la sauvegarde. Réessayez.</string>
+    <string name="onboarding_restore_open">Ouvrir la sauvegarde</string>
+    <string name="onboarding_restore_failed_title">Restauration impossible</string>
+    <string name="onboarding_restore_failed_google">Google n\'a pas donné l\'accès. Réessayez et autorisez le dossier caché de l\'appli.</string>
+    <string name="onboarding_restore_failed_none">Il n\'y a aucune sauvegarde Gallium dans ce compte Google. Vérifiez que vous avez choisi le même compte que pour la sauvegarde.</string>
+    <string name="onboarding_restore_failed_damaged">Le fichier de sauvegarde est endommagé et inutilisable. Utilisez plutôt votre copie papier des mots de récupération.</string>
+    <string name="onboarding_restore_failed_network">Impossible de joindre Google Drive. Vérifiez votre connexion et réessayez.</string>
+    <string name="onboarding_restore_back">Retour</string>
+</resources>

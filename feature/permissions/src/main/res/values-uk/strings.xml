@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Дозволи застосунків</string>
+    <string name="permissions_intro">Коли ви користуєтеся застосунком (біржею, мостом), ви можете дозволити йому пізніше брати ваші токени. Вилучайте дозволи, які вже не потрібні: саме старі дозволи є способом, яким викрадають кошти з гаманців.</string>
+    <string name="permissions_loading">Шукаємо дозволи…</string>
+    <string name="permissions_empty">Жоден застосунок не може брати ваші токени. Усе гаразд.</string>
+    <string name="permissions_error">Не вдалося завантажити дозволи. Перевірте з’єднання.</string>
+    <string name="permissions_unavailable">Дозволи в мережі %1$s поки не можна показати. Для цього потрібен оглядач блоків мережі, який поки не дозволяє застосункам ним користуватися.</string>
+    <string name="permissions_retry">Спробувати ще раз</string>
+    <string name="permissions_unknown_app">Невідомий застосунок</string>
+    <string name="permissions_unlimited">Може взяти ВСІ ваші %1$s</string>
+    <string name="permissions_limited">Може взяти до %1$s</string>
+    <string name="permissions_foreign_token">Токен не від Circle. Він не може взяти ваші долари чи євро.</string>
+    <string name="permissions_given">Надано %1$s</string>
+    <string name="permissions_revoke">Вилучити</string>
+    <string name="permissions_confirm_title">Вилучити цей дозвіл?</string>
+    <string name="permissions_confirm_button">Вилучити дозвіл</string>
+    <string name="permissions_checking">Перевіряємо, що зробить ця транзакція…</string>
+    <string name="permissions_pin_title">Введіть PIN, щоб вилучити дозвіл</string>
+    <string name="permissions_biometrics_title">Підтвердьте вилучення</string>
+    <string name="permissions_biometrics_cancel">Ввести PIN</string>
+    <string name="permissions_working">Вилучаємо…</string>
+    <string name="permissions_done">Дозвіл вилучено</string>
+    <string name="permissions_not_enough">Недостатньо USDC для комісії мережі.</string>
+    <string name="permissions_failed_not_sent">Мережа відхилила це. Нічого не змінилося.</string>
+    <string name="permissions_failed_reverted">У мережі сталася помилка. Витрачено лише невелику комісію.</string>
+    <string name="permissions_failed_unknown">З’єднання обірвалося. Потягніть вниз, щоб оновити й дізнатися, чи все минуло.</string>
+    <string name="permissions_back">Назад до списку</string>
+</resources>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="send_to_title">Кому ви надсилаєте?</string>
+    <string name="send_to_label">Ім’я або адреса (0x…)</string>
+    <string name="send_paste">Вставити</string>
+    <string name="send_scan">Сканувати QR</string>
+    <string name="send_to_bad_format">Це не адреса Arc. Вона починається з 0x і має ще 40 літер і цифр.</string>
+    <string name="send_to_bad_checksum">В адресі помилка. Перевірте кожен символ або вставте її ще раз.</string>
+    <string name="send_to_unverified">Ця адреса не має вбудованої перевірки помилок. Порівняйте її з оригіналом перед надсиланням.</string>
+    <string name="send_to_own">Це ваша власна адреса.</string>
+    <string name="send_scan_other_network">Цей код створено для іншої мережі (chain %1$d). Кошти надійдуть в Arc — переконайтеся, що отримувач теж користується Arc.</string>
+    <string name="send_scan_other_token">Цей код просить токен, який Gallium не надсилає. Можна надсилати лише USDC, EURC і USYC.</string>
+    <string name="send_scan_not_address">У цьому QR-коді немає адреси гаманця.</string>
+    <string name="send_check_button">Перевірити цю адресу</string>
+    <string name="send_check_privacy">На наш сервер надсилається лише ця адреса. Більше нічого.</string>
+    <string name="send_check_checking">Перевіряємо…</string>
+    <string name="send_check_failed">Зараз не вдалося перевірити. Ви все одно можете надіслати.</string>
+    <string name="send_check_retry">Спробувати ще раз</string>
+    <string name="send_check_green">Підозрілого нічого немає</string>
+    <string name="send_check_yellow">Будьте обережні</string>
+    <string name="send_check_red">Не надсилайте сюди</string>
+    <string name="send_check_green_text">Ми не знайшли нічого підозрілого щодо цієї адреси.</string>
+    <string name="send_check_yellow_text">Ми не можемо бути певні щодо цієї адреси. Спершу спробуйте малу суму.</string>
+    <string name="send_check_red_text">Ця адреса виглядає небезпечною. Не надсилайте сюди кошти.</string>
+    <string name="send_check_not_a_promise">Це додаткова перевірка, а не гарантія.</string>
+    <string name="send_continue">Далі</string>
+
+    <string name="send_amount_title">Скільки?</string>
+    <string name="send_available">Доступно: %1$s</string>
+    <string name="send_max">Макс.</string>
+    <string name="send_note_add">Додати нотатку</string>
+    <string name="send_note_remove">Прибрати нотатку</string>
+    <string name="send_note_not_yet">Ця людина поки не може отримувати нотатки</string>
+    <string name="send_note_not_yet_why">Нотатки працюють, коли вона надішле платіж із цього гаманця.</string>
+    <string name="send_note_only_they">Прочитати її може лише %1$s</string>
+    <string name="send_note_only_they_count">Прочитати її може лише %1$s · %2$d / %3$d</string>
+    <string name="send_review_note">Нотатка</string>
+    <string name="send_review_note_private">Це може прочитати лише той, кому ви надсилаєте.</string>
+    <string name="send_amount_not_a_number">Введіть суму, наприклад 12.50 (до 6 знаків після крапки).</string>
+    <string name="send_amount_zero">Введіть суму більшу за нуль.</string>
+    <string name="send_amount_too_much">Це більше, ніж у вас є.</string>
+    <string name="send_amount_fee">Не вистачає на комісію. Спробуйте трохи меншу суму або торкніться «Макс.».</string>
+    <string name="send_amount_no_usdc">Комісія мережі сплачується в USDC, а їх у вас недостатньо. Спершу додайте трохи USDC.</string>
+    <string name="send_usyc_note">USYC можна надсилати лише на адреси, схвалені Circle. Якщо отримувача не схвалено, перевірка нижче покаже, що платіж не пройде.</string>
+    <string name="send_amount_network">Не вдалося з’єднатися з мережею. Перевірте з’єднання й спробуйте ще раз.</string>
+
+    <string name="send_review_title">Перевірте й надішліть</string>
+    <string name="send_review_to">Кому</string>
+    <string name="send_review_amount">Сума</string>
+    <string name="send_review_fee">Комісія мережі</string>
+    <string name="send_review_network">Мережа</string>
+    <string name="send_review_fee_paid">Сплачується в USDC з вашого балансу</string>
+    <string name="send_to_chip">Кому: %1$s</string>
+    <string name="send_confirm">Надіслати %1$s</string>
+    <string name="send_use_pin">Ввести PIN</string>
+    <string name="send_biometrics_title">Підтвердьте платіж</string>
+    <string name="send_biometrics_cancel">Ввести PIN</string>
+
+    <string name="send_pin_title">Введіть PIN, щоб надіслати</string>
+
+    <string name="send_checking">Перевіряємо, що зробить ця транзакція…</string>
+    <string name="send_sending">Надсилаємо…</string>
+    <string name="send_countdown_title">Надсилаємо %1$s</string>
+    <string name="send_countdown_to">для %1$s</string>
+    <string name="send_countdown_hint">Передумали? Скасуйте зараз, і нічого не буде надіслано.</string>
+    <string name="send_countdown_cancel">Скасувати</string>
+
+    <string name="send_later">Надіслати пізніше</string>
+    <string name="schedule_next">Далі</string>
+    <string name="schedule_cancel">Скасувати</string>
+    <string name="schedule_back">Назад</string>
+    <string name="schedule_confirm">Запланувати</string>
+    <string name="schedule_time_title">О котрій годині?</string>
+    <string name="schedule_too_soon">Оберіть час щонайменше за хвилину від зараз.</string>
+    <string name="scheduled_title">Заплановано</string>
+    <string name="scheduled_what">%1$s для %2$s</string>
+    <string name="scheduled_list_title">Заплановані перекази</string>
+    <string name="scheduled_empty">Нічого не заплановано</string>
+    <string name="scheduled_empty_hint">На останньому кроці надсилання оберіть «Надіслати пізніше», щоб вибрати день і час. Ми нагадаємо, а ви тоді підтвердите.</string>
+    <string name="scheduled_due">Готово до надсилання · %1$s</string>
+    <string name="scheduled_send_now">Надіслати зараз</string>
+    <string name="scheduled_cancel_transfer">Скасувати переказ</string>
+    <string name="scheduled_note">Ми нагадаємо в той час. Нічого не буде надіслано, доки ви не підтвердите PIN-кодом чи відбитком пальця. Телефони можуть трохи запізнюватися, наприклад в режимі економії заряду.</string>
+    <string name="scheduled_note_no_reminders">Сповіщення вимкнено, тож нагадування не буде. Нічого не буде надіслано, доки ви не підтвердите. Знайдіть це в Налаштування → Заплановані перекази.</string>
+
+    <string name="send_done_title">Надіслано %1$s</string>
+    <string name="send_done_to">для %1$s</string>
+    <string name="send_done_pending">Мережа це прийняла. У балансі отримувача це з’явиться за мить.</string>
+    <string name="send_view_explorer">Дивитися в Arcscan</string>
+    <string name="send_close">Готово</string>
+
+    <string name="send_failed_title">Не надіслано</string>
+    <string name="send_failed_not_sent">Мережа відхилила цей платіж. Жодних коштів із гаманця не пішло.</string>
+    <string name="send_failed_reverted">Платіж не вдався в мережі. Витрачено лише невелику комісію.</string>
+    <string name="send_failed_unknown">З’єднання обірвалося під час надсилання. Перевірте баланс або Arcscan, перш ніж пробувати знову, щоб не заплатити двічі.</string>
+    <string name="send_try_again">Назад до гаманця</string>
+
+    <string name="send_to_saved_as">Збережено як %1$s</string>
+    <string name="send_contacts">Контакти</string>
+    <string name="send_review_address">Адреса</string>
+    <string name="send_save_contact">Зберегти як контакт</string>
+    <string name="send_test_offer_title">Уперше надсилаєте на цю адресу</string>
+    <string name="send_test_offer_body">Помилку в адресі чи хибну адресу не виправити. Спершу надішліть %1$s і перевірте, що вони дійшли. Потім надішліть решту.</string>
+    <string name="send_test_offer_button">Спершу надіслати тест на %1$s</string>
+    <string name="send_test_offer_problem">Не вдалося підготувати тест. Перевірте з’єднання й чи є у вас трохи USDC на комісію.</string>
+    <string name="send_test_review_title">Тестовий переказ</string>
+    <string name="send_test_review_note">Невелика сума для перевірки адреси. Решта піде далі.</string>
+    <string name="send_test_done_title">Тест надіслано: %1$s</string>
+    <string name="send_test_done_note">Попросіть отримувача підтвердити, що кошти дійшли. Якщо так, надішліть решту.</string>
+    <string name="send_rest_button_amount">Надіслати решту (%1$s)</string>
+    <string name="send_rest_button">Надіслати решту</string>
+    <string name="send_tutorial_recipient">Вашу власну адресу вже вписано, тож долар повернеться до вас. Наступного разу вставте або скануйте адресу людини, якій платите. Торкніться «Далі».</string>
+    <string name="send_tutorial_amount">$1 уже вписано. Комісія береться з тих самих доларів, тож інша монета не потрібна. Торкніться «Далі».</string>
+    <string name="send_tutorial_review">Остання перевірка перед надсиланням: сума, адреса й комісія. Нічого не залишить гаманець, доки ви не підтвердите відбитком пальця чи PIN-кодом.</string>
+    <string name="send_tutorial_done">Надіслано менш ніж за секунду: в Arc нічого чекати. Торкніться «Готово», щоб завершити навчання.</string>
+</resources>

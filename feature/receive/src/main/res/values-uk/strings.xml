@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">Отримати</string>
+    <string name="receive_network">Мережа: %1$s</string>
+    <string name="receive_qr_description">QR-код адреси вашого гаманця</string>
+    <string name="receive_address_label">Ваша адреса</string>
+    <string name="receive_copy">Копіювати адресу</string>
+    <string name="receive_copied">Адресу скопійовано</string>
+    <string name="receive_share">Поділитися</string>
+    <string name="receive_hint">Надсилайте на цю адресу лише USDC, EURC та інші токени в мережі Arc. Кошти, надіслані з іншої мережі, можуть бути втрачені.</string>
+    <string name="receive_clip_label">Адреса гаманця</string>
+    <string name="receive_request">Запросити суму</string>
+    <string name="receive_split">Поділити рахунок</string>
+    <string name="receive_request_question">Скільки ви хочете отримати?</string>
+    <string name="receive_request_show">Показати QR-код</string>
+    <string name="receive_requesting">Запит на %1$s</string>
+    <string name="receive_request_qr_description">QR-код запиту на оплату</string>
+    <string name="receive_request_clip_label">Запит на оплату</string>
+    <string name="receive_copy_link">Копіювати посилання</string>
+    <string name="receive_link_copied">Посилання скопійовано</string>
+    <string name="receive_change_amount">Змінити суму</string>
+    <string name="receive_clear_amount">Прибрати суму</string>
+    <string name="receive_usyc_note">USYC можуть тримати лише адреси, схвалені Circle.</string>
+    <string name="receive_share_request">Надішліть мені, будь ласка, %1$s у мережі %2$s.\n\nАдреса: %3$s\nПосилання для оплати: %4$s</string>
+</resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">História</string>
+    <string name="history_details_title">Podrobnosti</string>
+    <string name="history_empty">Zatiaľ tu nič nie je. Peniaze, ktoré pošlete a prijmete, sa zobrazia tu.</string>
+    <string name="history_unavailable">História zatiaľ nie je v tejto sieti k dispozícii. Potrebuje prehliadač siete, ktorý zatiaľ aplikáciám nedovoľuje prístup. Vaše peniaze a platby tým nie sú ovplyvnené.</string>
+    <string name="history_busy">História sa aktualizuje o minútu — sieť je zaneprázdnená.</string>
+    <string name="history_offline">Zobrazuje sa uložená história. Sieť sa nedá dosiahnuť.</string>
+    <string name="history_fees_title">Sieťové poplatky, ktoré ste zaplatili</string>
+    <string name="history_fees_month">Tento mesiac</string>
+    <string name="history_fees_total">Spolu</string>
+    <string name="history_fees_total_note">%1$s od %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="one">%1$d transakcia</item>
+        <item quantity="few">%1$d transakcie</item>
+        <item quantity="many">%1$d transakcie</item>
+        <item quantity="other">%1$d transakcií</item>
+    </plurals>
+    <string name="history_fees_hint">Drobný poplatok, ktorý sieť berie za každú transakciu, platený v dolároch. Prijímanie peňazí je zadarmo.</string>
+    <string name="history_fees_truncated">Započítané len z vašich posledných transakcií. Staršie v tomto zozname nie sú.</string>
+    <string name="history_to">Komu</string>
+    <string name="history_from">Od</string>
+    <string name="history_app">Aplikácia</string>
+    <string name="history_contract">Kontrakt</string>
+    <string name="history_date">Dátum</string>
+    <string name="history_fee">Sieťový poplatok</string>
+    <string name="history_status">Stav</string>
+    <string name="history_status_done">Hotovo</string>
+    <string name="history_status_failed">Zlyhalo — nič sa neposlalo, zaplatil sa len poplatok</string>
+    <string name="history_send_again">Poslať znova</string>
+    <string name="history_view_explorer">Zobraziť na Arcscan</string>
+    <string name="history_unknown_token">Tento token si hovorí %1$s, ale nie je od Circle. Takéto tokeny sú často bezcenné alebo súčasť podvodu: nepokúšajte sa ho predať ani poslať a nenavštevujte odkazy v jeho mene.</string>
+    <string name="history_note">Poznámka</string>
+    <string name="history_note_locked">Ťuknutím poznámku prečítate</string>
+    <string name="history_note_unreadable">Túto poznámku sa nepodarilo otvoriť.</string>
+    <string name="history_note_hidden">Táto poznámka nemá čitateľný text.</string>
+    <string name="history_note_hidden_risky">Táto poznámka je skrytá, pretože obsahuje odkaz alebo adresu. Podvodníci používajú takéto poznámky.</string>
+    <string name="history_note_show_anyway">Zobraziť aj tak</string>
+    <string name="history_note_warning">Pozor: neotvárajte odkazy ani neposielajte peniaze na základe správy. Tu je to len text.</string>
+    <string name="history_note_not_kept">Pridali ste poznámku. Prečítať ju môže iba osoba, ktorej ste ju poslali.</string>
+    <string name="history_note_biometrics_title">Prečítať poznámku</string>
+    <string name="history_note_biometrics_cancel">Použiť PIN</string>
+    <string name="history_note_pin_title">Na prečítanie poznámky zadajte PIN</string>
+</resources>

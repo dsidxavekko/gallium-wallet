@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">Введите PIN</string>
+    <string name="lock_wrong_pin">Неверный PIN.</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="one">Неверный PIN. Осталась %1$d попытка до короткой паузы.</item>
+        <item quantity="few">Неверный PIN. Осталось %1$d попытки до короткой паузы.</item>
+        <item quantity="many">Неверный PIN. Осталось %1$d попыток до короткой паузы.</item>
+        <item quantity="other">Неверный PIN. Осталось %1$d попытки до короткой паузы.</item>
+    </plurals>
+    <string name="lock_wait">Слишком много неверных попыток. Повторите через %1$s.</string>
+    <string name="lock_use_biometrics">Использовать отпечаток</string>
+    <string name="lock_biometrics_prompt_title">Разблокировать Gallium Wallet</string>
+    <string name="lock_biometrics_prompt_cancel">Ввести PIN</string>
+    <string name="lock_forgot_pin">Забыли PIN?</string>
+    <string name="lock_forgot_title">Забыли PIN?</string>
+    <string name="lock_forgot_body">PIN нельзя восстановить. Чтобы войти снова, переустановите Gallium Wallet и восстановите кошелёк по секретным словам.</string>
+    <string name="lock_forgot_ok">OK</string>
+</resources>

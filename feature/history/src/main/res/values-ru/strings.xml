@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">История</string>
+    <string name="history_details_title">Подробности</string>
+    <string name="history_empty">Пока пусто. Отправленные и полученные деньги появятся здесь.</string>
+    <string name="history_unavailable">История в этой сети пока недоступна. Для неё нужен обозреватель сети, который пока не пускает приложения. Ваши деньги и платежи это не затрагивает.</string>
+    <string name="history_busy">История обновится через минуту — сеть занята.</string>
+    <string name="history_offline">Показана сохранённая история. Нет связи с сетью.</string>
+    <string name="history_fees_title">Комиссии сети, которые вы заплатили</string>
+    <string name="history_fees_month">В этом месяце</string>
+    <string name="history_fees_total">Всего</string>
+    <string name="history_fees_total_note">%1$s с %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="one">%1$d транзакция</item>
+        <item quantity="few">%1$d транзакции</item>
+        <item quantity="many">%1$d транзакций</item>
+        <item quantity="other">%1$d транзакции</item>
+    </plurals>
+    <string name="history_fees_hint">Небольшая плата, которую сеть берёт за каждую транзакцию, в долларах. Получать деньги бесплатно.</string>
+    <string name="history_fees_truncated">Посчитано только по последним транзакциям. Более старых в списке нет.</string>
+    <string name="history_to">Кому</string>
+    <string name="history_from">От кого</string>
+    <string name="history_app">Приложение</string>
+    <string name="history_contract">Контракт</string>
+    <string name="history_date">Дата</string>
+    <string name="history_fee">Комиссия сети</string>
+    <string name="history_status">Статус</string>
+    <string name="history_status_done">Готово</string>
+    <string name="history_status_failed">Не удалось — ничего не отправлено, оплачена только комиссия</string>
+    <string name="history_send_again">Отправить ещё раз</string>
+    <string name="history_view_explorer">Открыть в Arcscan</string>
+    <string name="history_unknown_token">Этот токен называет себя %1$s, но он не от Circle. Такие токены часто ничего не стоят или связаны с мошенничеством: не пытайтесь продать или отправить его и не переходите по ссылкам в его названии.</string>
+    <string name="history_note">Заметка</string>
+    <string name="history_note_locked">Нажмите, чтобы прочитать заметку</string>
+    <string name="history_note_unreadable">Не удалось открыть эту заметку.</string>
+    <string name="history_note_hidden">В этой заметке нет читаемого текста.</string>
+    <string name="history_note_hidden_risky">Заметка скрыта, потому что в ней есть ссылка или адрес. Мошенники используют такие заметки.</string>
+    <string name="history_note_show_anyway">Всё равно показать</string>
+    <string name="history_note_warning">Осторожно: не открывайте ссылки и не отправляйте деньги из-за сообщения. Здесь это просто текст.</string>
+    <string name="history_note_not_kept">Вы добавили заметку. Прочитать её может только тот, кому вы отправили.</string>
+    <string name="history_note_biometrics_title">Прочитать заметку</string>
+    <string name="history_note_biometrics_cancel">Ввести PIN</string>
+    <string name="history_note_pin_title">Введите PIN, чтобы прочитать заметку</string>
+</resources>

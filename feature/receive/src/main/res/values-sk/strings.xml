@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">Prijať</string>
+    <string name="receive_network">Sieť: %1$s</string>
+    <string name="receive_qr_description">QR kód adresy vašej peňaženky</string>
+    <string name="receive_address_label">Vaša adresa</string>
+    <string name="receive_copy">Kopírovať adresu</string>
+    <string name="receive_copied">Adresa skopírovaná</string>
+    <string name="receive_share">Zdieľať</string>
+    <string name="receive_hint">Na túto adresu posielajte iba USDC, EURC a ďalšie tokeny v sieti Arc. Peniaze poslané z inej siete sa môžu stratiť.</string>
+    <string name="receive_clip_label">Adresa peňaženky</string>
+    <string name="receive_request">Požiadať o sumu</string>
+    <string name="receive_split">Rozdeliť účet</string>
+    <string name="receive_request_question">Koľko chcete dostať?</string>
+    <string name="receive_request_show">Zobraziť QR kód</string>
+    <string name="receive_requesting">Žiadam %1$s</string>
+    <string name="receive_request_qr_description">QR kód žiadosti o platbu</string>
+    <string name="receive_request_clip_label">Žiadosť o platbu</string>
+    <string name="receive_copy_link">Kopírovať odkaz</string>
+    <string name="receive_link_copied">Odkaz skopírovaný</string>
+    <string name="receive_change_amount">Zmeniť sumu</string>
+    <string name="receive_clear_amount">Zrušiť sumu</string>
+    <string name="receive_usyc_note">USYC môžu držať iba adresy schválené spoločnosťou Circle.</string>
+    <string name="receive_share_request">Pošli mi prosím %1$s cez %2$s.\n\nAdresa: %3$s\nOdkaz na platbu: %4$s</string>
+</resources>

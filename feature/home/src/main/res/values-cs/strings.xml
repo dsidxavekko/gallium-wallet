@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Celkový zůstatek</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Není v součtu</string>
+    <string name="home_balance_error">Zůstatek se nepodařilo obnovit. Přetažením dolů to zkuste znovu.</string>
+    <string name="home_send">Odeslat</string>
+    <string name="home_receive">Přijmout</string>
+    <string name="home_swap">Vyměnit dolary a eura</string>
+    <string name="home_settings">Nastavení</string>
+    <string name="home_lock">Zamknout peněženku</string>
+    <string name="home_dollars">Dolary</string>
+    <string name="home_euros">Eura</string>
+    <string name="home_assets">Aktiva</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d skrytý token</item>
+        <item quantity="few">%1$d skryté tokeny</item>
+        <item quantity="many">%1$d skrytého tokenu</item>
+        <item quantity="other">%1$d skrytých tokenů</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Nechtěné, podvržené a ty, které jste skryli</string>
+    <string name="home_recent">Nedávné</string>
+    <string name="home_see_all">Zobrazit vše</string>
+    <string name="home_history_unavailable">Historie zatím není v této síti dostupná. Váš zůstatek a platby to neovlivňuje.</string>
+    <string name="home_no_activity">Zatím žádná aktivita. Až peníze přijdou nebo odejdou, uvidíte je tady.</string>
+    <string name="home_backup_title">Máte ještě svou frázi?</string>
+    <string name="home_backup_body">Je to jediný způsob, jak získat peníze zpět, když tento telefon ztratíte. Rychlá kontrola zabere minutu.</string>
+    <string name="home_backup_check">Zkontrolovat</string>
+    <string name="home_backup_later">Později</string>
+    <string name="home_backup_cloud">Záloha na Google Disk</string>
+    <string name="home_hint_receive">Klepnutím na Přijmout zobrazíte svou adresu a QR kód. Kdokoli vám s ní může poslat peníze.</string>
+    <string name="home_hint_send">Klepnutím na Odeslat někomu zaplatíte. Před přesunem peněz vše zkontrolujete a potvrdíte PINem.</string>
+    <string name="home_hint_dismiss">Rozumím</string>
+    <string name="home_tutorial_title">Vyzkoušejte první převod</string>
+    <string name="home_tutorial_body">Získejte zdarma testovací dolary a pošlete 1 $. Zabere to asi minutu.</string>
+    <string name="home_tutorial_start">Začít</string>
+    <string name="home_tutorial_dismiss">Teď ne</string>
+</resources>

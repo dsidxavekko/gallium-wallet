@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">Zadejte PIN</string>
+    <string name="lock_wrong_pin">Špatný PIN.</string>
+    <plurals name="lock_wrong_pin_tries_left">
+        <item quantity="one">Špatný PIN. Zbývá %1$d pokus do krátké pauzy.</item>
+        <item quantity="few">Špatný PIN. Zbývají %1$d pokusy do krátké pauzy.</item>
+        <item quantity="many">Špatný PIN. Zbývá %1$d pokusu do krátké pauzy.</item>
+        <item quantity="other">Špatný PIN. Zbývá %1$d pokusů do krátké pauzy.</item>
+    </plurals>
+    <string name="lock_wait">Příliš mnoho chybných pokusů. Zkuste to znovu za %1$s.</string>
+    <string name="lock_use_biometrics">Použít otisk prstu</string>
+    <string name="lock_biometrics_prompt_title">Odemknout Gallium Wallet</string>
+    <string name="lock_biometrics_prompt_cancel">Použít PIN</string>
+    <string name="lock_forgot_pin">Zapomněli jste PIN?</string>
+    <string name="lock_forgot_title">Zapomněli jste PIN?</string>
+    <string name="lock_forgot_body">PIN nelze obnovit. Abyste se dostali zpět, přeinstalujte Gallium Wallet a obnovte peněženku pomocí tajných slov.</string>
+    <string name="lock_forgot_ok">OK</string>
+</resources>

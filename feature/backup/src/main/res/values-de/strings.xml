@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Backup prüfen</string>
+    <string name="backup_intro_title">Hast du deine Phrase noch?</string>
+    <string name="backup_intro_body">Deine Wiederherstellungswörter sind der einzige Weg, dein Geld zurückzubekommen, wenn du dieses Handy verlierst oder kaputtgeht. Wir fragen nach 3 davon. Halte deine Papierkopie bereit.</string>
+    <string name="backup_intro_privacy">Gallium zeigt die Wörter hier nie an. Du wählst sie aus vier Möglichkeiten aus.</string>
+    <string name="backup_start">Check starten</string>
+    <string name="backup_progress">Frage %1$d von %2$d</string>
+    <string name="backup_question">Welches ist Wort Nr. %1$d?</string>
+    <string name="backup_passed_title">Dein Backup funktioniert</string>
+    <string name="backup_passed_body">Wir fragen in ein paar Monaten wieder. Bewahre die Wörter sicher und privat auf.</string>
+    <string name="backup_done">Fertig</string>
+    <string name="backup_failed_title">Das ist nicht das richtige Wort</string>
+    <string name="backup_failed_body">Hol deine Papierkopie und vergleiche. Wenn du sie nicht findest oder die Wörter anders sind, sende dein Geld an eine neue Wallet, bevor du dieses Handy verlierst.</string>
+    <string name="backup_try_again">Erneut versuchen</string>
+    <string name="backup_close">Schließen</string>
+    <string name="backup_pin_title">PIN eingeben</string>
+    <string name="backup_biometrics_title">Backup prüfen</string>
+    <string name="backup_biometrics_cancel">PIN nutzen</string>
+    <string name="cloud_title">In Google Drive sichern</string>
+    <string name="cloud_intro_title">Bewahre eine sichere Kopie in deinem Google Drive auf</string>
+    <string name="cloud_intro_body">Gallium speichert deine Wiederherstellungswörter in einem verborgenen Drive-Ordner, den nur diese App öffnen kann. Sie werden mit einem Passwort gesperrt, bevor sie dein Handy verlassen, sodass Google sie nicht lesen kann.</string>
+    <string name="cloud_intro_password">Als Nächstes wählst du ein Backup-Passwort. Ohne es lässt sich die Kopie nicht öffnen, und niemand kann es für dich zurücksetzen.</string>
+    <string name="cloud_continue">Weiter mit Google</string>
+    <string name="cloud_connecting">Warte auf Google…</string>
+    <string name="cloud_unlocking">Bestätige, dass du es bist</string>
+    <string name="cloud_unlock_again">Erneut fragen</string>
+    <string name="cloud_biometrics_title">In Google Drive sichern</string>
+    <string name="cloud_password_title">Backup-Passwort wählen</string>
+    <string name="cloud_password_warning">Wenn du dieses Passwort vergisst, ist das Backup für immer verloren. Schreib es auf oder bewahre es in einem Passwortmanager auf.</string>
+    <string name="cloud_password_label">Backup-Passwort</string>
+    <string name="cloud_password_repeat">Passwort wiederholen</string>
+    <string name="cloud_password_rule">Mindestens 12 Zeichen. Ein paar zufällige Wörter funktionieren gut.</string>
+    <string name="cloud_error_short">Nutze mindestens 12 Zeichen</string>
+    <string name="cloud_error_mismatch">Die beiden Passwörter sind verschieden</string>
+    <string name="cloud_save">Jetzt sichern</string>
+    <string name="cloud_working">Dein Backup wird gesperrt und gespeichert…</string>
+    <string name="cloud_saved_title">Backup gespeichert</string>
+    <string name="cloud_saved_body">Wir haben die Kopie in Drive mit deinem Passwort geöffnet, um sicherzugehen, dass sie funktioniert. Bewahre das Passwort sicher auf.</string>
+    <string name="cloud_failed_title">Backup nicht gespeichert</string>
+    <string name="cloud_failed_google">Google hat keinen Zugriff gewährt. Versuche es erneut und erlaube den verborgenen App-Ordner.</string>
+    <string name="cloud_failed_upload">Wir konnten die Kopie nicht speichern. Prüfe deine Verbindung und versuche es erneut. Es wurde nichts geändert.</string>
+</resources>

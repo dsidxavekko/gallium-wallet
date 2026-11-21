@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Rozdělit účet</string>
+    <string name="split_new">Nový účet</string>
+    <string name="split_empty">Zatím žádné účty</string>
+    <string name="split_empty_hint">Platili jste pizzu, nájem nebo lístky? Zadejte částku, vyberte přátele a každý dostane žádost o svůj podíl.</string>
+    <string name="split_row_paid">Zaplatilo %1$d z %2$d</string>
+    <string name="split_row_all_paid">Všichni zaplatili</string>
+
+    <string name="split_amount_question">Kolik činil účet?</string>
+    <string name="split_continue">Pokračovat</string>
+    <string name="split_people_question">Kdo se podílí na účtu %1$s?</string>
+    <string name="split_include_me">Platím také část</string>
+    <string name="split_no_contacts">Zatím nemáte žádné kontakty</string>
+    <string name="split_no_contacts_hint">Účet se dělí mezi lidi z vašich kontaktů. Nejdřív uložte adresy svých přátel.</string>
+    <string name="split_add_contacts">Přidat kontakty</string>
+    <string name="split_friends">Přátelé</string>
+    <string name="split_share_custom">%1$s · nastavili jste</string>
+    <string name="split_change">Změnit</string>
+    <string name="split_change_description">Změnit částku pro %1$s</string>
+    <string name="split_my_part">Váš podíl</string>
+    <string name="split_pick_someone">Vyberte alespoň jednoho přítele.</string>
+    <string name="split_too_much">Tyto částky přesahují účet, nebo někomu nezbývá nic.</string>
+    <string name="split_create">Vytvořit žádosti</string>
+
+    <string name="split_share_question">Kolik platí %1$s?</string>
+    <string name="split_share_done">Hotovo</string>
+    <string name="split_share_equal">Rozdělit rovným dílem</string>
+    <string name="split_share_too_much">Je to víc, než účet dovoluje.</string>
+
+    <string name="split_bill_title">Účet</string>
+    <string name="split_bill_date">Rozděleno %1$s</string>
+    <string name="split_bill_manual_note">V této síti peněženka zatím nevidí, kdo zaplatil. Klepnutím na přítele ho odškrtnete sami.</string>
+    <string name="split_status_waiting">Čeká se</string>
+    <string name="split_status_paid">Zaplaceno</string>
+    <string name="split_status_paid_by_hand">Zaplaceno · odškrtli jste</string>
+    <string name="split_send_all">Poslat žádosti</string>
+    <string name="split_delete">Smazat účet</string>
+    <string name="split_delete_title">Smazat tento účet?</string>
+    <string name="split_delete_text">Smaže se jen vaše poznámka. Již odeslané žádosti dál fungují.</string>
+    <string name="split_delete_confirm">Smazat</string>
+    <string name="split_cancel">Zrušit</string>
+    <string name="split_gone">Tento účet byl smazán.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s může tento kód naskenovat a zaplatit.</string>
+    <string name="split_person_qr_description">QR kód žádosti o platbu</string>
+    <string name="split_person_send">Poslat žádost</string>
+    <string name="split_person_mark_paid">Označit jako zaplaceno</string>
+    <string name="split_person_mark_unpaid">Označit jako nezaplaceno</string>
+    <string name="split_person_paid_seen">Peněženka viděla, že tato platba dorazila.</string>
+    <string name="split_person_paid_by_hand">Odškrtli jste to sami.</string>
+    <string name="split_close">Zavřít</string>
+
+    <string name="split_message_one">Ahoj %1$s! Tvůj podíl na našem účtu je %2$s. Pošli mi ho prosím v síti %3$s.\n\nAdresa: %4$s\nOdkaz k platbě: %5$s</string>
+    <string name="split_message_all_header">Rozdělil(a) jsem náš účet na %1$s. Pošlete mi prosím svůj podíl v síti %2$s.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">Moje adresa: %1$s</string>
+</resources>

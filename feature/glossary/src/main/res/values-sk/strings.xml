@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossary_title">Slovníček</string>
+    <string name="glossary_intro">Jednoduché vysvetlenie pojmov, s ktorými sa v aplikácii stretnete.</string>
+    <string name="glossary_expand">Zobraziť význam</string>
+    <string name="glossary_collapse">Skryť význam</string>
+
+    <string name="term_wallet">Peňaženka</string>
+    <string name="term_wallet_meaning">Aplikácia, ktorá drží kľúče k vašim peniazom a umožňuje ich posielať a prijímať. Samotné peniaze sú v sieti, nie vo vašom telefóne.</string>
+    <string name="term_recovery_phrase">Obnovovacia fráza</string>
+    <string name="term_recovery_phrase_meaning">12 alebo 24 slov, ktoré sú hlavným kľúčom k vašej peňaženke. Kto ich má, môže vziať vaše peniaze, preto ich nikdy nezdieľajte. Ak stratíte telefón, vrátia peňaženku na novom.</string>
+    <string name="term_pin">PIN</string>
+    <string name="term_pin_meaning">6 číslic, ktoré odomykajú aplikáciu a schvaľujú platby. Zostáva len vo vašom telefóne. Ak ho zabudnete, peňaženku obnovíte z obnovovacej frázy.</string>
+    <string name="term_address">Adresa</string>
+    <string name="term_address_meaning">Číslo vašej peňaženky, ako číslo bankového účtu. Zdieľajte ju, aby vám ľudia mohli poslať peniaze. Začína sa 0x a môžete ju bezpečne ukázať komukoľvek.</string>
+    <string name="term_usdc">USDC</string>
+    <string name="term_usdc_meaning">Digitálny dolár vydávaný spoločnosťou Circle. Jedno USDC má vždy hodnotu jedného amerického dolára. Platí sa ním aj sieťový poplatok.</string>
+    <string name="term_eurc">EURC</string>
+    <string name="term_eurc_meaning">Digitálne euro vydávané spoločnosťou Circle. Jedno EURC má vždy hodnotu jedného eura.</string>
+    <string name="term_usyc">USYC</string>
+    <string name="term_usyc_meaning">Token, ktorý prináša úrok. Držať ho môžu iba adresy schválené spoločnosťou Circle. Nezapočítava sa do vášho celkového zostatku.</string>
+    <string name="term_arc">Arc</string>
+    <string name="term_arc_meaning">Sieť, v ktorej táto peňaženka funguje. Vytvorila ju spoločnosť Circle pre digitálne doláre: platby sa potvrdia za menej než sekundu a stoja zlomok centu.</string>
+    <string name="term_network_fee">Sieťový poplatok</string>
+    <string name="term_network_fee_meaning">Drobný poplatok za spracovanie vašej platby. V sieti Arc ho platíte v USDC, takže nepotrebujete druhú menu. Ide sieti, nie nám.</string>
+    <string name="term_testnet">Testnet</string>
+    <string name="term_testnet_meaning">Skúšobná verzia siete. Jej peniaze sú zadarmo a nemajú žiadnu hodnotu, takže si môžete všetko bezpečne vyskúšať.</string>
+    <string name="term_mainnet">Mainnet</string>
+    <string name="term_mainnet_meaning">Skutočná sieť. Jej peniaze sú skutočné a platbu nemožno vziať späť.</string>
+    <string name="term_token">Token</string>
+    <string name="term_token_meaning">Druh digitálnych peňazí alebo majetku v sieti, napríklad USDC alebo EURC. Token môže vytvoriť ktokoľvek, takže samotný názov nedokazuje, že je pravý.</string>
+    <string name="term_permission">Povolenie (schválenie)</string>
+    <string name="term_permission_meaning">Keď aplikácii dovolíte míňať vaše tokeny, napríklad pri výmene. Niektoré povolenia nemajú limit. Môžete ich kedykoľvek odstrániť v Nastaveniach.</string>
+    <string name="term_transaction">Transakcia</string>
+    <string name="term_transaction_meaning">Jedna akcia v sieti, napríklad platba. Po potvrdení ju už nemožno zmeniť ani vziať späť.</string>
+    <string name="term_contract">Kontrakt</string>
+    <string name="term_contract_meaning">Malý program, ktorý žije v sieti a beží sám, napríklad aplikácia na výmenu peňazí. Posielanie kontraktu je niečo iné než posielanie osobe.</string>
+    <string name="term_faucet">Faucet</string>
+    <string name="term_faucet_meaning">Webová stránka, ktorá rozdáva testovacie peniaze zadarmo v testnete, aby ste si mohli cvičiť.</string>
+    <string name="term_look_alike">Podobná adresa</string>
+    <string name="term_look_alike_meaning">Trik, pri ktorom podvodník vytvorí adresu s rovnakým začiatkom a koncom ako tá, ktorú poznáte, v nádeji, že skopírujete tú nesprávnu. Pred odoslaním vždy skontrolujte každý znak.</string>
+    <string name="term_stablecoin">Stablecoin</string>
+    <string name="term_stablecoin_meaning">Digitálne peniaze, ktorých cena je viazaná na bežnú menu, takže neskáču hore-dole ako Bitcoin. USDC sleduje dolár, EURC euro.</string>
+    <string name="term_swap">Výmena</string>
+    <string name="term_swap_meaning">Zmena jedného druhu peňazí na iný, napríklad dolárov na eurá. Kurz vychádza z fondu peňazí v sieti, takže sa môže trochu líšiť od bankového. Aplikácia výmenu zastaví, ak je kurz zlý.</string>
+    <string name="term_explorer">Prehliadač blockchainu</string>
+    <string name="term_explorer_meaning">Verejná webová stránka, kde môže ktokoľvek vyhľadať adresu alebo platbu. Všetko v sieti je tam viditeľné, ale len ako dlhé číslo, nie ako meno.</string>
+    <string name="term_junk_token">Nechcený token</string>
+    <string name="term_junk_token_meaning">Bezcenný alebo falošný token, ktorý vám niekto poslal na adresu bez vášho pýtania, často v nádeji, že kliknete na odkaz alebo ho skúsite predať. Ignorujte ho. Aplikácia skrýva tie, ktoré spozná, a môžete ich kedykoľvek znova zobraziť.</string>
+    <string name="term_payment_note">Poznámka k platbe</string>
+    <string name="term_payment_note_meaning">Krátka správa poslaná spolu s platbou. Je zamknutá tak, aby ju mohol prečítať iba ten, kto peniaze dostane.</string>
+    <string name="term_unlimited_permission">Neobmedzené povolenie</string>
+    <string name="term_unlimited_permission_meaning">Povolenie, ktoré aplikácii dovolí vziať VŠETKY vaše peniaze jedného druhu, teraz aj neskôr, kým ho neodstránite. Odstráňte ho, ak aplikáciu už nepoužívate.</string>
+</resources>

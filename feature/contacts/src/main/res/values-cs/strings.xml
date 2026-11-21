@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Kontakty</string>
+    <string name="contacts_empty">Zatím žádné kontakty. Přidejte lidi, kterým posíláte peníze, a místo dlouhých adres uvidíte jejich jména.</string>
+    <string name="contacts_add">Přidat kontakt</string>
+    <string name="contacts_add_title">Nový kontakt</string>
+    <string name="contacts_address">Adresa v síti Arc (0x…)</string>
+    <string name="contacts_name">Jméno</string>
+    <string name="contacts_paste">Vložit</string>
+    <string name="contacts_scan">Skenovat QR</string>
+    <string name="contacts_save">Uložit</string>
+    <string name="contacts_bad_format">To není adresa v síti Arc. Začíná 0x a má 42 znaků.</string>
+    <string name="contacts_bad_checksum">V adrese je překlep (velká písmena nesedí). Zkopírujte ji znovu ze zdroje.</string>
+    <string name="contacts_already_saved">Tato adresa už je ve vašich kontaktech.</string>
+    <string name="contacts_no_address">Tento QR kód neobsahuje adresu peněženky.</string>
+</resources>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_title">Podziel rachunek</string>
+    <string name="split_new">Nowy rachunek</string>
+    <string name="split_empty">Na razie brak rachunków</string>
+    <string name="split_empty_hint">Zapłaciłeś za pizzę, czynsz lub bilety? Wpisz kwotę, wybierz znajomych, a każdy dostanie prośbę o swoją część.</string>
+    <string name="split_row_paid">Zapłaciło %1$d z %2$d</string>
+    <string name="split_row_all_paid">Wszyscy zapłacili</string>
+
+    <string name="split_amount_question">Ile wynosił rachunek?</string>
+    <string name="split_continue">Dalej</string>
+    <string name="split_people_question">Kto dzieli ten rachunek (%1$s)?</string>
+    <string name="split_include_me">Też płacę swoją część</string>
+    <string name="split_no_contacts">Nie masz jeszcze kontaktów</string>
+    <string name="split_no_contacts_hint">Rachunek dzieli się między osoby z Twoich kontaktów. Najpierw zapisz adresy znajomych.</string>
+    <string name="split_add_contacts">Dodaj kontakty</string>
+    <string name="split_friends">Znajomi</string>
+    <string name="split_share_custom">%1$s · ustawione przez Ciebie</string>
+    <string name="split_change">Zmień</string>
+    <string name="split_change_description">Zmień kwotę dla: %1$s</string>
+    <string name="split_my_part">Twoja część</string>
+    <string name="split_pick_someone">Wybierz co najmniej jednego znajomego.</string>
+    <string name="split_too_much">Te kwoty są większe niż rachunek lub ktoś zostaje bez niczego.</string>
+    <string name="split_create">Utwórz prośby</string>
+
+    <string name="split_share_question">Ile płaci %1$s?</string>
+    <string name="split_share_done">Gotowe</string>
+    <string name="split_share_equal">Podziel po równo</string>
+    <string name="split_share_too_much">To więcej, niż pozwala rachunek.</string>
+
+    <string name="split_bill_title">Rachunek</string>
+    <string name="split_bill_date">Podzielono %1$s</string>
+    <string name="split_bill_manual_note">W tej sieci portfel nie widzi jeszcze, kto zapłacił. Dotknij znajomego, aby sam go odznaczyć.</string>
+    <string name="split_status_waiting">Czeka</string>
+    <string name="split_status_paid">Zapłacone</string>
+    <string name="split_status_paid_by_hand">Zapłacone · odznaczone przez Ciebie</string>
+    <string name="split_send_all">Wyślij prośby</string>
+    <string name="split_delete">Usuń rachunek</string>
+    <string name="split_delete_title">Usunąć ten rachunek?</string>
+    <string name="split_delete_text">Usuwana jest tylko Twoja notatka. Prośby, które już wysłałeś, nadal działają.</string>
+    <string name="split_delete_confirm">Usuń</string>
+    <string name="split_cancel">Anuluj</string>
+    <string name="split_gone">Ten rachunek został usunięty.</string>
+
+    <string name="split_person_title">%1$s · %2$s</string>
+    <string name="split_person_qr_hint">%1$s może zeskanować ten kod, aby zapłacić.</string>
+    <string name="split_person_qr_description">Kod QR prośby o płatność</string>
+    <string name="split_person_send">Wyślij prośbę</string>
+    <string name="split_person_mark_paid">Oznacz jako zapłacone</string>
+    <string name="split_person_mark_unpaid">Oznacz jako niezapłacone</string>
+    <string name="split_person_paid_seen">Portfel zobaczył, że ta płatność dotarła.</string>
+    <string name="split_person_paid_by_hand">Odznaczyłeś to sam.</string>
+    <string name="split_close">Zamknij</string>
+
+    <string name="split_message_one">Cześć %1$s! Twoja część naszego rachunku to %2$s. Wyślij mi ją, proszę, w sieci %3$s.\n\nAdres: %4$s\nLink do płatności: %5$s</string>
+    <string name="split_message_all_header">Podzieliłem nasz rachunek na kwotę %1$s. Wyślijcie mi, proszę, swoją część w sieci %2$s.</string>
+    <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
+    <string name="split_message_all_footer">Mój adres: %1$s</string>
+</resources>

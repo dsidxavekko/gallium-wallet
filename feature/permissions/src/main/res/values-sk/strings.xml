@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Povolenia aplikácií</string>
+    <string name="permissions_intro">Keď používate aplikáciu (burzu, most), môžete jej dovoliť brať vaše tokeny aj neskôr. Odstráňte povolenia, ktoré už nepotrebujete — staré povolenie je spôsob, ako sa peňaženky vyprázdňujú.</string>
+    <string name="permissions_loading">Hľadám povolenia…</string>
+    <string name="permissions_empty">Žiadna aplikácia nemôže brať vaše tokeny. Všetko je v poriadku.</string>
+    <string name="permissions_error">Povolenia sa nepodarilo načítať. Skontrolujte pripojenie.</string>
+    <string name="permissions_unavailable">Povolenia zatiaľ nie je možné vypísať v sieti %1$s. Potrebuje prehliadač siete, ktorý zatiaľ aplikáciám nedovoľuje prístup.</string>
+    <string name="permissions_retry">Skúsiť znova</string>
+    <string name="permissions_unknown_app">Neznáma aplikácia</string>
+    <string name="permissions_unlimited">Môže brať VŠETKY vaše %1$s</string>
+    <string name="permissions_limited">Môže brať až %1$s</string>
+    <string name="permissions_foreign_token">Token, ktorý nie je od Circle. Nemôže brať vaše doláre ani eurá.</string>
+    <string name="permissions_given">Udelené %1$s</string>
+    <string name="permissions_revoke">Odstrániť</string>
+    <string name="permissions_confirm_title">Odstrániť toto povolenie?</string>
+    <string name="permissions_confirm_button">Odstrániť povolenie</string>
+    <string name="permissions_checking">Kontrolujem, čo táto transakcia urobí…</string>
+    <string name="permissions_pin_title">Na odstránenie povolenia zadajte PIN</string>
+    <string name="permissions_biometrics_title">Schváliť odstránenie</string>
+    <string name="permissions_biometrics_cancel">Použiť PIN</string>
+    <string name="permissions_working">Odstraňujem…</string>
+    <string name="permissions_done">Povolenie odstránené</string>
+    <string name="permissions_not_enough">Nedostatok USDC na sieťový poplatok.</string>
+    <string name="permissions_failed_not_sent">Sieť to odmietla. Nič sa nezmenilo.</string>
+    <string name="permissions_failed_reverted">V sieti to zlyhalo. Minul sa len malý poplatok.</string>
+    <string name="permissions_failed_unknown">Pripojenie sa prerušilo. Potiahnutím obnovíte a uvidíte, či to prešlo.</string>
+    <string name="permissions_back">Späť na zoznam</string>
+</resources>

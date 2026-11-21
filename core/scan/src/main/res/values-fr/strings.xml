@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Scanner une adresse</string>
+    <string name="scan_no_permission">Pour scanner un code QR, autorisez l\'accès à l\'appareil photo. Vous pouvez aussi coller l\'adresse.</string>
+    <string name="scan_allow">Autoriser l\'appareil photo</string>
+    <string name="scan_cancel">Annuler</string>
+    <string name="scan_hint">Pointez l\'appareil photo vers un code QR</string>
+</resources>

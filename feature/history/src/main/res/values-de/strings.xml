@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Verlauf</string>
+    <string name="history_details_title">Details</string>
+    <string name="history_empty">Noch nichts hier. Geld, das du sendest und empfängst, erscheint hier.</string>
+    <string name="history_unavailable">Der Verlauf ist in diesem Netzwerk noch nicht verfügbar. Er braucht den Explorer des Netzwerks, der Apps bisher nicht erlaubt, ihn zu nutzen. Dein Geld und deine Zahlungen sind nicht betroffen.</string>
+    <string name="history_busy">Der Verlauf wird in einer Minute aktualisiert – das Netzwerk ist ausgelastet.</string>
+    <string name="history_offline">Gespeicherter Verlauf wird angezeigt. Das Netzwerk war nicht erreichbar.</string>
+    <string name="history_fees_title">Gezahlte Netzwerkgebühren</string>
+    <string name="history_fees_month">Diesen Monat</string>
+    <string name="history_fees_total">Insgesamt</string>
+    <string name="history_fees_total_note">%1$s seit %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="one">%1$d Transaktion</item>
+        <item quantity="other">%1$d Transaktionen</item>
+    </plurals>
+    <string name="history_fees_hint">Die kleine Gebühr, die das Netzwerk für jede Transaktion nimmt, bezahlt in Dollar. Geld zu empfangen ist kostenlos.</string>
+    <string name="history_fees_truncated">Nur aus deinen letzten Transaktionen berechnet. Ältere stehen nicht in dieser Liste.</string>
+    <string name="history_to">An</string>
+    <string name="history_from">Von</string>
+    <string name="history_app">App</string>
+    <string name="history_contract">Contract</string>
+    <string name="history_date">Datum</string>
+    <string name="history_fee">Netzwerkgebühr</string>
+    <string name="history_status">Status</string>
+    <string name="history_status_done">Erledigt</string>
+    <string name="history_status_failed">Fehlgeschlagen – es wurde nichts gesendet, nur die Gebühr bezahlt</string>
+    <string name="history_send_again">Erneut senden</string>
+    <string name="history_view_explorer">Auf Arcscan ansehen</string>
+    <string name="history_unknown_token">Dieser Token nennt sich %1$s, stammt aber nicht von Circle. Solche Token sind oft wertlos oder Teil eines Betrugs: Versuche nicht, ihn zu verkaufen oder zu senden, und öffne keine Links in seinem Namen.</string>
+    <string name="history_note">Notiz</string>
+    <string name="history_note_locked">Tippe, um die Notiz zu lesen</string>
+    <string name="history_note_unreadable">Diese Notiz konnte nicht geöffnet werden.</string>
+    <string name="history_note_hidden">Diese Notiz enthält keinen lesbaren Text.</string>
+    <string name="history_note_hidden_risky">Diese Notiz ist verborgen, weil sie einen Link oder eine Adresse enthält. Betrüger nutzen solche Notizen.</string>
+    <string name="history_note_show_anyway">Trotzdem anzeigen</string>
+    <string name="history_note_warning">Vorsicht: Öffne keine Links und sende kein Geld wegen einer Nachricht. Hier ist sie nur Text.</string>
+    <string name="history_note_not_kept">Du hast eine Notiz hinzugefügt. Nur die Person, an die du sie gesendet hast, kann sie lesen.</string>
+    <string name="history_note_biometrics_title">Notiz lesen</string>
+    <string name="history_note_biometrics_cancel">PIN nutzen</string>
+    <string name="history_note_pin_title">Gib deine PIN ein, um die Notiz zu lesen</string>
+</resources>

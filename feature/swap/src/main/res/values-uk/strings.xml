@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="swap_amount_title">Обмін доларів і євро</string>
+    <string name="swap_you_get_asset">Ви отримаєте %1$s</string>
+    <string name="swap_available">У вас є %1$s</string>
+    <string name="swap_max">Макс.</string>
+    <string name="swap_continue">Далі</string>
+    <string name="swap_amount_not_a_number">Введіть суму, наприклад 12.50.</string>
+    <string name="swap_amount_zero">Введіть суму більшу за нуль.</string>
+    <string name="swap_amount_too_much">Це більше, ніж у вас є.</string>
+    <string name="swap_amount_fee">Не вистачає на комісію. Спробуйте трохи менше або торкніться «Макс.».</string>
+    <string name="swap_amount_no_usdc">Комісія сплачується в доларах (USDC), а їх у вас недостатньо. Спершу додайте трохи USDC.</string>
+    <string name="swap_amount_network">Не вдалося з’єднатися з мережею. Перевірте з’єднання й спробуйте ще раз.</string>
+
+    <string name="swap_review_title">Перевірте й обміняйте</string>
+    <string name="swap_you_pay">Ви платите</string>
+    <string name="swap_you_receive">Ви отримаєте щонайменше</string>
+    <string name="swap_expected">Найімовірніше близько %1$s</string>
+    <string name="swap_rate">Курс обміну</string>
+    <string name="swap_market_rate">Звичайний курс (Європейський центральний банк)</string>
+    <string name="swap_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="swap_fee">Комісія, щонайбільше</string>
+    <string name="swap_fee_paid">Найбільше, що це може коштувати; береться з ваших доларів. Зазвичай значно менше.</string>
+    <string name="swap_network">Мережа</string>
+    <string name="swap_steps_note">Для обміну гаманець виконує швидкі кроки поспіль (%1$d). Ви підтверджуєте їх усі один раз PIN-кодом або відбитком пальця. Сервіс обміну (Uniswap) зможе використати лише %2$s ваших коштів і лише протягом наступних 30 хвилин.</string>
+    <string name="swap_slippage_note">За кілька секунд ціни можуть трохи змінитися. Якщо ви отримали б більш ніж на 0,2% менше, ніж показано тут (це 20 центів зі 100 доларів), обмін скасовується, а ваші кошти лишаються на місці.</string>
+    <string name="swap_confirm">Обміняти</string>
+    <string name="swap_use_pin">Ввести PIN</string>
+    <string name="swap_biometrics_title">Підтвердьте обмін</string>
+    <string name="swap_biometrics_cancel">Ввести PIN</string>
+    <string name="swap_pin_title">Введіть PIN, щоб обміняти</string>
+
+    <string name="swap_bad_rate_title">Зараз поганий курс обміну</string>
+    <string name="swap_bad_rate_body">Ви отримали б %1$s за %2$s, але звичайна ціна — близько %3$s за %2$s. Ми зупинили обмін, щоб ви не втратили кошти.</string>
+    <string name="swap_bad_rate_testnet">Це навчальна мережа, і в ній майже немає коштів для обміну. Обмін працює лише в справжній мережі (Mainnet).</string>
+    <string name="swap_big_impact_title">Цей обмін зараз завеликий для пулу</string>
+    <string name="swap_big_impact_body">За цю суму ви отримали б %1$s за %2$s, а малий обмін дає %3$s за %2$s. Спробуйте меншу суму або трохи зачекайте й повторіть. Обмін заблоковано, щоб ви не втратили кошти.</string>
+    <string name="swap_no_rate_title">Не вдається перевірити сьогоднішній курс</string>
+    <string name="swap_no_rate_body">Підключіться до інтернету й спробуйте ще раз. Gallium обмінює лише за справедливою ціною.</string>
+
+    <string name="swap_swapping">Обмінюємо… Не закривайте застосунок.</string>
+    <string name="swap_swapping_step">Крок %1$d з %2$d</string>
+
+    <string name="swap_done_title">Обміняно</string>
+    <string name="swap_done_summary">%1$s на приблизно %2$s</string>
+    <string name="swap_done_pending">Мережа його прийняла. Ваш баланс невдовзі оновиться.</string>
+    <string name="swap_view_explorer">Переглянути цей обмін онлайн (Arcscan)</string>
+    <string name="swap_close">Готово</string>
+
+    <string name="swap_failed_title">Не обміняно</string>
+    <string name="swap_failed_not_sent">Обмін не відбувся, наприклад, через зміну ціни. Ваші кошти не рухалися.</string>
+    <string name="swap_failed_reverted">Обмін не вдався. Ви сплатили лише крихітну комісію, а кошти в безпеці.</string>
+    <string name="swap_failed_unknown">З’єднання обірвалося, тож ми не впевнені, що сталося. Перевірте баланс, перш ніж пробувати знову, щоб не обміняти двічі.</string>
+    <string name="swap_failed_approvals">Один попередній крок пройшов. Він лише дозволяє сервісу обміну використати цю суму й сам скінчиться за 30 хвилин. Нічого не обміняно.</string>
+    <string name="swap_try_again">Назад до гаманця</string>
+</resources>

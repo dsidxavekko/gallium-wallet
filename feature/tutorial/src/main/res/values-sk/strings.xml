@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">Prvý prevod</string>
+    <string name="tutorial_clip_label">Adresa peňaženky</string>
+
+    <string name="tutorial_intro_title">Vyskúšajte si to s testovacími dolármi</string>
+    <string name="tutorial_intro_body">Testovacie doláre sú zadarmo a nie sú skutočné peniaze, takže sa nič nemôže pokaziť. Trvá to asi minútu.</string>
+    <string name="tutorial_intro_step_receive">Získať testovacie doláre</string>
+    <string name="tutorial_intro_step_receive_hint">Zadarmo od Circle, spoločnosti za USDC</string>
+    <string name="tutorial_intro_step_send">Poslať 1 $</string>
+    <string name="tutorial_intro_step_send_hint">Sebe, aby sa vrátil hneď späť</string>
+    <string name="tutorial_start">Začať</string>
+    <string name="tutorial_not_now">Teraz nie</string>
+
+    <string name="tutorial_receive_title">Získajte testovacie doláre zadarmo</string>
+    <string name="tutorial_receive_hint">Aby ste dostali peniaze, ľudia potrebujú vašu adresu. Je bezpečné ju zdieľať: dá sa na ňu iba prijímať. Faucet od Circle posiela testovacie doláre na ľubovoľnú adresu.</string>
+    <string name="tutorial_receive_step_open">Ťuknite na Otvoriť faucet. Vaša adresa sa skopíruje za vás.</string>
+    <string name="tutorial_receive_step_network">Na stránke vyberte Arc Testnet a USDC.</string>
+    <string name="tutorial_receive_step_paste">Vložte svoju adresu, odošlite a vráťte sa sem.</string>
+    <string name="tutorial_your_address">Vaša adresa</string>
+    <string name="tutorial_open_faucet">Otvoriť faucet</string>
+    <string name="tutorial_waiting">Čakám na vaše doláre…</string>
+    <string name="tutorial_offline">Žiadne pripojenie. Stále skúšam…</string>
+    <string name="tutorial_already_have">Už máte %1$s, čo stačí na pokračovanie.</string>
+    <string name="tutorial_skip_receive">Už mám testovacie doláre</string>
+
+    <string name="tutorial_received_title">Dostali ste %1$s</string>
+    <string name="tutorial_received_body">Dorazilo za menej než sekundu. V sieti Arc sa na potvrdenia nečaká.</string>
+    <string name="tutorial_received_hint">Nabudúce ťuknite na Prijať na domovskej obrazovke: zobrazí sa adresa a QR kód na zdieľanie.</string>
+    <string name="tutorial_next_send">Ďalej: poslať 1 $</string>
+
+    <string name="tutorial_send_title">Teraz pošlite 1 $</string>
+    <string name="tutorial_send_body">Pôjde na vašu vlastnú adresu, takže sa vráti hneď späť. Z peňaženky odíde iba poplatok: menej než cent.</string>
+    <string name="tutorial_send_step_address">Skontrolujte, komu peniaze idú</string>
+    <string name="tutorial_send_step_amount">Skontrolujte sumu a poplatok</string>
+    <string name="tutorial_send_step_confirm">Potvrďte odtlačkom prsta alebo PIN-om</string>
+    <string name="tutorial_send_button">Poslať 1 $</string>
+    <string name="tutorial_not_enough">Potrebujete aspoň %1$s, máte %2$s.</string>
+    <string name="tutorial_more_dollars">Získať viac testovacích dolárov</string>
+
+    <string name="tutorial_finished_title">Zvládli ste to!</string>
+    <string name="tutorial_finished_body">Prijali ste peniaze a poslali ich ďalej. Každý prevod funguje rovnako: Odoslať, skontrolovať, potvrdiť.</string>
+    <string name="tutorial_finished_hint">Testovacie doláre slúžia len na cvičenie. Skutočné doláre fungujú úplne rovnako.</string>
+    <string name="tutorial_finish">Hotovo</string>
+</resources>

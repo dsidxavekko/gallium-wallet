@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Historia</string>
+    <string name="history_details_title">Szczegóły</string>
+    <string name="history_empty">Na razie pusto. Tu pojawią się pieniądze, które wyślesz i odbierzesz.</string>
+    <string name="history_unavailable">Historia nie jest jeszcze dostępna w tej sieci. Wymaga eksploratora sieci, który na razie nie pozwala aplikacjom z niego korzystać. Twoje pieniądze i płatności nie są zagrożone.</string>
+    <string name="history_busy">Historia zaktualizuje się za minutę — sieć jest zajęta.</string>
+    <string name="history_offline">Pokazuję zapisaną historię. Nie udało się połączyć z siecią.</string>
+    <string name="history_fees_title">Zapłacone opłaty sieciowe</string>
+    <string name="history_fees_month">W tym miesiącu</string>
+    <string name="history_fees_total">Łącznie</string>
+    <string name="history_fees_total_note">%1$s od %2$s</string>
+    <plurals name="history_fees_count">
+        <item quantity="one">%1$d transakcja</item>
+        <item quantity="few">%1$d transakcje</item>
+        <item quantity="many">%1$d transakcji</item>
+        <item quantity="other">%1$d transakcji</item>
+    </plurals>
+    <string name="history_fees_hint">Drobna opłata, którą sieć pobiera za każdą transakcję, płatna w dolarach. Odbieranie pieniędzy jest darmowe.</string>
+    <string name="history_fees_truncated">Policzone tylko z Twoich ostatnich transakcji. Starszych nie ma na tej liście.</string>
+    <string name="history_to">Do</string>
+    <string name="history_from">Od</string>
+    <string name="history_app">Aplikacja</string>
+    <string name="history_contract">Kontrakt</string>
+    <string name="history_date">Data</string>
+    <string name="history_fee">Opłata sieciowa</string>
+    <string name="history_status">Status</string>
+    <string name="history_status_done">Gotowe</string>
+    <string name="history_status_failed">Nieudane — nic nie wysłano, zapłacono tylko opłatę</string>
+    <string name="history_send_again">Wyślij ponownie</string>
+    <string name="history_view_explorer">Zobacz w Arcscan</string>
+    <string name="history_unknown_token">Ten token nazywa siebie %1$s, ale nie pochodzi od Circle. Takie tokeny są często bezwartościowe lub są częścią oszustwa: nie próbuj ich sprzedawać ani wysyłać i nie wchodź w linki z jego nazwą.</string>
+    <string name="history_note">Notatka</string>
+    <string name="history_note_locked">Dotknij, aby przeczytać notatkę</string>
+    <string name="history_note_unreadable">Nie udało się otworzyć tej notatki.</string>
+    <string name="history_note_hidden">Ta notatka nie ma czytelnego tekstu.</string>
+    <string name="history_note_hidden_risky">Ta notatka jest ukryta, bo zawiera link lub adres. Oszuści używają takich notatek.</string>
+    <string name="history_note_show_anyway">Pokaż mimo to</string>
+    <string name="history_note_warning">Uwaga: nie otwieraj linków ani nie wysyłaj pieniędzy z powodu wiadomości. Tu to tylko tekst.</string>
+    <string name="history_note_not_kept">Dodano notatkę. Przeczyta ją tylko osoba, do której ją wysłano.</string>
+    <string name="history_note_biometrics_title">Przeczytaj notatkę</string>
+    <string name="history_note_biometrics_cancel">Użyj PIN-u</string>
+    <string name="history_note_pin_title">Wpisz PIN, aby przeczytać notatkę</string>
+</resources>

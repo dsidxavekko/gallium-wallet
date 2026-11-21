@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_title">Oprávnění aplikací</string>
+    <string name="permissions_intro">Když používáte aplikaci (směnárnu, most), můžete jí dovolit brát vaše tokeny i později. Odeberte oprávnění, která už nepotřebujete – právě přes staré oprávnění se peněženky vybírají.</string>
+    <string name="permissions_loading">Hledám oprávnění…</string>
+    <string name="permissions_empty">Žádná aplikace nemůže brát vaše tokeny. Máte vše v pořádku.</string>
+    <string name="permissions_error">Oprávnění se nepodařilo načíst. Zkontrolujte připojení.</string>
+    <string name="permissions_unavailable">Oprávnění zatím nelze v síti %1$s vypsat. Potřebuje to prohlížeč sítě, který zatím aplikacím nedovoluje přístup.</string>
+    <string name="permissions_retry">Zkusit znovu</string>
+    <string name="permissions_unknown_app">Neznámá aplikace</string>
+    <string name="permissions_unlimited">Může vzít VŠECHNY vaše %1$s</string>
+    <string name="permissions_limited">Může vzít až %1$s</string>
+    <string name="permissions_foreign_token">Token, který není od Circle. Nemůže vzít vaše dolary ani eura.</string>
+    <string name="permissions_given">Uděleno %1$s</string>
+    <string name="permissions_revoke">Odebrat</string>
+    <string name="permissions_confirm_title">Odebrat toto oprávnění?</string>
+    <string name="permissions_confirm_button">Odebrat oprávnění</string>
+    <string name="permissions_checking">Kontroluji, co tato transakce udělá…</string>
+    <string name="permissions_pin_title">Zadejte PIN a odeberte oprávnění</string>
+    <string name="permissions_biometrics_title">Potvrdit odebrání</string>
+    <string name="permissions_biometrics_cancel">Použít PIN</string>
+    <string name="permissions_working">Odebírám…</string>
+    <string name="permissions_done">Oprávnění odebráno</string>
+    <string name="permissions_not_enough">Nedostatek USDC na poplatek sítě.</string>
+    <string name="permissions_failed_not_sent">Síť to odmítla. Nic se nezměnilo.</string>
+    <string name="permissions_failed_reverted">V síti to selhalo. Utratil se jen malý poplatek.</string>
+    <string name="permissions_failed_unknown">Spojení se přerušilo. Přetažením obnovte a zjistěte, zda to prošlo.</string>
+    <string name="permissions_back">Zpět na seznam</string>
+</resources>

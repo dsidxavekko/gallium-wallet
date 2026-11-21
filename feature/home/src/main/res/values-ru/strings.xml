@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_total_balance">Общий баланс</string>
+    <string name="home_balance_loading">…</string>
+    <string name="home_not_in_total">Не входит в сумму</string>
+    <string name="home_balance_error">Не удалось обновить баланс. Потяните вниз, чтобы повторить.</string>
+    <string name="home_send">Отправить</string>
+    <string name="home_receive">Получить</string>
+    <string name="home_swap">Обмен долларов и евро</string>
+    <string name="home_settings">Настройки</string>
+    <string name="home_lock">Заблокировать кошелёк</string>
+    <string name="home_dollars">Доллары</string>
+    <string name="home_euros">Евро</string>
+    <string name="home_assets">Активы</string>
+    <plurals name="home_hidden_tokens">
+        <item quantity="one">%1$d скрытый токен</item>
+        <item quantity="few">%1$d скрытых токена</item>
+        <item quantity="many">%1$d скрытых токенов</item>
+        <item quantity="other">%1$d скрытого токена</item>
+    </plurals>
+    <string name="home_hidden_tokens_hint">Мусорные, похожие на настоящие и скрытые вами</string>
+    <string name="home_recent">Недавние</string>
+    <string name="home_see_all">Все</string>
+    <string name="home_history_unavailable">История в этой сети пока недоступна. Ваш баланс и платежи это не затрагивает.</string>
+    <string name="home_no_activity">Пока пусто. Когда деньги придут или уйдут, вы увидите это здесь.</string>
+    <string name="home_backup_title">Фраза всё ещё у вас?</string>
+    <string name="home_backup_body">Это единственный способ вернуть деньги, если вы потеряете телефон. Короткая проверка займёт минуту.</string>
+    <string name="home_backup_check">Проверить</string>
+    <string name="home_backup_later">Позже</string>
+    <string name="home_backup_cloud">Копия в Google Drive</string>
+    <string name="home_hint_receive">Нажмите «Получить», чтобы показать адрес и QR-код. По ним любой может отправить вам деньги.</string>
+    <string name="home_hint_send">Нажмите «Отправить», чтобы заплатить. Вы всё проверите и подтвердите PIN, прежде чем деньги уйдут.</string>
+    <string name="home_hint_dismiss">Понятно</string>
+    <string name="home_tutorial_title">Первый перевод</string>
+    <string name="home_tutorial_body">Получите бесплатные тестовые доллары и отправьте $1. Это займёт около минуты.</string>
+    <string name="home_tutorial_start">Начать</string>
+    <string name="home_tutorial_dismiss">Не сейчас</string>
+</resources>

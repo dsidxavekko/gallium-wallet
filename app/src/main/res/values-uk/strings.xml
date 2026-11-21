@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gallium Wallet</string>
+    <string name="alert_channel_name">Вхідні кошти</string>
+    <string name="alert_incoming_title">Ви отримали кошти</string>
+    <string name="alert_incoming_text">%1$s надійшло до вашого гаманця</string>
+
+    <string name="alert_suspicious_channel_name">Підозріла активність</string>
+    <string name="alert_suspicious_public_title">Можлива проблема з вашим гаманцем</string>
+    <string name="alert_suspicious_unknown_title">Платіж, якого ви не робили</string>
+    <string name="alert_suspicious_unknown_text">Ваш гаманець надіслав платіж не з цього застосунку. Якщо це були не ви, хтось інший може мати вашу фразу відновлення.</string>
+    <string name="alert_suspicious_money_title">Кошти залишили ваш гаманець</string>
+    <string name="alert_suspicious_money_text">%1$s пішло без платежу з цього застосунку.</string>
+    <string name="alert_suspicious_permission_title">Новий застосунок може витрачати ваші кошти</string>
+    <string name="alert_suspicious_permission_all">Застосунок тепер може витратити ВСІ ваші %1$s. Якщо ви його не знаєте, вилучіть дозвіл у Налаштування → Дозволи застосунків.</string>
+    <string name="alert_suspicious_permission_some">Застосунок тепер може витратити частину ваших %1$s. Перевірте в Налаштування → Дозволи застосунків.</string>
+    <string name="alert_suspicious_token_other">токенів</string>
+    <string name="scheduled_channel_name">Заплановані платежі</string>
+    <string name="scheduled_alert_title">Час надіслати платіж</string>
+    <string name="scheduled_alert_text">%1$s для %2$s. Торкніться, щоб перевірити й підтвердити.</string>
+
+    <string name="widget_name">Баланс</string>
+    <string name="widget_description">Ваш загальний баланс і кнопки надсилання та отримання.</string>
+    <string name="widget_total">Загальний баланс</string>
+    <string name="widget_total_at">%1$s · %2$s</string>
+    <string name="widget_no_wallet">Відкрийте Gallium Wallet, щоб налаштувати гаманець.</string>
+    <string name="widget_hide_balance">Сховати баланс</string>
+    <string name="widget_show_balance">Показати баланс</string>
+    <string name="widget_send">Надіслати</string>
+    <string name="widget_receive">Отримати</string>
+</resources>

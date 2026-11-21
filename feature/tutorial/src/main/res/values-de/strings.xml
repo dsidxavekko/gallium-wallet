@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tutorial_title">Erste Überweisung</string>
+    <string name="tutorial_clip_label">Wallet-Adresse</string>
+
+    <string name="tutorial_intro_title">Probiere es mit Test-Dollar aus</string>
+    <string name="tutorial_intro_body">Test-Dollar sind kostenlos und kein echtes Geld, also kann nichts schiefgehen. Es dauert etwa eine Minute.</string>
+    <string name="tutorial_intro_step_receive">Test-Dollar holen</string>
+    <string name="tutorial_intro_step_receive_hint">Kostenlos, von Circle, dem Unternehmen hinter USDC</string>
+    <string name="tutorial_intro_step_send">1 $ senden</string>
+    <string name="tutorial_intro_step_send_hint">An dich selbst, damit es gleich zurückkommt</string>
+    <string name="tutorial_start">Start</string>
+    <string name="tutorial_not_now">Nicht jetzt</string>
+
+    <string name="tutorial_receive_title">Kostenlose Test-Dollar holen</string>
+    <string name="tutorial_receive_hint">Um Geld zu bekommen, brauchen andere deine Adresse. Du kannst sie bedenkenlos teilen: Sie kann nur empfangen. Der Faucet von Circle sendet Test-Dollar an jede Adresse.</string>
+    <string name="tutorial_receive_step_open">Tippe auf Faucet öffnen. Deine Adresse wird für dich kopiert.</string>
+    <string name="tutorial_receive_step_network">Wähle auf der Seite Arc Testnet und USDC.</string>
+    <string name="tutorial_receive_step_paste">Füge deine Adresse ein, sende die Anfrage und komm dann hierher zurück.</string>
+    <string name="tutorial_your_address">Deine Adresse</string>
+    <string name="tutorial_open_faucet">Faucet öffnen</string>
+    <string name="tutorial_waiting">Warte auf deine Dollar…</string>
+    <string name="tutorial_offline">Keine Verbindung. Versuche es weiter…</string>
+    <string name="tutorial_already_have">Du hast schon %1$s, das reicht zum Weitermachen.</string>
+    <string name="tutorial_skip_receive">Ich habe schon Test-Dollar</string>
+
+    <string name="tutorial_received_title">Du hast %1$s erhalten</string>
+    <string name="tutorial_received_body">Es kam in unter einer Sekunde an. Auf Arc wartest du nicht auf Bestätigungen.</string>
+    <string name="tutorial_received_hint">Tippe beim nächsten Mal auf dem Startbildschirm auf Empfangen: Dort siehst du deine Adresse und einen QR-Code zum Teilen.</string>
+    <string name="tutorial_next_send">Weiter: 1 $ senden</string>
+
+    <string name="tutorial_send_title">Sende jetzt 1 $</string>
+    <string name="tutorial_send_body">Es geht an deine eigene Adresse, also kommt es gleich zurück. Nur die Gebühr verlässt deine Wallet: weniger als ein Cent.</string>
+    <string name="tutorial_send_step_address">Prüfe, an wen das Geld geht</string>
+    <string name="tutorial_send_step_amount">Prüfe Betrag und Gebühr</string>
+    <string name="tutorial_send_step_confirm">Bestätige mit Fingerabdruck oder PIN</string>
+    <string name="tutorial_send_button">1 $ senden</string>
+    <string name="tutorial_not_enough">Du brauchst mindestens %1$s, du hast %2$s.</string>
+    <string name="tutorial_more_dollars">Mehr Test-Dollar holen</string>
+
+    <string name="tutorial_finished_title">Geschafft!</string>
+    <string name="tutorial_finished_body">Du hast Geld empfangen und gesendet. Jede Überweisung läuft so: Senden, prüfen, bestätigen.</string>
+    <string name="tutorial_finished_hint">Test-Dollar sind nur zum Üben. Echte Dollar funktionieren genauso.</string>
+    <string name="tutorial_finish">Fertig</string>
+</resources>

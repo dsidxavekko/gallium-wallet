@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_title">Odbierz</string>
+    <string name="receive_network">Sieć: %1$s</string>
+    <string name="receive_qr_description">Kod QR adresu Twojego portfela</string>
+    <string name="receive_address_label">Twój adres</string>
+    <string name="receive_copy">Kopiuj adres</string>
+    <string name="receive_copied">Adres skopiowany</string>
+    <string name="receive_share">Udostępnij</string>
+    <string name="receive_hint">Na ten adres wysyłaj tylko USDC, EURC i inne tokeny w sieci Arc. Pieniądze wysłane z innej sieci mogą przepaść.</string>
+    <string name="receive_clip_label">Adres portfela</string>
+    <string name="receive_request">Poproś o kwotę</string>
+    <string name="receive_split">Podziel rachunek</string>
+    <string name="receive_request_question">Ile chcesz otrzymać?</string>
+    <string name="receive_request_show">Pokaż kod QR</string>
+    <string name="receive_requesting">Prośba o %1$s</string>
+    <string name="receive_request_qr_description">Kod QR prośby o płatność</string>
+    <string name="receive_request_clip_label">Prośba o płatność</string>
+    <string name="receive_copy_link">Kopiuj link</string>
+    <string name="receive_link_copied">Link skopiowany</string>
+    <string name="receive_change_amount">Zmień kwotę</string>
+    <string name="receive_clear_amount">Usuń kwotę</string>
+    <string name="receive_usyc_note">USYC mogą mieć tylko adresy zatwierdzone przez Circle.</string>
+    <string name="receive_share_request">Proszę, wyślij mi %1$s w sieci %2$s.\n\nAdres: %3$s\nLink do płatności: %4$s</string>
+</resources>
