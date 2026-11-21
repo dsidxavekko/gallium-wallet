@@ -90,6 +90,7 @@ fun SettingsRoute(
     onTutorial: () -> Unit = {},
     onCheckToken: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
+    onCloudBackup: (() -> Unit)? = null,
     onScheduled: () -> Unit = {},
     onSecurity: () -> Unit = {},
     onGlossary: () -> Unit = {},
@@ -161,6 +162,7 @@ fun SettingsRoute(
         onTutorial = if (viewModel.tutorialAvailable) onTutorial else null,
         onCheckToken = onCheckToken,
         onBackupCheck = onBackupCheck,
+        onCloudBackup = onCloudBackup,
         onScheduled = onScheduled,
         onSecurity = onSecurity,
         onGlossary = onGlossary,
@@ -186,6 +188,7 @@ fun SettingsScreen(
     onTutorial: (() -> Unit)? = null,
     onCheckToken: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
+    onCloudBackup: (() -> Unit)? = null,
     accentColor: AccentColor? = AccentColor.WALLPAPER,
     onAccentColor: (AccentColor) -> Unit = {},
     network: ArcNetwork = ArcNetwork.TESTNET,
@@ -256,6 +259,7 @@ fun SettingsScreen(
                 if (simpleMode != true) SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
                 if (simpleMode != true) SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken, Modifier.cascade(cascade, 2))
                 SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, onBackupCheck, Modifier.cascade(cascade, 3))
+                onCloudBackup?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_cloud_backup, R.string.settings_cloud_backup_hint, it, Modifier.cascade(cascade, 3)) }
                 onSecurity?.let { SettingsLink(CoreUiR.drawable.ic_lock, R.string.settings_security, R.string.settings_security_hint, it, Modifier.cascade(cascade, 3)) }
                 onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 4)) }
                 onScheduled?.takeIf { simpleMode != true }?.let { SettingsLink(CoreUiR.drawable.ic_schedule, R.string.settings_scheduled, R.string.settings_scheduled_hint, it, Modifier.cascade(cascade, 4)) }

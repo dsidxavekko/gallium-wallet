@@ -55,4 +55,21 @@
     <string name="onboarding_error_title">Something went wrong</string>
     <string name="onboarding_error_body">The wallet could not be saved on this device. Nothing was lost. Please try again.</string>
     <string name="onboarding_error_retry">Start again</string>
+    <string name="onboarding_restore_drive">Restore from Google Drive</string>
+    <string name="onboarding_restore_title">Restore from Google Drive</string>
+    <string name="onboarding_restore_body">If you saved a locked copy of your recovery words in Drive, Gallium can bring your wallet back. You\'ll need the backup password you chose.</string>
+    <string name="onboarding_restore_continue">Continue with Google</string>
+    <string name="onboarding_restore_connecting">Waiting for Google\u2026</string>
+    <string name="onboarding_restore_working">Opening your backup\u2026</string>
+    <string name="onboarding_restore_password_title">Enter your backup password</string>
+    <string name="onboarding_restore_password_body">The password you chose when you made the backup.</string>
+    <string name="onboarding_restore_password_label">Backup password</string>
+    <string name="onboarding_restore_wrong">That password didn\'t open the backup. Try again.</string>
+    <string name="onboarding_restore_open">Open backup</string>
+    <string name="onboarding_restore_failed_title">Couldn\'t restore</string>
+    <string name="onboarding_restore_failed_google">Google didn\'t give access. Try again and allow the hidden app folder.</string>
+    <string name="onboarding_restore_failed_none">There is no Gallium backup in this Google account. Check you picked the same account you used for the backup.</string>
+    <string name="onboarding_restore_failed_damaged">The backup file is damaged and can\'t be used. Use your paper copy of the recovery words instead.</string>
+    <string name="onboarding_restore_failed_network">We couldn\'t reach Google Drive. Check your connection and try again.</string>
+    <string name="onboarding_restore_back">Back</string>
 </resources>

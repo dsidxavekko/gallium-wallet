@@ -13,7 +13,8 @@ apply only to a build that is configured with a server address._
 - **Your recovery phrase and keys never leave the phone.** Not to us, not to anyone.
 - **Your wallet address is not secret from the network.** Reading your balance means asking a node about your address,
   and payments are public by design (see [What the blockchain makes public](#what-the-blockchain-makes-public)).
-- **Backups are off.** The app's files are not copied to Google Drive or any other cloud backup.
+- **No automatic backups.** The app's files are not copied to any cloud. The only thing that can go to your own Google Drive
+  is a recovery-phrase copy you choose to make, locked with a password only you know (see below).
 
 ## What is stored on your phone
 
@@ -37,6 +38,7 @@ sent) and **Notifications** (only if you turn the alerts on).
 |---|---|---|
 | **Arc RPC node** (Circle: `rpc.testnet.arc.network`, `rpc.mainnet.arc.io`) | Whenever the app reads a balance, prepares a payment or sends one | Your IP address and your wallet address, the payments you send (as signed transactions) and what you ask about. Never your phrase or keys. |
 | **Arc block explorer** (testnet: `explorer.testnet.arc.io`) | History, permissions, token checks, hidden junk tokens, look-alike address warnings, payment notes | Your IP address and your wallet address, or the address of a token or recipient you look up. |
+| **Google** (only if you tap "Back up to Google Drive"; `accounts.google.com` / Play services, `www.googleapis.com`) | When you make or restore a backup | That your Google account uses the app, and a small encrypted file in a hidden app folder of your Drive. The file is encrypted on the phone with your backup password (AES-256-GCM, key from PBKDF2 with 600,000 rounds), so Google cannot read the phrase. We never see the file or the password. If you forget the password, the backup cannot be opened by anyone. |
 | **Exchange-rate service** (`api.frankfurter.dev`, European Central Bank rates) | At most once a day, only when a total in another currency is needed | A request for the EUR/USD rate. Nothing about you or your wallet. |
 | **Circle's faucet** (`faucet.circle.com`, testnet only) | When you tap "Open faucet" in the tutorial | The app copies your address to the clipboard and opens the site in your browser. What you do there is between you and the site. |
 | **Gallium server** (optional, see below) | Only in a build configured with a server address | See the next section. |

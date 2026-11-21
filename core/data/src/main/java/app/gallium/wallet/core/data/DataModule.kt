@@ -36,6 +36,11 @@ internal abstract class DataModule {
     abstract fun tokenVisibility(impl: DataStoreTokenVisibility): TokenVisibility
 
     companion object {
+        /** The encrypted phrase backup goes to the person's own Google Drive (hidden app folder). */
+        @Provides
+        @Singleton
+        fun cloudBackup(http: okhttp3.OkHttpClient): CloudBackup = CloudBackup(DriveBackupStore(http))
+
         /** Euro rate for the dollar total on Home: once a day from the network, cached in preferences. */
         @Provides
         @Singleton

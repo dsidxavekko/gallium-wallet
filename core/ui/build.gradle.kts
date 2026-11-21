@@ -28,6 +28,8 @@ dependencies {
     implementation(libs.material)
     // QR codes of addresses and payment requests.
     implementation(libs.zxing.core)
+    // Asks Google for a short-lived Drive app-folder token (cloud backup and restore). Never sees the phrase.
+    implementation(libs.play.services.auth)
 
     testImplementation(libs.junit)
 }

@@ -303,6 +303,9 @@ class SecuritySelfCheckTest {
         "com.trustwallet:wallet-core",
         // payment notes: secp256k1 ECDH and public-key recovery inside core:crypto only (Android's providers lack the curve)
         "org.bouncycastle:bcprov-jdk18on",
+        // cloud backup: only asks Google for a short-lived token with the drive.appdata scope; it never sees the phrase
+        // (the encrypted file goes to Drive over our own OkHttp calls)
+        "com.google.android.gms:play-services-auth",
         // tests only
         "junit:junit", "org.jetbrains.kotlinx:kotlinx-coroutines-test", "com.squareup.okhttp3:mockwebserver3",
         "androidx.test:runner", "androidx.test.ext:junit", "androidx.compose.ui:ui-test-junit4", "androidx.compose.ui:ui-test-manifest",

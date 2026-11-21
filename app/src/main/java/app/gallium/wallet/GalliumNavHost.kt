@@ -40,6 +40,7 @@ import app.gallium.wallet.core.ui.motion.forwardEnter
 import app.gallium.wallet.core.ui.motion.forwardExit
 import app.gallium.wallet.core.ui.motion.sharedContainerWith
 import app.gallium.wallet.feature.backup.BackupCheckRoute
+import app.gallium.wallet.feature.backup.CloudBackupRoute
 import app.gallium.wallet.feature.contacts.ContactsRoute
 import app.gallium.wallet.feature.glossary.GlossaryScreen
 import app.gallium.wallet.feature.glossary.GlossaryTerm
@@ -106,6 +107,7 @@ private object Routes {
     const val CONTACTS = "contacts"
     const val SCHEDULED = "scheduled"
     const val BACKUP = "backup"
+    const val CLOUD_BACKUP = "cloud-backup"
     const val SPLIT = "split"
     const val SPLIT_NEW = "split/new"
     const val SPLIT_BILL = "split/bill/{${SplitBillViewModel.ID_ARG}}"
@@ -231,6 +233,7 @@ private fun GalliumNavGraph(
                 onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
                 onCheckToken = { navController.navigate(Routes.tokenCheck()) { launchSingleTop = true } },
                 onBackupCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
+                onCloudBackup = { navController.navigate(Routes.CLOUD_BACKUP) { launchSingleTop = true } },
                 onScheduled = { navController.navigate(Routes.SCHEDULED) { launchSingleTop = true } },
                 onSecurity = { navController.navigate(Routes.SECURITY) { launchSingleTop = true } },
                 onGlossary = { navController.navigate(Routes.glossary()) { launchSingleTop = true } },
@@ -256,6 +259,9 @@ private fun GalliumNavGraph(
         }
         screen(Routes.BACKUP) {
             BackupCheckRoute(onClose = { navController.popBackStack() })
+        }
+        screen(Routes.CLOUD_BACKUP) {
+            CloudBackupRoute(onClose = { navController.popBackStack() })
         }
         screen(
             Routes.TOKEN_CHECK,

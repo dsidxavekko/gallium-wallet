@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.HdWalletFactory
 import app.gallium.wallet.core.crypto.SeedPhrase
+import app.gallium.wallet.core.data.CloudBackup
 import app.gallium.wallet.core.data.PinRules
+import app.gallium.wallet.core.data.RestoreResult
 import app.gallium.wallet.core.data.SeedQuiz
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.ui.canUseStrongBiometrics
@@ -52,6 +54,19 @@ sealed interface OnboardingStep {
     data class CreatePin(val entered: Int, val error: PinError? = null) : OnboardingStep
     data class ConfirmPin(val entered: Int) : OnboardingStep
 
+    /** Restore from Google Drive: what it does; the button asks Google for access. */
+    data object RestoreIntro : OnboardingStep
+
+    /** The screen is asking Google for access to the hidden Drive folder. */
+    data object RestoreConnecting : OnboardingStep
+
+    /** [wrong] is true after the last password did not open the backup. */
+    data class RestorePassword(val wrong: Boolean = false) : OnboardingStep
+
+    data object Restoring : OnboardingStep
+
+    data class RestoreFailed(val reason: RestoreFailure) : OnboardingStep
+
     data object Saving : OnboardingStep
 
     /** Offered after saving, only on devices with an enrolled strong fingerprint or face sensor. */
@@ -63,10 +78,13 @@ sealed interface OnboardingStep {
 
 enum class PinError { Weak, Mismatch }
 
+enum class RestoreFailure { Google, NoBackup, Damaged, Network }
+
 /**
- * Two flows that end in a saved wallet:
+ * Three flows that end in a saved wallet:
  * - new: welcome → warning → show phrase → quiz → PIN → save → biometrics?
  * - import: welcome → enter phrase → confirm address → PIN → save → biometrics?
+ * - restore: welcome → Google access → backup password → confirm address → PIN → save → biometrics?
  * The phrase and PIN live only in this ViewModel until the wallet is saved; then they are wiped here.
  */
 @HiltViewModel
@@ -74,6 +92,7 @@ class OnboardingViewModel @Inject constructor(
     private val walletFactory: HdWalletFactory,
     private val seedVault: SeedVault,
     @ApplicationContext private val context: Context,
+    private val cloudBackup: CloudBackup,
 ) : ViewModel() {
 
     private val _step = MutableStateFlow<OnboardingStep>(OnboardingStep.Welcome)
@@ -83,6 +102,8 @@ class OnboardingViewModel @Inject constructor(
     private var quiz: SeedQuiz? = null
     private var questionIndex = 0
     private var importing = false
+    private var restored = false
+    private var googleToken: String? = null
     private var entry = PhraseEntry.empty()
     private val pinInput = PinBuffer(PinRules.LENGTH)
 
@@ -93,6 +114,7 @@ class OnboardingViewModel @Inject constructor(
 
     fun onCreateWallet() {
         importing = false
+        restored = false
         _step.update { OnboardingStep.Warning }
     }
 
@@ -123,6 +145,7 @@ class OnboardingViewModel @Inject constructor(
 
     fun onImportWallet() {
         importing = true
+        restored = false
         phrase = null
         entry = PhraseEntry.empty()
         publishEntry()
@@ -145,6 +168,64 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun onImportConfirmed() = startPin()
+
+    // --- Restore from Google Drive ---
+
+    fun onRestoreFromDrive() {
+        importing = true
+        restored = false
+        phrase = null
+        _step.update { OnboardingStep.RestoreIntro }
+    }
+
+    fun onRestoreContinue() {
+        if (_step.value == OnboardingStep.RestoreIntro) _step.update { OnboardingStep.RestoreConnecting }
+    }
+
+    fun onGoogleToken(token: String) {
+        if (_step.value != OnboardingStep.RestoreConnecting) return
+        googleToken = token
+        _step.update { OnboardingStep.RestorePassword() }
+    }
+
+    fun onGoogleFailed() {
+        if (_step.value == OnboardingStep.RestoreConnecting) _step.update { OnboardingStep.RestoreFailed(RestoreFailure.Google) }
+    }
+
+    /** Wipes [password]. */
+    fun onRestorePassword(password: CharArray) {
+        val token = googleToken
+        if (token == null || _step.value !is OnboardingStep.RestorePassword) {
+            password.fill('0')
+            return
+        }
+        _step.update { OnboardingStep.Restoring }
+        viewModelScope.launch {
+            when (val result = cloudBackup.restore(password, token)) {
+                is RestoreResult.Found -> {
+                    googleToken = null
+                    // A phrase that opens but is not a valid BIP-39 phrase is a damaged backup, never a wallet.
+                    if (walletFactory.isValid(result.phrase)) {
+                        phrase = result.phrase
+                        restored = true
+                        _step.update { OnboardingStep.ConfirmImport(walletFactory.address(result.phrase)) }
+                    } else {
+                        _step.update { OnboardingStep.RestoreFailed(RestoreFailure.Damaged) }
+                    }
+                }
+                RestoreResult.WrongPassword -> _step.update { OnboardingStep.RestorePassword(wrong = true) }
+                RestoreResult.NoBackup -> failRestore(RestoreFailure.NoBackup)
+                RestoreResult.Damaged -> failRestore(RestoreFailure.Damaged)
+                RestoreResult.NeedsGoogle -> failRestore(RestoreFailure.Google)
+                RestoreResult.Failed -> failRestore(RestoreFailure.Network)
+            }
+        }
+    }
+
+    private fun failRestore(reason: RestoreFailure) {
+        googleToken = null
+        _step.update { OnboardingStep.RestoreFailed(reason) }
+    }
 
     // --- PIN ---
 
@@ -215,8 +296,21 @@ class OnboardingViewModel @Inject constructor(
             is OnboardingStep.Verify -> _step.update { OnboardingStep.ShowPhrase(phrase!!.words) }
             is OnboardingStep.ConfirmImport -> {
                 phrase = null
-                publishEntry()
+                if (restored) {
+                    restored = false
+                    importing = false
+                    _step.update { OnboardingStep.Welcome }
+                } else {
+                    publishEntry()
+                }
             }
+            OnboardingStep.RestoreIntro, OnboardingStep.RestoreConnecting, is OnboardingStep.RestorePassword,
+            is OnboardingStep.RestoreFailed -> {
+                googleToken = null
+                importing = false
+                _step.update { OnboardingStep.Welcome }
+            }
+            OnboardingStep.Restoring -> Unit
             OnboardingStep.Error -> {
                 clearImport()
                 _step.update { OnboardingStep.Welcome }
@@ -321,6 +415,7 @@ class OnboardingViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        googleToken = null
         pinInput.clear()
         wipePin()
     }

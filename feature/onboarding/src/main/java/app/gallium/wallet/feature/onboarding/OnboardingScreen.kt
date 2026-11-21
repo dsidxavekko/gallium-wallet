@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +56,7 @@ import app.gallium.wallet.core.ui.motion.rememberCascade
 import app.gallium.wallet.core.ui.pin.PinDots
 import app.gallium.wallet.core.ui.pin.PinPad
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
+import app.gallium.wallet.core.ui.rememberGoogleDriveAccess
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 
 @Composable
@@ -63,6 +65,10 @@ fun OnboardingScreen(
     viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
     val step by viewModel.step.collectAsStateWithLifecycle()
+    val google = rememberGoogleDriveAccess(onToken = viewModel::onGoogleToken, onFailed = viewModel::onGoogleFailed)
+    LaunchedEffect(step) {
+        if (step == OnboardingStep.RestoreConnecting) google.request()
+    }
 
     BackHandler(enabled = step != OnboardingStep.Welcome && step !is OnboardingStep.Done) {
         viewModel.onBack()
@@ -74,6 +80,17 @@ fun OnboardingScreen(
                 OnboardingStep.Welcome -> WelcomeStep(
                     onCreate = viewModel::onCreateWallet,
                     onImport = viewModel::onImportWallet,
+                    onRestore = viewModel::onRestoreFromDrive,
+                )
+                OnboardingStep.RestoreIntro -> RestoreIntroStep(onContinue = viewModel::onRestoreContinue)
+                OnboardingStep.RestoreConnecting -> RestoreWaitingStep(R.string.onboarding_restore_connecting)
+                is OnboardingStep.RestorePassword -> SecureWindow {
+                    RestorePasswordStep(wrong = s.wrong, onSubmit = viewModel::onRestorePassword)
+                }
+                OnboardingStep.Restoring -> RestoreWaitingStep(R.string.onboarding_restore_working)
+                is OnboardingStep.RestoreFailed -> RestoreFailedStep(
+                    reason = s.reason,
+                    onBack = { viewModel.onBack() },
                 )
                 OnboardingStep.Warning -> WarningStep(onAccept = viewModel::onWarningAccepted)
                 is OnboardingStep.ShowPhrase -> SecureWindow {
@@ -161,8 +178,9 @@ private fun stepMotion(from: OnboardingStep, to: OnboardingStep): StepMotion = w
 
 private fun stepOrder(step: OnboardingStep): Int = when (step) {
     OnboardingStep.Welcome -> 0
-    OnboardingStep.Warning -> 1
-    is OnboardingStep.ShowPhrase, is OnboardingStep.Import -> 2
+    OnboardingStep.Warning, OnboardingStep.RestoreIntro -> 1
+    is OnboardingStep.ShowPhrase, is OnboardingStep.Import, OnboardingStep.RestoreConnecting,
+    is OnboardingStep.RestorePassword, OnboardingStep.Restoring, is OnboardingStep.RestoreFailed -> 2
     is OnboardingStep.Verify, is OnboardingStep.ConfirmImport -> 3
     is OnboardingStep.CreatePin -> 4
     is OnboardingStep.ConfirmPin -> 5
@@ -208,7 +226,7 @@ private fun StepLayout(
 private fun PrimaryButton(text: String, onClick: () -> Unit) = BigButton(text, onClick)
 
 @Composable
-internal fun WelcomeStep(onCreate: () -> Unit, onImport: () -> Unit) = StepLayout(
+internal fun WelcomeStep(onCreate: () -> Unit, onImport: () -> Unit, onRestore: () -> Unit) = StepLayout(
     title = stringResource(R.string.onboarding_welcome_title),
     body = stringResource(R.string.onboarding_welcome_body),
     header = {
@@ -222,6 +240,9 @@ internal fun WelcomeStep(onCreate: () -> Unit, onImport: () -> Unit) = StepLayou
         PrimaryButton(stringResource(R.string.onboarding_create_wallet), onCreate)
         OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth().height(56.dp)) {
             Text(stringResource(R.string.onboarding_import_wallet), style = MaterialTheme.typography.titleMedium)
+        }
+        TextButton(onClick = onRestore, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.onboarding_restore_drive))
         }
     },
 ) {

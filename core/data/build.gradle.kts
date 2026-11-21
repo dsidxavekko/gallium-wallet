@@ -22,6 +22,7 @@ dependencies {
     api(project(":core:chain"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.okhttp)
     api(libs.kotlinx.coroutines.core)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -29,6 +30,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(project(":core:fuzz-testing"))
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
 
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)

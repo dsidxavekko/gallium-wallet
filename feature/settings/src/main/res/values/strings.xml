@@ -21,6 +21,8 @@
     <string name="settings_check_token">Check a token</string>
     <string name="settings_check_token_hint">Is it really Circle\'s, and what can its owner do</string>
     <string name="settings_backup">Check your backup</string>
+    <string name="settings_cloud_backup">Back up to Google Drive</string>
+    <string name="settings_cloud_backup_hint">Save a locked copy of your recovery words</string>
     <string name="settings_backup_hint">Make sure you still have your recovery phrase</string>
     <string name="settings_simple_mode">Simple mode</string>
     <string name="settings_simple_mode_hint">Hides the advanced tools and other tokens, so only your dollars, Send and Receive are left. Warnings and safety checks stay on.</string>

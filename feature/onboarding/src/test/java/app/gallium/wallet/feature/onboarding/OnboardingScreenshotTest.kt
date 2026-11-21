@@ -17,7 +17,13 @@ class OnboardingScreenshotTest {
 
     private val testPhrase = "legal winner thank year wave sausage worth useful legal winner thank yellow"
 
-    @Test fun welcome() = captureThemes("onboarding_welcome") { WelcomeStep(onCreate = {}, onImport = {}) }
+    @Test fun welcome() = captureThemes("onboarding_welcome") { WelcomeStep(onCreate = {}, onImport = {}, onRestore = {}) }
+
+    @Test fun restoreIntro() = captureThemes("onboarding_restore_intro") { RestoreIntroStep(onContinue = {}) }
+
+    @Test fun restorePasswordWrong() = captureThemes("onboarding_restore_password") { RestorePasswordStep(wrong = true, onSubmit = {}) }
+
+    @Test fun restoreFailed() = captureThemes("onboarding_restore_failed") { RestoreFailedStep(RestoreFailure.NoBackup, onBack = {}) }
 
     @Test fun phrase() = captureThemes("onboarding_phrase") { PhraseStep(words = testPhrase.split(" "), retry = false, onDone = {}) }
 
