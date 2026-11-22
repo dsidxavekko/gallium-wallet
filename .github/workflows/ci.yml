@@ -4,14 +4,23 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # manual re-run, e.g. after switching runners
 
 permissions:
   contents: read
   packages: read # Trust Wallet Core is downloaded from GitHub Packages
 
+# One runner at home: a newer push cancels the build it supersedes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # Repository variable CI_RUNS_ON picks the machine (scripts/ci-switch.sh local|cloud|auto|status):
+    # unset → the self-hosted laptop; '"ubuntu-latest"' → GitHub-hosted.
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","arch","android"]') }}
+    timeout-minutes: 120
     env:
       GPR_USER: ${{ github.actor }}
       GPR_KEY: ${{ secrets.GITHUB_TOKEN }}
