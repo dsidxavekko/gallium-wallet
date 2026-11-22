@@ -24,6 +24,7 @@ Never send a real recovery phrase or private key, even to prove a point: a throw
 | Network | The node's `eth_chainId` is checked before the first request; a mismatch is an error. |
 | Optional address check | Only if the build has a server configured, and only when the user taps "Check this address". Sends the recipient's address and the chain ID, never a phrase, keys or the wallet's own address. The answer is advisory, cannot block or approve a payment, and its text is treated as untrusted. Release builds accept HTTPS only. |
 | Optional explorer window | In a build with a server, history, permissions and token checks go through it (it holds the explorer key; the app holds none). The server therefore sees the wallet's own address on those requests, never a phrase or keys. Without a server the testnet uses the public explorer and mainnet has no history. See [PRIVACY.md](PRIVACY.md). |
+| Optional Google Drive backup | Only when the user taps "Back up to Google Drive". The phrase is encrypted on the phone (AES-256-GCM) under a random backup key, which is wrapped by a passphrase (at least 12 characters, PBKDF2-HMAC-SHA256, 600k iterations). The file goes to the app's hidden Drive folder; a backup counts as saved only after it is read back and opened. Google sees an opaque file, never the phrase or the passphrase. The Google token is kept in memory only. |
 
 ## Audit scope
 

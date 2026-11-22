@@ -4,9 +4,10 @@ A self-custody Android wallet for [Arc](https://www.arc.network), Circle's stabl
 built for people who have never used crypto: balances in dollars and euros, big buttons, plain words
 and protection from the scams that hit beginners first.
 
-> **Status:** beta (v0.2.0). 20 of 21 v1 features are done; the last one is an external security audit, which is
-> planned and waiting for funding. The app starts on Arc Testnet. Arc Mainnet can be switched on in
-> Settings → Network, but Gallium has **not been audited**: keep to small amounts. See [SECURITY.md](SECURITY.md). What data leaves the phone: [PRIVACY.md](PRIVACY.md).
+> **Status:** beta (v0.5.0). All v1 features are done except the last one, an external security audit, which is
+> planned and waiting for funding. Many v2 features are already built (see below). The app starts on Arc Testnet.
+> Arc Mainnet can be switched on in Settings → Network, but Gallium has **not been audited**: keep to small amounts.
+> See [SECURITY.md](SECURITY.md). What data leaves the phone: [PRIVACY.md](PRIVACY.md).
 
 | Home | Check and send | Look-alike address | Fake token check |
 |---|---|---|---|
@@ -23,6 +24,15 @@ and protection from the scams that hit beginners first.
 - **Names instead of addresses**: a local, encrypted contact book.
 - **Readable history**: "Sent to Anna", "Gave permission to XyloRouter", "Unknown token — not from Circle".
 - **First-transfer tutorial**: get test dollars from the Circle faucet and send $1, step by step.
+- **Swap USDC ↔ EURC** (Uniswap v4 pool on Arc) with a quote, a price check against the ECB rate, a price-impact
+  check and a short deadline, so a bot cannot sell the user a bad price.
+- **Payment notes**: add a note (up to 140 characters) to a USDC transfer. It is encrypted so that only the recipient
+  can read it; no key exchange is needed.
+- **Send later**: schedule a transfer and get a reminder at about that time. Nothing is signed in advance.
+- **Test transfer**: for a new address, Send offers $1 first and the rest afterwards.
+- **Send timer**: after PIN or fingerprint the signed transaction waits 5 seconds and can be cancelled.
+- **Split a bill**: split an amount between contacts, send each a QR / link request and see who has paid.
+- **Fee counter**: History shows how much was paid in network fees this month and in total.
 
 ### Safety
 - **Transaction preview** before every signature, in plain language: what leaves the wallet, what comes in,
@@ -34,15 +44,24 @@ and protection from the scams that hit beginners first.
 - **Junk token hiding**: scam and dust tokens are hidden from the asset list automatically.
 - **Permission cleanup**: list every live ERC-20 approval and revoke it with one tap.
 - **EIP-55 checksum** validation: a bad checksum blocks the transfer.
+- **Emergency lock** button on Home, plus auto-lock after 1 minute in the background.
+- **Optional alerts** (off by default): incoming money, and suspicious activity (a transaction the app did not send,
+  money gone without one, a new or unlimited permission). Lock-screen versions hide the details.
+- **Backup**: a reminder to check that the recovery phrase is still safely written down (a quiz, the phrase is not
+  shown), and an optional end-to-end encrypted backup to the user's own Google Drive, protected by a passphrase.
+- **What this app can access**: a screen that lists every permission and why it is needed.
 
 ### Arc-native
 - **USDC as gas**: no separate gas token; fees are shown in dollars ("< $0.01").
 - **Correct USDC decimals**: native balance has 18 decimals, the ERC-20 interface has 6; one tested function
   converts between them.
 - **EURC and USYC** next to USDC, with a total balance in USD or EUR.
-- **Testnet / Mainnet switch** in Settings. On mainnet, history and permission lists are switched off for now,
-  because the mainnet explorer's API cannot be used by apps yet.
-- **Material You**: dynamic color, System / Light / Dark / Black themes and accent colors.
+- **Testnet / Mainnet switch** in Settings. On mainnet, history, permission lists and token checks need a build with a
+  Gallium server (see below), because the mainnet explorer's API cannot be used by apps directly.
+- **Material You**: dynamic color, System / Light / Dark / Black themes and accent colors, and a balance widget.
+- **Simple mode**: bigger Send / Receive buttons and a single balance number; all safety checks stay on.
+- **Glossary**: plain-language explanations of every term, linked from the screens where the term appears.
+- **Navigation**: bottom bar with Home, History and Tools.
 - **Multilingual**: 19 languages out of the box (English, Ukrainian, Spanish, Portuguese (BR), German, French, Polish, Russian, Czech, Slovak, Italian, Turkish, Dutch, Indonesian, Vietnamese, Romanian, Arabic with RTL support, Hindi, Japanese), selectable via Android per-app language settings (`Settings → System → Languages → App languages`).
 
 ## Security model
@@ -67,17 +86,19 @@ Kotlin, Jetpack Compose, Material 3, Hilt; MVVM + Clean Architecture in modules:
 | Module | Purpose |
 |---|---|
 | `core:crypto` | BIP-39, key derivation, EIP-55, transaction signing |
-| `core:chain` | Arc JSON-RPC client, Arcscan (Blockscout) API, assets and amount conversion, transaction preview, token check |
-| `core:data` | Encrypted seed vault, settings, contacts, history cache, exchange rates |
+| `core:chain` | Arc JSON-RPC client, Arcscan (Blockscout) API, assets and amount conversion, transaction preview, token check, swap quoting, bill splitting |
+| `core:data` | Encrypted seed vault, settings, contacts, history cache, exchange rates, encrypted cloud backup, wallet watcher |
 | `core:ui`, `core:scan` | Theme and shared components; QR scanner |
-| `feature:*` | Onboarding, lock, home, send, receive, history, contacts, permissions, tokens, tutorial, settings |
+| `core:fuzz-testing`, `core:screenshot-testing` | Test helpers: deterministic fuzzing; Roborazzi screenshot capture |
+| `feature:*` | Onboarding, lock, home, send, receive, swap, split, history, contacts, permissions, tokens, tutorial, backup, access, glossary, settings |
 
 By default the wallet talks only to the Arc RPC (`rpc.testnet.arc.network`, or `rpc.mainnet.arc.io` on mainnet), the
-block explorer API and the ECB exchange rate API. There is no analytics and no crash reporting.
+block explorer API and the ECB exchange rate API; Google is contacted only if the user makes or restores a Drive
+backup. There is no analytics and no crash reporting.
 
 ### Optional server: "Check this address"
 
-A build can be pointed at a Gallium server (a separate project, not part of this repository) with `gallium.server` in
+A build can be pointed at a Gallium server (a separate private project, not part of this repository) with `gallium.server` in
 `~/.gradle/gradle.properties` or the `GALLIUM_SERVER` environment variable. With a server configured, the recipient
 step of Send shows a **Check this address** button. Tapping it asks the server about the typed address and shows a green,
 yellow or red card with one or two plain sentences.
@@ -120,8 +141,11 @@ Release signing reads `gallium.keystore`, `gallium.keystore.password`, `gallium.
 ## Roadmap
 
 - **v1 (remaining):** external security audit (scope and reporting in [SECURITY.md](SECURITY.md)).
-- **v2:** deposits from other chains via CCTP, USDC ↔ EURC exchange via Arc FX, passkey onboarding,
-  smart-account protections (delays, limits, allowlists).
+- **v2, done:** USDC ↔ EURC swap, payment notes, scheduled transfers, bill splitting, notifications, encrypted Google
+  Drive backup, home-screen widget, simple mode, glossary, 19 languages, fuzz tests and a security self-check.
+- **v2, planned:** card on-ramp, smart-account protections (delays, limits, allowlists), one-time addresses, private
+  transfers, a passkey slot for the backup (needs a domain), deposits from other chains via CCTP (an instruction
+  screen first).
 
 ## License
 
