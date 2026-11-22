@@ -20,7 +20,7 @@ jobs:
     # Repository variable CI_RUNS_ON picks the machine (scripts/ci-switch.sh local|cloud|auto|status):
     # unset → the self-hosted laptop; '"ubuntu-latest"' → GitHub-hosted.
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","arch","android"]') }}
-    timeout-minutes: 120
+    timeout-minutes: 180
     env:
       GPR_USER: ${{ github.actor }}
       GPR_KEY: ${{ secrets.GITHUB_TOKEN }}
