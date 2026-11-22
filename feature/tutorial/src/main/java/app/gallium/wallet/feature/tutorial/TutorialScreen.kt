@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,6 +45,7 @@ import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.GroupedItem
 import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.ResultHeader
+import app.gallium.wallet.core.ui.Spinner
 import app.gallium.wallet.core.ui.StepLayout
 import app.gallium.wallet.core.ui.TutorialHint
 import app.gallium.wallet.core.ui.motion.StepMotion
@@ -175,7 +175,7 @@ private fun ReceiveStep(step: TutorialStep.Receive, onOpenFaucet: (EvmAddress) -
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            Spinner(Modifier.size(20.dp), strokeWidth = 2.dp)
             Text(
                 when {
                     step.offline -> stringResource(R.string.tutorial_offline)

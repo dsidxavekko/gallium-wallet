@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
+import app.gallium.wallet.core.ui.Spinner
 import app.gallium.wallet.core.ui.TermIds
 import app.gallium.wallet.core.ui.ExplainLink
 import androidx.compose.foundation.layout.size
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -136,7 +136,7 @@ internal fun TokenCheckScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                 ) {
-                    CircularProgressIndicator()
+                    Spinner()
                     Text(stringResource(R.string.tokens_checking), style = MaterialTheme.typography.bodyLarge)
                 }
                 is TokenCheckState.Failed -> StepLayout(centered = true, bottom = { BigButton(stringResource(R.string.tokens_try_again), onClick = onRetry) }) {
