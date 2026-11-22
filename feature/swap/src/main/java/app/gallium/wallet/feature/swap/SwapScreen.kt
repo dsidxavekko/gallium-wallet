@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +49,7 @@ import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.DetailRow
 import app.gallium.wallet.core.ui.DetailRows
 import app.gallium.wallet.core.ui.ListGroup
+import app.gallium.wallet.core.ui.Spinner
 import app.gallium.wallet.core.ui.TermIds
 import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.ResultHeader
@@ -369,7 +369,7 @@ internal fun SwappingStep(step: SwapStep.Swapping) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-        CircularProgressIndicator()
+        Spinner()
         Text(stringResource(R.string.swap_swapping), style = MaterialTheme.typography.bodyLarge)
         if (step.total > 1) {
             Text(
