@@ -9,9 +9,17 @@ and protection from the scams that hit beginners first.
 > Arc Mainnet can be switched on in Settings → Network, but Gallium has **not been audited**: keep to small amounts.
 > See [SECURITY.md](SECURITY.md). What data leaves the phone: [PRIVACY.md](PRIVACY.md).
 
-| Home | Check and send | Look-alike address | Fake token check |
-|---|---|---|---|
-| ![Home](feature/home/src/test/screenshots/home_assets_light.png) | ![Review](feature/send/src/test/screenshots/send_review_light.png) | ![Look-alike](feature/send/src/test/screenshots/send_recipient_look_alike_light.png) | ![Token check](feature/tokens/src/test/screenshots/token_check_danger_light.png) |
+<p align="center">
+  <img src="screenshots/home.png" width="240" alt="Home">
+  <img src="screenshots/history.png" width="240" alt="History with the fee counter">
+  <img src="screenshots/tools.png" width="240" alt="Tools">
+</p>
+
+Screenshots above are from the debug build on Arc Testnet. The ones below are rendered by the screenshot tests.
+
+| Check and send | Look-alike address | Fake token check |
+|---|---|---|
+| ![Review](feature/send/src/test/screenshots/send_review_light.png) | ![Look-alike](feature/send/src/test/screenshots/send_recipient_look_alike_light.png) | ![Token check](feature/tokens/src/test/screenshots/token_check_danger_light.png) |
 
 ## Features
 
