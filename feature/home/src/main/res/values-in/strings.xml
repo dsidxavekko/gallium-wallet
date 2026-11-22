@@ -16,10 +16,6 @@
         <item quantity="other">%1$d token tersembunyi</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Token sampah, token mirip, dan yang Anda sembunyikan</string>
-    <string name="home_recent">Terbaru</string>
-    <string name="home_see_all">Lihat semua</string>
-    <string name="home_history_unavailable">Riwayat belum tersedia di jaringan ini. Saldo dan pembayaran Anda tidak terpengaruh.</string>
-    <string name="home_no_activity">Belum ada aktivitas. Saat uang masuk atau keluar, Anda akan melihatnya di sini.</string>
     <string name="home_backup_title">Apakah Anda masih menyimpan frasa Anda?</string>
     <string name="home_backup_body">Itu satu-satunya cara mendapatkan uang Anda kembali jika ponsel ini hilang. Pemeriksaan singkat hanya butuh semenit.</string>
     <string name="home_backup_check">Periksa</string>

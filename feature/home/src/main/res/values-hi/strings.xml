@@ -17,10 +17,6 @@
         <item quantity="other">%1$d छिपे टोकन</item>
     </plurals>
     <string name="home_hidden_tokens_hint">बेकार, मिलते-जुलते और जो आपने छिपाए</string>
-    <string name="home_recent">हाल का</string>
-    <string name="home_see_all">सब देखें</string>
-    <string name="home_history_unavailable">इस नेटवर्क पर इतिहास अभी उपलब्ध नहीं है। आपके बैलेंस और भुगतानों पर कोई असर नहीं है।</string>
-    <string name="home_no_activity">अभी कोई गतिविधि नहीं। पैसा आने या जाने पर वह यहाँ दिखेगा।</string>
     <string name="home_backup_title">क्या आपके पास अभी भी अपना फ़्रेज़ है?</string>
     <string name="home_backup_body">यह फ़ोन खो जाए तो पैसा वापस पाने का यही एकमात्र तरीका है। एक झटपट जाँच में एक मिनट लगता है।</string>
     <string name="home_backup_check">जाँचें</string>

@@ -18,10 +18,6 @@
         <item quantity="other">%1$d jetons masqués</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Indésirables, sosies et ceux que vous avez masqués</string>
-    <string name="home_recent">Récent</string>
-    <string name="home_see_all">Tout voir</string>
-    <string name="home_history_unavailable">L\'historique n\'est pas encore disponible sur ce réseau. Votre solde et vos paiements ne sont pas affectés.</string>
-    <string name="home_no_activity">Aucune activité pour l\'instant. Quand de l\'argent entre ou sort, vous le verrez ici.</string>
     <string name="home_backup_title">Avez-vous toujours votre phrase ?</string>
     <string name="home_backup_body">C\'est le seul moyen de retrouver votre argent si vous perdez ce téléphone. Une vérification rapide prend une minute.</string>
     <string name="home_backup_check">Vérifier</string>

@@ -17,10 +17,6 @@
         <item quantity="other">%1$d hidden tokens</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Junk, look-alikes and ones you hid</string>
-    <string name="home_recent">Recent</string>
-    <string name="home_see_all">See all</string>
-    <string name="home_history_unavailable">History isn\'t available on this network yet. Your balance and payments are not affected.</string>
-    <string name="home_no_activity">No activity yet. When money comes in or goes out, you\'ll see it here.</string>
     <string name="home_backup_title">Do you still have your phrase?</string>
     <string name="home_backup_body">It\'s the only way to get your money back if you lose this phone. A quick check takes a minute.</string>
     <string name="home_backup_check">Check</string>

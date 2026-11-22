@@ -19,10 +19,6 @@
         <item quantity="other">%1$d скрытого токена</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Мусорные, похожие на настоящие и скрытые вами</string>
-    <string name="home_recent">Недавние</string>
-    <string name="home_see_all">Все</string>
-    <string name="home_history_unavailable">История в этой сети пока недоступна. Ваш баланс и платежи это не затрагивает.</string>
-    <string name="home_no_activity">Пока пусто. Когда деньги придут или уйдут, вы увидите это здесь.</string>
     <string name="home_backup_title">Фраза всё ещё у вас?</string>
     <string name="home_backup_body">Это единственный способ вернуть деньги, если вы потеряете телефон. Короткая проверка займёт минуту.</string>
     <string name="home_backup_check">Проверить</string>

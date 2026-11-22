@@ -1,13 +1,7 @@
 package app.gallium.wallet.feature.home
 
-import app.gallium.wallet.core.chain.Activity
-import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
-import app.gallium.wallet.core.chain.Money
-import app.gallium.wallet.core.chain.TokenAmount
-import app.gallium.wallet.core.chain.Usdc
 import app.gallium.wallet.core.crypto.EvmAddress
-import java.math.BigInteger
 import java.util.TimeZone
 import org.junit.Before
 import app.gallium.wallet.core.screenshot.PHONE
@@ -23,7 +17,6 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = PHONE)
 class HomeScreenshotTest {
 
-    private val mom = EvmAddress("0x58A57ed9d8d624cBD12e2C467D34787555bB1b25")
 
     @Before fun utc() = TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
 
@@ -53,7 +46,7 @@ class HomeScreenshotTest {
     @Test
     fun simpleMode() = captureThemes("home_simple") {
         HomeScreen(
-            state = HomeUiState(networkName = "Arc Testnet", balanceText = "$1,284.50", recent = emptyList(), simple = true, hint = HomeAction.RECEIVE),
+            state = HomeUiState(networkName = "Arc Testnet", balanceText = "$1,284.50", simple = true, hint = HomeAction.RECEIVE),
             onRefresh = {},
             onSend = {},
             onReceive = {},
@@ -64,7 +57,7 @@ class HomeScreenshotTest {
     @Test
     fun tutorialCard() = captureThemes("home_tutorial") {
         HomeScreen(
-            state = HomeUiState(networkName = "Arc Testnet", balanceText = "$0.00", recent = emptyList(), showTutorial = true),
+            state = HomeUiState(networkName = "Arc Testnet", balanceText = "$0.00", showTutorial = true),
             onRefresh = {},
             onSend = {},
             onReceive = {},
@@ -75,7 +68,7 @@ class HomeScreenshotTest {
     @Test
     fun backupCard() = captureThemes("home_backup") {
         HomeScreen(
-            state = HomeUiState(networkName = "Arc Testnet", balanceText = "$12.00", recent = emptyList(), showBackupCheck = true, offerCloudBackup = true),
+            state = HomeUiState(networkName = "Arc Testnet", balanceText = "$12.00", showBackupCheck = true, offerCloudBackup = true),
             onRefresh = {},
             onSend = {},
             onReceive = {},
@@ -95,7 +88,6 @@ class HomeScreenshotTest {
                     OtherTokenLine(EvmAddress("0x4F3b8005d6b3F4994a791D971bcD153E114D20c2"), "USD Coin", "USDC", "5.00 USDC"),
                     OtherTokenLine(EvmAddress("0xC5124C846c6e6307986988dFb7e743327aA05F19"), "Claim at x.xyz", "CLAIM", "< 0.0001 CLAIM"),
                 ),
-                recent = emptyList(),
             ),
             onRefresh = {},
             onSend = {},
@@ -116,11 +108,6 @@ class HomeScreenshotTest {
                     AssetLine(Asset.EURC, "€250.00", "≈ $279.30"),
                     AssetLine(Asset.USYC, "12.50 USYC"),
                 ),
-                recent = listOf(
-                    Activity("0x01", 1_793_448_000L, Activity.Kind.Received(Money(Usdc.ERC20_ADDRESS, Asset.USDC, "USDC", TokenAmount(BigInteger("50000000"), 6)), mom)),
-                    Activity("0x02", 1_793_447_000L, Activity.Kind.Sent(Money(ArcNetwork.TESTNET.eurc, Asset.EURC, "EURC", TokenAmount(BigInteger("25000000"), 6)), mom)),
-                ),
-                names = mapOf(mom to "Mom"),
             ),
             onRefresh = {},
             onSend = {},

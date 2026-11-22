@@ -17,10 +17,6 @@
         <item quantity="other">%1$d verborgene Token</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Spam, Fälschungen und von dir verborgene</string>
-    <string name="home_recent">Zuletzt</string>
-    <string name="home_see_all">Alle ansehen</string>
-    <string name="home_history_unavailable">Der Verlauf ist in diesem Netzwerk noch nicht verfügbar. Dein Guthaben und deine Zahlungen sind nicht betroffen.</string>
-    <string name="home_no_activity">Noch keine Aktivität. Wenn Geld eingeht oder ausgeht, siehst du es hier.</string>
     <string name="home_backup_title">Hast du deine Phrase noch?</string>
     <string name="home_backup_body">Sie ist der einzige Weg, dein Geld zurückzubekommen, wenn du dieses Handy verlierst. Ein kurzer Check dauert eine Minute.</string>
     <string name="home_backup_check">Prüfen</string>

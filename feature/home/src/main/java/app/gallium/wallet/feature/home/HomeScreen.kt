@@ -63,20 +63,16 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.crypto.EvmAddress
-import app.gallium.wallet.core.ui.ActivityRow
 import app.gallium.wallet.core.ui.AssetIcon
 import app.gallium.wallet.core.ui.GroupedItem
-import app.gallium.wallet.core.ui.GroupedTile
 import app.gallium.wallet.core.ui.LetterBadge
 import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.NetworkLabel
 import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.SectionHeader
 import app.gallium.wallet.core.ui.SkeletonBox
-import app.gallium.wallet.core.ui.SkeletonRow
 import app.gallium.wallet.core.ui.displayName
 import app.gallium.wallet.core.ui.motion.Motion
 import app.gallium.wallet.core.ui.motion.SharedKeys
@@ -94,8 +90,6 @@ fun HomeRoute(
     onReceive: () -> Unit,
     onSettings: () -> Unit,
     onSwap: () -> Unit = {},
-    onHistory: () -> Unit = {},
-    onActivity: (String) -> Unit = {},
     onTutorial: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
     onCloudBackup: () -> Unit = {},
@@ -122,8 +116,6 @@ fun HomeRoute(
         },
         onSettings = onSettings,
         onSwap = onSwap,
-        onHistory = onHistory,
-        onActivity = onActivity,
         onTutorial = onTutorial,
         onDismissTutorial = viewModel::dismissTutorial,
         onBackupCheck = onBackupCheck,
@@ -150,8 +142,6 @@ fun HomeScreen(
     onSwap: () -> Unit = {},
     onAsset: (Asset) -> Unit = {},
     onToken: (EvmAddress) -> Unit = {},
-    onHistory: () -> Unit = {},
-    onActivity: (String) -> Unit = {},
     onTutorial: () -> Unit = {},
     onDismissTutorial: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
@@ -226,13 +216,6 @@ fun HomeScreen(
                         AssetList(state.assets, state.leftOut, onAsset)
                         if (state.otherTokens.isNotEmpty()) OtherTokenList(state.otherTokens, dimmed = false, onToken)
                         if (state.hiddenTokens.isNotEmpty()) HiddenTokens(state.hiddenTokens, onToken)
-                    }
-                }
-                AnimatedVisibility(state.recent != null || state.recentLoading, enter = sectionEnter, exit = sectionExit) {
-                    // Keeps the last list while the section fades out; null while it is still loading.
-                    val recent = rememberLast(state.recent)
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Recent(recent, state.names, state.recentUnavailable, onHistory, onActivity)
                     }
                 }
             }
@@ -510,8 +493,6 @@ private fun ActionLabel(@DrawableRes icon: Int, text: String) {
 
 private val ActionPadding = PaddingValues(8.dp)
 
-private const val RECENT_PLACEHOLDERS = 2
-
 private val sectionEnter = fadeIn(tween(Motion.MEDIUM, delayMillis = 60)) + expandVertically(tween(Motion.MEDIUM, easing = Motion.EmphasizedDecelerate))
 private val sectionExit = fadeOut(tween(Motion.SHORT)) + shrinkVertically(tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate))
 
@@ -521,43 +502,6 @@ private fun <T : Any> rememberLast(value: T?): T? {
     val last = remember { mutableStateOf(value) }
     if (value != null) last.value = value
     return last.value
-}
-
-/** The latest few activities and "See all"; placeholder rows while [recent] is still loading (null). */
-@Composable
-private fun Recent(
-    recent: List<Activity>?,
-    names: Map<EvmAddress, String>,
-    unavailable: Boolean,
-    onHistory: () -> Unit,
-    onActivity: (String) -> Unit,
-) {
-    SectionHeader(
-        stringResource(R.string.home_recent),
-        action = if (!recent.isNullOrEmpty()) stringResource(R.string.home_see_all) else null,
-        onAction = onHistory,
-    )
-    if (recent == null) {
-        ListGroup { repeat(RECENT_PLACEHOLDERS) { SkeletonRow() } }
-    } else if (recent.isEmpty()) {
-        ListGroup {
-            GroupedTile {
-                Text(
-                    stringResource(if (unavailable) R.string.home_history_unavailable else R.string.home_no_activity),
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    } else {
-        val cascade = rememberCascade()
-        ListGroup {
-            recent.forEachIndexed { index, activity ->
-                ActivityRow(activity, names, onClick = { onActivity(activity.hash) }, modifier = Modifier.cascade(cascade, index))
-            }
-        }
-    }
 }
 
 /** Every asset the wallet holds; tapping one starts sending it. */

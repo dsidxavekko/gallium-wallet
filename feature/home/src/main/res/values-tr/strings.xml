@@ -17,10 +17,6 @@
         <item quantity="other">%1$d gizli token</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Çöp, taklit ve sizin gizledikleriniz</string>
-    <string name="home_recent">Son işlemler</string>
-    <string name="home_see_all">Tümünü gör</string>
-    <string name="home_history_unavailable">Geçmiş bu ağda henüz kullanılamıyor. Bakiyeniz ve ödemeleriniz etkilenmez.</string>
-    <string name="home_no_activity">Henüz hareket yok. Para geldiğinde veya gittiğinde burada görürsünüz.</string>
     <string name="home_backup_title">Kurtarma ifadeniz hâlâ sizde mi?</string>
     <string name="home_backup_body">Bu telefonu kaybederseniz paranızı geri almanın tek yolu budur. Hızlı bir kontrol bir dakika sürer.</string>
     <string name="home_backup_check">Kontrol et</string>

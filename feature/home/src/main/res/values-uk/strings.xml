@@ -19,10 +19,6 @@
         <item quantity="other">%1$d прихованого токена</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Сміттєві, підробки та приховані вами</string>
-    <string name="home_recent">Нещодавні</string>
-    <string name="home_see_all">Усі</string>
-    <string name="home_history_unavailable">Історія в цій мережі ще недоступна. Ваш баланс і платежі не постраждали.</string>
-    <string name="home_no_activity">Поки що нічого немає. Коли кошти надійдуть або підуть, ви побачите це тут.</string>
     <string name="home_backup_title">Фраза ще у вас?</string>
     <string name="home_backup_body">Це єдиний спосіб повернути кошти, якщо ви втратите цей телефон. Швидка перевірка займе хвилину.</string>
     <string name="home_backup_check">Перевірити</string>

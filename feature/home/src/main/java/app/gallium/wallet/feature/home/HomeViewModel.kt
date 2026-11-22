@@ -12,19 +12,15 @@ import app.gallium.wallet.core.chain.FiatFormat
 import app.gallium.wallet.core.chain.PortfolioValue
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.swap.SwapContracts
-import app.gallium.wallet.core.chain.Activity
-import app.gallium.wallet.core.chain.HistoryLookAlikes
 import app.gallium.wallet.core.chain.ExplorerApi
 import app.gallium.wallet.core.chain.OtherToken
 import app.gallium.wallet.core.chain.OtherTokens
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.ActivityRepository
-import app.gallium.wallet.core.data.ActivityState
 import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.BackupCheckState
 import app.gallium.wallet.core.data.BackupReminder
-import app.gallium.wallet.core.data.ContactBook
 import app.gallium.wallet.core.data.ExchangeRates
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.TokenChoices
@@ -80,13 +76,6 @@ data class HomeUiState(
     val dollarsLine: AssetLine? = null,
     val refreshing: Boolean = false,
     val error: Boolean = false,
-    /** The latest few activities (null until history first loads); [names] are contacts over explorer names. */
-    val recent: List<Activity>? = null,
-    /** History is on its way (not failed): placeholder rows stand in for [recent]. */
-    val recentLoading: Boolean = false,
-    /** The network has no usable history source: [recent] is empty because of that, not because nothing happened. */
-    val recentUnavailable: Boolean = false,
-    val names: Map<EvmAddress, String> = emptyMap(),
     /** Other tokens the wallet holds, and the ones tucked away as junk (or hidden by hand). */
     val otherTokens: List<OtherTokenLine> = emptyList(),
     val hiddenTokens: List<OtherTokenLine> = emptyList(),
@@ -108,7 +97,6 @@ class HomeViewModel internal constructor(
     rpc: ChainRpc,
     private val balances: AssetBalances,
     private val history: ActivityRepository?,
-    contactBook: ContactBook?,
     private val rates: ExchangeRates?,
     private val settings: AppSettings?,
     private val io: CoroutineDispatcher,
@@ -123,13 +111,12 @@ class HomeViewModel internal constructor(
         rpc: ChainRpc,
         balances: AssetBalances,
         history: ActivityRepository,
-        contactBook: ContactBook,
         rates: ExchangeRates,
         settings: AppSettings,
         explorer: ExplorerApi,
         visibility: TokenVisibility,
         appLock: AppLock,
-    ) : this(seedVault, rpc, balances, history, contactBook, rates, settings, Dispatchers.IO, explorer, visibility, appLock)
+    ) : this(seedVault, rpc, balances, history, rates, settings, Dispatchers.IO, explorer, visibility, appLock)
 
     /** Held tokens that aren't Circle's, null until the explorer first answers. */
     private val others = MutableStateFlow<List<OtherToken>?>(null)
@@ -138,11 +125,9 @@ class HomeViewModel internal constructor(
     private val _state = MutableStateFlow(HomeUiState(networkName = rpc.network.name, swapAvailable = SwapContracts.ENABLED && rpc.network.swap != null))
     val state: StateFlow<HomeUiState> = combine(
         _state,
-        history?.state ?: flowOf(ActivityState()),
-        contactBook?.contacts ?: flowOf(emptyList()),
         combine(settings?.tutorialDone ?: flowOf(true), settings?.backupCheck ?: flowOf(BackupCheckState()), settings?.simpleMode ?: flowOf(false), ::Triple),
         combine(others, visibility?.choices ?: flowOf(TokenChoices()), settings?.usedActions ?: flowOf(emptySet()), ::Triple),
-    ) { home, activity, contacts, (tutorialDone, backup, simple), (heldTokens, choices, used) ->
+    ) { home, (tutorialDone, backup, simple), (heldTokens, choices, used) ->
         // Simple mode ignores third-party tokens altogether: nothing to sort, nothing to show.
         val held = if (simple) emptyList() else heldTokens
         val (hidden, shown) = held.orEmpty().partition { OtherTokens.isHidden(it, choices.hidden, choices.shown) }
@@ -160,14 +145,6 @@ class HomeViewModel internal constructor(
             },
             otherTokens = shown.map(::otherLine),
             hiddenTokens = hidden.map(::otherLine),
-            // Entries from a twin of a known address (address poisoning) stay off the home screen; History still lists them, marked.
-            recent = activity.items?.let { items ->
-                val fakes = HistoryLookAlikes.find(items, activity.owner, contacts.associate { it.address to it.name }).keys
-                items.filterNot { it.hash in fakes }.take(RECENT)
-            },
-            recentLoading = activity.items == null && activity.problem == null,
-            recentUnavailable = activity.unavailable,
-            names = activity.names + contacts.associate { it.address to it.name },
             showTutorial = rpc.network.faucetUrl != null && !tutorialDone,
             showBackupCheck = BackupReminder.isDue(backup, now()),
             offerCloudBackup = backup.offerCloudBackup,
@@ -292,7 +269,6 @@ class HomeViewModel internal constructor(
     }
 
     private companion object {
-        const val RECENT = 3
         const val OTHERS_INTERVAL_MS = 60_000L
     }
 }

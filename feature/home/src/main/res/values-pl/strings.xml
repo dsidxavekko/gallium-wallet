@@ -19,10 +19,6 @@
         <item quantity="other">%1$d ukrytych tokenów</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Śmieci, podróbki i te, które ukryłeś</string>
-    <string name="home_recent">Ostatnie</string>
-    <string name="home_see_all">Zobacz wszystko</string>
-    <string name="home_history_unavailable">Historia nie jest jeszcze dostępna w tej sieci. Twoje saldo i płatności nie są zagrożone.</string>
-    <string name="home_no_activity">Na razie brak aktywności. Gdy pieniądze wpłyną lub wyjdą, zobaczysz to tutaj.</string>
     <string name="home_backup_title">Masz jeszcze swoją frazę?</string>
     <string name="home_backup_body">To jedyny sposób na odzyskanie pieniędzy, gdy zgubisz ten telefon. Szybkie sprawdzenie zajmuje minutę.</string>
     <string name="home_backup_check">Sprawdź</string>

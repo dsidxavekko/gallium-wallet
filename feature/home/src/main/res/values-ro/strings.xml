@@ -18,10 +18,6 @@
         <item quantity="other">%1$d de tokenuri ascunse</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Nefolositoare, asemănătoare și cele ascunse de tine</string>
-    <string name="home_recent">Recente</string>
-    <string name="home_see_all">Vezi tot</string>
-    <string name="home_history_unavailable">Istoricul nu este încă disponibil pe această rețea. Soldul și plățile tale nu sunt afectate.</string>
-    <string name="home_no_activity">Încă nu e nicio activitate. Când intră sau ies bani, vei vedea aici.</string>
     <string name="home_backup_title">Mai ai fraza ta?</string>
     <string name="home_backup_body">Este singura cale de a-ți recupera banii dacă pierzi acest telefon. O verificare rapidă durează un minut.</string>
     <string name="home_backup_check">Verifică</string>

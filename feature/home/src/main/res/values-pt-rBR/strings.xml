@@ -18,10 +18,6 @@
         <item quantity="other">%1$d tokens ocultos</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Lixo, parecidos e os que você ocultou</string>
-    <string name="home_recent">Recentes</string>
-    <string name="home_see_all">Ver tudo</string>
-    <string name="home_history_unavailable">O histórico ainda não está disponível nesta rede. Seu saldo e seus pagamentos não são afetados.</string>
-    <string name="home_no_activity">Nenhuma atividade ainda. Quando entrar ou sair dinheiro, você vai ver aqui.</string>
     <string name="home_backup_title">Você ainda tem a sua frase?</string>
     <string name="home_backup_body">É a única forma de reaver o seu dinheiro se você perder este celular. Uma verificação rápida leva um minuto.</string>
     <string name="home_backup_check">Verificar</string>

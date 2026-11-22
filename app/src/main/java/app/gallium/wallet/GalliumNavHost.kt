@@ -295,8 +295,6 @@ private fun GalliumNavGraph(
                 onReceive = { navController.navigate(Routes.RECEIVE) { launchSingleTop = true } },
                 onSwap = { navController.navigate(Routes.SWAP) { launchSingleTop = true } },
                 onSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
-                onHistory = { navController.navigateToTab(Tab.HISTORY) },
-                onActivity = { hash -> navController.navigate(Routes.activity(hash)) { launchSingleTop = true } },
                 onTutorial = { navController.navigate(Routes.TUTORIAL) { launchSingleTop = true } },
                 onBackupCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
                 onCloudBackup = { navController.navigate(Routes.CLOUD_BACKUP) { launchSingleTop = true } },

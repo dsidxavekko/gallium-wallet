@@ -19,10 +19,6 @@
         <item quantity="other">%1$d skrytých tokenů</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Nechtěné, podvržené a ty, které jste skryli</string>
-    <string name="home_recent">Nedávné</string>
-    <string name="home_see_all">Zobrazit vše</string>
-    <string name="home_history_unavailable">Historie zatím není v této síti dostupná. Váš zůstatek a platby to neovlivňuje.</string>
-    <string name="home_no_activity">Zatím žádná aktivita. Až peníze přijdou nebo odejdou, uvidíte je tady.</string>
     <string name="home_backup_title">Máte ještě svou frázi?</string>
     <string name="home_backup_body">Je to jediný způsob, jak získat peníze zpět, když tento telefon ztratíte. Rychlá kontrola zabere minutu.</string>
     <string name="home_backup_check">Zkontrolovat</string>

@@ -21,10 +21,6 @@
         <item quantity="other">%1$d رمز مميز مخفي</item>
     </plurals>
     <string name="home_hidden_tokens_hint">رموز عديمة القيمة ومشابهة وما أخفيته</string>
-    <string name="home_recent">الأخيرة</string>
-    <string name="home_see_all">عرض الكل</string>
-    <string name="home_history_unavailable">السجل غير متاح على هذه الشبكة بعد. رصيدك ودفعاتك لا يتأثران.</string>
-    <string name="home_no_activity">لا نشاط بعد. عندما تدخل أموال أو تخرج، سترى ذلك هنا.</string>
     <string name="home_backup_title">هل ما زالت عبارتك معك؟</string>
     <string name="home_backup_body">إنها الطريقة الوحيدة لاستعادة أموالك إن فقدت هذا الهاتف. يستغرق الفحص السريع دقيقة.</string>
     <string name="home_backup_check">فحص</string>

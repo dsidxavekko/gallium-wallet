@@ -17,10 +17,6 @@
         <item quantity="other">%1$d verborgen tokens</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Rommel, gelijkende tokens en tokens die je verborg</string>
-    <string name="home_recent">Recent</string>
-    <string name="home_see_all">Alles bekijken</string>
-    <string name="home_history_unavailable">Geschiedenis is op dit netwerk nog niet beschikbaar. Je saldo en betalingen blijven ongemoeid.</string>
-    <string name="home_no_activity">Nog geen activiteit. Zodra er geld binnenkomt of weggaat, zie je het hier.</string>
     <string name="home_backup_title">Heb je je zin nog?</string>
     <string name="home_backup_body">Het is de enige manier om je geld terug te krijgen als je deze telefoon kwijtraakt. Een snelle controle duurt een minuut.</string>
     <string name="home_backup_check">Controleren</string>

@@ -68,7 +68,7 @@ class HomeViewModelTest {
         explorer: ExplorerApi? = null,
         visibility: TokenVisibility? = null,
         appLock: AppLock? = null,
-    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, null, rates, settings, dispatcher, explorer, visibility, appLock) { clock }
+    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, rates, settings, dispatcher, explorer, visibility, appLock) { clock }
 
     private var clock = 1_000_000_000_000L
 

@@ -16,10 +16,6 @@
         <item quantity="other">%1$d token đã ẩn</item>
     </plurals>
     <string name="home_hidden_tokens_hint">Token rác, token giả mạo và những token bạn đã ẩn</string>
-    <string name="home_recent">Gần đây</string>
-    <string name="home_see_all">Xem tất cả</string>
-    <string name="home_history_unavailable">Lịch sử chưa có trên mạng này. Số dư và các khoản thanh toán của bạn không bị ảnh hưởng.</string>
-    <string name="home_no_activity">Chưa có hoạt động nào. Khi tiền vào hoặc ra, bạn sẽ thấy ở đây.</string>
     <string name="home_backup_title">Bạn còn giữ cụm từ của mình không?</string>
     <string name="home_backup_body">Đó là cách duy nhất để lấy lại tiền nếu bạn mất điện thoại này. Kiểm tra nhanh chỉ mất một phút.</string>
     <string name="home_backup_check">Kiểm tra</string>
