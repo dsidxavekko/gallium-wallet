@@ -33,7 +33,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2; v6 puts caching under Gradle terms of use (closed source); v5 stays open
       # Lint, unit tests and screenshot checks only; APKs are built manually.
       # verifyRoborazziDebug compares key screens with the reference images in src/test/screenshots.
-      - run: ./gradlew lintDebug testDebugUnitTest verifyRoborazziDebug --console=plain
+      - name: Lint
+        run: ./gradlew lintDebug --console=plain
+      # On the self-hosted laptop (2 cores, 5 GB RAM) tests run one Gradle worker at a
+      # time: parallel Robolectric JVMs of different modules push it deep into swap.
+      - name: Unit and screenshot tests
+        env:
+          MAX_WORKERS: ${{ runner.environment == 'self-hosted' && '--max-workers=1' || '' }}
+        run: ./gradlew testDebugUnitTest verifyRoborazziDebug --console=plain $MAX_WORKERS
       - name: Screenshot diffs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
