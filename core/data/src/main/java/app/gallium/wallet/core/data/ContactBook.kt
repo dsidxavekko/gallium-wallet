@@ -61,6 +61,9 @@ object ContactRules {
     }
 }
 
+/** A profile that never changes: for stores (and tests) that don't care about the decoy wallet. */
+internal val NoProfile: StateFlow<WalletProfile> = MutableStateFlow(WalletProfile.REAL).asStateFlow()
+
 /** Encrypts small blobs at rest. Swapped for a fake in JVM tests (the Keystore only exists on a device). */
 interface Sealer {
     fun seal(plain: ByteArray): ByteArray
@@ -93,25 +96,50 @@ internal object ContactCodec {
 
 /** [ContactBook] in one encrypted file, rewritten atomically on every change. */
 class FileContactBook(
-    file: File,
+    private val fileOf: () -> File,
     private val sealer: Sealer,
     private val now: () -> Long,
     private val io: CoroutineDispatcher,
+    private val profile: StateFlow<WalletProfile> = NoProfile,
 ) : ContactBook {
 
-    private val file = AtomicFile(file)
+    constructor(
+        file: File,
+        sealer: Sealer,
+        now: () -> Long,
+        io: CoroutineDispatcher,
+    ) : this({ file }, sealer, now, io)
+
     private val mutex = Mutex()
     private val _contacts = MutableStateFlow<List<Contact>>(emptyList())
     override val contacts: StateFlow<List<Contact>> = _contacts.asStateFlow()
 
+    /** The wallet whose contacts are in [_contacts] now; the file and key are resolved for the active wallet on every access. */
+    private var loadedFor: WalletProfile? = null
+
     init {
         backgroundScope(io).launch {
-            mutex.withLock {
-                val list = read()
-                unreadable = list == null
-                _contacts.value = sorted(list.orEmpty())
+            profile.collect {
+                // The other wallet's contacts disappear at once; the new ones are read under the lock.
+                if (it != loadedFor) _contacts.value = emptyList()
+                mutex.withLock { sync() }
             }
         }
+    }
+
+    /** Under [mutex]: when the active wallet changed, drops the old contacts and reads the new wallet's file. */
+    private suspend fun sync() {
+        val active = profile.value
+        if (loadedFor == active) return
+        _contacts.value = emptyList()
+        val list = read()
+        unreadable = list == null
+        _contacts.value = sorted(list.orEmpty())
+        loadedFor = active
+    }
+
+    private fun checkProfile() {
+        if (loadedFor != profile.value) throw IOException("The wallet changed; not writing")
     }
 
     /**
@@ -121,6 +149,7 @@ class FileContactBook(
     private var unreadable = false
 
     private suspend fun ensureReadable() {
+        sync()
         if (!unreadable) return
         val again = read() ?: throw IOException("Saved file can't be read; not overwriting it")
         unreadable = false
@@ -154,12 +183,15 @@ class FileContactBook(
 
     /** Null when the file exists but can't be opened. */
     private suspend fun read(): List<Contact>? = withContext(io) {
+        val file = AtomicFile(fileOf())
         if (!file.baseFile.exists()) return@withContext emptyList()
         runCatching { ContactCodec.decode(sealer.open(file.readFully())) }.getOrNull()
     }
 
     private suspend fun write(list: List<Contact>) {
+        checkProfile()
         withContext(io) {
+            val file = AtomicFile(fileOf())
             val out = file.startWrite()
             try {
                 out.write(sealer.seal(ContactCodec.encode(list)))
@@ -177,7 +209,9 @@ class FileContactBook(
 }
 
 /** AES-256-GCM with a Keystore key that needs no PIN: keeps the file unreadable off the device. */
-class KeystoreSealer(private val alias: String) : Sealer {
+class KeystoreSealer(private val aliasOf: () -> String) : Sealer {
+
+    constructor(alias: String) : this({ alias })
 
     override fun seal(plain: ByteArray): ByteArray {
         val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, key()) }
@@ -192,6 +226,7 @@ class KeystoreSealer(private val alias: String) : Sealer {
     }
 
     private fun key(): SecretKey {
+        val alias = aliasOf()
         val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
         (store.getKey(alias, null) as? SecretKey)?.let { return it }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)

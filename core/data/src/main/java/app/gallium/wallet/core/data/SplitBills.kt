@@ -12,7 +12,6 @@ import java.math.BigInteger
 import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -218,27 +217,44 @@ internal object SplitBillCodec {
 
 /** [SplitBills] in one encrypted file, rewritten atomically on every change. */
 class FileSplitBills(
-    file: File,
+    private val fileOf: () -> File,
     private val sealer: Sealer,
     private val io: CoroutineDispatcher,
+    private val profile: StateFlow<WalletProfile> = NoProfile,
 ) : SplitBills {
 
-    private val file = AtomicFile(file)
+    constructor(file: File, sealer: Sealer, io: CoroutineDispatcher) : this({ file }, sealer, io)
+
     private val mutex = Mutex()
-    private val loaded = CompletableDeferred<Unit>()
     private val _bills = MutableStateFlow<List<SplitBill>>(emptyList())
     override val bills: StateFlow<List<SplitBill>> = _bills.asStateFlow()
 
+    /** The wallet whose bills are in [_bills] now; the file and key are resolved for the active wallet on every access. */
+    private var loadedFor: WalletProfile? = null
+
     init {
         backgroundScope(io).launch {
-            try {
-                val list = read()
-                unreadable = list == null
-                _bills.value = sorted(list.orEmpty())
-            } finally {
-                loaded.complete(Unit)
+            profile.collect {
+                // The other wallet's bills disappear at once; the new ones are read under the lock.
+                if (it != loadedFor) _bills.value = emptyList()
+                mutex.withLock { sync() }
             }
         }
+    }
+
+    /** Under [mutex]: when the active wallet changed, drops the old bills and reads the new wallet's file. */
+    private suspend fun sync() {
+        val active = profile.value
+        if (loadedFor == active) return
+        _bills.value = emptyList()
+        val list = read()
+        unreadable = list == null
+        _bills.value = sorted(list.orEmpty())
+        loadedFor = active
+    }
+
+    private fun checkProfile() {
+        if (loadedFor != profile.value) throw IOException("The wallet changed; not writing")
     }
 
     /**
@@ -248,13 +264,14 @@ class FileSplitBills(
     private var unreadable = false
 
     private suspend fun ensureReadable() {
+        sync()
         if (!unreadable) return
         val again = read() ?: throw IOException("Saved file can't be read; not overwriting it")
         unreadable = false
         _bills.value = sorted(again)
     }
 
-    override suspend fun awaitLoaded() = loaded.await()
+    override suspend fun awaitLoaded() = mutex.withLock { sync() }
 
     override suspend fun update(change: (List<SplitBill>) -> List<SplitBill>) {
         awaitLoaded()
@@ -268,12 +285,15 @@ class FileSplitBills(
 
     /** Null when the file exists but can't be opened. */
     private suspend fun read(): List<SplitBill>? = withContext(io) {
+        val file = AtomicFile(fileOf())
         if (!file.baseFile.exists()) return@withContext emptyList()
         runCatching { SplitBillCodec.decode(sealer.open(file.readFully())) }.getOrNull()
     }
 
     private suspend fun write(list: List<SplitBill>) {
+        checkProfile()
         withContext(io) {
+            val file = AtomicFile(fileOf())
             val out = file.startWrite()
             try {
                 out.write(sealer.seal(SplitBillCodec.encode(list)))

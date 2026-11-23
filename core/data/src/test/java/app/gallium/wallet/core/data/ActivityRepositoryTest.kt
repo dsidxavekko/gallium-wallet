@@ -112,7 +112,7 @@ class ActivityRepositoryTest {
         assertEquals(friend, (repo.find("0x01")!!.kind as Activity.Kind.Received).from)
     }
 
-    private class Vault(private val address: EvmAddress) : SeedVault {
+    internal class Vault(private val address: EvmAddress) : SeedVault {
         override fun hasWallet() = true
         override fun address() = address
         override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) = error("unused")

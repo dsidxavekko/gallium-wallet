@@ -7,7 +7,6 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import java.io.File
 import java.io.IOException
 import java.math.BigInteger
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -89,27 +88,44 @@ internal object ScheduledCodec {
 
 /** [ScheduledTransfers] in one encrypted file, rewritten atomically on every change. */
 class FileScheduledTransfers(
-    file: File,
+    private val fileOf: () -> File,
     private val sealer: Sealer,
     private val io: CoroutineDispatcher,
+    private val profile: StateFlow<WalletProfile> = NoProfile,
 ) : ScheduledTransfers {
 
-    private val file = AtomicFile(file)
+    constructor(file: File, sealer: Sealer, io: CoroutineDispatcher) : this({ file }, sealer, io)
+
     private val mutex = Mutex()
-    private val loaded = CompletableDeferred<Unit>()
     private val _transfers = MutableStateFlow<List<ScheduledTransfer>>(emptyList())
     override val transfers: StateFlow<List<ScheduledTransfer>> = _transfers.asStateFlow()
 
+    /** The wallet whose transfers are in [_transfers] now; the file and key are resolved for the active wallet on every access. */
+    private var loadedFor: WalletProfile? = null
+
     init {
         backgroundScope(io).launch {
-            try {
-                val list = read()
-                unreadable = list == null
-                _transfers.value = sorted(list.orEmpty())
-            } finally {
-                loaded.complete(Unit)
+            profile.collect {
+                // The other wallet's transfers disappear at once; the new ones are read under the lock.
+                if (it != loadedFor) _transfers.value = emptyList()
+                mutex.withLock { sync() }
             }
         }
+    }
+
+    /** Under [mutex]: when the active wallet changed, drops the old transfers and reads the new wallet's file. */
+    private suspend fun sync() {
+        val active = profile.value
+        if (loadedFor == active) return
+        _transfers.value = emptyList()
+        val list = read()
+        unreadable = list == null
+        _transfers.value = sorted(list.orEmpty())
+        loadedFor = active
+    }
+
+    private fun checkProfile() {
+        if (loadedFor != profile.value) throw IOException("The wallet changed; not writing")
     }
 
     /**
@@ -119,13 +135,14 @@ class FileScheduledTransfers(
     private var unreadable = false
 
     private suspend fun ensureReadable() {
+        sync()
         if (!unreadable) return
         val again = read() ?: throw IOException("Saved file can't be read; not overwriting it")
         unreadable = false
         _transfers.value = sorted(again)
     }
 
-    override suspend fun awaitLoaded() = loaded.await()
+    override suspend fun awaitLoaded() = mutex.withLock { sync() }
 
     override suspend fun get(id: String): ScheduledTransfer? {
         awaitLoaded()
@@ -151,12 +168,15 @@ class FileScheduledTransfers(
 
     /** Null when the file exists but can't be opened. */
     private suspend fun read(): List<ScheduledTransfer>? = withContext(io) {
+        val file = AtomicFile(fileOf())
         if (!file.baseFile.exists()) return@withContext emptyList()
         runCatching { ScheduledCodec.decode(sealer.open(file.readFully())) }.getOrNull()
     }
 
     private suspend fun write(list: List<ScheduledTransfer>) {
+        checkProfile()
         withContext(io) {
+            val file = AtomicFile(fileOf())
             val out = file.startWrite()
             try {
                 out.write(sealer.seal(ScheduledCodec.encode(list)))

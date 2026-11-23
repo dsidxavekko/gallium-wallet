@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -53,17 +54,50 @@ class ActivityRepository(
     private val seedVault: SeedVault,
     private val explorer: ExplorerApi,
     private val network: ArcNetwork,
-    cacheFile: File,
+    private val cacheFileOf: () -> File,
     private val sealer: Sealer,
     private val now: () -> Long,
     private val io: CoroutineDispatcher,
+    private val profile: StateFlow<WalletProfile> = NoProfile,
 ) {
-    private val file = AtomicFile(cacheFile)
+    constructor(
+        seedVault: SeedVault,
+        explorer: ExplorerApi,
+        network: ArcNetwork,
+        cacheFile: File,
+        sealer: Sealer,
+        now: () -> Long,
+        io: CoroutineDispatcher,
+    ) : this(seedVault, explorer, network, { cacheFile }, sealer, now, io)
+
     private val mutex = Mutex()
     private val _state = MutableStateFlow(ActivityState())
     val state: StateFlow<ActivityState> = _state.asStateFlow()
     private var lastLoad = 0L
     private var cacheRead = false
+
+    /** The wallet whose history is in [_state] now; the cache file and key are resolved for the active wallet. */
+    private var loadedFor: WalletProfile? = null
+
+    init {
+        backgroundScope(io).launch {
+            profile.collect {
+                // The other wallet's history disappears at once; the next refresh reads the new wallet's cache.
+                if (it != loadedFor) _state.value = ActivityState()
+                mutex.withLock { sync() }
+            }
+        }
+    }
+
+    /** Under [mutex]: forgets everything when the active wallet changed, so the next load starts from its own cache. */
+    private fun sync() {
+        val active = profile.value
+        if (loadedFor == active) return
+        _state.value = ActivityState()
+        lastLoad = 0
+        cacheRead = false
+        loadedFor = active
+    }
 
     fun find(hash: String): Activity? = _state.value.items?.firstOrNull { it.hash == hash }
 
@@ -75,6 +109,7 @@ class ActivityRepository(
     /** [force] (pull-to-refresh) skips the [MIN_INTERVAL_MS] pause. */
     suspend fun refresh(force: Boolean = false) {
         mutex.withLock {
+            sync()
             if (!network.explorerApiAvailable) {
                 _state.value = ActivityState(items = emptyList(), unavailable = true)
                 return
@@ -121,6 +156,7 @@ class ActivityRepository(
     private suspend fun readCache() {
         cacheRead = true
         val cached = withContext(io) {
+            val file = AtomicFile(cacheFileOf())
             if (!file.baseFile.exists()) return@withContext null
             runCatching { ActivityCodec.decode(sealer.open(file.readFully()).decodeToString(), network) }.getOrNull()
         } ?: return
@@ -128,6 +164,8 @@ class ActivityRepository(
     }
 
     private suspend fun writeCache(items: List<Activity>, names: Map<EvmAddress, String>) = withContext(io) {
+        if (loadedFor != profile.value) return@withContext // the wallet changed meanwhile: only a cache
+        val file = AtomicFile(cacheFileOf())
         val out = try {
             file.startWrite()
         } catch (_: Exception) {
