@@ -17,6 +17,19 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ContactBookTest {
 
+    @Test
+    fun refusesNamesThatHideBehindInvisibleOrLookAlikeCharacters() = runTest {
+        val book = book()
+        assertEquals(SaveContact.BadName, book.save("An\u202Ena", anna))
+        assertEquals(SaveContact.BadName, book.save("An\u200Bna", anna))
+        assertEquals(SaveContact.Saved, book.save("Anna", anna))
+        // Cyrillic "А" looks exactly like Latin "A".
+        assertEquals(SaveContact.NameTaken(anna), book.save("\u0410nna", mom))
+        // Names in other alphabets stay apart.
+        assertEquals(SaveContact.Saved, book.save("\u041C\u0430\u043C\u0430", mom))
+        assertEquals(SaveContact.Saved, book.save("\u041C\u0430\u0448\u0430", EvmAddress("0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC")))
+    }
+
     private val anna = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
     private val mom = EvmAddress("0x58A57ed9d8d624cBD12e2C467D34787555bB1b25")
     private val dir: File = Files.createTempDirectory("contacts").toFile()

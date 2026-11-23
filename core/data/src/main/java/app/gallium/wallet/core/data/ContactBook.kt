@@ -56,9 +56,13 @@ object ContactRules {
     /** Trims and collapses spaces; null if nothing (or too much) is left, or it has control characters. */
     fun clean(name: String): String? {
         val cleaned = name.trim().replace(Regex("\\s+"), " ")
-        if (cleaned.isEmpty() || cleaned.length > MAX_NAME || cleaned.any { it.isISOControl() }) return null
+        // Format characters (right-to-left overrides, zero-width marks) can make a name read as another one.
+        if (cleaned.isEmpty() || cleaned.length > MAX_NAME || cleaned.any { it.isISOControl() || Character.getType(it) == Character.FORMAT.toInt() }) return null
         return cleaned
     }
+
+    /** What two names look like to the eye: letters from other alphabets that imitate Latin ones are folded together. */
+    fun lookKey(name: String): String = app.gallium.wallet.core.chain.TokenRisk.lookAlikeKey(name)
 }
 
 /** A profile that never changes: for stores (and tests) that don't care about the decoy wallet. */
@@ -161,7 +165,7 @@ class FileContactBook(
         return mutex.withLock {
             ensureReadable()
             val list = _contacts.value
-            list.firstOrNull { it.address != address && it.name.equals(clean, ignoreCase = true) }?.let { return@withLock SaveContact.NameTaken(it.address) }
+            list.firstOrNull { it.address != address && ContactRules.lookKey(it.name) == ContactRules.lookKey(clean) }?.let { return@withLock SaveContact.NameTaken(it.address) }
             val existing = list.firstOrNull { it.address == address }
             val updated = list.filter { it.address != address } + Contact(clean, address, existing?.lastUsedAt ?: 0)
             write(updated)
