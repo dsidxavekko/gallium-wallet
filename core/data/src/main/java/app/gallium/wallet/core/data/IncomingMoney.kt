@@ -1,16 +1,11 @@
 package app.gallium.wallet.core.data
 
-import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.TokenAmount
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.math.BigInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -61,21 +56,18 @@ interface IncomingStore {
     suspend fun clear()
 }
 
-private val Context.incomingStore: DataStore<Preferences> by preferencesDataStore(name = "incoming")
-
-/** One set of balances per network: testnet money must never be compared with mainnet money. */
+/** One set of balances per network (testnet money must never be compared with mainnet money) and per wallet profile. */
 @Singleton
 class DataStoreIncomingStore @Inject constructor(
-    @ApplicationContext context: Context,
+    private val stores: ProfileDataStores,
     network: ArcNetwork,
 ) : IncomingStore {
-    private val store = context.incomingStore
     private val balancesKey = stringPreferencesKey("balances_${network.chainId}")
     private val checkedKey = longPreferencesKey("checked_${network.chainId}")
     private val usedKey = longPreferencesKey("used")
 
     override suspend fun read(): IncomingSnapshot {
-        val prefs = store.data.first()
+        val prefs = stores.store(STORE).data.first()
         return IncomingSnapshot(
             balances = prefs[balancesKey]?.let(::decode),
             checkedAt = prefs[checkedKey] ?: 0L,
@@ -84,21 +76,23 @@ class DataStoreIncomingStore @Inject constructor(
     }
 
     override suspend fun saveBalances(balances: Map<Asset, TokenAmount>, now: Long) {
-        store.edit {
+        stores.edit(STORE) {
             it[balancesKey] = encode(balances)
             it[checkedKey] = now
         }
     }
 
     override suspend fun markUsed(now: Long) {
-        store.edit { it[usedKey] = now }
+        stores.edit(STORE) { it[usedKey] = now }
     }
 
     override suspend fun clear() {
-        store.edit { it.clear() }
+        stores.edit(STORE) { it.clear() }
     }
 
     companion object {
+        private const val STORE = "incoming"
+
         /** "USDC:123,EURC:45". Units are plain integers: no floating point anywhere. */
         internal fun encode(balances: Map<Asset, TokenAmount>): String =
             balances.entries.joinToString(",") { (asset, amount) -> "${asset.name}:${amount.units}" }
