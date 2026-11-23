@@ -120,6 +120,8 @@ class ActivityRepository(
             _state.update { it.copy(refreshing = true) }
             try {
                 val (items, names) = load(owner)
+                // The other wallet was opened while the explorer was answering: this list is not for the screen any more.
+                if (loadedFor != profile.value) return
                 lastLoad = now()
                 _state.value = ActivityState(items, names, owner = owner)
                 writeCache(items, names)

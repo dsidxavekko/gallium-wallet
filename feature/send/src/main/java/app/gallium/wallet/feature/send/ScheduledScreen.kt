@@ -16,6 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +49,15 @@ fun ScheduledRoute(
     viewModel: ScheduledViewModel = hiltViewModel(),
 ) {
     val items by viewModel.items.collectAsStateWithLifecycle()
-    ScheduledScreen(items, nowMillis = System.currentTimeMillis(), onBack = onBack, onSendNow = onSendNow, onCancel = viewModel::cancel)
+    // "Due" turns on by itself while the list is open.
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    ScheduledScreen(items, nowMillis = now, onBack = onBack, onSendNow = onSendNow, onCancel = viewModel::cancel)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

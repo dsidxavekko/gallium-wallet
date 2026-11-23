@@ -31,6 +31,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 /** History as shown: [names] are contact names over explorer names; [contacts] marks who is already saved. */
@@ -83,8 +85,12 @@ class HistoryViewModel @Inject constructor(
     fun pullToRefresh() {
         viewModelScope.launch {
             _manual.value = true
-            repository.refresh(force = true)
-            _manual.value = false
+            try {
+                repository.refresh(force = true)
+            } finally {
+                // Also when the refresh fails or is cancelled: the pull indicator must not stay on.
+                _manual.value = false
+            }
         }
     }
 }
@@ -181,7 +187,8 @@ class ActivityDetailsViewModel @Inject constructor(
     val approval = SigningApproval(seedVault, viewModelScope) { phrase ->
         val item = activity ?: return@SigningApproval
         val payload = noteHex()?.let { runCatching { Hex.decode(it) }.getOrNull() } ?: return@SigningApproval
-        val text = noteReader.read(phrase, payload)
+        // Key derivation from the phrase is work for a background thread, not the main one.
+        val text = withContext(Dispatchers.Default) { noteReader.read(phrase, payload) }
         if (text == null) {
             openFailed.value = true
             return@SigningApproval

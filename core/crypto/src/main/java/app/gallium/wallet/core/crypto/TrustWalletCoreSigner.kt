@@ -24,11 +24,12 @@ class TrustWalletCoreSigner @Inject constructor() : TransactionSigner {
 
     override fun sign(phrase: SeedPhrase, expectedFrom: EvmAddress, tx: Eip1559Transaction): SignedTransaction {
         val wallet = HDWallet(phrase.reveal(), NO_PASSPHRASE)
-        val from = EvmAddress.fromAnyCase(wallet.getAddressForCoin(CoinType.ETHEREUM))
-        check(from == expectedFrom) { "The stored phrase doesn't belong to this wallet's address" }
-
-        val key = wallet.getKeyForCoin(CoinType.ETHEREUM).data()
+        val privateKey = wallet.getKeyForCoin(CoinType.ETHEREUM)
+        val key = privateKey.data()
         try {
+            val from = EvmAddress.fromAnyCase(wallet.getAddressForCoin(CoinType.ETHEREUM))
+            check(from == expectedFrom) { "The stored phrase doesn't belong to this wallet's address" }
+
             val input = Ethereum.SigningInput.newBuilder()
                 .setChainId(uint(BigInteger.valueOf(tx.chainId)))
                 .setNonce(uint(tx.nonce))

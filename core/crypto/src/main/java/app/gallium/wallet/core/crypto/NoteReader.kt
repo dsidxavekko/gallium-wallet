@@ -21,7 +21,9 @@ class TrustWalletCoreNoteReader @Inject constructor() : NoteReader {
 
     override fun read(phrase: SeedPhrase, payload: ByteArray): String? {
         if (!NoteCipher.looksLikeNote(payload)) return null
-        val key = HDWallet(phrase.reveal(), NO_PASSPHRASE).getKeyForCoin(CoinType.ETHEREUM).data()
+        val wallet = HDWallet(phrase.reveal(), NO_PASSPHRASE)
+        val privateKey = wallet.getKeyForCoin(CoinType.ETHEREUM)
+        val key = privateKey.data()
         try {
             return NoteCipher.decrypt(payload, key)
         } finally {

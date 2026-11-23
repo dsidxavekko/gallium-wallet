@@ -34,9 +34,20 @@ class ScheduledSendScheduler @Inject constructor(
         scope.launch {
             transfers.awaitLoaded()
             var known: Set<String>? = null
+            var seenProfile = profile.current
             transfers.transfers.collect { list ->
                 // The decoy wallet's list is another one: reacting to it would cancel the real wallet's reminders.
-                if (profile.isDecoy) return@collect
+                if (profile.isDecoy) {
+                    seenProfile = profile.current
+                    return@collect
+                }
+                // Back from the decoy wallet: the list is empty for a moment while the real one is read again. That is
+                // not "everything was cancelled", so nothing is dropped; the next look starts from scratch.
+                if (profile.current != seenProfile) {
+                    seenProfile = profile.current
+                    known = null
+                    return@collect
+                }
                 val work = WorkManager.getInstance(context)
                 val now = System.currentTimeMillis()
                 val step = ScheduledSendPlan.next(known, list, now)

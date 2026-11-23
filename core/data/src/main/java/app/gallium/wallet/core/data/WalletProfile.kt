@@ -67,7 +67,8 @@ class ProfilePaths @Inject constructor(
         File(context.filesDir, "datastore").listFiles { file -> file.name.endsWith("$DECOY_SUFFIX.preferences_pb") }
             ?.forEach { it.delete() }
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        keyStore.aliases().toList().filter { it.endsWith(DECOY_SUFFIX) }.forEach(keyStore::deleteEntry)
+        // Only this app's own keys: other libraries keep Keystore keys here too.
+        keyStore.aliases().toList().filter { it.startsWith("gallium_") && it.endsWith(DECOY_SUFFIX) }.forEach(keyStore::deleteEntry)
     }
 
     private fun suffix(profile: WalletProfile) = if (profile == WalletProfile.REAL) "" else DECOY_SUFFIX
