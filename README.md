@@ -53,6 +53,11 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
 - **Permission cleanup**: list every live ERC-20 approval and revoke it with one tap.
 - **EIP-55 checksum** validation: a bad checksum blocks the transfer.
 - **Emergency lock** button on Home, plus auto-lock after 1 minute in the background.
+- **Decoy wallet** (optional): a second wallet with its own recovery phrase, address and PIN. If someone forces the
+  user to open the app, typing the decoy PIN on the lock screen opens it instead of the real wallet; the real wallet
+  stays hidden and the two share no data. While a decoy exists fingerprint unlock is off (a fingerprint can be forced),
+  the wrong-PIN counter is shared, and the decoy has no widget, alerts or cloud backup. It is meant to buy time, not
+  to defeat a forensic examination of the phone (see [SECURITY.md](SECURITY.md)).
 - **Optional alerts** (off by default): incoming money, and suspicious activity (a transaction the app did not send,
   money gone without one, a new or unlimited permission). Lock-screen versions hide the details.
 - **Backup**: a reminder to check that the recovery phrase is still safely written down (a quiz, the phrase is not

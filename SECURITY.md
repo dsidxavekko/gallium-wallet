@@ -22,6 +22,7 @@ Never send a real recovery phrase or private key, even to prove a point: a throw
 | Amounts | `BigInteger` / `BigDecimal` only. USDC has 18 decimals natively and 6 as ERC-20; one function converts between them. |
 | Addresses | EIP-55 checksum check; a bad checksum blocks sending. Look-alike (address poisoning) warning before sending. |
 | Network | The node's `eth_chainId` is checked before the first request; a mismatch is an error. |
+| Decoy wallet (optional) | A second, separate wallet with its own phrase, address and PIN slot, opened by typing its PIN on the lock screen. The two wallets use separate files, Keystore keys and stores (contacts, history, notes, per-wallet settings); one wrong-PIN counter is shared, so a second PIN gives no extra guesses, and unlocking always works through both slots so a decoy PIN is not slower or faster. Fingerprint unlock is off while a decoy exists. In the decoy the setting itself, the widget, alerts, Google Drive backup and scheduled sends are off. The decoy is never part of the Drive backup. |
 | Optional address check | Only if the build has a server configured, and only when the user taps "Check this address". Sends the recipient's address and the chain ID, never a phrase, keys or the wallet's own address. The answer is advisory, cannot block or approve a payment, and its text is treated as untrusted. Release builds accept HTTPS only. |
 | Optional explorer window | In a build with a server, history, permissions and token checks go through it (it holds the explorer key; the app holds none). The server therefore sees the wallet's own address on those requests, never a phrase or keys. Without a server the testnet uses the public explorer and mainnet has no history. See [PRIVACY.md](PRIVACY.md). |
 | Optional Google Drive backup | Only when the user taps "Back up to Google Drive". The phrase is encrypted on the phone (AES-256-GCM) under a random backup key, which is wrapped by a passphrase (at least 12 characters, PBKDF2-HMAC-SHA256, 600k iterations). The file goes to the app's hidden Drive folder; a backup counts as saved only after it is read back and opened. Google sees an opaque file, never the phrase or the passphrase. The Google token is kept in memory only. |
@@ -34,7 +35,7 @@ the Kotlin sources are under `src/main/java/app/gallium/wallet/`.
 | Area | Files | What to check |
 |---|---|---|
 | Key derivation and signing | `core/crypto/**` (about 380 lines): `TrustWalletCoreHdWalletFactory`, `TrustWalletCoreSigner`, `TransactionSigner`, `Eip55`, `Keccak256`, `SeedPhrase` | BIP-39 (12 / 24 words, no passphrase), path `m/44'/60'/0'/0/0`, EIP-1559 signing, that the phrase belongs to the expected address, phrase handling in memory |
-| Key storage and unlock | `core/data/**`: `KeystoreSeedVault`, `PinKdf`, `PinAttemptPolicy`, `AppLock`, `SeedVault` | Slot format, Keystore key parameters, PIN brute-force limits (5 tries, then pauses from 30 s to 1 h), biometric invalidation, auto-lock after 1 minute in the background |
+| Key storage and unlock | `core/data/**`: `KeystoreSeedVault`, `ProfiledSeedVault`, `PinAttemptTracker`, `WalletProfile`, `PinKdf`, `PinAttemptPolicy`, `AppLock`, `SeedVault` | Slot format, Keystore key parameters, PIN brute-force limits (5 tries, then pauses from 30 s to 1 h, one counter for both wallets), biometric invalidation, auto-lock after 1 minute in the background, that the decoy wallet cannot be told apart through timing, errors or files that the real wallet would not show, and that no data of one wallet can be read while the other is open |
 | Approval and sending | `core/data/**`: `SigningApproval`, `TransactionSender` | Nothing is signed without a fresh PIN or biometric check; PIN buffers are wiped |
 | Amounts and fees | `core/chain/**`: `Usdc`, `TokenAmount`, `Abi` (with `Erc20`), `Fees`, `TransactionPlanner` | 18 ↔ 6 decimal conversion and its rounding, uint256 bounds, fee estimation and the maximum sendable amount |
 | What the user is shown | `core/chain/**`: `TransactionSimulator` (call decoder, dry run), `TransactionPreviewer`, `TokenCheck`, `LookAlike` | The preview matches what is signed; look-alike and fake-token detection cannot be bypassed trivially |
@@ -79,5 +80,11 @@ Two kinds of automatic checks run on every change (they are part of `testDebugUn
   Both are off in a build without a server. The server keeps the address and its status (day-precision dates, no IP or client
   identifier) and is outside this repository's audit scope. A "green" result is not a safety guarantee; a malicious or
   compromised server could only give wrong advice, never move funds or change what is signed.
-- **One recovery phrase gives one address** in v1.
+- **The decoy wallet is a deterrent, not a vault.** It helps against someone who forces the user to unlock the app and
+  does not know it exists. It does not hide anything from an examination of the phone with root or forensic tools:
+  the decoy's files (a second folder and keys with a `_2` suffix) are separate and neutrally named, but they are there.
+  Once a decoy exists the fingerprint prompt no longer appears on the lock screen, which someone who knows the user's
+  habits may notice. A decoy is only believable with a small real balance on its own address. Money on it is
+  recoverable only with its recovery phrase, which is shown once when it is created.
+- **One recovery phrase gives one address** in v1 (not counting the optional decoy wallet, which has its own).
 - **Android only.** The app is not distributed through F-Droid because Trust Wallet Core ships prebuilt native binaries.
