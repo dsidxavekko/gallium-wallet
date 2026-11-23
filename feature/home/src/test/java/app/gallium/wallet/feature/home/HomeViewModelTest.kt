@@ -4,7 +4,9 @@ import app.gallium.wallet.core.chain.Abi
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetBalances
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ExchangeRates
+import app.gallium.wallet.core.data.WalletProfile
 import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.AppSettings
@@ -68,7 +70,8 @@ class HomeViewModelTest {
         explorer: ExplorerApi? = null,
         visibility: TokenVisibility? = null,
         appLock: AppLock? = null,
-    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, rates, settings, dispatcher, explorer, visibility, appLock) { clock }
+        profile: ActiveProfile? = null,
+    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, rates, settings, dispatcher, explorer, visibility, appLock, profile) { clock }
 
     private var clock = 1_000_000_000_000L
 
@@ -373,6 +376,23 @@ class HomeViewModelTest {
         vm.snoozeBackupCheck()
         advanceUntilIdle()
         assertEquals(false, vm.state.value.showBackupCheck)
+    }
+
+    @Test
+    fun theDecoyWalletNeverShowsTheBackupCardOrTheDriveOffer() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        val profile = ActiveProfile()
+        val vm = viewModel(Rpc { usdc("3") }, settings = settings, profile = profile)
+        advanceUntilIdle()
+        settings.backup.value = BackupCheckState(startedAt = clock - BackupReminder.FIRST_AFTER_DAYS * BackupReminder.DAY_MS)
+        advanceUntilIdle()
+        assertEquals(true, vm.state.value.showBackupCheck)
+
+        profile.set(WalletProfile.DECOY)
+        settings.backup.value = settings.backup.value.copy(startedAt = clock - 2 * BackupReminder.FIRST_AFTER_DAYS * BackupReminder.DAY_MS)
+        advanceUntilIdle()
+        assertEquals(false, vm.state.value.showBackupCheck)
+        assertEquals(false, vm.state.value.offerCloudBackup)
     }
 
     @Test

@@ -16,7 +16,9 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.SeedPhrase
 import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.crypto.TransactionSigner
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ActivityRepository
+import app.gallium.wallet.core.data.WalletProfile
 import app.gallium.wallet.core.data.Sealer
 import app.gallium.wallet.core.data.ScheduledTransfer
 import app.gallium.wallet.core.data.TransactionSender
@@ -31,6 +33,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -60,7 +63,7 @@ class SendScheduledTest {
     private fun planned(id: String = "plan-1", to: EvmAddress = alice, chainId: Long = network.chainId, at: Long = 5_000L) =
         ScheduledTransfer(id, chainId, Asset.USDC, to, five, at)
 
-    private fun viewModel(schedule: FakeScheduled, opened: String? = null): SendViewModel {
+    private fun viewModel(schedule: FakeScheduled, opened: String? = null, profile: ActiveProfile = ActiveProfile()): SendViewModel {
         val rpc = FundedRpc(network)
         val vault = FakeVault(owner)
         val identity = object : Sealer {
@@ -85,6 +88,7 @@ class SendScheduledTest {
             noteRecipients = NoteRecipients(rpc, UnavailableExplorerApi, network),
             paymentNotes = FakeNotes(),
             addressRiskApi = ControlledRiskApi(isAvailable = false),
+            profile = profile,
         )
         dispatcher.scheduler.runCurrent()
         return vm
@@ -119,6 +123,26 @@ class SendScheduledTest {
         assertEquals(five, saved.amount)
         assertEquals(9_000L, saved.at)
         assertEquals(SendStep.Scheduled(five, Asset.USDC, alice, null, 9_000L, true), vm.step.value)
+    }
+
+    @Test
+    fun theDecoyWalletCannotScheduleAnything() = test {
+        val schedule = FakeScheduled()
+        val profile = ActiveProfile().apply { set(WalletProfile.DECOY) }
+        val vm = viewModel(schedule, profile = profile)
+        toReview(vm)
+
+        assertFalse(vm.scheduleAvailable)
+        vm.onSchedule(at = 9_000L, remindersOn = true)
+        runCurrent()
+
+        assertTrue(schedule.transfers.value.isEmpty())
+        assertTrue(vm.step.value is SendStep.Review)
+    }
+
+    @Test
+    fun theRealWalletCanSchedule() = test {
+        assertTrue(viewModel(FakeScheduled()).scheduleAvailable)
     }
 
     @Test

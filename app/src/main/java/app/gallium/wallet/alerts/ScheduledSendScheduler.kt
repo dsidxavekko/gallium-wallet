@@ -6,6 +6,7 @@ import androidx.work.BackoffPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ScheduledTransfer
 import app.gallium.wallet.core.data.ScheduledTransfers
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 class ScheduledSendScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
     private val transfers: ScheduledTransfers,
+    private val profile: ActiveProfile,
 ) {
     private val scope = backgroundScope(Dispatchers.Default)
 
@@ -33,6 +35,8 @@ class ScheduledSendScheduler @Inject constructor(
             transfers.awaitLoaded()
             var known: Set<String>? = null
             transfers.transfers.collect { list ->
+                // The decoy wallet's list is another one: reacting to it would cancel the real wallet's reminders.
+                if (profile.isDecoy) return@collect
                 val work = WorkManager.getInstance(context)
                 val now = System.currentTimeMillis()
                 val step = ScheduledSendPlan.next(known, list, now)

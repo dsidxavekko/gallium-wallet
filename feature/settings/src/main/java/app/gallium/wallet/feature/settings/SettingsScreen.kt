@@ -156,8 +156,8 @@ fun SettingsRoute(
         onBack = onBack,
         onPermissions = onPermissions,
         onContacts = onContacts,
-        onBackupCheck = onBackupCheck,
-        onCloudBackup = onCloudBackup,
+        onBackupCheck = onBackupCheck.takeUnless { viewModel.isDecoy },
+        onCloudBackup = onCloudBackup.takeUnless { viewModel.isDecoy },
         onSecurity = onSecurity,
         onAccess = onAccess,
         network = viewModel.network,
@@ -179,7 +179,7 @@ fun SettingsScreen(
     onContacts: () -> Unit = {},
     totalCurrency: Fiat? = Fiat.USD,
     onTotalCurrency: (Fiat) -> Unit = {},
-    onBackupCheck: () -> Unit = {},
+    onBackupCheck: (() -> Unit)? = {},
     onCloudBackup: (() -> Unit)? = null,
     accentColor: AccentColor? = AccentColor.WALLPAPER,
     onAccentColor: (AccentColor) -> Unit = {},
@@ -246,7 +246,7 @@ fun SettingsScreen(
             ListGroup {
                 SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts, Modifier.cascade(cascade, 0))
                 if (simpleMode != true) SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
-                SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, onBackupCheck, Modifier.cascade(cascade, 3))
+                onBackupCheck?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, it, Modifier.cascade(cascade, 3)) }
                 onCloudBackup?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_cloud_backup, R.string.settings_cloud_backup_hint, it, Modifier.cascade(cascade, 3)) }
                 onSecurity?.let { SettingsLink(CoreUiR.drawable.ic_lock, R.string.settings_security, R.string.settings_security_hint, it, Modifier.cascade(cascade, 3)) }
                 onAccess?.let { SettingsLink(CoreUiR.drawable.ic_visibility, R.string.settings_access, R.string.settings_access_hint, it, Modifier.cascade(cascade, 4)) }

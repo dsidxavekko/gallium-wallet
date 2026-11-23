@@ -6,6 +6,7 @@ import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.chain.NetworkChoice
 import app.gallium.wallet.core.data.AccentColor
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,7 +21,11 @@ class SettingsViewModel @Inject constructor(
     private val settings: AppSettings,
     private val networkChoice: NetworkChoice,
     val network: ArcNetwork,
+    private val profile: ActiveProfile,
 ) : ViewModel() {
+
+    /** The decoy wallet has no backups and no scheduled transfers: those entries are hidden while it is open. */
+    val isDecoy: Boolean get() = profile.isDecoy
 
     /** The first-transfer tutorial needs free test dollars: only test networks offer it. */
     val tutorialAvailable: Boolean = network.faucetUrl != null

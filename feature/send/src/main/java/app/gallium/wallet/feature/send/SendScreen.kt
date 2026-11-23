@@ -294,7 +294,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         onTestFirst = viewModel::onSendTestFirst,
                         // Not for the small test transfer, and not in the tutorial (its steps are fixed).
                         // A note is sealed for one payment now; a reminder carries no note, so it isn't offered then.
-                        onSendLater = if (tutorial || s.isTest || s.note != null) {
+                        onSendLater = if (tutorial || s.isTest || s.note != null || !viewModel.scheduleAvailable) {
                             null
                         } else {
                             {

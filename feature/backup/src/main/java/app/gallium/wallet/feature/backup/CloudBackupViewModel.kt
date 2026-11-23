@@ -3,6 +3,7 @@ package app.gallium.wallet.feature.backup
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.crypto.SeedPhrase
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.BackupResult
 import app.gallium.wallet.core.data.CloudBackup
@@ -51,10 +52,12 @@ class CloudBackupViewModel internal constructor(
     private val markBackedUp: suspend (now: Long) -> Unit,
     private val now: () -> Long,
     io: CoroutineDispatcher,
+    /** The decoy wallet is never backed up: its phrase must not reach the person's Google account. */
+    private val isDecoy: () -> Boolean = { false },
 ) : ViewModel() {
 
-    @Inject constructor(seedVault: SeedVault, backup: CloudBackup, settings: AppSettings) :
-        this(seedVault, backup, settings::markCloudBackedUp, System::currentTimeMillis, Dispatchers.IO)
+    @Inject constructor(seedVault: SeedVault, backup: CloudBackup, settings: AppSettings, profile: ActiveProfile) :
+        this(seedVault, backup, settings::markCloudBackedUp, System::currentTimeMillis, Dispatchers.IO, { profile.isDecoy })
 
     private val _step = MutableStateFlow<CloudStep>(CloudStep.Intro)
     val step: StateFlow<CloudStep> = _step.asStateFlow()
@@ -68,6 +71,7 @@ class CloudBackupViewModel internal constructor(
     }
 
     fun onContinue() {
+        if (isDecoy()) return
         _step.value = CloudStep.Connecting
     }
 

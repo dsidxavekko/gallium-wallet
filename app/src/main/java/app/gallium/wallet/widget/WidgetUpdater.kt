@@ -11,6 +11,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.WidgetBalance
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -48,12 +49,14 @@ class WidgetUpdater @Inject constructor(
     private val balance: WidgetBalance,
     private val store: WidgetStore,
     private val network: ArcNetwork,
+    private val profile: ActiveProfile,
 ) {
     private val scope = backgroundScope(Dispatchers.Default)
 
     /** Reads the balance and redraws every widget. Offline, the last number stays with its time. */
     suspend fun refresh() {
-        if (!anyPlaced()) return
+        // The balance of the decoy wallet must never reach the home screen.
+        if (profile.isDecoy || !anyPlaced()) return
         try {
             balance.load()?.let { store.save(network.chainId, it, System.currentTimeMillis()) }
         } catch (e: CancellationException) {

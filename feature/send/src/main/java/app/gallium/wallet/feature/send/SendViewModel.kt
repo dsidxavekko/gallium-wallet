@@ -25,6 +25,7 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.NoteCipher
 import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.data.savingOrNull
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.ContactBook
@@ -248,7 +249,11 @@ class SendViewModel @Inject constructor(
     private val noteRecipients: NoteRecipients,
     private val paymentNotes: PaymentNotes,
     private val addressRiskApi: AddressRiskApi,
+    private val profile: ActiveProfile,
 ) : ViewModel() {
+
+    /** "Send later" saves a reminder that the background worker shows; the decoy wallet has none of those. */
+    val scheduleAvailable: Boolean get() = !profile.isDecoy
 
     /** Saved contacts, recent first; the recipient step lists them under the address field. */
     val contacts: StateFlow<List<Contact>> = contactBook.contacts
@@ -369,7 +374,7 @@ class SendViewModel @Inject constructor(
      */
     fun onSchedule(at: Long, remindersOn: Boolean) {
         val review = _step.value as? SendStep.Review ?: return
-        if (review.isTest || review.quoting) return
+        if (review.isTest || review.quoting || !scheduleAvailable) return
         viewModelScope.launch {
             val saved = savingOrNull {
                 scheduledTransfers.add(

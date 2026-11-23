@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import app.gallium.wallet.core.chain.ChainException
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.WalletWatcher
 import dagger.hilt.EntryPoint
@@ -25,16 +26,21 @@ class WalletWatchWorker(context: Context, params: WorkerParameters) : CoroutineW
         fun incomingNotifier(): IncomingMoneyNotifier
         fun suspiciousNotifier(): SuspiciousActivityNotifier
         fun settings(): AppSettings
+        fun activeProfile(): ActiveProfile
     }
 
     override suspend fun doWork(): Result {
         val deps = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java)
+        // The decoy wallet is open: nothing is read and nothing is shown.
+        if (deps.activeProfile().isDecoy) return Result.success()
         val incoming = deps.settings().incomingAlerts.first()
         val suspicious = deps.settings().suspiciousAlerts.first()
         // Both switches were turned off after this run was queued.
         if (!incoming && !suspicious) return Result.success()
         return try {
             val report = deps.watcher().check(incoming, suspicious)
+            // The decoy was opened while the chain was being read: the report belongs to the other wallet.
+            if (deps.activeProfile().isDecoy) return Result.success()
             deps.incomingNotifier().show(report.received)
             deps.suspiciousNotifier().show(report.suspicious)
             Result.success()
