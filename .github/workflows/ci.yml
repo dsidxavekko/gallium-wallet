@@ -17,6 +17,9 @@ concurrency:
 
 jobs:
   check:
+    # The job runs on the owner's own machine, which holds signing keys and tokens: code from a fork's pull request
+    # must never get there. Pushes and pull requests from this repository only.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     # Repository variable CI_RUNS_ON picks the machine (scripts/ci-switch.sh local|cloud|auto|status):
     # unset → the self-hosted laptop; '"ubuntu-latest"' → GitHub-hosted.
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","arch","android"]') }}
