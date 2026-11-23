@@ -1,0 +1,140 @@
+package app.gallium.wallet.feature.lock
+
+import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.SeedPhrase
+import app.gallium.wallet.core.data.AppLock
+import app.gallium.wallet.core.data.PinCheck
+import app.gallium.wallet.core.data.SeedVault
+import app.gallium.wallet.core.data.WalletProfile
+import javax.crypto.Cipher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** A vault that knows a real PIN, optionally a decoy PIN, and a shared wrong-PIN counter like the real one. */
+private class FakeVault(private val realPin: String, private val decoyPin: String? = null) : SeedVault {
+    var wrongTries = 0
+    var lockoutMillis = 0L
+
+    override fun hasWallet() = true
+    override fun address(): EvmAddress? = null
+    override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) = error("unused")
+    override fun verifyPin(pin: CharArray): PinCheck<Unit> = error("The lock screen must use unlock")
+    override fun unlock(pin: CharArray): PinCheck<WalletProfile> {
+        if (lockoutMillis > 0) return PinCheck.LockedOut(lockoutMillis)
+        val typed = String(pin)
+        return when (typed) {
+            realPin -> PinCheck.Ok(WalletProfile.REAL)
+            decoyPin -> PinCheck.Ok(WalletProfile.DECOY)
+            else -> {
+                wrongTries++
+                if (wrongTries >= 5) lockoutMillis = 30_000
+                PinCheck.Wrong(maxOf(0, 5 - wrongTries))
+            }
+        }
+    }
+    override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = error("unused")
+    override fun pinLockoutRemaining() = lockoutMillis
+    override fun isBiometricsEnabled() = false
+    override fun biometricCipherForEnroll(): Cipher = error("unused")
+    override fun disableBiometrics() = Unit
+    override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> = error("unused")
+    override fun enableBiometrics(cipher: Cipher, pin: CharArray): PinCheck<Unit> = error("unused")
+    override fun biometricCipherForUnlock(): Cipher? = null
+    override fun unlockWithBiometrics(cipher: Cipher) = false
+    override fun readPhraseWithBiometrics(cipher: Cipher): SeedPhrase? = null
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class LockViewModelTest {
+
+    @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After fun tearDown() = Dispatchers.resetMain()
+
+    private fun type(model: LockViewModel, pin: String) = pin.forEach(model::onDigit)
+
+    /** The check runs on the IO dispatcher; wait until it is over. */
+    private fun settle(model: LockViewModel) {
+        val end = System.currentTimeMillis() + 5_000
+        while (model.state.value.checking && System.currentTimeMillis() < end) Thread.sleep(5)
+        Thread.sleep(50)
+    }
+
+    private fun waitFor(condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + 5_000
+        while (!condition() && System.currentTimeMillis() < end) Thread.sleep(5)
+    }
+
+    @Test
+    fun realPinUnlocksWithTheRealProfile() {
+        val vault = FakeVault("482913", decoyPin = "739158")
+        val lock = AppLock(vault)
+        val model = LockViewModel(vault, lock)
+        type(model, "482913")
+        waitFor { !lock.locked.value }
+        assertFalse(lock.locked.value)
+        assertEquals(0, vault.wrongTries)
+    }
+
+    @Test
+    fun decoyPinUnlocksLikeTheRealOneAndLooksTheSame() {
+        val vault = FakeVault("482913", decoyPin = "739158")
+        val lock = AppLock(vault)
+        val model = LockViewModel(vault, lock)
+        type(model, "739158")
+        waitFor { !lock.locked.value }
+        assertFalse(lock.locked.value)
+        assertEquals(LockUiState(), model.state.value)
+        assertEquals(0, vault.wrongTries)
+    }
+
+    @Test
+    fun unlockReportsTheProfileOfThePinThatWasTyped() {
+        val vault = FakeVault("482913", decoyPin = "739158")
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), vault.unlock("482913".toCharArray()))
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault.unlock("739158".toCharArray()))
+    }
+
+    @Test
+    fun wrongPinCountsOnceAndStaysLocked() {
+        val vault = FakeVault("482913", decoyPin = "739158")
+        val lock = AppLock(vault)
+        val model = LockViewModel(vault, lock)
+        type(model, "111222")
+        settle(model)
+        assertTrue(lock.locked.value)
+        assertEquals(1, vault.wrongTries)
+        assertEquals(LockMessage.WrongPin(4), model.state.value.message)
+    }
+
+    @Test
+    fun lockoutIsSharedByBothPins() {
+        val vault = FakeVault("482913", decoyPin = "739158")
+        val lock = AppLock(vault)
+        val model = LockViewModel(vault, lock)
+        repeat(5) {
+            type(model, "111222")
+            settle(model)
+        }
+        assertEquals(5, vault.wrongTries)
+        // Even the right PINs are refused during the pause.
+        type(model, "739158")
+        settle(model)
+        assertTrue(lock.locked.value)
+        assertTrue(model.state.value.message is LockMessage.Wait)
+    }
+}

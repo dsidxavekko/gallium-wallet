@@ -93,7 +93,7 @@ class LockViewModel @Inject constructor(
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 try {
-                    seedVault.verifyPin(typed)
+                    seedVault.unlock(typed)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
