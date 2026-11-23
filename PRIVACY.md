@@ -79,7 +79,11 @@ What the server does with it:
 
 Payments on Arc are recorded on a public blockchain. Anyone can see the sender, the recipient, the token, the amount and
 the time of every payment, and this can never be erased. Payment notes are encrypted so that only the recipient can read
-them, but the encrypted bytes are public. An address is not a name, yet if someone learns which address is yours, they
+them, but the encrypted bytes are public. "Receive notes" in Settings sends one empty payment from your wallet to itself:
+it is public like any payment, and from then on your wallet's public key can be worked out from it (this is true of every
+signed transaction, and is exactly what lets people write you a note). To write a note to someone, the app asks the
+explorer for that person's recent transactions and the node for one of them, so the explorer and the node see the
+recipient's address, as in any look-up. An address is not a name, yet if someone learns which address is yours, they
 can see everything it ever did. Do not post your address publicly if you want your payments to stay unlinked from you.
 
 ## Notifications and background checks

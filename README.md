@@ -4,7 +4,7 @@ A self-custody Android wallet for [Arc](https://www.arc.network), Circle's stabl
 built for people who have never used crypto: balances in dollars and euros, big buttons, plain words
 and protection from the scams that hit beginners first.
 
-> **Status:** beta (v0.5.6). All v1 features are done except the last one, an external security audit, which is
+> **Status:** beta (v0.6.1). All v1 features are done except the last one, an external security audit, which is
 > planned and waiting for funding. Many v2 features are already built (see below). The app starts on Arc Testnet.
 > Arc Mainnet can be switched on in Settings → Network, but Gallium has **not been audited**: keep to small amounts.
 > See [SECURITY.md](SECURITY.md). What data leaves the phone: [PRIVACY.md](PRIVACY.md).
@@ -34,8 +34,11 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
 - **First-transfer tutorial**: get test dollars from the Circle faucet and send $1, step by step.
 - **Swap USDC ↔ EURC** (Uniswap v4 pool on Arc) with a quote, a price check against the ECB rate, a price-impact
   check and a short deadline, so a bot cannot sell the user a bad price.
-- **Payment notes**: add a note (up to 140 characters) to a USDC transfer. It is encrypted so that only the recipient
-  can read it; no key exchange is needed.
+- **Payment notes**: add a note (up to 140 characters) to a transfer. It is encrypted so that only the recipient can
+  read it. No key exchange is needed: the recipient's public key is recovered from the signature of one of their earlier
+  transactions, and is used only if it hashes to their address. A wallet that has only ever received money has signed
+  nothing, so nobody can write to it yet. **Settings → Receive notes** (also offered by a card on Home) fixes that by
+  sending one empty payment from the wallet to itself, for a fraction of a cent, after PIN or fingerprint.
 - **Send later**: schedule a transfer and get a reminder at about that time. Nothing is signed in advance.
 - **Test transfer**: for a new address, Send offers $1 first and the rest afterwards.
 - **Send timer**: after PIN or fingerprint the signed transaction waits 5 seconds and can be cancelled.
