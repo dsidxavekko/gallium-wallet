@@ -12,7 +12,6 @@ import android.security.keystore.StrongBoxUnavailableException
 import android.util.AtomicFile
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.SeedPhrase
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -28,8 +27,6 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Encrypts the seed phrase with a random wallet key, and keeps that wallet key in two "slots":
@@ -46,23 +43,35 @@ import javax.inject.Singleton
  *
  * Files live in noBackupFilesDir, and app backup is disabled.
  */
-@Singleton
 class KeystoreSeedVault internal constructor(
     context: Context,
     private val now: () -> DeviceTime,
+    private val profile: WalletProfile = WalletProfile.REAL,
+    tracker: PinAttemptTracker? = null,
 ) : SeedVault {
 
-    @Inject constructor(@ApplicationContext context: Context) : this(context, { deviceTime(context) })
-
     private val keyguard: KeyguardManager? = context.getSystemService(KeyguardManager::class.java)
-    private val dir = File(context.noBackupFilesDir, "wallet").apply { mkdirs() }
+    private val dir = File(
+        context.noBackupFilesDir,
+        if (profile == WalletProfile.REAL) ProfilePaths.REAL_DIR else ProfilePaths.DECOY_DIR,
+    ).apply { mkdirs() }
     private val seedFile = AtomicFile(File(dir, "seed.enc"))
     private val pinFile = AtomicFile(File(dir, "pin.slot"))
     private val bioFile = AtomicFile(File(dir, "bio.slot"))
-    private val attemptsFile = AtomicFile(File(dir, "attempts"))
     private val addressFile = AtomicFile(File(dir, "address"))
     private val random = SecureRandom()
-    private val addressSealer: Sealer = KeystoreSealer(ADDRESS_KEY_ALIAS)
+
+    private val aliasSuffix = if (profile == WalletProfile.REAL) "" else ProfilePaths.DECOY_SUFFIX
+    private val pinWrapAlias = PIN_WRAP_KEY_ALIAS + aliasSuffix
+    private val bioAlias = BIO_KEY_ALIAS + aliasSuffix
+    private val addressAlias = ADDRESS_KEY_ALIAS + aliasSuffix
+
+    /** The wrong-PIN counter lives with the real wallet's files and is shared with the decoy vault. */
+    private val attempts: PinAttemptTracker = tracker ?: PinAttemptTracker(
+        AtomicFile(File(File(context.noBackupFilesDir, ProfilePaths.REAL_DIR).apply { mkdirs() }, "attempts")),
+        now,
+    )
+    private val addressSealer: Sealer = KeystoreSealer(addressAlias)
 
     /** The address once it has been read and verified (or just saved); the file is only trusted, never re-checked. */
     @Volatile
@@ -113,7 +122,7 @@ class KeystoreSeedVault internal constructor(
         val plain = phrase.reveal().encodeToByteArray()
         try {
             val seed = gcmEncrypt(walletKey, plain)
-            val pinSlot = sealWithPin(walletKey, pin, createKey(PIN_WRAP_KEY_ALIAS, biometricBound = false))
+            val pinSlot = sealWithPin(walletKey, pin, createKey(pinWrapAlias, biometricBound = false))
             write(seedFile) { out ->
                 out.writeByte(FORMAT_VERSION)
                 out.writeBlob(seed)
@@ -132,8 +141,7 @@ class KeystoreSeedVault internal constructor(
 
     override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = withPin(pin, ::decryptSeed)
 
-    @Synchronized
-    override fun pinLockoutRemaining(): Long = PinAttemptPolicy.remainingLockout(readAttempts(), now())
+    override fun pinLockoutRemaining(): Long = attempts.remainingLockout()
 
     override fun isBiometricsEnabled(): Boolean = bioFile.baseFile.exists()
 
@@ -142,14 +150,14 @@ class KeystoreSeedVault internal constructor(
     override fun biometricCipherForEnroll(): Cipher {
         check(!isBiometricsEnabled()) { "Biometrics are already on" }
         return Cipher.getInstance(TRANSFORMATION).apply {
-            init(Cipher.ENCRYPT_MODE, createKey(BIO_KEY_ALIAS, biometricBound = true))
+            init(Cipher.ENCRYPT_MODE, createKey(bioAlias, biometricBound = true))
         }
     }
 
     @Synchronized
     override fun disableBiometrics() {
         bioFile.delete()
-        deleteKey(BIO_KEY_ALIAS)
+        deleteKey(bioAlias)
     }
 
     /**
@@ -159,7 +167,7 @@ class KeystoreSeedVault internal constructor(
     override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> {
         require(PinRules.isWellFormed(newPin)) { "PIN must be ${PinRules.LENGTH} digits" }
         return withPin(oldPin) { walletKey ->
-            val wrapKey = checkNotNull(existingKey(PIN_WRAP_KEY_ALIAS)) { "PIN key is missing" }
+            val wrapKey = checkNotNull(existingKey(pinWrapAlias)) { "PIN key is missing" }
             val slot = sealWithPin(walletKey, newPin, wrapKey)
             write(pinFile) { out -> slot.writeTo(out) }
         }
@@ -176,7 +184,7 @@ class KeystoreSeedVault internal constructor(
     @Synchronized
     override fun biometricCipherForUnlock(): Cipher? {
         if (!isBiometricsEnabled()) return null
-        val key = existingKey(BIO_KEY_ALIAS)
+        val key = existingKey(bioAlias)
         if (key == null) {
             disableBiometrics()
             return null
@@ -210,7 +218,7 @@ class KeystoreSeedVault internal constructor(
         }
         try {
             val result = block(walletKey)
-            clearAttempts()
+            attempts.clear()
             return result
         } finally {
             walletKey.fill(0)
@@ -241,13 +249,18 @@ class KeystoreSeedVault internal constructor(
         }
     }
 
-    /** The wallet key, or null if [pin] is wrong. */
+    /** The wallet key, or null if [pin] is wrong. Does not count the try: callers go through the attempt tracker. */
+    internal fun openWalletKey(pin: CharArray): ByteArray? {
+        if (!PinRules.isWellFormed(pin) || !pinFile.baseFile.exists()) return null
+        return openWithPin(pin)
+    }
+
     private fun openWithPin(pin: CharArray): ByteArray? {
         val slot = DataInputStream(pinFile.openRead()).use { input ->
             require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown PIN slot format" }
             PinSlot(salt = input.readBlob(), iterations = input.readInt(), wrapped = input.readBlob())
         }
-        val wrapKey = checkNotNull(existingKey(PIN_WRAP_KEY_ALIAS)) { "PIN key is missing" }
+        val wrapKey = checkNotNull(existingKey(pinWrapAlias)) { "PIN key is missing" }
         val unwrap = Cipher.getInstance(TRANSFORMATION)
         unwrap.init(Cipher.DECRYPT_MODE, wrapKey, GCMParameterSpec(GCM_TAG_BITS, slot.wrapped, 0, GCM_IV_BYTES))
         val inner = unwrap.doFinal(slot.wrapped, GCM_IV_BYTES, slot.wrapped.size - GCM_IV_BYTES)
@@ -263,35 +276,14 @@ class KeystoreSeedVault internal constructor(
     }
 
     /** Runs [block] with the wallet key if [pin] is right, applying the wrong-PIN pauses. */
-    @Synchronized
-    private fun <T> withPin(pin: CharArray, block: (walletKey: ByteArray) -> T): PinCheck<T> {
-        val attempts = readAttempts()
-        val time = now()
-        val wait = PinAttemptPolicy.remainingLockout(attempts, time)
-        if (wait > 0) return PinCheck.LockedOut(wait)
-
-        // Count the try as wrong before the slow check: killing the process mid-check must not
-        // give a free guess. A right PIN clears it below; a Keystore error leaves it counted.
-        val next = PinAttemptPolicy.afterFailure(attempts, time)
-        writeAttempts(next)
-
-        val walletKey = if (PinRules.isWellFormed(pin)) openWithPin(pin) else null
-        if (walletKey == null) {
-            val nextWait = PinAttemptPolicy.remainingLockout(next, time)
-            return if (nextWait > 0) {
-                PinCheck.LockedOut(nextWait)
-            } else {
-                PinCheck.Wrong(PinAttemptPolicy.freeAttemptsLeft(next))
+    private fun <T> withPin(pin: CharArray, block: (walletKey: ByteArray) -> T): PinCheck<T> =
+        attempts.attempt(open = { openWalletKey(pin) }, use = { walletKey ->
+            try {
+                block(walletKey)
+            } finally {
+                walletKey.fill(0)
             }
-        }
-        try {
-            val result = block(walletKey)
-            clearAttempts()
-            return PinCheck.Ok(result)
-        } finally {
-            walletKey.fill(0)
-        }
-    }
+        })
 
     // --- Seed ---
 
@@ -308,32 +300,6 @@ class KeystoreSeedVault internal constructor(
         }
     }
 
-    // --- Wrong-PIN counter ---
-    // Kept outside the Keystore: deleting it needs root, and root access defeats app-level limits anyway.
-
-    private fun readAttempts(): PinAttempts {
-        if (!attemptsFile.baseFile.exists()) return PinAttempts()
-        return DataInputStream(attemptsFile.openRead()).use { input ->
-            require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown attempts format" }
-            val failures = input.readInt()
-            val last = DeviceTime(input.readLong(), input.readLong(), input.readInt())
-            PinAttempts(failures, last)
-        }
-    }
-
-    private fun writeAttempts(attempts: PinAttempts) {
-        val last = checkNotNull(attempts.lastFailure)
-        write(attemptsFile) { out ->
-            out.writeByte(FORMAT_VERSION)
-            out.writeInt(attempts.failures)
-            out.writeLong(last.wallMillis)
-            out.writeLong(last.elapsedMillis)
-            out.writeInt(last.bootCount)
-        }
-    }
-
-    private fun clearAttempts() = attemptsFile.delete()
-
     // --- Helpers ---
 
     private fun readBioBlob(): ByteArray = DataInputStream(bioFile.openRead()).use { input ->
@@ -341,11 +307,15 @@ class KeystoreSeedVault internal constructor(
         input.readBlob()
     }
 
+    /** Deletes this wallet's files and keys (removing the decoy wallet). The wrong-PIN counter is shared and stays. */
+    @Synchronized
+    internal fun erase() = clearLeftovers()
+
     /** Removes files and keys left by an unfinished setup or an older format. */
     private fun clearLeftovers() {
-        listOf(seedFile, pinFile, bioFile, attemptsFile, addressFile).forEach { it.delete() }
+        listOf(seedFile, pinFile, bioFile, addressFile).forEach { it.delete() }
         verifiedAddress = null
-        listOf(BIO_KEY_ALIAS, PIN_WRAP_KEY_ALIAS, ADDRESS_KEY_ALIAS, LEGACY_KEY_ALIAS).forEach(::deleteKey)
+        listOf(bioAlias, pinWrapAlias, addressAlias).plus(if (profile == WalletProfile.REAL) listOf(LEGACY_KEY_ALIAS) else emptyList()).forEach(::deleteKey)
     }
 
     private fun gcmEncrypt(key: ByteArray, plain: ByteArray): ByteArray {
@@ -421,7 +391,7 @@ class KeystoreSeedVault internal constructor(
         }
     }
 
-    private companion object {
+    internal companion object {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val PIN_WRAP_KEY_ALIAS = "gallium_pin_wrap"
         const val BIO_KEY_ALIAS = "gallium_bio_key"

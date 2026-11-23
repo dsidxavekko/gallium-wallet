@@ -18,7 +18,10 @@ import kotlinx.coroutines.Dispatchers
 @InstallIn(SingletonComponent::class)
 internal abstract class DataModule {
     @Binds
-    abstract fun seedVault(impl: KeystoreSeedVault): SeedVault
+    abstract fun seedVault(impl: ProfiledSeedVault): SeedVault
+
+    @Binds
+    abstract fun decoyWallet(impl: ProfiledSeedVault): DecoyWallet
 
     @Binds
     abstract fun appSettings(impl: DataStoreAppSettings): AppSettings

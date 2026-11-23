@@ -30,8 +30,20 @@ interface SeedVault {
     /** Encrypts and stores the phrase under [pin]. Fails if a wallet already exists. */
     fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray)
 
-    /** Checks the PIN, counting wrong tries. */
+    /** Checks the PIN, counting wrong tries. Only the wallet that is open now is checked. */
     fun verifyPin(pin: CharArray): PinCheck<Unit>
+
+    /**
+     * The lock screen's check: finds which wallet [pin] opens (the real one or, if the person set one up, the decoy),
+     * makes it the active one and tells which. A try that opens neither counts as one wrong PIN.
+     */
+    fun unlock(pin: CharArray): PinCheck<WalletProfile> = verifyPin(pin).let { check ->
+        when (check) {
+            is PinCheck.Ok -> PinCheck.Ok(WalletProfile.REAL)
+            is PinCheck.Wrong -> check
+            is PinCheck.LockedOut -> check
+        }
+    }
 
     /** Decrypts the phrase with the PIN (for signing). Counts wrong tries like [verifyPin]. */
     fun readPhrase(pin: CharArray): PinCheck<SeedPhrase>

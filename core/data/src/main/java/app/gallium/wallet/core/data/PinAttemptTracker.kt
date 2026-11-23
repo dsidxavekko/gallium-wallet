@@ -1,0 +1,82 @@
+package app.gallium.wallet.core.data
+
+import android.util.AtomicFile
+import java.io.DataInputStream
+import java.io.DataOutputStream
+
+/**
+ * The wrong-PIN counter, shared by both wallets: a try that opens neither counts as one failure, so having a second
+ * PIN gives nobody extra guesses. The counter is kept outside the Keystore: deleting it needs root, and root access
+ * defeats app-level limits anyway.
+ */
+internal class PinAttemptTracker(
+    private val file: AtomicFile,
+    private val now: () -> DeviceTime,
+) {
+    @Synchronized
+    fun remainingLockout(): Long = PinAttemptPolicy.remainingLockout(read(), now())
+
+    /**
+     * Runs one PIN try. [open] returns what the PIN opens (or null if it opens nothing), [use] works with it.
+     * The try is counted as wrong before the slow check, so killing the process mid-check gives no free guess;
+     * a right PIN clears the count once [use] has finished, a failing [use] leaves it counted.
+     */
+    @Synchronized
+    fun <K, T> attempt(open: () -> K?, use: (K) -> T): PinCheck<T> {
+        val attempts = read()
+        val time = now()
+        val wait = PinAttemptPolicy.remainingLockout(attempts, time)
+        if (wait > 0) return PinCheck.LockedOut(wait)
+
+        val next = PinAttemptPolicy.afterFailure(attempts, time)
+        write(next)
+
+        val opened = open()
+        if (opened == null) {
+            val nextWait = PinAttemptPolicy.remainingLockout(next, time)
+            return if (nextWait > 0) PinCheck.LockedOut(nextWait) else PinCheck.Wrong(PinAttemptPolicy.freeAttemptsLeft(next))
+        }
+        val result = use(opened)
+        clear()
+        return PinCheck.Ok(result)
+    }
+
+    /** Forgets earlier wrong tries (a right biometric check, or a new wallet). */
+    @Synchronized
+    fun clear() {
+        file.delete()
+    }
+
+    private fun read(): PinAttempts {
+        if (!file.baseFile.exists()) return PinAttempts()
+        return DataInputStream(file.openRead()).use { input ->
+            require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown attempts format" }
+            val failures = input.readInt()
+            val last = DeviceTime(input.readLong(), input.readLong(), input.readInt())
+            PinAttempts(failures, last)
+        }
+    }
+
+    private fun write(attempts: PinAttempts) {
+        val last = checkNotNull(attempts.lastFailure)
+        val stream = file.startWrite()
+        try {
+            val out = DataOutputStream(stream)
+            out.writeByte(FORMAT_VERSION)
+            out.writeInt(attempts.failures)
+            out.writeLong(last.wallMillis)
+            out.writeLong(last.elapsedMillis)
+            out.writeInt(last.bootCount)
+            out.flush()
+            file.finishWrite(stream)
+        } catch (e: Exception) {
+            file.failWrite(stream)
+            throw e
+        }
+    }
+
+    private companion object {
+        /** Same value as the vault's file format: the file layout did not change when the code moved here. */
+        const val FORMAT_VERSION = 2
+    }
+}
