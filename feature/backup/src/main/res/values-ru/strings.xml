@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">Повторите пароль</string>
     <string name="cloud_password_rule">Не менее 12 символов. Хорошо подходит несколько случайных слов.</string>
     <string name="cloud_error_short">Используйте не менее 12 символов</string>
+    <string name="cloud_error_weak">Слишком легко угадать. Используйте несколько слов или смешайте буквы, цифры и символы.</string>
     <string name="cloud_error_mismatch">Пароли не совпадают</string>
     <string name="cloud_save">Сохранить копию</string>
     <string name="cloud_working">Защищаем и сохраняем вашу копию…</string>

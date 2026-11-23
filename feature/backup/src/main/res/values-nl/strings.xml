@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">Herhaal het wachtwoord</string>
     <string name="cloud_password_rule">Minstens 12 tekens. Een paar willekeurige woorden werken goed.</string>
     <string name="cloud_error_short">Gebruik minstens 12 tekens</string>
+    <string name="cloud_error_weak">Te makkelijk te raden. Gebruik meerdere woorden of meng letters, cijfers en tekens.</string>
     <string name="cloud_error_mismatch">De twee wachtwoorden zijn verschillend</string>
     <string name="cloud_save">Nu back-uppen</string>
     <string name="cloud_working">Je back-up wordt vergrendeld en opgeslagen…</string>

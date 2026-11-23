@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">Parolayı tekrar girin</string>
     <string name="cloud_password_rule">En az 12 karakter. Birkaç rastgele kelime iyi sonuç verir.</string>
     <string name="cloud_error_short">En az 12 karakter kullanın</string>
+    <string name="cloud_error_weak">Tahmin etmesi çok kolay. Birkaç kelime kullanın veya harf, rakam ve sembolleri karıştırın.</string>
     <string name="cloud_error_mismatch">İki parola birbirinden farklı</string>
     <string name="cloud_save">Şimdi yedekle</string>
     <string name="cloud_working">Yedeğiniz kilitleniyor ve kaydediliyor…</string>

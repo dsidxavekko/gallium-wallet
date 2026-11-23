@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">Ulangi kata sandi</string>
     <string name="cloud_password_rule">Minimal 12 karakter. Beberapa kata acak cukup baik.</string>
     <string name="cloud_error_short">Gunakan minimal 12 karakter</string>
+    <string name="cloud_error_weak">Terlalu mudah ditebak. Gunakan beberapa kata atau campurkan huruf, angka, dan simbol.</string>
     <string name="cloud_error_mismatch">Kedua kata sandi berbeda</string>
     <string name="cloud_save">Cadangkan sekarang</string>
     <string name="cloud_working">Mengunci dan menyimpan cadangan Anda…</string>

@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">Zopakujte heslo</string>
     <string name="cloud_password_rule">Aspoň 12 znakov. Dobre funguje pár náhodných slov.</string>
     <string name="cloud_error_short">Použite aspoň 12 znakov</string>
+    <string name="cloud_error_weak">Príliš ľahké uhádnuť. Použite viac slov alebo zmiešajte písmená, číslice a znaky.</string>
     <string name="cloud_error_mismatch">Obe heslá sa líšia</string>
     <string name="cloud_save">Zálohovať teraz</string>
     <string name="cloud_working">Zamykám a ukladám zálohu…</string>

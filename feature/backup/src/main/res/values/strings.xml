@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">Repeat the password</string>
     <string name="cloud_password_rule">At least 12 characters. A few random words work well.</string>
     <string name="cloud_error_short">Use at least 12 characters</string>
+    <string name="cloud_error_weak">Too easy to guess. Use several words or mix letters, digits and symbols.</string>
     <string name="cloud_error_mismatch">The two passwords are different</string>
     <string name="cloud_save">Back up now</string>
     <string name="cloud_working">Locking and saving your backup\u2026</string>

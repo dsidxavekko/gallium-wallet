@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">パスワードをもう一度</string>
     <string name="cloud_password_rule">12文字以上。ランダムな単語をいくつか並べるのがおすすめです。</string>
     <string name="cloud_error_short">12文字以上にしてください</string>
+    <string name="cloud_error_weak">推測されやすいパスワードです。複数の単語を使うか、文字・数字・記号を組み合わせてください。</string>
     <string name="cloud_error_mismatch">2つのパスワードが一致しません</string>
     <string name="cloud_save">今すぐバックアップ</string>
     <string name="cloud_working">暗号化して保存しています…</string>

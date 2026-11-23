@@ -90,6 +90,14 @@ class BackupCipherTest {
     }
 
     @Test
+    fun obviousPasswordsAreRefused() {
+        assertFalse(BackupCipher.isStrongEnough("123456789012".toCharArray()))
+        assertFalse(BackupCipher.isStrongEnough("aaaaaaaaaaaa".toCharArray()))
+        assertFalse(BackupCipher.isStrongEnough("abababababab".toCharArray()))
+        assertTrue(BackupCipher.isStrongEnough("correct horse battery".toCharArray()))
+    }
+
+    @Test
     fun shortPasswordIsRefused() {
         assertFalse(BackupCipher.isStrongEnough("short".toCharArray()))
         assertTrue(BackupCipher.isStrongEnough(password))

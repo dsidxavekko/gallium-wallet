@@ -39,6 +39,8 @@ class CloudBackup(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val iterations: Int = BackupCipher.ITERATIONS,
 ) {
+    fun isLongEnough(password: CharArray): Boolean = BackupCipher.isLongEnough(password)
+
     fun isStrongEnough(password: CharArray): Boolean = BackupCipher.isStrongEnough(password)
 
     /** Wipes [password]. */

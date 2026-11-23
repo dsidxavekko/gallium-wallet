@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">Nhập lại mật khẩu</string>
     <string name="cloud_password_rule">Ít nhất 12 ký tự. Vài từ ngẫu nhiên là một lựa chọn tốt.</string>
     <string name="cloud_error_short">Dùng ít nhất 12 ký tự</string>
+    <string name="cloud_error_weak">Quá dễ đoán. Hãy dùng nhiều từ hoặc kết hợp chữ cái, chữ số và ký hiệu.</string>
     <string name="cloud_error_mismatch">Hai mật khẩu không giống nhau</string>
     <string name="cloud_save">Sao lưu ngay</string>
     <string name="cloud_working">Đang khóa và lưu bản sao lưu của bạn…</string>

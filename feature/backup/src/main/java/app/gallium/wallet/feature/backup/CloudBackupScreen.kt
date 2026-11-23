@@ -197,7 +197,7 @@ private fun PasswordStep(error: PasswordError?, onSubmit: (CharArray, CharArray)
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-            isError = error == PasswordError.TooShort,
+            isError = error == PasswordError.TooShort || error == PasswordError.Weak,
             supportingText = { Text(stringResource(R.string.cloud_password_rule)) },
             modifier = Modifier.fillMaxWidth(),
         )
@@ -209,7 +209,15 @@ private fun PasswordStep(error: PasswordError?, onSubmit: (CharArray, CharArray)
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
             isError = error == PasswordError.Mismatch,
-            supportingText = error?.let { { Text(stringResource(if (it == PasswordError.Mismatch) R.string.cloud_error_mismatch else R.string.cloud_error_short)) } },
+            supportingText = error?.let { { Text(
+                stringResource(
+                    when (it) {
+                        PasswordError.Mismatch -> R.string.cloud_error_mismatch
+                        PasswordError.Weak -> R.string.cloud_error_weak
+                        PasswordError.TooShort -> R.string.cloud_error_short
+                    },
+                ),
+            ) } },
             modifier = Modifier.fillMaxWidth(),
         )
     }

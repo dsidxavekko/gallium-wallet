@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">Repetă parola</string>
     <string name="cloud_password_rule">Cel puțin 12 caractere. Câteva cuvinte alese la întâmplare merg bine.</string>
     <string name="cloud_error_short">Folosește cel puțin 12 caractere</string>
+    <string name="cloud_error_weak">Prea ușor de ghicit. Folosește mai multe cuvinte sau amestecă litere, cifre și simboluri.</string>
     <string name="cloud_error_mismatch">Cele două parole sunt diferite</string>
     <string name="cloud_save">Salvează acum</string>
     <string name="cloud_working">Se blochează și se salvează copia…</string>

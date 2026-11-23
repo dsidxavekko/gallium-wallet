@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">أعد كتابة كلمة المرور</string>
     <string name="cloud_password_rule">12 حرفًا على الأقل. تصلح عدة كلمات عشوائية.</string>
     <string name="cloud_error_short">استخدم 12 حرفًا على الأقل</string>
+    <string name="cloud_error_weak">يسهل تخمينها. استخدم عدة كلمات أو امزج الحروف والأرقام والرموز.</string>
     <string name="cloud_error_mismatch">كلمتا المرور مختلفتان</string>
     <string name="cloud_save">انسخ احتياطيًا الآن</string>
     <string name="cloud_working">جارٍ قفل نسختك الاحتياطية وحفظها…</string>

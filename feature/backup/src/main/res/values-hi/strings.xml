@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">पासवर्ड दोहराएँ</string>
     <string name="cloud_password_rule">कम से कम 12 अक्षर। कुछ बेतरतीब शब्द अच्छे रहते हैं।</string>
     <string name="cloud_error_short">कम से कम 12 अक्षर रखें</string>
+    <string name="cloud_error_weak">अनुमान लगाना बहुत आसान है। कई शब्द रखें या अक्षर, अंक और चिह्न मिलाएँ।</string>
     <string name="cloud_error_mismatch">दोनों पासवर्ड अलग हैं</string>
     <string name="cloud_save">अभी बैकअप लें</string>
     <string name="cloud_working">आपका बैकअप लॉक करके सेव किया जा रहा है…</string>

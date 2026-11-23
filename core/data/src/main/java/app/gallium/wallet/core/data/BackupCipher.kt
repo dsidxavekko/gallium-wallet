@@ -24,6 +24,7 @@ import javax.crypto.spec.SecretKeySpec
  */
 internal object BackupCipher {
     const val MIN_PASSWORD_LENGTH = 12
+    const val MIN_DISTINCT_CHARS = 6
     const val ITERATIONS = 600_000
     const val PADDED_BYTES = 256
 
@@ -44,7 +45,14 @@ internal object BackupCipher {
         data object NoPasswordSlot : Opened
     }
 
-    fun isStrongEnough(password: CharArray): Boolean = password.size >= MIN_PASSWORD_LENGTH
+    fun isLongEnough(password: CharArray): Boolean = password.size >= MIN_PASSWORD_LENGTH
+
+    /**
+     * Long enough, and not one of the passwords an attacker tries first: digits only ("123456789012") or a few
+     * characters repeated ("aaaaaaaaaaaa", "abababababab"). The file sits in the cloud, so it can be attacked offline.
+     */
+    fun isStrongEnough(password: CharArray): Boolean =
+        isLongEnough(password) && !password.all { it in '0'..'9' } && password.toSet().size >= MIN_DISTINCT_CHARS
 
     fun seal(
         phrase: ByteArray,

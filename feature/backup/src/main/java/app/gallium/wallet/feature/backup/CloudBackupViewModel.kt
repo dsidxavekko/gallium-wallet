@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-enum class PasswordError { TooShort, Mismatch }
+enum class PasswordError { TooShort, Weak, Mismatch }
 
 enum class CloudFailure { Google, Upload }
 
@@ -90,7 +90,8 @@ class CloudBackupViewModel internal constructor(
         val unlocked = phrase
         val accessToken = token
         val error = when {
-            !backup.isStrongEnough(password) -> PasswordError.TooShort
+            !backup.isLongEnough(password) -> PasswordError.TooShort
+            !backup.isStrongEnough(password) -> PasswordError.Weak
             !password.contentEquals(repeat) -> PasswordError.Mismatch
             else -> null
         }

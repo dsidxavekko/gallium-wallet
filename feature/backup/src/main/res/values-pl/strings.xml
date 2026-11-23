@@ -32,6 +32,7 @@
     <string name="cloud_password_repeat">Powtórz hasło</string>
     <string name="cloud_password_rule">Co najmniej 12 znaków. Dobrze sprawdza się kilka losowych słów.</string>
     <string name="cloud_error_short">Użyj co najmniej 12 znaków</string>
+    <string name="cloud_error_weak">Zbyt łatwe do odgadnięcia. Użyj kilku słów lub pomieszaj litery, cyfry i znaki.</string>
     <string name="cloud_error_mismatch">Oba hasła są różne</string>
     <string name="cloud_save">Zrób kopię teraz</string>
     <string name="cloud_working">Blokuję i zapisuję kopię…</string>
