@@ -14,6 +14,10 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -25,9 +29,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.data.AppLock
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.ThemeMode
+import app.gallium.wallet.core.data.WalletProfile
 import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.core.ui.SecureFlag
 import app.gallium.wallet.core.ui.theme.GalliumTheme
@@ -43,6 +49,9 @@ class MainActivity : FragmentActivity() {
     @Inject lateinit var seedVault: SeedVault
     @Inject lateinit var appLock: AppLock
     @Inject lateinit var settings: AppSettings
+    @Inject lateinit var activeProfile: ActiveProfile
+
+    private val profileSession by lazy { ProfileSession(activeProfile.current) }
 
     /** An `ethereum:` payment link waiting for the app to be unlocked; Send opens with it, then it is cleared. */
     private val paymentLink = MutableStateFlow<String?>(null)
@@ -104,6 +113,17 @@ class MainActivity : FragmentActivity() {
                 val reminder by scheduledId.collectAsStateWithLifecycle()
                 val open by shortcut.collectAsStateWithLifecycle()
                 val focusManager = LocalFocusManager.current
+                val profile by activeProfile.flow.collectAsStateWithLifecycle()
+                // The wallet changed (the other PIN was typed): a new UI generation, with new ViewModels and a new
+                // back stack, so nothing of the previous wallet is shown or reused. Same wallet: nothing changes.
+                val generation = remember(profile) { profileSession.generationFor(profile) }
+                // Widget buttons and reminders belong to the real wallet only.
+                LaunchedEffect(profile) {
+                    if (profile != WalletProfile.REAL) {
+                        scheduledId.value = null
+                        shortcut.value = null
+                    }
+                }
                 LaunchedEffect(locked) { if (locked) focusManager.clearFocus(force = true) }
                 Box(Modifier.fillMaxSize()) {
                     // The app stays composed under the lock so navigation state survives. While locked it is
@@ -116,16 +136,21 @@ class MainActivity : FragmentActivity() {
                             Modifier
                         },
                     ) {
-                        GalliumNavHost(
-                            hasWallet = hasWallet,
-                            paymentLink = link,
-                            locked = locked,
-                            onPaymentLinkOpened = { paymentLink.value = null },
-                            scheduledId = reminder,
-                            onScheduledOpened = { scheduledId.value = null },
-                            shortcut = open,
-                            onShortcutOpened = { shortcut.value = null },
-                        )
+                        key(generation.number) {
+                            DisposableEffect(generation) { onDispose { profileSession.release(generation) } }
+                            CompositionLocalProvider(LocalViewModelStoreOwner provides generation) {
+                                GalliumNavHost(
+                                    hasWallet = hasWallet,
+                                    paymentLink = link,
+                                    locked = locked,
+                                    onPaymentLinkOpened = { paymentLink.value = null },
+                                    scheduledId = reminder.takeIf { profile == WalletProfile.REAL },
+                                    onScheduledOpened = { scheduledId.value = null },
+                                    shortcut = open.takeIf { profile == WalletProfile.REAL },
+                                    onShortcutOpened = { shortcut.value = null },
+                                )
+                            }
+                        }
                     }
                     LockOverlay(locked)
                 }
@@ -165,7 +190,7 @@ class MainActivity : FragmentActivity() {
 
     /** A tapped Send / Receive button of the home-screen widget. Only the two known screens, and only when there is a wallet. */
     private fun readShortcut(intent: Intent?) {
-        if (!seedVault.hasWallet()) return
+        if (!seedVault.hasWallet() || activeProfile.isDecoy) return
         when (intent?.action) {
             ACTION_OPEN_SEND -> shortcut.value = OPEN_SEND
             ACTION_OPEN_RECEIVE -> shortcut.value = OPEN_RECEIVE
@@ -174,7 +199,7 @@ class MainActivity : FragmentActivity() {
 
     /** A tapped "time to send" reminder. Only a well-formed id, and only when there is a wallet; Send looks it up. */
     private fun readScheduledId(intent: Intent?) {
-        if (!seedVault.hasWallet()) return
+        if (!seedVault.hasWallet() || activeProfile.isDecoy) return
         // Guarded: reading extras unparcels them, and a malformed parcel from another app must not crash the wallet.
         val id = try {
             intent?.getStringExtra(EXTRA_SCHEDULED_ID)
