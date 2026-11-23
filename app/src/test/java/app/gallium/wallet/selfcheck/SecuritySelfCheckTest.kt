@@ -110,7 +110,7 @@ class SecuritySelfCheckTest {
     // --- the phrase stays where it belongs ---
 
     /** Where a phrase may be turned into one piece of text or a list of words. Anything new here needs a review. */
-    private val phraseAllowed = listOf("core/crypto/", "core/data/", "feature/onboarding/", "feature/backup/")
+    private val phraseAllowed = listOf("core/crypto/", "core/data/", "feature/onboarding/", "feature/backup/", "feature/settings/src/main/java/app/gallium/wallet/feature/settings/Decoy")
 
     @Test
     fun theRecoveryPhraseIsOnlyReadInTheModulesThatNeedIt() {

@@ -26,6 +26,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -46,6 +49,14 @@ import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 /** Settings → "PIN and fingerprint". */
 @Composable
 fun SecurityRoute(onBack: () -> Unit, viewModel: SecurityViewModel = hiltViewModel()) {
+    var showDecoy by rememberSaveable { mutableStateOf(false) }
+    if (showDecoy) {
+        DecoyRoute(onBack = {
+            showDecoy = false
+            viewModel.refresh()
+        })
+        return
+    }
     val step by viewModel.step.collectAsStateWithLifecycle()
     val back = { if (!viewModel.onBack()) onBack() }
     BackHandler { back() }
@@ -73,6 +84,7 @@ fun SecurityRoute(onBack: () -> Unit, viewModel: SecurityViewModel = hiltViewMod
         onBiometricsSwitch = viewModel::onBiometricsSwitch,
         onDigit = viewModel::onDigit,
         onBackspace = viewModel::onBackspace,
+        onDecoy = { showDecoy = true },
     )
 }
 
@@ -85,6 +97,7 @@ internal fun SecurityScreen(
     onBiometricsSwitch: (Boolean) -> Unit,
     onDigit: (Char) -> Unit,
     onBackspace: () -> Unit,
+    onDecoy: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -102,7 +115,7 @@ internal fun SecurityScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (step) {
-                is SecurityStep.Overview -> Overview(step, onChangePin, onBiometricsSwitch)
+                is SecurityStep.Overview -> Overview(step, onChangePin, onBiometricsSwitch, onDecoy)
                 is SecurityStep.CurrentPin -> PinApproval(
                     title = stringResource(
                         if (step.purpose == PinPurpose.ChangePin) R.string.security_current_pin else R.string.security_pin_for_biometrics,
@@ -120,6 +133,7 @@ internal fun SecurityScreen(
                         error = when {
                             step.weak -> stringResource(R.string.security_pin_weak)
                             step.mismatch -> stringResource(R.string.security_pin_mismatch)
+                            step.taken -> stringResource(R.string.security_pin_taken)
                             else -> null
                         },
                         entered = step.entered,
@@ -138,7 +152,12 @@ internal fun SecurityScreen(
 }
 
 @Composable
-private fun Overview(step: SecurityStep.Overview, onChangePin: () -> Unit, onBiometricsSwitch: (Boolean) -> Unit) {
+private fun Overview(
+    step: SecurityStep.Overview,
+    onChangePin: () -> Unit,
+    onBiometricsSwitch: (Boolean) -> Unit,
+    onDecoy: () -> Unit,
+) {
     Column(
         Modifier
             .fillMaxSize()
@@ -169,7 +188,11 @@ private fun Overview(step: SecurityStep.Overview, onChangePin: () -> Unit, onBio
                 supporting = {
                     Text(
                         stringResource(
-                            if (step.biometricsAvailable || step.biometricsOn) R.string.security_biometrics_hint else R.string.security_biometrics_unavailable,
+                            when {
+                                step.decoyExists -> R.string.security_biometrics_off_decoy
+                                step.biometricsAvailable || step.biometricsOn -> R.string.security_biometrics_hint
+                                else -> R.string.security_biometrics_unavailable
+                            },
                         ),
                     )
                 },
@@ -177,10 +200,12 @@ private fun Overview(step: SecurityStep.Overview, onChangePin: () -> Unit, onBio
                     Switch(
                         checked = step.biometricsOn,
                         onCheckedChange = null,
-                        enabled = step.biometricsOn || step.biometricsAvailable,
+                        enabled = !step.decoyExists && (step.biometricsOn || step.biometricsAvailable),
                     )
                 },
-                onClick = { if (step.biometricsOn || step.biometricsAvailable) onBiometricsSwitch(!step.biometricsOn) },
+                onClick = {
+                    if (!step.decoyExists && (step.biometricsOn || step.biometricsAvailable)) onBiometricsSwitch(!step.biometricsOn)
+                },
             )
             GroupedItem(
                 leading = { SecurityIcon(CoreUiR.drawable.ic_key) },
@@ -189,12 +214,23 @@ private fun Overview(step: SecurityStep.Overview, onChangePin: () -> Unit, onBio
                 trailing = { Icon(painterResource(CoreUiR.drawable.ic_chevron_right), contentDescription = null) },
                 onClick = onChangePin,
             )
+            if (step.decoyEntry) {
+                GroupedItem(
+                    leading = { SecurityIcon(CoreUiR.drawable.ic_shield) },
+                    headline = { Text(stringResource(R.string.security_decoy)) },
+                    supporting = {
+                        Text(stringResource(if (step.decoyExists) R.string.security_decoy_hint_set else R.string.security_decoy_hint_none))
+                    },
+                    trailing = { Icon(painterResource(CoreUiR.drawable.ic_chevron_right), contentDescription = null) },
+                    onClick = onDecoy,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun NewPinPad(title: String, error: String?, entered: Int, onDigit: (Char) -> Unit, onBackspace: () -> Unit) {
+internal fun NewPinPad(title: String, error: String?, entered: Int, onDigit: (Char) -> Unit, onBackspace: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
             Modifier.weight(1f).fillMaxWidth(),
