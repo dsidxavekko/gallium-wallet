@@ -28,7 +28,7 @@ class KeystoreSeedVaultTest {
     private val pin = "482915"
 
     private var time = DeviceTime(wallMillis = 1_000_000, elapsedMillis = 1_000, bootCount = 1)
-    private fun vault() = KeystoreSeedVault(context) { time }
+    private fun vault() = KeystoreSeedVault(context, now = { time })
     private fun advance(millis: Long) {
         time = time.copy(wallMillis = time.wallMillis + millis, elapsedMillis = time.elapsedMillis + millis)
     }

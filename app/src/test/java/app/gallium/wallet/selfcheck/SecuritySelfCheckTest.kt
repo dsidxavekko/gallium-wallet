@@ -85,6 +85,28 @@ class SecuritySelfCheckTest {
         assertNone("BigInteger.TWO (API 33, the app supports 31)", code.flatMap { Rules.hits(it, Rules.BIG_INTEGER_TWO, "BigInteger.TWO") })
     }
 
+    // --- a second wallet must not be named as one on the device ---
+
+    @Test
+    fun filesStoresAndKeyAliasesDoNotGiveAwayAHiddenWallet() {
+        val named = Rules.REVEALING_NAME
+        val storage = Rules.STORAGE_NAMING
+        // Identifiers inside string templates ("$DECOY_SUFFIX.x") are code, not part of the name.
+        fun line(text: String) = text.replace(Regex("""\$\{[^}]*\}|\$\w+"""), "").let { named.containsMatchIn(it) && storage.containsMatchIn(it) }
+        assertTrue(line("File(dir, \"decoy.enc\")"))
+        assertTrue(line("const val ALIAS = \"gallium_duress_key\""))
+        assertTrue(line("preferencesDataStore(name = \"fake_wallet\")"))
+        assertTrue(!line("File(dir, \"${'$'}DECOY_SUFFIX.enc\")"))
+        assertTrue(!line("const val DECOY_DIR = \"w2\""))
+        assertTrue(!line("class DecoyWallet // Keystore alias is neutral"))
+        val findings = code.flatMap { file ->
+            file.lines.mapIndexedNotNull { index, text ->
+                if (!Rules.isComment(text) && line(text)) Finding("${file.path}:${index + 1}", "names a hidden wallet: ${text.trim().take(100)}") else null
+            }
+        }
+        assertNone("file, DataStore or Keystore names that mention a decoy", findings)
+    }
+
     // --- the phrase stays where it belongs ---
 
     /** Where a phrase may be turned into one piece of text or a list of words. Anything new here needs a review. */
