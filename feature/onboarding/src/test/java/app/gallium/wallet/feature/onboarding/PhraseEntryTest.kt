@@ -85,4 +85,11 @@ class PhraseEntryTest {
     fun `toString hides words`() {
         assertFalse(PhraseEntry.empty().fill("legal").toString().contains("legal"))
     }
+
+    @Test
+    fun aPhraseInsideOtherTextIsFoundByItsChecksum() {
+        val twelve = "legal winner thank year wave sausage worth useful legal winner thank yellow"
+        val e = PhraseEntry.empty().paste("my seed is $twelve thanks") { it.joinToString(" ") == twelve }
+        assertEquals(twelve.split(" "), e.words)
+    }
 }

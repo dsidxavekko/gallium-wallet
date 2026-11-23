@@ -44,15 +44,27 @@ data class PhraseEntry(val words: List<String>, val current: Int) {
      * Fills slots from pasted text. A full 12- or 24-word paste also switches the word count.
      * Anything that is not a–z is dropped from each word, so it shows up as an invalid word to fix.
      */
-    fun paste(text: String): PhraseEntry {
-        val pasted = text.lowercase().split(Regex("\\s+"))
+    fun paste(text: String, isValidPhrase: (List<String>) -> Boolean = { false }): PhraseEntry {
+        val all = text.lowercase().split(Regex("\\s+"))
             .map { word -> word.filter { it in 'a'..'z' }.take(MAX_WORD_LENGTH) }
             .filter { it.isNotEmpty() }
-        if (pasted.isEmpty()) return this
+        if (all.isEmpty()) return this
+        // A phrase inside other text ("my seed: …", a note around it): the one run of 24 or 12 words that is a real
+        // phrase (its checksum fits) is taken, rather than the first words, which would shift every slot.
+        val pasted = if (all.size in WORD_COUNTS) all else embeddedPhrase(all, isValidPhrase) ?: all
         val count = if (pasted.size in WORD_COUNTS) pasted.size else words.size
         val filled = List(count) { i -> pasted.getOrElse(i) { "" } }
         val firstEmpty = filled.indexOfFirst { it.isEmpty() }
         return PhraseEntry(filled, if (firstEmpty == -1) count - 1 else firstEmpty)
+    }
+
+    private fun embeddedPhrase(words: List<String>, isValidPhrase: (List<String>) -> Boolean): List<String>? {
+        for (size in WORD_COUNTS.sortedDescending()) {
+            val found = (0..words.size - size).map { words.subList(it, it + size) }.filter(isValidPhrase)
+            // Exactly one fits: with several, the choice is the person's to make by typing.
+            if (found.size == 1) return found.single()
+        }
+        return null
     }
 
     /** Slots holding a finished word that is not in the wordlist. The slot being typed is skipped. */

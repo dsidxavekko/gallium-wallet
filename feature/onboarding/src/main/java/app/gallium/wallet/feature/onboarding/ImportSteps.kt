@@ -232,7 +232,8 @@ private fun Key(label: String, modifier: Modifier, onClick: () -> Unit) {
 private fun readAndClearClipboard(context: Context): String? {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return null
     val text = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
-    if (text != null) clipboard.clearPrimaryClip()
+    // Wiped only when it looks like a phrase (several words): a single copied word or address is not worth destroying.
+    if (text != null && text.trim().split(Regex("\\s+")).size >= MIN_WORDS_TO_CLEAR) clipboard.clearPrimaryClip()
     return text
 }
 
@@ -285,3 +286,6 @@ private fun ImportStepPreview() {
         )
     }
 }
+
+/** A paste of at least this many words is taken for a recovery phrase, and the clipboard is wiped after it. */
+private const val MIN_WORDS_TO_CLEAR = 3

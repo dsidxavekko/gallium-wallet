@@ -157,7 +157,9 @@ class OnboardingViewModel @Inject constructor(
     fun onSuggestion(word: String) = updateEntry { it.fill(word) }
     fun onSlotSelected(index: Int) = updateEntry { it.select(index) }
     fun onWordCount(count: Int) = updateEntry { it.withCount(count) }
-    fun onPaste(text: String) = updateEntry { it.paste(text) }
+    fun onPaste(text: String) = updateEntry { entry ->
+        entry.paste(text) { words -> SeedPhrase.parse(words.joinToString(" "))?.let(walletFactory::isValid) == true }
+    }
 
     fun onImportContinue() {
         val current = _step.value as? OnboardingStep.Import ?: return
