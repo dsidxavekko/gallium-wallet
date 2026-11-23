@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">Это не адрес Arc. Он начинается с 0x и состоит из 42 символов.</string>
     <string name="contacts_bad_checksum">В адресе опечатка (не совпадают заглавные буквы). Скопируйте его из источника ещё раз.</string>
     <string name="contacts_already_saved">Этот адрес уже есть в ваших контактах.</string>
+    <string name="contacts_looks_like_another">Этот адрес почти не отличается от одного из ваших контактов. Проверьте каждый символ и нажмите «Сохранить» ещё раз.</string>
     <string name="contacts_no_address">В этом QR-коде нет адреса кошелька.</string>
 </resources>

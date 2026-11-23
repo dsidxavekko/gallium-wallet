@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">Ce n\'est pas une adresse Arc. Elle commence par 0x et compte 42 caractères.</string>
     <string name="contacts_bad_checksum">Cette adresse contient une faute de frappe (les majuscules ne correspondent pas). Copiez-la de nouveau depuis la source.</string>
     <string name="contacts_already_saved">Cette adresse est déjà dans vos contacts.</string>
+    <string name="contacts_looks_like_another">Cette adresse ressemble presque à celle d’un de vos contacts. Vérifiez chaque caractère, puis touchez Enregistrer à nouveau.</string>
     <string name="contacts_no_address">Ce code QR ne contient pas d\'adresse de portefeuille.</string>
 </resources>

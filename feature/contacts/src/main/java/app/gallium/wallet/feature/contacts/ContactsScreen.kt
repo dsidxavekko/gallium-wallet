@@ -244,6 +244,7 @@ private fun AddressProblem.message(): Int = when (this) {
     AddressProblem.BadChecksum -> R.string.contacts_bad_checksum
     AddressProblem.AlreadySaved -> R.string.contacts_already_saved
     AddressProblem.NoAddressInCode -> R.string.contacts_no_address
+    AddressProblem.LooksLikeAnother -> R.string.contacts_looks_like_another
 }
 
 private fun readClipboard(context: Context): String? {

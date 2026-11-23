@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">To nie jest adres Arc. Zaczyna się od 0x i ma 42 znaki.</string>
     <string name="contacts_bad_checksum">W tym adresie jest literówka (wielkie litery się nie zgadzają). Skopiuj go ponownie ze źródła.</string>
     <string name="contacts_already_saved">Ten adres już jest w Twoich kontaktach.</string>
+    <string name="contacts_looks_like_another">Ten adres wygląda prawie tak samo jak jeden z Twoich kontaktów. Sprawdź każdy znak i ponownie dotknij Zapisz.</string>
     <string name="contacts_no_address">Ten kod QR nie zawiera adresu portfela.</string>
 </resources>

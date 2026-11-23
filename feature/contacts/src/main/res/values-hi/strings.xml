@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">यह Arc पता नहीं है। यह 0x से शुरू होता है और इसमें 42 अक्षर होते हैं।</string>
     <string name="contacts_bad_checksum">इस पते में गलती है (बड़े अक्षर मेल नहीं खाते)। इसे स्रोत से दोबारा कॉपी करें।</string>
     <string name="contacts_already_saved">यह पता पहले से आपके संपर्कों में है।</string>
+    <string name="contacts_looks_like_another">यह पता आपके किसी संपर्क से लगभग मिलता-जुलता है। हर अक्षर जाँचें, फिर दोबारा सहेजें दबाएँ।</string>
     <string name="contacts_no_address">इस QR कोड में वॉलेट का पता नहीं है।</string>
 </resources>

@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">Arcアドレスではありません。0xで始まる42文字です。</string>
     <string name="contacts_bad_checksum">このアドレスには間違いがあります（大文字と小文字が合っていません）。元の場所からもう一度コピーしてください。</string>
     <string name="contacts_already_saved">このアドレスはすでに連絡先にあります。</string>
+    <string name="contacts_looks_like_another">このアドレスは連絡先の1つとほぼ同じに見えます。1文字ずつ確認してから、もう一度「保存」をタップしてください。</string>
     <string name="contacts_no_address">このQRコードにはウォレットアドレスが含まれていません。</string>
 </resources>

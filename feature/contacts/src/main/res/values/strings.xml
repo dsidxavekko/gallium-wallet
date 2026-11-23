@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">That isn\'t an Arc address. It starts with 0x and has 42 characters.</string>
     <string name="contacts_bad_checksum">This address has a typo (the capital letters don\'t match). Copy it again from the source.</string>
     <string name="contacts_already_saved">This address is already in your contacts.</string>
+    <string name="contacts_looks_like_another">This address looks almost the same as one of your contacts. Check every character, then tap Save again.</string>
     <string name="contacts_no_address">This QR code doesn\'t contain a wallet address.</string>
 </resources>

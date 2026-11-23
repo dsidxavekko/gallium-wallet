@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">هذا ليس عنوان Arc. يبدأ بـ 0x ويتكون من 42 حرفًا.</string>
     <string name="contacts_bad_checksum">في هذا العنوان خطأ مطبعي (الأحرف الكبيرة لا تتطابق). انسخه مرة أخرى من مصدره.</string>
     <string name="contacts_already_saved">هذا العنوان موجود بالفعل في جهات اتصالك.</string>
+    <string name="contacts_looks_like_another">يشبه هذا العنوان إلى حد كبير أحد جهات اتصالك. تحقق من كل حرف ثم اضغط حفظ مرة أخرى.</string>
     <string name="contacts_no_address">لا يحتوي رمز QR هذا على عنوان محفظة.</string>
 </resources>

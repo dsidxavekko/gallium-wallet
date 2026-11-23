@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">Toto nie je adresa v sieti Arc. Začína sa 0x a má 42 znakov.</string>
     <string name="contacts_bad_checksum">Adresa obsahuje preklep (veľké písmená nesedia). Skopírujte ju znova zo zdroja.</string>
     <string name="contacts_already_saved">Táto adresa už je vo vašich kontaktoch.</string>
+    <string name="contacts_looks_like_another">Táto adresa vyzerá takmer rovnako ako jeden z vašich kontaktov. Skontrolujte každý znak a znova ťuknite na Uložiť.</string>
     <string name="contacts_no_address">Tento QR kód neobsahuje adresu peňaženky.</string>
 </resources>

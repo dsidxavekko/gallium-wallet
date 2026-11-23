@@ -2,6 +2,8 @@ package app.gallium.wallet.feature.contacts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.gallium.wallet.core.chain.KnownAddress
+import app.gallium.wallet.core.chain.LookAlikes
 import app.gallium.wallet.core.crypto.Eip55
 import app.gallium.wallet.core.data.savingOrNull
 import app.gallium.wallet.core.data.Contact
@@ -16,7 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class AddressProblem { BadFormat, BadChecksum, AlreadySaved, NoAddressInCode }
+enum class AddressProblem { BadFormat, BadChecksum, AlreadySaved, NoAddressInCode, LooksLikeAnother }
 
 /** The "Add contact" form. [nameProblem] is set after a save attempt. */
 data class AddContact(
@@ -24,6 +26,8 @@ data class AddContact(
     val name: String = "",
     val addressProblem: AddressProblem? = null,
     val nameProblem: SaveContact? = null,
+    /** The address that was warned about as a look-alike: saving it again, unchanged, is the person's confirmation. */
+    val warnedAbout: String? = null,
 )
 
 /** The contact being renamed (or deleted). */
@@ -69,6 +73,11 @@ class ContactsViewModel @Inject constructor(private val book: ContactBook) : Vie
             is Eip55.Result.Valid -> check.address
         }
         if (book.nameOf(address) != null) return _adding.update { it?.copy(addressProblem = AddressProblem.AlreadySaved) }
+        // Address poisoning: a contact is trusted in Send, so an address that imitates a saved one is shown once first.
+        val imitates = book.contacts.value.any { LookAlikes.compare(address, KnownAddress(it.address, KnownAddress.Source.Contact(it.name))) != null }
+        if (imitates && form.warnedAbout != address.checksummed) {
+            return _adding.update { it?.copy(addressProblem = AddressProblem.LooksLikeAnother, warnedAbout = address.checksummed) }
+        }
         viewModelScope.launch {
             when (val result = savingOrNull { book.save(form.name, address) }) {
                 null -> Unit // not saved; the form stays open to try again

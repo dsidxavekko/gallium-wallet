@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">Bu bir Arc adresi değil. 0x ile başlar ve 42 karakterden oluşur.</string>
     <string name="contacts_bad_checksum">Bu adreste bir yazım hatası var (büyük harfler uyuşmuyor). Kaynağından tekrar kopyalayın.</string>
     <string name="contacts_already_saved">Bu adres zaten kişilerinizde.</string>
+    <string name="contacts_looks_like_another">Bu adres kişilerinizden birine neredeyse aynı görünüyor. Her karakteri kontrol edin, sonra yeniden Kaydet’e dokunun.</string>
     <string name="contacts_no_address">Bu QR kodunda bir cüzdan adresi yok.</string>
 </resources>

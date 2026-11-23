@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">Ini bukan alamat Arc. Alamat diawali 0x dan terdiri dari 42 karakter.</string>
     <string name="contacts_bad_checksum">Alamat ini salah ketik (huruf kapitalnya tidak cocok). Salin lagi dari sumbernya.</string>
     <string name="contacts_already_saved">Alamat ini sudah ada di kontak Anda.</string>
+    <string name="contacts_looks_like_another">Alamat ini hampir sama dengan salah satu kontak Anda. Periksa setiap karakter, lalu ketuk Simpan lagi.</string>
     <string name="contacts_no_address">Kode QR ini tidak berisi alamat dompet.</string>
 </resources>

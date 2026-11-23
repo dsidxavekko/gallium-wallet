@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">Đây không phải địa chỉ Arc. Địa chỉ bắt đầu bằng 0x và có 42 ký tự.</string>
     <string name="contacts_bad_checksum">Địa chỉ này có lỗi gõ (chữ hoa không khớp). Hãy sao chép lại từ nguồn.</string>
     <string name="contacts_already_saved">Địa chỉ này đã có trong danh bạ của bạn.</string>
+    <string name="contacts_looks_like_another">Địa chỉ này trông gần giống một liên hệ của bạn. Hãy kiểm tra từng ký tự rồi nhấn Lưu lần nữa.</string>
     <string name="contacts_no_address">Mã QR này không chứa địa chỉ ví.</string>
 </resources>

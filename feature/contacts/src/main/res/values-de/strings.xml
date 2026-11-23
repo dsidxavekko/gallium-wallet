@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">Das ist keine Arc-Adresse. Sie beginnt mit 0x und hat 42 Zeichen.</string>
     <string name="contacts_bad_checksum">Diese Adresse enthält einen Tippfehler (die Großbuchstaben passen nicht). Kopiere sie noch einmal aus der Quelle.</string>
     <string name="contacts_already_saved">Diese Adresse ist schon in deinen Kontakten.</string>
+    <string name="contacts_looks_like_another">Diese Adresse sieht fast genauso aus wie einer deiner Kontakte. Prüfe jedes Zeichen und tippe dann erneut auf Speichern.</string>
     <string name="contacts_no_address">Dieser QR-Code enthält keine Wallet-Adresse.</string>
 </resources>

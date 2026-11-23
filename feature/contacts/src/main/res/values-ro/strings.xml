@@ -12,5 +12,6 @@
     <string name="contacts_bad_format">Aceasta nu este o adresă Arc. Începe cu 0x și are 42 de caractere.</string>
     <string name="contacts_bad_checksum">Această adresă are o greșeală (literele mari nu se potrivesc). Copiază-o din nou din sursă.</string>
     <string name="contacts_already_saved">Această adresă este deja în contactele tale.</string>
+    <string name="contacts_looks_like_another">Această adresă seamănă aproape identic cu a unuia dintre contactele tale. Verifică fiecare caracter, apoi atinge din nou Salvează.</string>
     <string name="contacts_no_address">Acest cod QR nu conține o adresă de portofel.</string>
 </resources>

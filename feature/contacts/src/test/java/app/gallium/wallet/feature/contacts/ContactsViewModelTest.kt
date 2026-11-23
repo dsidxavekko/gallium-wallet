@@ -41,6 +41,24 @@ class ContactsViewModelTest {
     }
 
     @Test
+    fun anAddressImitatingAContactIsWarnedAboutOnceThenSaved() {
+        // Same first and last characters as Anna, different in the middle: the shape of an address-poisoning twin.
+        val hex = anna.checksummed.substring(2).lowercase()
+        val twin = EvmAddress.fromAnyCase("0x" + hex.take(6) + "0".repeat(hex.length - 12) + hex.takeLast(6))
+        val vm = ContactsViewModel(Book(Contact("Anna", anna)))
+        vm.startAdd()
+        vm.onAddressChanged(twin.checksummed)
+        vm.onNameChanged("Twin")
+        vm.saveNew()
+        assertEquals(AddressProblem.LooksLikeAnother, vm.adding.value?.addressProblem)
+        assertEquals(1, vm.contacts.value.size)
+        // Unchanged and saved again: the person has looked.
+        vm.saveNew()
+        assertNull(vm.adding.value)
+        assertEquals(2, vm.contacts.value.size)
+    }
+
+    @Test
     fun addsAContact() {
         val vm = ContactsViewModel(Book())
         vm.startAdd()
