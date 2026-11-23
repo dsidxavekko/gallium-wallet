@@ -72,8 +72,6 @@ class MainActivity : FragmentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         // No other app's overlay can sit over the wallet and trick a tap (tapjacking).
         window.setHideOverlayWindows(true)
-        // A cheap file-existence check, fine on the main thread.
-        val hasWallet = seedVault.hasWallet()
         // Not again after the system recreates the activity: the link was handled the first time.
         if (savedInstanceState == null) {
             readPaymentLink(intent)
@@ -140,7 +138,10 @@ class MainActivity : FragmentActivity() {
                             DisposableEffect(generation) { onDispose { profileSession.release(generation) } }
                             CompositionLocalProvider(LocalViewModelStoreOwner provides generation) {
                                 GalliumNavHost(
-                                    hasWallet = hasWallet,
+                                    // Asked again for every UI generation: a wallet made in this very session (onboarding)
+                                    // must not send the next generation back to the welcome screen.
+                                    // A cheap file-existence check, fine on the main thread.
+                                    hasWallet = remember(generation.number) { seedVault.hasWallet() },
                                     paymentLink = link,
                                     locked = locked,
                                     onPaymentLinkOpened = { paymentLink.value = null },

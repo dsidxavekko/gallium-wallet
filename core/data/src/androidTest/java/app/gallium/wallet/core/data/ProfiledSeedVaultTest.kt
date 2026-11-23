@@ -117,9 +117,9 @@ class ProfiledSeedVaultTest {
     @Test
     fun theDecoyDoesNotGiveExtraGuesses() {
         val vault = both()
-        // One try is one failure, not one per wallet: the fifth wrong try starts the pause, not the third.
+        // One try is one failure, not one per wallet: after three wrong tries two free ones are left, not none.
         repeat(2) { vault.unlock(wrongPin.toCharArray()) }
-        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 3), vault.unlock(wrongPin.toCharArray()))
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 2), vault.unlock(wrongPin.toCharArray()))
     }
 
     @Test
@@ -234,8 +234,9 @@ class ProfiledSeedVaultTest {
             PinCheck.Wrong(freeAttemptsLeft = 4),
             vault.changeDecoyPin(wrongPin.toCharArray(), decoyPin.toCharArray(), "111222".toCharArray()),
         )
+        // A right real PIN clears the count, so the wrong decoy PIN is the first failure again.
         assertEquals(
-            PinCheck.Wrong(freeAttemptsLeft = 3),
+            PinCheck.Wrong(freeAttemptsLeft = 4),
             vault.changeDecoyPin(realPin.toCharArray(), wrongPin.toCharArray(), "111222".toCharArray()),
         )
         // The decoy still has its old PIN.
