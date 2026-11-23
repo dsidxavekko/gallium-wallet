@@ -657,7 +657,7 @@ class SendViewModel @Inject constructor(
                             lookAlike = findLookAlike(current.to), testOffer = testOffer,
                             note = note.takeIf { sealed != null },
                         ),
-                    )
+                    ) { it is SendStep.Amount && it.to == current.to && it.quoting }
                 }
             } catch (_: ChainException) {
                 updateAmount { it.copy(quoting = false, error = AmountError.Network) }
@@ -683,7 +683,11 @@ class SendViewModel @Inject constructor(
                     return@launch
                 }
                 pendingTest = PendingTest(review.amount, wasMax = maxAmount != null, note = review.note)
-                showReview(SendStep.Review(quote, review.asset, test, review.recipient, review.recipientName, lookAlike = review.lookAlike, isTest = true))
+                val shown = showReview(SendStep.Review(quote, review.asset, test, review.recipient, review.recipientName, lookAlike = review.lookAlike, isTest = true)) {
+                    it is SendStep.Review && it.quote === review.quote && it.quoting
+                }
+                // The person left meanwhile: no test is under way, so nothing is waiting for "the rest".
+                if (!shown) pendingTest = null
             } catch (_: ChainException) {
                 _step.update { if (it is SendStep.Review && it.quote === review.quote) it.copy(quoting = false, problem = true) else it }
             }
@@ -727,14 +731,19 @@ class SendViewModel @Inject constructor(
                 maxAmount = if (pending.wasMax) rest else null
                 showReview(
                     SendStep.Review(quote, done.asset, rest, done.to, contactBook.nameOf(done.to), lookAlike = findLookAlike(done.to), note = pending.note.takeIf { sealed != null }),
-                )
+                ) { it is SendStep.Done && it.quotingRest }
             } catch (_: ChainException) {
                 _step.update { if (it is SendStep.Done) it.copy(quotingRest = false, restError = AmountError.Network) else it }
             }
         }
     }
 
-    private fun showReview(review: SendStep.Review) {
+    /**
+     * Shows [review] only if the screen is still where the work started ([stillThere]): a fee that arrives after the
+     * person went elsewhere must not pull them back to a payment they left.
+     */
+    private fun showReview(review: SendStep.Review, stillThere: (SendStep) -> Boolean): Boolean {
+        if (!stillThere(_step.value)) return false
         _step.value = review
         viewModelScope.launch {
             // The user's own names win over explorer names: "You send €25 to Anna".
@@ -742,6 +751,7 @@ class SendViewModel @Inject constructor(
             val preview = previewer.preview(review.quote).let { it.copy(names = it.names + names) }
             _step.update { if (it is SendStep.Review && it.quote === review.quote) it.copy(preview = preview) else it }
         }
+        return true
     }
 
     private fun loadBalances() {
@@ -782,7 +792,10 @@ class SendViewModel @Inject constructor(
         }
         when (val current = _step.value) {
             is SendStep.Recipient -> return false
-            is SendStep.Amount -> _step.update { recipientStep(current.to.checksummed) }
+            is SendStep.Amount -> {
+                // A fee is being measured for this very step: leaving now would let its answer pull the screen back.
+                if (!current.quoting) _step.update { recipientStep(current.to.checksummed) }
+            }
             is SendStep.Review -> {
                 maxAmount = null
                 // Backing out of the test goes back to the whole sum.
