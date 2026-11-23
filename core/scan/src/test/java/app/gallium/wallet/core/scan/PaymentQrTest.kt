@@ -73,6 +73,13 @@ class PaymentQrTest {
     }
 
     @Test
+    fun aWalletLinkNamingAnotherAssetCarriesNoAmount() {
+        val token = "0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a"
+        assertEquals(null, PaymentQr.parse("https://link.trustwallet.com/send?asset=c60_t$token&address=$to&amount=1.25")!!.amount)
+        assertEquals(null, PaymentQr.parse("https://example.com/pay?token=$token&address=$to&amount=5")!!.amount)
+    }
+
+    @Test
     fun metamaskLink() {
         val p = PaymentQr.parse("https://metamask.app.link/send/$to@5042002?value=1e18")!!
         assertEquals(to, p.address)

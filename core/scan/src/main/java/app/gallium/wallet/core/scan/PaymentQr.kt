@@ -90,7 +90,11 @@ object PaymentQr {
     private fun walletLink(text: String): ScannedPayment? {
         val params = query(text)
         val address = (params["address"] ?: params["to"] ?: params["recipient"])?.takeIf(EXACT_ADDRESS::matches) ?: return null
-        val amount = params["amount"]?.let { TokenAmount.parse(it, Usdc.ERC20_DECIMALS) }?.units?.let(::nativeUsdc)
+        // An amount next to a named asset or token is in that asset's units, not USDC's: no amount rather than a wrong one.
+        // Trust Wallet's `asset=c60` is a chain's own coin; `asset=c60_t0x…` and `token=` name a token.
+        val namesAsset = listOf("token", "contract", "currency").any { it in params } ||
+            params["asset"]?.let { !Regex("^c\\d+$").matches(it) } == true
+        val amount = params["amount"]?.takeIf { !namesAsset }?.let { TokenAmount.parse(it, Usdc.ERC20_DECIMALS) }?.units?.let(::nativeUsdc)
         return ScannedPayment(address, amount)
     }
 
