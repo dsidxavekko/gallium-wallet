@@ -37,7 +37,7 @@ fun ToolsRoute(
         simpleMode = simpleMode == true,
         onCheckToken = onCheckToken,
         onTutorial = if (viewModel.tutorialAvailable) onTutorial else null,
-        onScheduled = onScheduled,
+        onScheduled = onScheduled.takeUnless { viewModel.isDecoy },
         onGlossary = onGlossary,
         modifier = modifier,
     )
@@ -50,7 +50,7 @@ internal fun ToolsScreen(
     simpleMode: Boolean,
     onCheckToken: () -> Unit,
     onTutorial: (() -> Unit)?,
-    onScheduled: () -> Unit,
+    onScheduled: (() -> Unit)?,
     onGlossary: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -72,7 +72,7 @@ internal fun ToolsScreen(
                 // Simple mode only simplifies what is shown: token check and scheduling are the advanced ones.
                 if (!simpleMode) SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken, Modifier.cascade(cascade, 0))
                 onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 1)) }
-                if (!simpleMode) SettingsLink(CoreUiR.drawable.ic_schedule, R.string.settings_scheduled, R.string.settings_scheduled_hint, onScheduled, Modifier.cascade(cascade, 2))
+                if (!simpleMode) onScheduled?.let { SettingsLink(CoreUiR.drawable.ic_schedule, R.string.settings_scheduled, R.string.settings_scheduled_hint, it, Modifier.cascade(cascade, 2)) }
                 SettingsLink(CoreUiR.drawable.ic_info, R.string.settings_glossary, R.string.settings_glossary_hint, onGlossary, Modifier.cascade(cascade, 3))
             }
         }

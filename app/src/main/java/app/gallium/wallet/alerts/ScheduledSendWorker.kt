@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ContactBook
 import app.gallium.wallet.core.data.ScheduledTransfers
 import dagger.hilt.EntryPoint
@@ -24,11 +25,14 @@ class ScheduledSendWorker(context: Context, params: WorkerParameters) : Coroutin
         fun scheduledContacts(): ContactBook
         fun scheduledNotifier(): ScheduledSendNotifier
         fun scheduledNetwork(): ArcNetwork
+        fun scheduledProfile(): ActiveProfile
     }
 
     override suspend fun doWork(): Result {
         val id = inputData.getString(KEY_ID) ?: return Result.success()
         val deps = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java)
+        // The decoy wallet is open: show nothing, and keep the real wallet's reminder for a later try.
+        if (deps.scheduledProfile().isDecoy) return Result.retry()
         // Cancelled or already sent since this run was queued.
         val transfer = deps.scheduledTransfers().get(id) ?: return Result.success()
         // A transfer made on the other network can't be sent from this one. The reminder is kept (retried with a

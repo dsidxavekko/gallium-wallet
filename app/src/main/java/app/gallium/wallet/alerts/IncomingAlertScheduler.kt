@@ -8,6 +8,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.IncomingStore
 import app.gallium.wallet.core.data.WalletWatcher
@@ -34,6 +35,7 @@ class IncomingAlertScheduler @Inject constructor(
     private val store: IncomingStore,
     private val watchStore: WatchStore,
     private val watcher: WalletWatcher,
+    private val profile: ActiveProfile,
 ) {
     private val scope = backgroundScope(Dispatchers.Default)
 
@@ -42,6 +44,8 @@ class IncomingAlertScheduler @Inject constructor(
             combine(settings.incomingAlerts, settings.suspiciousAlerts) { incoming, suspicious -> incoming || suspicious }
                 .distinctUntilChanged()
                 .collect { enabled ->
+                    // The decoy wallet has no alerts, and its own (empty) settings must not cancel the real wallet's work.
+                    if (profile.isDecoy) return@collect
                     val work = WorkManager.getInstance(context)
                     // The check used to be named after the money alert alone.
                     work.cancelUniqueWork(LEGACY_WORK_NAME)
@@ -62,6 +66,7 @@ class IncomingAlertScheduler @Inject constructor(
 
     /** The person opened or left the app: changes up to now are theirs, not news. */
     fun appUsed() {
+        if (profile.isDecoy) return
         scope.launch { watcher.markAppUsed() }
     }
 
@@ -71,6 +76,7 @@ class IncomingAlertScheduler @Inject constructor(
      * seconds from now takes the new baseline instead (it stays quiet because the app was just used).
      */
     fun appLeft() {
+        if (profile.isDecoy) return
         scope.launch {
             watcher.markAppUsed()
             if (!settings.incomingAlerts.first() && !settings.suspiciousAlerts.first()) return@launch

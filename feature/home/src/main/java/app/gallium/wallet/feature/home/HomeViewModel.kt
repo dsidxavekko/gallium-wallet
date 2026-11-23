@@ -20,6 +20,7 @@ import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.BackupCheckState
+import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.BackupReminder
 import app.gallium.wallet.core.data.ExchangeRates
 import app.gallium.wallet.core.data.SeedVault
@@ -103,6 +104,7 @@ class HomeViewModel internal constructor(
     private val explorer: ExplorerApi? = null,
     visibility: TokenVisibility? = null,
     private val appLock: AppLock? = null,
+    private val profile: ActiveProfile? = null,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
@@ -116,7 +118,8 @@ class HomeViewModel internal constructor(
         explorer: ExplorerApi,
         visibility: TokenVisibility,
         appLock: AppLock,
-    ) : this(seedVault, rpc, balances, history, rates, settings, Dispatchers.IO, explorer, visibility, appLock)
+        profile: ActiveProfile,
+    ) : this(seedVault, rpc, balances, history, rates, settings, Dispatchers.IO, explorer, visibility, appLock, profile)
 
     /** Held tokens that aren't Circle's, null until the explorer first answers. */
     private val others = MutableStateFlow<List<OtherToken>?>(null)
@@ -146,8 +149,9 @@ class HomeViewModel internal constructor(
             otherTokens = shown.map(::otherLine),
             hiddenTokens = hidden.map(::otherLine),
             showTutorial = rpc.network.faucetUrl != null && !tutorialDone,
-            showBackupCheck = BackupReminder.isDue(backup, now()),
-            offerCloudBackup = backup.offerCloudBackup,
+            // The decoy wallet has no recovery phrase worth checking and no cloud copy: no reminders for it.
+            showBackupCheck = profile?.isDecoy != true && BackupReminder.isDue(backup, now()),
+            offerCloudBackup = profile?.isDecoy != true && backup.offerCloudBackup,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, _state.value)
     private var loading: Job? = null
