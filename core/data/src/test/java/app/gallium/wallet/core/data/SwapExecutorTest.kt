@@ -50,6 +50,7 @@ class SwapExecutorTest {
         val receipt: (String) -> ReceiptStatus? = { ReceiptStatus.Success },
         /** What the pool answers (6-decimal units) when the swap is priced again; null = the pool can't be reached. */
         val poolAnswer: BigInteger? = BigInteger.valueOf(4_480_000),
+        val blockTime: Long? = null,
     ) : ChainRpc {
         override val network = ArcNetwork.TESTNET
         val sentTo = ArrayList<EvmAddress>()
@@ -63,6 +64,7 @@ class SwapExecutorTest {
             if (to == app.gallium.wallet.core.chain.swap.SwapContracts.ARC.router) swapData += data
             return BigInteger.valueOf(100_000)
         }
+        override suspend fun latestBlockTime(): Long? = blockTime
         override suspend fun nonce(address: EvmAddress): BigInteger = BigInteger.valueOf(sentTo.size.toLong())
         override suspend fun feeSuggestion() = FeeSuggestion(BigInteger.TEN.pow(9), BigInteger.ONE)
         override suspend fun sendRawTransaction(raw: ByteArray) = "0x" + "00".repeat(32)
@@ -92,6 +94,17 @@ class SwapExecutorTest {
         assertEquals(usdcToken, rpc.sentTo[0])
         assertEquals(app.gallium.wallet.core.chain.swap.SwapContracts.ARC.permit2, rpc.sentTo[1])
         assertEquals(app.gallium.wallet.core.chain.swap.SwapContracts.ARC.router, rpc.sentTo[2])
+    }
+
+    @Test fun `deadlines follow the chain's clock, not a phone clock that runs hours ahead`() = runTest {
+        val chainNow = System.currentTimeMillis() / 1000 - 6 * 3600 // the phone is six hours ahead of the chain
+        val rpc = Rpc(blockTime = chainNow)
+        val (executor, _) = executor(rpc)
+        assertTrue(executor.execute(phrase, owner, plan) is SwapOutcome.Done)
+        // execute(bytes commands, bytes[] inputs, uint256 deadline): the third word after the selector.
+        val data = rpc.swapData.single()
+        val deadline = BigInteger(1, data.copyOfRange(4 + 64, 4 + 96)).toLong()
+        assertTrue("deadline $deadline vs chain $chainNow", deadline in chainNow..(chainNow + 31 + 60))
     }
 
     @Test fun `a swap that can't be priced sends nothing and says the approvals are done`() = runTest {

@@ -49,6 +49,12 @@ interface ChainRpc {
      * recovered). Only used to find a wallet's public key; sources that can't answer simply don't override this.
      */
     suspend fun signedTransaction(hash: String): SignedTransactionFields? = null
+
+    /**
+     * The timestamp (seconds) of the latest block: the chain's own clock, which deadlines and expiries are judged by.
+     * Null when the source can't tell; callers then fall back to the phone's clock.
+     */
+    suspend fun latestBlockTime(): Long? = null
 }
 
 enum class ReceiptStatus { Success, Failed }

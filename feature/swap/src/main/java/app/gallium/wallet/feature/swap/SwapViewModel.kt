@@ -6,6 +6,7 @@ import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
+import app.gallium.wallet.core.chain.nowSeconds
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.swap.RateCheck
 import app.gallium.wallet.core.chain.swap.RateGuard
@@ -29,7 +30,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class SwapError {
     NotANumber,
@@ -100,7 +103,11 @@ class SwapViewModel @Inject constructor(
         val total = review.plan.steps.size
         _step.value = SwapStep.Swapping(0, total)
         val quote = review.plan.quote
-        val outcome = executor.execute(phrase, owner, review.plan, onStep = { _step.value = SwapStep.Swapping(it, total) })
+        // Once the first approval is signed the steps belong together: leaving the screen must not stop after the
+        // approvals and drop the swap (or its result).
+        val outcome = withContext(NonCancellable) {
+            executor.execute(phrase, owner, review.plan, onStep = { _step.value = SwapStep.Swapping(it, total) })
+        }
         history.invalidate()
         _step.value = when (outcome) {
             is SwapOutcome.Done -> SwapStep.Done(quote.pay, quote.amountIn, quote.get, quote.amountOut, outcome.explorerUrl, outcome.confirmed)
@@ -163,7 +170,7 @@ class SwapViewModel @Inject constructor(
             try {
                 val quote = quoter.quote(current.pay, amount)
                 val dollarsPerEuro = runCatching { rates.eurUsd() }.getOrNull()
-                val plan = planner.plan(owner, quote, nowSeconds())
+                val plan = planner.plan(owner, quote, rpc.nowSeconds())
                 // USDC sold also has to leave room for the fees; EURC sold only needs USDC for the fees.
                 val needed = if (current.pay == Asset.USDC) amount + plan.feeCeiling else plan.feeCeiling
                 if (usdc < needed) {
@@ -233,8 +240,6 @@ class SwapViewModel @Inject constructor(
     private fun update(change: (SwapStep.Amount) -> SwapStep.Amount) {
         _step.update { if (it is SwapStep.Amount) change(it) else it }
     }
-
-    private fun nowSeconds() = System.currentTimeMillis() / 1000
 
     override fun onCleared() = approval.clear()
 }

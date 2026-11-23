@@ -4,6 +4,7 @@ import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.ReceiptStatus
 import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.chain.nowSeconds
 import app.gallium.wallet.core.chain.Usdc
 import app.gallium.wallet.core.chain.TransactionPlanner
 import app.gallium.wallet.core.chain.swap.SwapPlan
@@ -46,7 +47,7 @@ class SwapExecutor @Inject constructor(
         owner: EvmAddress,
         plan: SwapPlan,
         onStep: (index: Int) -> Unit = {},
-        nowSeconds: () -> Long = { System.currentTimeMillis() / 1000 },
+        nowSeconds: (suspend () -> Long)? = null,
     ): SwapOutcome {
         var lastUrl: String? = null
         var lastConfirmed = true
@@ -57,7 +58,7 @@ class SwapExecutor @Inject constructor(
             } else {
                 plan.quote
             }
-            val call = swaps.callFor(step, quoteForStep, nowSeconds())
+            val call = swaps.callFor(step, quoteForStep, nowSeconds?.invoke() ?: rpc.nowSeconds())
             val quote = try {
                 // Fails here if the price moved past the minimum, or an approval is missing: nothing was sent.
                 planner.quote(owner, call.to, TokenAmount.zero(Usdc.NATIVE_DECIMALS), call.data)

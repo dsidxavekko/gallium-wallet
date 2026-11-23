@@ -132,6 +132,17 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
         }
     }
 
+    override suspend fun latestBlockTime(): Long? {
+        verifyChain()
+        val block = rpc.call("eth_getBlockByNumber", buildJsonArray { add("latest"); add(JsonPrimitive(false)) }) as? JsonObject
+        val stamp = block?.get("timestamp") ?: return null
+        return try {
+            quantity(stamp).takeIf { it.bitLength() < 63 }?.toLong()
+        } catch (_: ChainException) {
+            null
+        }
+    }
+
     private fun bytes(result: JsonElement): ByteArray {
         val text = (result as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
             ?: throw ChainException("Expected bytes")
