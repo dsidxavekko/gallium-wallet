@@ -17,7 +17,7 @@ class TokenReader @Inject constructor(private val rpc: ChainRpc) {
     suspend fun info(token: EvmAddress): TokenInfo {
         cache[token]?.let { return it }
         val symbol = runCatching { Abi.string(rpc.call(token, Hex.decode(Erc20.SYMBOL))) }.getOrNull()
-            ?.take(MAX_SYMBOL_LENGTH)?.filter { !it.isISOControl() }?.ifBlank { null }
+            ?.let { ForeignText.clean(it, MAX_SYMBOL_LENGTH) }
         val decimals = runCatching { Abi.uint(rpc.call(token, Hex.decode(Erc20.DECIMALS)).copyOf(Abi.WORD)) }.getOrNull()
             ?.takeIf { it.bitLength() <= 8 }?.toInt()?.takeIf { it <= TokenAmount.MAX_DECIMALS }
         return TokenInfo(symbol, decimals).also { cache[token] = it }

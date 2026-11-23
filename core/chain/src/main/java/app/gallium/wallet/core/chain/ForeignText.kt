@@ -14,7 +14,7 @@ object ForeignText {
     const val MESSAGE_LENGTH = 120
 
     private val LINK = Regex(
-        """(?i)(\b[a-z][a-z0-9+.-]*://|\bwww\.|\b[a-z0-9-]+\.(com|net|org|io|xyz|app|link|site|online|finance|top|info|co|me|cc|gg|to|ly|ru|cn)\b|t\.me/)""",
+        """(?i)(\b[a-z][a-z0-9+.-]*://|\bwww\.|\b[a-z0-9-]+\.(com|net|org|io|xyz|app|link|site|online|finance|top|info|co|me|cc|gg|to|ly|ru|cn|pro|live|click|wtf|fun|club|vip|shop|store|tech|dev|ai|win|bid|icu|cfd|work|space|website|network|world|today|cloud|page|zip|mov|sbs|buzz|rest|lol|gift|claims|airdrop|exchange|market|trade|money|cash|gold|bio|one|xxx|su|tk|ml|ga|cf|gq|pw|ws|in|us|uk|de|fr|eu|tv|id|is|it|nl|jp|kr)\b|t\.me/)""",
     )
 
     fun clean(text: String?, maxLength: Int): String? =

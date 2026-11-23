@@ -171,7 +171,7 @@ class ArcscanApi(
                     from = EvmAddress.fromAnyCase((t["from"] as JsonObject).text("hash")!!),
                     to = EvmAddress.fromAnyCase((t["to"] as JsonObject).text("hash")!!),
                     token = EvmAddress.fromAnyCase(token.text("address_hash") ?: token.text("address")!!),
-                    symbol = token.text("symbol"),
+                    symbol = tokenText(token, "symbol", SYMBOL_LENGTH),
                     decimals = token.text("decimals")?.toIntOrNull(),
                     units = uint256((t["total"] as JsonObject).text("value")!!),
                     timestamp = timestamp(t.text("timestamp")!!),
@@ -206,8 +206,8 @@ class ArcscanApi(
                 if (token.text("type") != "ERC-20") return@mapNotNull null
                 ExplorerTokenBalance(
                     token = EvmAddress.fromAnyCase(token.text("address_hash") ?: token.text("address")!!),
-                    name = token.text("name"),
-                    symbol = token.text("symbol"),
+                    name = tokenText(token, "name", NAME_LENGTH),
+                    symbol = tokenText(token, "symbol", SYMBOL_LENGTH),
                     decimals = token.text("decimals")?.toIntOrNull()?.takeIf { it in 0..TokenAmount.MAX_DECIMALS },
                     units = uint256(b.text("value")!!),
                     flaggedAsScam = token.text("reputation") == "scam",
@@ -262,7 +262,7 @@ class ArcscanApi(
         val text = http.newCall(request).awaitAndRead { response ->
             if (response.code == HTTP_TOO_MANY_REQUESTS) throw ChainException("Explorer is busy (HTTP 429)", rateLimited = true)
             if (!response.isSuccessful) throw ChainException("Explorer HTTP ${response.code}")
-            response.body.string()
+            response.boundedString()
         }
         return try {
             Json.parseToJsonElement(text)
@@ -270,6 +270,14 @@ class ArcscanApi(
             throw ChainException("Malformed explorer reply", e)
         }
     }
+
+    /**
+     * A token's own words about itself. Anyone can deploy a token and call it anything, so hidden and direction-changing
+     * characters are removed and the length is cut. Links stay in the text (it is only ever shown as plain text) because
+     * a link in a name is exactly what marks a token as junk: [TokenRisk] reads it from here.
+     */
+    private fun tokenText(token: JsonObject, key: String, maxLength: Int): String? =
+        ForeignText.cleanKeepingLinks(token.text(key), maxLength)
 
     private fun JsonObject.text(key: String): String? = this[key]?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
 
@@ -280,6 +288,10 @@ class ArcscanApi(
     }
 
     private companion object {
+        const val SYMBOL_LENGTH = 12
+
+        /** Longer than what the screens show, so a link at the end of a long name still marks the token as junk. */
+        const val NAME_LENGTH = 64
         const val PAGE_SIZE = 1000
         const val HTTP_TOO_MANY_REQUESTS = 429
         const val MAX_PAGES = 20

@@ -151,8 +151,20 @@ object TokenRisk {
         return LINK.containsMatchIn(lower) || SCAM_WORDS.any { it in lower }
     }
 
+    /**
+     * [text] as it looks to the eye, keeping every character: compatibility forms (full-width, circled, mathematical)
+     * become plain ones and letters of other alphabets that imitate Latin ones are mapped to them, then case and spaces go.
+     * Unlike [fold] nothing else is dropped, so names in any alphabet stay apart ("Мама" and "Маша" differ).
+     */
+    fun lookAlikeKey(text: String): String = buildString {
+        for (c in Normalizer.normalize(text, Normalizer.Form.NFKC)) {
+            if (c.isWhitespace()) continue
+            append((LOOK_ALIKES[c] ?: c).lowercaseChar())
+        }
+    }
+
     /** Upper-case letters and digits only, with common look-alike letters (Cyrillic, Greek, full-width) mapped to Latin. */
-    internal fun fold(text: String): String = buildString {
+    fun fold(text: String): String = buildString {
         // NFKC first: mathematical (𝐔𝐒𝐃𝐂), circled (Ⓤ), full-width and other compatibility letters become plain ones.
         for (c in Normalizer.normalize(text, Normalizer.Form.NFKC)) {
             val mapped = LOOK_ALIKES[c] ?: c
@@ -363,7 +375,8 @@ class TokenInspector @Inject constructor(
         if (e.revertData != null || e.rejectedByNode) null else throw e
     }
 
-    private fun clean(text: String): String? = text.filter { !it.isISOControl() }.trim().take(MAX_NAME_LENGTH).ifBlank { null }
+    /** Hidden and direction-changing characters out, length cut; a link stays, since a link in a name is a red flag ([TokenRisk]). */
+    private fun clean(text: String): String? = ForeignText.cleanKeepingLinks(text, MAX_NAME_LENGTH)
 
     private companion object {
         const val CACHE_MILLIS = 10 * 60 * 1000L

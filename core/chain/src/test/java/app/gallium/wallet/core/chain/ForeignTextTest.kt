@@ -30,7 +30,7 @@ class ForeignTextTest {
 
     @Test
     fun textWithALinkIsDropped() {
-        for (text in listOf("Go to https://evil.example", "visit www.claim.money", "claim-usdc.xyz", "Support: t.me/helpdesk", "Revoke at revoke.app")) {
+        for (text in listOf("Go to https://evil.example", "visit www.claim.money", "claim-usdc.xyz", "Support: t.me/helpdesk", "Revoke at revoke.app", "free-airdrop.click", "usdc-bonus.pro")) {
             assertNull(text, ForeignText.clean(text, 120))
         }
     }

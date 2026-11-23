@@ -100,4 +100,13 @@ class HistoryTest {
         val error = runCatching { api.transactions(owner) }.exceptionOrNull() as ChainException
         assertTrue(error.rateLimited)
     }
+
+    @Test fun tokenNamesAndSymbolsAreStrippedOfHiddenCharacters() = runTest {
+        // A right-to-left override and a zero-width space in a stranger's token: neither may reach the screen.
+        val body = """[{"value":"5000000","token":{"type":"ERC-20","address_hash":"0x89B50855Aa3bE2F677cD6303Cec089B5F319D72b","name":"Moon\u202EToken\u200B","symbol":"MN\u202E","decimals":"6"}}]"""
+        server.enqueue(MockResponse.Builder().body(body).build())
+        val token = api.tokenBalances(owner).single()
+        assertEquals("MoonToken", token.name)
+        assertEquals("MN", token.symbol)
+    }
 }

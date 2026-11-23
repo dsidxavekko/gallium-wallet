@@ -78,7 +78,7 @@ object OtherTokens {
         return MoneyText.format(MoneyText.exact(amount.toBigDecimal(), SHOWN_DECIMALS), suffix = suffix, maxDecimals = SHOWN_DECIMALS)
     }
 
-    private fun clean(text: String): String? = text.filter { !it.isISOControl() }.trim().take(MAX_NAME_LENGTH).ifBlank { null }
+    private fun clean(text: String): String? = ForeignText.cleanKeepingLinks(text, MAX_NAME_LENGTH)
 
     private const val DUST_DECIMALS = 4
     private const val SHOWN_DECIMALS = 4
