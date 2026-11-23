@@ -7,6 +7,8 @@ import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
+import app.gallium.wallet.core.chain.NoteKey
+import app.gallium.wallet.core.chain.NoteRecipients
 import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.chain.FiatFormat
 import app.gallium.wallet.core.chain.PortfolioValue
@@ -38,6 +40,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -86,6 +89,8 @@ data class HomeUiState(
     val showBackupCheck: Boolean = false,
     /** The backup card also offers a locked copy in Google Drive: none was saved yet. */
     val offerCloudBackup: Boolean = false,
+    /** Offer to turn on payment notes: the wallet holds money but nobody can write a note to it yet (see `NoteRecipients`). */
+    val offerNotes: Boolean = false,
     /** Simple mode: no swap button and no third-party tokens. Money the wallet holds is never hidden (see [AppSettings.simpleMode]). */
     val simple: Boolean = false,
     /** Simple mode: the action to explain right now (Receive first, then Send), null once both were tried. */
@@ -106,6 +111,7 @@ class HomeViewModel internal constructor(
     private val appLock: AppLock? = null,
     private val profile: ActiveProfile? = null,
     private val now: () -> Long = System::currentTimeMillis,
+    private val noteRecipients: NoteRecipients? = null,
 ) : ViewModel() {
 
     @Inject constructor(
@@ -119,7 +125,8 @@ class HomeViewModel internal constructor(
         visibility: TokenVisibility,
         appLock: AppLock,
         profile: ActiveProfile,
-    ) : this(seedVault, rpc, balances, history, rates, settings, Dispatchers.IO, explorer, visibility, appLock, profile)
+        noteRecipients: NoteRecipients,
+    ) : this(seedVault, rpc, balances, history, rates, settings, Dispatchers.IO, explorer, visibility, appLock, profile, noteRecipients = noteRecipients)
 
     /** Held tokens that aren't Circle's, null until the explorer first answers. */
     private val others = MutableStateFlow<List<OtherToken>?>(null)
@@ -203,11 +210,44 @@ class HomeViewModel internal constructor(
                 _state.update { it.copy(refreshing = false, error = false) }
                 show(all)
                 loadRate(all)
+                checkNotes(all)
             } finally {
                 // Also covers a pull that started while this refresh was already running.
                 _state.update { it.copy(refreshing = false) }
             }
         }
+    }
+
+    /** The notes offer is worked out once per screen: it costs explorer requests, and the answer rarely changes. */
+    private var notesChecked = false
+
+    /**
+     * Offers payment notes to a wallet that holds money but has never signed anything, so nobody can write to it.
+     * A wallet whose key is already readable is marked as done and never asked again. The real wallet only.
+     */
+    private suspend fun checkNotes(all: Map<Asset, TokenAmount>) {
+        val prefs = settings ?: return
+        val finder = noteRecipients ?: return
+        if (notesChecked || profile?.isDecoy == true || !rpcNetwork.explorerApiAvailable) return
+        if (all.values.none { it.units.signum() > 0 }) return
+        if (prefs.notesCardDone.first()) {
+            notesChecked = true
+            return
+        }
+        val owner = withContext(io) { seedVault.address() } ?: return
+        when (finder.keyOf(owner)) {
+            is NoteKey.Ready -> prefs.markNotesCardDone()
+            NoteKey.NotYet -> _state.update { it.copy(offerNotes = true) }
+            // Couldn't look: ask again at the next refresh.
+            NoteKey.Unavailable -> return
+        }
+        notesChecked = true
+    }
+
+    /** "Not now" on the notes card: it stays available in Settings. */
+    fun dismissNotes() {
+        _state.update { it.copy(offerNotes = false) }
+        settings?.let { prefs -> viewModelScope.launch { prefs.markNotesCardDone() } }
     }
 
     private var loadingOthers: Job? = null

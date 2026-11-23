@@ -32,4 +32,8 @@
     <string name="home_tutorial_start">Начать</string>
     <string name="home_tutorial_dismiss">Не сейчас</string>
     <string name="home_swap_short">Обмен</string>
+    <string name="home_notes_title">Получайте заметки к платежам</string>
+    <string name="home_notes_body">Сейчас никто не может добавить заметку к деньгам, которые отправляет вам. Включение стоит долю цента, один раз.</string>
+    <string name="home_notes_turn_on">Включить</string>
+    <string name="home_notes_later">Не сейчас</string>
 </resources>

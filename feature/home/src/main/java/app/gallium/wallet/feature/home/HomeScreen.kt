@@ -92,6 +92,7 @@ fun HomeRoute(
     onSwap: () -> Unit = {},
     onTutorial: () -> Unit = {},
     onBackupCheck: () -> Unit = {},
+    onNotes: () -> Unit = {},
     onCloudBackup: () -> Unit = {},
     onToken: (EvmAddress, hidden: Boolean) -> Unit = { _, _ -> },
     viewModel: HomeViewModel = hiltViewModel(),
@@ -119,6 +120,8 @@ fun HomeRoute(
         onTutorial = onTutorial,
         onDismissTutorial = viewModel::dismissTutorial,
         onBackupCheck = onBackupCheck,
+        onNotes = onNotes,
+        onDismissNotes = viewModel::dismissNotes,
         onCloudBackup = onCloudBackup,
         onSnoozeBackupCheck = viewModel::snoozeBackupCheck,
         onLock = viewModel::lockNow,
@@ -147,6 +150,8 @@ fun HomeScreen(
     onBackupCheck: () -> Unit = {},
     onCloudBackup: () -> Unit = {},
     onSnoozeBackupCheck: () -> Unit = {},
+    onNotes: () -> Unit = {},
+    onDismissNotes: () -> Unit = {},
     onLock: () -> Unit = {},
     onDismissHint: () -> Unit = {},
 ) {
@@ -201,6 +206,12 @@ fun HomeScreen(
                     Column {
                         Spacer(Modifier.height(8.dp))
                         BackupCard(state.offerCloudBackup, onBackupCheck, onCloudBackup, onSnoozeBackupCheck)
+                    }
+                }
+                AnimatedVisibility(state.offerNotes, enter = sectionEnter, exit = sectionExit) {
+                    Column {
+                        Spacer(Modifier.height(8.dp))
+                        NotesCard(onNotes, onDismissNotes)
                     }
                 }
                 AnimatedVisibility(state.showTutorial, enter = sectionEnter, exit = sectionExit) {
@@ -402,6 +413,38 @@ private fun BackupCard(offerCloud: Boolean, onCheck: () -> Unit, onCloud: () -> 
                         contentColor = GalliumTheme.colors.onWarning,
                     ),
                 ) { Text(stringResource(R.string.home_backup_check)) }
+            }
+        }
+    }
+}
+
+/** Offers payment notes to a wallet nobody can write a note to yet. A friendly invitation, not a warning. */
+@Composable
+private fun NotesCard(onTurnOn: () -> Unit, onLater: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(painterResource(CoreUiR.drawable.ic_note), contentDescription = null)
+                Text(stringResource(R.string.home_notes_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                stringResource(R.string.home_notes_body),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                TextButton(onClick = onLater) { Text(stringResource(R.string.home_notes_later)) }
+                Button(onClick = onTurnOn) { Text(stringResource(R.string.home_notes_turn_on)) }
             }
         }
     }

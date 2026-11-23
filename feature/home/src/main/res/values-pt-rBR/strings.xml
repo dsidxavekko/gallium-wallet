@@ -31,4 +31,8 @@
     <string name="home_tutorial_start">Começar</string>
     <string name="home_tutorial_dismiss">Agora não</string>
     <string name="home_swap_short">Trocar</string>
+    <string name="home_notes_title">Receba notas com os pagamentos</string>
+    <string name="home_notes_body">Agora ninguém pode adicionar uma nota ao dinheiro que envia para você. Ativar custa uma fração de centavo, uma única vez.</string>
+    <string name="home_notes_turn_on">Ativar</string>
+    <string name="home_notes_later">Agora não</string>
 </resources>

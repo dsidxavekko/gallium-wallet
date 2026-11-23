@@ -77,6 +77,17 @@ class HomeScreenshotTest {
     }
 
     @Test
+    fun notesCard() = captureThemes("home_notes") {
+        HomeScreen(
+            state = HomeUiState(networkName = "Arc Testnet", balanceText = "$12.00", offerNotes = true),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
+
+    @Test
     fun withOtherTokens() = captureThemes("home_other_tokens") {
         HomeScreen(
             state = HomeUiState(

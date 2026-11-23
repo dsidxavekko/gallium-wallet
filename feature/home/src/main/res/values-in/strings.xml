@@ -29,4 +29,8 @@
     <string name="home_tutorial_start">Mulai</string>
     <string name="home_tutorial_dismiss">Nanti saja</string>
     <string name="home_swap_short">Tukar</string>
+    <string name="home_notes_title">Terima catatan bersama pembayaran</string>
+    <string name="home_notes_body">Saat ini tidak ada yang bisa menambahkan catatan pada uang yang dikirim kepada Anda. Mengaktifkannya hanya butuh sepersekian sen, sekali saja.</string>
+    <string name="home_notes_turn_on">Aktifkan</string>
+    <string name="home_notes_later">Nanti</string>
 </resources>

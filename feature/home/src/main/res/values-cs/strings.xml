@@ -32,4 +32,8 @@
     <string name="home_tutorial_start">Začít</string>
     <string name="home_tutorial_dismiss">Teď ne</string>
     <string name="home_swap_short">Výměna</string>
+    <string name="home_notes_title">Dostávejte poznámky k platbám</string>
+    <string name="home_notes_body">Zatím nikdo nemůže přidat poznámku k penězům, které vám posílá. Zapnutí stojí zlomek centu, jednou.</string>
+    <string name="home_notes_turn_on">Zapnout</string>
+    <string name="home_notes_later">Teď ne</string>
 </resources>

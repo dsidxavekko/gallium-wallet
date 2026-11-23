@@ -30,4 +30,8 @@
     <string name="home_tutorial_start">शुरू करें</string>
     <string name="home_tutorial_dismiss">अभी नहीं</string>
     <string name="home_swap_short">बदलें</string>
+    <string name="home_notes_title">भुगतान के साथ नोट पाएँ</string>
+    <string name="home_notes_body">अभी कोई भी आपको भेजे पैसे के साथ नोट नहीं जोड़ सकता। इसे चालू करने में एक सेंट का एक छोटा सा हिस्सा लगता है, सिर्फ़ एक बार।</string>
+    <string name="home_notes_turn_on">चालू करें</string>
+    <string name="home_notes_later">अभी नहीं</string>
 </resources>

@@ -31,4 +31,8 @@
     <string name="home_tutorial_start">Începe</string>
     <string name="home_tutorial_dismiss">Nu acum</string>
     <string name="home_swap_short">Schimb</string>
+    <string name="home_notes_title">Primește notițe cu plățile</string>
+    <string name="home_notes_body">Acum nimeni nu poate adăuga o notiță la banii pe care ți-i trimite. Activarea costă o fracțiune de cent, o singură dată.</string>
+    <string name="home_notes_turn_on">Activează</string>
+    <string name="home_notes_later">Nu acum</string>
 </resources>

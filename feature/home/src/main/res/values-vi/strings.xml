@@ -29,4 +29,8 @@
     <string name="home_tutorial_start">Bắt đầu</string>
     <string name="home_tutorial_dismiss">Không phải bây giờ</string>
     <string name="home_swap_short">Đổi</string>
+    <string name="home_notes_title">Nhận ghi chú kèm khoản thanh toán</string>
+    <string name="home_notes_body">Hiện chưa ai có thể thêm ghi chú vào số tiền họ gửi cho bạn. Bật tính năng này chỉ tốn một phần nhỏ của một xu, một lần duy nhất.</string>
+    <string name="home_notes_turn_on">Bật</string>
+    <string name="home_notes_later">Để sau</string>
 </resources>

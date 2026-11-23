@@ -13,6 +13,7 @@ import app.gallium.wallet.core.chain.TransactionQuote
 import app.gallium.wallet.core.chain.Usdc
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.ActivityRepository
+import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SendResult
@@ -60,6 +61,7 @@ class NotesViewModel @Inject constructor(
     private val planner: TransactionPlanner,
     private val sender: TransactionSender,
     private val history: ActivityRepository,
+    private val settings: AppSettings,
     val network: ArcNetwork,
 ) : ViewModel() {
 
@@ -74,6 +76,7 @@ class NotesViewModel @Inject constructor(
         when (val result = sender.send(phrase, quote)) {
             is SendResult.Done -> {
                 history.invalidate()
+                settings.markNotesCardDone()
                 _state.value = NotesState.On
             }
             is SendResult.Failed -> _state.value = NotesState.Off(failure = result.reason)
@@ -93,7 +96,11 @@ class NotesViewModel @Inject constructor(
         _state.value = NotesState.Checking
         viewModelScope.launch {
             _state.value = when (recipients.keyOf(owner)) {
-                is NoteKey.Ready -> NotesState.On
+                is NoteKey.Ready -> {
+                    // Nothing left to offer on Home.
+                    settings.markNotesCardDone()
+                    NotesState.On
+                }
                 NoteKey.NotYet -> NotesState.Off()
                 NoteKey.Unavailable -> NotesState.Off(couldNotCheck = true)
             }

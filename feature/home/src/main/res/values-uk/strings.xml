@@ -32,4 +32,8 @@
     <string name="home_tutorial_start">Почати</string>
     <string name="home_tutorial_dismiss">Не зараз</string>
     <string name="home_swap_short">Обмін</string>
+    <string name="home_notes_title">Отримуйте нотатки до платежів</string>
+    <string name="home_notes_body">Зараз ніхто не може додати нотатку до грошей, які надсилає вам. Увімкнення коштує частку цента, один раз.</string>
+    <string name="home_notes_turn_on">Увімкнути</string>
+    <string name="home_notes_later">Не зараз</string>
 </resources>

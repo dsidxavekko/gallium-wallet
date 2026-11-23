@@ -9,6 +9,7 @@ import app.gallium.wallet.core.chain.Fiat
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -88,6 +89,11 @@ interface AppSettings {
 
     /** A locked copy of the phrase was saved to Google Drive. */
     suspend fun markCloudBackedUp(now: Long) = Unit
+
+    /** The Home card that offers to turn on payment notes was answered (turned on, already on, or dismissed): never offer again. */
+    val notesCardDone: Flow<Boolean> get() = flowOf(true)
+
+    suspend fun markNotesCardDone() = Unit
 }
 
 /**
@@ -178,12 +184,19 @@ class DataStoreAppSettings @Inject constructor(private val stores: ProfileDataSt
         stores.edit(STORE) { it[BACKUP_CLOUD] = now }
     }
 
+    override val notesCardDone: Flow<Boolean> = stores.data(STORE).map { it[NOTES_CARD_DONE] ?: false }.distinctUntilChanged()
+
+    override suspend fun markNotesCardDone() {
+        stores.edit(STORE) { it[NOTES_CARD_DONE] = true }
+    }
+
     private companion object {
         const val STORE = "settings"
         val BACKUP_STARTED = longPreferencesKey("backup_started")
         val BACKUP_CHECKED = longPreferencesKey("backup_checked")
         val BACKUP_SNOOZED = longPreferencesKey("backup_snoozed")
         val BACKUP_CLOUD = longPreferencesKey("backup_cloud")
+        val NOTES_CARD_DONE = booleanPreferencesKey("notes_card_done")
         val INCOMING_ALERTS = booleanPreferencesKey("incoming_alerts")
         val SUSPICIOUS_ALERTS = booleanPreferencesKey("suspicious_alerts")
         val SIMPLE_MODE = booleanPreferencesKey("simple_mode")

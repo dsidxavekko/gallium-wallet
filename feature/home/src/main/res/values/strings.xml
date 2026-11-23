@@ -30,4 +30,8 @@
     <string name="home_tutorial_start">Start</string>
     <string name="home_tutorial_dismiss">Not now</string>
     <string name="home_swap_short">Swap</string>
+    <string name="home_notes_title">Get notes with payments</string>
+    <string name="home_notes_body">Right now nobody can attach a note to money they send you. Turning it on costs a fraction of a cent, once.</string>
+    <string name="home_notes_turn_on">Turn on</string>
+    <string name="home_notes_later">Not now</string>
 </resources>

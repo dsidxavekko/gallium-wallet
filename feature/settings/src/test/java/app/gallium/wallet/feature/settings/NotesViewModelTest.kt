@@ -18,6 +18,11 @@ import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.crypto.SignedTransactionFields
 import app.gallium.wallet.core.crypto.TransactionSigner
 import app.gallium.wallet.core.data.ActivityRepository
+import app.gallium.wallet.core.chain.Fiat
+import app.gallium.wallet.core.data.AccentColor
+import app.gallium.wallet.core.data.AppSettings
+import app.gallium.wallet.core.data.BackupCheckState
+import app.gallium.wallet.core.data.ThemeMode
 import app.gallium.wallet.core.data.Sealer
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.TransactionSender
@@ -25,6 +30,8 @@ import java.io.File
 import java.math.BigInteger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
@@ -49,12 +56,40 @@ class NotesViewModelTest {
     private val owner = EvmAddress("0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A")
     private val hash = "0x" + "aa".repeat(32)
     private val tempFiles = mutableListOf<File>()
+    private val settings = CardSettings()
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
     @After fun tearDown() {
         Dispatchers.resetMain()
         tempFiles.forEach { it.delete() }
+    }
+
+    /** Only the Home card's flag matters here; everything else is inert. */
+    private class CardSettings : AppSettings {
+        var done = false
+        override val notesCardDone: Flow<Boolean> get() = flowOf(done)
+        override suspend fun markNotesCardDone() { done = true }
+        override val themeMode: Flow<ThemeMode> = flowOf(ThemeMode.SYSTEM)
+        override suspend fun setThemeMode(mode: ThemeMode) = Unit
+        override val accentColor: Flow<AccentColor> = flowOf(AccentColor.WALLPAPER)
+        override suspend fun setAccentColor(accent: AccentColor) = Unit
+        override val totalCurrency: Flow<Fiat> = flowOf(Fiat.USD)
+        override suspend fun setTotalCurrency(currency: Fiat) = Unit
+        override val tutorialDone: Flow<Boolean> = flowOf(true)
+        override suspend fun setTutorialDone(done: Boolean) = Unit
+        override val incomingAlerts: Flow<Boolean> = flowOf(false)
+        override suspend fun setIncomingAlerts(enabled: Boolean) = Unit
+        override val suspiciousAlerts: Flow<Boolean> = flowOf(false)
+        override suspend fun setSuspiciousAlerts(enabled: Boolean) = Unit
+        override val usedActions: Flow<Set<String>> = flowOf(emptySet())
+        override suspend fun markActionUsed(action: String) = Unit
+        override val simpleMode: Flow<Boolean> = flowOf(false)
+        override suspend fun setSimpleMode(enabled: Boolean) = Unit
+        override val backupCheck: Flow<BackupCheckState> = flowOf(BackupCheckState())
+        override suspend fun startBackupClock(now: Long) = Unit
+        override suspend fun markBackupChecked(now: Long) = Unit
+        override suspend fun snoozeBackupReminder(until: Long) = Unit
     }
 
     private fun hex(text: String) = ByteArray(text.length / 2) { text.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
@@ -126,6 +161,7 @@ class NotesViewModelTest {
             planner = TransactionPlanner(rpc),
             sender = TransactionSender(signer, rpc) { },
             history = ActivityRepository(vault, UnavailableExplorerApi, rpc.network, cache, identity, { 0L }, dispatcher),
+            settings = settings,
             network = rpc.network,
         )
         dispatcher.scheduler.runCurrent()
@@ -137,6 +173,18 @@ class NotesViewModelTest {
     @Test
     fun aKeyThatIsAlreadyReadableMeansNotesAreOn() = test {
         assertEquals(NotesState.On, viewModel().state.value)
+    }
+
+    @Test
+    fun aReadableKeyAlsoClearsTheHomeOffer() = test {
+        viewModel()
+        assertTrue(settings.done)
+    }
+
+    @Test
+    fun aWalletThatNeverSignedAnythingKeepsTheHomeOffer() = test {
+        viewModel(explorer = Explorer(emptyList()))
+        assertFalse(settings.done)
     }
 
     @Test

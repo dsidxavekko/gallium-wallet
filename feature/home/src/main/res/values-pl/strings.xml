@@ -32,4 +32,8 @@
     <string name="home_tutorial_start">Zacznij</string>
     <string name="home_tutorial_dismiss">Nie teraz</string>
     <string name="home_swap_short">Wymiana</string>
+    <string name="home_notes_title">Dostawaj notatki do płatności</string>
+    <string name="home_notes_body">Teraz nikt nie może dodać notatki do pieniędzy, które Ci wysyła. Włączenie kosztuje ułamek centa, jednorazowo.</string>
+    <string name="home_notes_turn_on">Włącz</string>
+    <string name="home_notes_later">Nie teraz</string>
 </resources>

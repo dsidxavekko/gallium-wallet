@@ -16,6 +16,9 @@ import app.gallium.wallet.core.data.ThemeMode
 import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.chain.ExplorerApi
 import app.gallium.wallet.core.chain.ExplorerTokenBalance
+import app.gallium.wallet.core.chain.ExplorerTx
+import app.gallium.wallet.core.chain.NoteRecipients
+import app.gallium.wallet.core.crypto.SignedTransactionFields
 import app.gallium.wallet.core.data.TokenChoices
 import app.gallium.wallet.core.data.TokenVisibility
 import kotlinx.coroutines.flow.Flow
@@ -71,7 +74,8 @@ class HomeViewModelTest {
         visibility: TokenVisibility? = null,
         appLock: AppLock? = null,
         profile: ActiveProfile? = null,
-    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, rates, settings, dispatcher, explorer, visibility, appLock, profile) { clock }
+        noteRecipients: NoteRecipients? = null,
+    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, rates, settings, dispatcher, explorer, visibility, appLock, profile, { clock }, noteRecipients)
 
     private var clock = 1_000_000_000_000L
 
@@ -452,8 +456,10 @@ class HomeViewModelTest {
         assertEquals(BalanceLabel.TOTAL, vm.state.value.balanceLabel)
     }
 
-    private class Explorer(private val balances: List<ExplorerTokenBalance>) : ExplorerApi {
+    private class Explorer(private val balances: List<ExplorerTokenBalance>, private val sent: List<ExplorerTx> = emptyList()) : ExplorerApi {
         var down = false
+        var sentDown = false
+        override suspend fun sentTransactions(address: EvmAddress) = if (sentDown) throw ChainException("down") else sent
         override suspend fun tokenBalances(owner: EvmAddress) =
             if (down) throw ChainException("Explorer is busy (HTTP 429)", rateLimited = true) else balances
         override suspend fun approvalEvents(owner: EvmAddress) = error("unused")
@@ -471,6 +477,106 @@ class HomeViewModelTest {
                 if (hidden) TokenChoices(it.hidden + token, it.shown - token) else TokenChoices(it.hidden - token, it.shown + token)
             }
         }
+    }
+
+    // The payment-notes offer. The signed transaction is ethers.js output for the key 0x11…11 (address 0x19E7…Ff2A).
+    private val alice = EvmAddress("0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A")
+    private val aliceHash = "0x" + "aa".repeat(32)
+
+    private fun hex(text: String) = ByteArray(text.length / 2) { text.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+
+    private val signedByAlice = SignedTransactionFields(
+        type = 2, chainId = BigInteger.valueOf(5042002), nonce = BigInteger.valueOf(7),
+        maxPriorityFeePerGas = BigInteger.valueOf(5_000_000_000), maxFeePerGas = BigInteger.valueOf(45_000_000_000), gasPrice = null,
+        gasLimit = BigInteger.valueOf(25000), to = hex("1563915e194d8cfba1943570603f7606a3115508"), value = BigInteger("500000000000000000"),
+        data = hex("474e01deadbeef"), hasAccessList = false, v = BigInteger.ZERO,
+        r = BigInteger("dbee9f91dca70d20e0087560e0dd49210736817814348915d69a331f512ccc51", 16),
+        s = BigInteger("342391ed57bdc585ecd7c25a457416181b39cd76198e630ee0c570325854ba56", 16),
+    )
+
+    private fun aliceSent() = ExplorerTx(aliceHash, alice, alice, TokenAmount.zero(18), ByteArray(0), TokenAmount.zero(18), false, 1_700_000_000, null)
+
+    /** A wallet whose explorer lists [sent] as its own transactions. */
+    private fun TestScope.notesVm(
+        balance: String = "3",
+        sent: List<ExplorerTx> = emptyList(),
+        settings: Settings = Settings(Fiat.USD),
+        profile: ActiveProfile? = null,
+        explorer: Explorer = Explorer(emptyList(), sent),
+    ): HomeViewModel {
+        val rpc = Rpc(signed = signedByAlice) { usdc(balance) }
+        return viewModel(rpc, vaultAddress = alice, settings = settings, explorer = explorer, profile = profile, noteRecipients = NoteRecipients(rpc, explorer, rpc.network))
+    }
+
+    @Test
+    fun aFundedWalletThatNeverSignedAnythingIsOfferedNotes() = runTest(dispatcher) {
+        val vm = notesVm()
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.offerNotes)
+    }
+
+    @Test
+    fun aWalletWhoseKeyIsAlreadyReadableIsNeverOfferedNotes() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        val vm = notesVm(sent = listOf(aliceSent()), settings = settings)
+        vm.refresh()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.offerNotes)
+        // Remembered, so later visits to Home don't ask the explorer again.
+        assertTrue(settings.notesDone.value)
+    }
+
+    @Test
+    fun anEmptyWalletIsNotOfferedNotes() = runTest(dispatcher) {
+        val vm = notesVm(balance = "0")
+        vm.refresh()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.offerNotes)
+    }
+
+    @Test
+    fun theDecoyWalletIsNotOfferedNotes() = runTest(dispatcher) {
+        val profile = ActiveProfile().also { it.set(WalletProfile.DECOY) }
+        val vm = notesVm(profile = profile)
+        vm.refresh()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.offerNotes)
+    }
+
+    @Test
+    fun anAnsweredOfferIsNotMadeAgain() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD).also { it.notesDone.value = true }
+        val vm = notesVm(settings = settings)
+        vm.refresh()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.offerNotes)
+    }
+
+    @Test
+    fun notNowHidesTheOfferForGood() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        val vm = notesVm(settings = settings)
+        vm.refresh()
+        advanceUntilIdle()
+        vm.dismissNotes()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.offerNotes)
+        assertTrue(settings.notesDone.value)
+    }
+
+    @Test
+    fun anExplorerThatFailsOffersNothingAndIsAskedAgainNextTime() = runTest(dispatcher) {
+        val explorer = Explorer(emptyList()).also { it.sentDown = true }
+        val vm = notesVm(explorer = explorer)
+        vm.refresh()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.offerNotes)
+
+        explorer.sentDown = false
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.offerNotes)
     }
 
     private fun usdc(text: String) = TokenAmount.parse(text, Usdc.NATIVE_DECIMALS)!!
@@ -495,6 +601,9 @@ class HomeViewModelTest {
         val simple = MutableStateFlow(false)
         override val simpleMode: Flow<Boolean> = simple
         override suspend fun setSimpleMode(enabled: Boolean) { simple.value = enabled }
+        val notesDone = MutableStateFlow(false)
+        override val notesCardDone: Flow<Boolean> = notesDone
+        override suspend fun markNotesCardDone() { notesDone.value = true }
         val backup = MutableStateFlow(BackupCheckState())
         override val backupCheck: Flow<BackupCheckState> = backup
         override suspend fun startBackupClock(now: Long) {
@@ -510,6 +619,7 @@ class HomeViewModelTest {
 
     private class Rpc(
         private val tokens: Map<EvmAddress, BigInteger> = emptyMap(),
+        private val signed: SignedTransactionFields? = null,
         private val balance: suspend () -> TokenAmount,
     ) : ChainRpc {
         override val network = ArcNetwork.TESTNET
@@ -524,6 +634,7 @@ class HomeViewModelTest {
         override suspend fun receiptStatus(hash: String): ReceiptStatus? = error("unused")
         override suspend fun code(address: EvmAddress): ByteArray = error("unused")
         override suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray = error("unused")
+        override suspend fun signedTransaction(hash: String): SignedTransactionFields? = signed
     }
 
     private class Vault(private val address: EvmAddress?) : SeedVault {

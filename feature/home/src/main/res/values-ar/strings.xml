@@ -34,4 +34,8 @@
     <string name="home_tutorial_start">ابدأ</string>
     <string name="home_tutorial_dismiss">ليس الآن</string>
     <string name="home_swap_short">تبديل</string>
+    <string name="home_notes_title">استلم ملاحظات مع الدفعات</string>
+    <string name="home_notes_body">حالياً لا يستطيع أحد إرفاق ملاحظة بالمال الذي يرسله إليك. التفعيل يكلف جزءاً صغيراً من سنت، مرة واحدة.</string>
+    <string name="home_notes_turn_on">تفعيل</string>
+    <string name="home_notes_later">ليس الآن</string>
 </resources>

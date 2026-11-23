@@ -30,4 +30,8 @@
     <string name="home_tutorial_start">Start</string>
     <string name="home_tutorial_dismiss">Nicht jetzt</string>
     <string name="home_swap_short">Tauschen</string>
+    <string name="home_notes_title">Notizen zu Zahlungen erhalten</string>
+    <string name="home_notes_body">Im Moment kann niemand eine Notiz zu Geld hinzufügen, das er dir sendet. Das Einschalten kostet einmalig einen Bruchteil eines Cents.</string>
+    <string name="home_notes_turn_on">Einschalten</string>
+    <string name="home_notes_later">Nicht jetzt</string>
 </resources>

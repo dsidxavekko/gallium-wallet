@@ -30,4 +30,8 @@
     <string name="home_tutorial_start">Başla</string>
     <string name="home_tutorial_dismiss">Şimdi değil</string>
     <string name="home_swap_short">Takas</string>
+    <string name="home_notes_title">Ödemelerle birlikte not alın</string>
+    <string name="home_notes_body">Şu anda kimse size gönderdiği paraya not ekleyemiyor. Açmak bir kez, bir sentin çok küçük bir kısmına mal olur.</string>
+    <string name="home_notes_turn_on">Aç</string>
+    <string name="home_notes_later">Şimdi değil</string>
 </resources>

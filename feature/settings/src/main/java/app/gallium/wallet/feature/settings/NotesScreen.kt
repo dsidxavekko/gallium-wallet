@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,8 +35,10 @@ import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.ui.BadgeIcon
 import app.gallium.wallet.core.ui.BigButton
+import app.gallium.wallet.core.ui.ExplainLink
 import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.StepLayout
+import app.gallium.wallet.core.ui.TermIds
 import app.gallium.wallet.core.ui.pin.PinApproval
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 import app.gallium.wallet.core.ui.theme.GalliumTheme
@@ -132,6 +135,7 @@ internal fun NotesContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            ExplainLink(TermIds.PAYMENT_NOTE, Modifier.offset(x = (-12).dp))
             when {
                 state.couldNotCheck -> Problem(stringResource(R.string.notes_could_not_check))
                 state.failure != null -> Problem(
