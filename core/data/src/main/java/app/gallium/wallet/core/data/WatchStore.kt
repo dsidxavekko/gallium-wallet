@@ -1,15 +1,10 @@
 package app.gallium.wallet.core.data
 
-import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.crypto.EvmAddress
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.math.BigInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -44,22 +39,19 @@ interface WatchStore : OwnTransactions {
     suspend fun clear()
 }
 
-private val Context.watchStore: DataStore<Preferences> by preferencesDataStore(name = "watch")
-
-/** One memory per network: testnet must never be compared with mainnet. */
+/** One memory per network (testnet must never be compared with mainnet) and per wallet profile. */
 @Singleton
 class DataStoreWatchStore @Inject constructor(
-    @ApplicationContext context: Context,
+    private val stores: ProfileDataStores,
     network: ArcNetwork,
 ) : WatchStore {
-    private val store = context.watchStore
     private val nonceKey = stringPreferencesKey("nonce_${network.chainId}")
     private val ownAtLookKey = longPreferencesKey("own_at_look_${network.chainId}")
     private val permissionsKey = stringPreferencesKey("permissions_${network.chainId}")
     private val ownSentKey = longPreferencesKey("own_sent_${network.chainId}")
 
     override suspend fun read(): WatchMemory {
-        val prefs = store.data.first()
+        val prefs = stores.store(STORE).data.first()
         return WatchMemory(
             nonce = prefs[nonceKey]?.let(::decodeNonce),
             ownSent = prefs[ownAtLookKey] ?: 0L,
@@ -67,14 +59,14 @@ class DataStoreWatchStore @Inject constructor(
         )
     }
 
-    override suspend fun ownSent(): Long = store.data.first()[ownSentKey] ?: 0L
+    override suspend fun ownSent(): Long = stores.store(STORE).data.first()[ownSentKey] ?: 0L
 
     override suspend fun recordSent() {
-        store.edit { it[ownSentKey] = (it[ownSentKey] ?: 0L) + 1 }
+        stores.edit(STORE) { it[ownSentKey] = (it[ownSentKey] ?: 0L) + 1 }
     }
 
     override suspend fun save(nonce: BigInteger, ownSent: Long, permissions: Set<PermissionKey>?) {
-        store.edit {
+        stores.edit(STORE) {
             it[nonceKey] = nonce.toString()
             it[ownAtLookKey] = ownSent
             if (permissions == null) it.remove(permissionsKey) else it[permissionsKey] = encodePermissions(permissions)
@@ -82,10 +74,12 @@ class DataStoreWatchStore @Inject constructor(
     }
 
     override suspend fun clear() {
-        store.edit { it.clear() }
+        stores.edit(STORE) { it.clear() }
     }
 
     companion object {
+        private const val STORE = "watch"
+
         /** A transaction count is a uint64 on every EVM node. */
         private const val MAX_NONCE_BITS = 64
 

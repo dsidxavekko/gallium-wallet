@@ -1,13 +1,8 @@
 package app.gallium.wallet.core.data
 
-import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import app.gallium.wallet.core.crypto.EvmAddress
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -24,20 +19,16 @@ interface TokenVisibility {
     suspend fun setHidden(token: EvmAddress, hidden: Boolean)
 }
 
-private val Context.tokenStore: DataStore<Preferences> by preferencesDataStore(name = "tokens")
-
-/** Kept in plain preferences: which public token contracts are hidden isn't secret. */
+/** Kept in plain preferences: which public token contracts are hidden isn't secret. Separate for each wallet. */
 @Singleton
-class DataStoreTokenVisibility @Inject constructor(@ApplicationContext context: Context) : TokenVisibility {
+class DataStoreTokenVisibility @Inject constructor(private val stores: ProfileDataStores) : TokenVisibility {
 
-    private val store = context.tokenStore
-
-    override val choices: Flow<TokenChoices> = store.data
+    override val choices: Flow<TokenChoices> = stores.data(STORE)
         .map { prefs -> TokenChoices(addresses(prefs[HIDDEN]), addresses(prefs[SHOWN])) }
         .distinctUntilChanged()
 
     override suspend fun setHidden(token: EvmAddress, hidden: Boolean) {
-        store.edit { prefs ->
+        stores.edit(STORE) { prefs ->
             val key = token.checksummed
             val (add, remove) = if (hidden) HIDDEN to SHOWN else SHOWN to HIDDEN
             prefs[add] = prefs[add].orEmpty() + key
@@ -49,6 +40,7 @@ class DataStoreTokenVisibility @Inject constructor(@ApplicationContext context: 
         texts.orEmpty().mapNotNull { runCatching { EvmAddress.fromAnyCase(it) }.getOrNull() }.toSet()
 
     private companion object {
+        const val STORE = "tokens"
         val HIDDEN = stringSetPreferencesKey("hidden")
         val SHOWN = stringSetPreferencesKey("shown")
     }

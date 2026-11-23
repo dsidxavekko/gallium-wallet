@@ -1,16 +1,11 @@
 package app.gallium.wallet.core.data
 
-import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import app.gallium.wallet.core.chain.Fiat
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -95,91 +90,96 @@ interface AppSettings {
     suspend fun markCloudBackedUp(now: Long) = Unit
 }
 
-private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
-
+/**
+ * Settings in two groups. Appearance and device preferences are shared by both wallets so they look identical:
+ * theme, accent color, total currency and simple mode. They always live in the real wallet's "settings" store.
+ * Everything about a wallet is kept per profile (the decoy wallet gets its own store): tutorial state, both alert
+ * switches, tried actions, and the backup reminder and Drive backup state.
+ */
 @Singleton
-class DataStoreAppSettings @Inject constructor(@ApplicationContext context: Context) : AppSettings {
+class DataStoreAppSettings @Inject constructor(private val stores: ProfileDataStores) : AppSettings {
 
-    private val store = context.settingsStore
+    private val shared = stores.store(STORE, WalletProfile.REAL)
 
-    override val themeMode: Flow<ThemeMode> = store.data
+    override val themeMode: Flow<ThemeMode> = shared.data
         .map { prefs -> prefs[THEME]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } } ?: ThemeMode.SYSTEM }
         .distinctUntilChanged()
 
     override suspend fun setThemeMode(mode: ThemeMode) {
-        store.edit { it[THEME] = mode.name }
+        shared.edit { it[THEME] = mode.name }
     }
 
-    override val accentColor: Flow<AccentColor> = store.data
+    override val accentColor: Flow<AccentColor> = shared.data
         .map { prefs -> prefs[ACCENT]?.let { name -> AccentColor.entries.firstOrNull { it.name == name } } ?: AccentColor.WALLPAPER }
         .distinctUntilChanged()
 
     override suspend fun setAccentColor(accent: AccentColor) {
-        store.edit { it[ACCENT] = accent.name }
+        shared.edit { it[ACCENT] = accent.name }
     }
 
-    override val totalCurrency: Flow<Fiat> = store.data
+    override val totalCurrency: Flow<Fiat> = shared.data
         .map { prefs -> prefs[CURRENCY]?.let { name -> Fiat.entries.firstOrNull { it.name == name } } ?: Fiat.USD }
         .distinctUntilChanged()
 
     override suspend fun setTotalCurrency(currency: Fiat) {
-        store.edit { it[CURRENCY] = currency.name }
+        shared.edit { it[CURRENCY] = currency.name }
     }
 
-    override val tutorialDone: Flow<Boolean> = store.data.map { it[TUTORIAL_DONE] ?: false }.distinctUntilChanged()
+    override val tutorialDone: Flow<Boolean> = stores.data(STORE).map { it[TUTORIAL_DONE] ?: false }.distinctUntilChanged()
 
     override suspend fun setTutorialDone(done: Boolean) {
-        store.edit { it[TUTORIAL_DONE] = done }
+        stores.edit(STORE) { it[TUTORIAL_DONE] = done }
     }
 
-    override val incomingAlerts: Flow<Boolean> = store.data.map { it[INCOMING_ALERTS] ?: false }.distinctUntilChanged()
+    override val incomingAlerts: Flow<Boolean> = stores.data(STORE).map { it[INCOMING_ALERTS] ?: false }.distinctUntilChanged()
 
     override suspend fun setIncomingAlerts(enabled: Boolean) {
-        store.edit { it[INCOMING_ALERTS] = enabled }
+        stores.edit(STORE) { it[INCOMING_ALERTS] = enabled }
     }
 
-    override val suspiciousAlerts: Flow<Boolean> = store.data.map { it[SUSPICIOUS_ALERTS] ?: false }.distinctUntilChanged()
+    override val suspiciousAlerts: Flow<Boolean> = stores.data(STORE).map { it[SUSPICIOUS_ALERTS] ?: false }.distinctUntilChanged()
 
     override suspend fun setSuspiciousAlerts(enabled: Boolean) {
-        store.edit { it[SUSPICIOUS_ALERTS] = enabled }
+        stores.edit(STORE) { it[SUSPICIOUS_ALERTS] = enabled }
     }
 
-    override val simpleMode: Flow<Boolean> = store.data.map { it[SIMPLE_MODE] ?: false }.distinctUntilChanged()
+    override val simpleMode: Flow<Boolean> = shared.data.map { it[SIMPLE_MODE] ?: false }.distinctUntilChanged()
 
     override suspend fun setSimpleMode(enabled: Boolean) {
-        store.edit { it[SIMPLE_MODE] = enabled }
+        shared.edit { it[SIMPLE_MODE] = enabled }
     }
 
-    override val usedActions: Flow<Set<String>> = store.data.map { it[USED_ACTIONS] ?: emptySet() }.distinctUntilChanged()
+    override val usedActions: Flow<Set<String>> = stores.data(STORE).map { it[USED_ACTIONS] ?: emptySet() }.distinctUntilChanged()
 
     override suspend fun markActionUsed(action: String) {
-        store.edit { it[USED_ACTIONS] = (it[USED_ACTIONS] ?: emptySet()) + action }
+        stores.edit(STORE) { it[USED_ACTIONS] = (it[USED_ACTIONS] ?: emptySet()) + action }
     }
 
-    override val backupCheck: Flow<BackupCheckState> = store.data
+    override val backupCheck: Flow<BackupCheckState> = stores.data(STORE)
         .map { BackupCheckState(startedAt = it[BACKUP_STARTED], checkedAt = it[BACKUP_CHECKED], snoozedUntil = it[BACKUP_SNOOZED], cloudBackedUpAt = it[BACKUP_CLOUD]) }
         .distinctUntilChanged()
 
     override suspend fun startBackupClock(now: Long) {
-        store.edit { if (it[BACKUP_STARTED] == null) it[BACKUP_STARTED] = now }
+        stores.edit(STORE) { if (it[BACKUP_STARTED] == null) it[BACKUP_STARTED] = now }
     }
 
     override suspend fun markBackupChecked(now: Long) {
-        store.edit {
+        stores.edit(STORE) {
             it[BACKUP_CHECKED] = now
             it.remove(BACKUP_SNOOZED)
         }
     }
 
     override suspend fun snoozeBackupReminder(until: Long) {
-        store.edit { it[BACKUP_SNOOZED] = until }
+        stores.edit(STORE) { it[BACKUP_SNOOZED] = until }
     }
 
     override suspend fun markCloudBackedUp(now: Long) {
-        store.edit { it[BACKUP_CLOUD] = now }
+        stores.edit(STORE) { it[BACKUP_CLOUD] = now }
     }
 
     private companion object {
+        const val STORE = "settings"
         val BACKUP_STARTED = longPreferencesKey("backup_started")
         val BACKUP_CHECKED = longPreferencesKey("backup_checked")
         val BACKUP_SNOOZED = longPreferencesKey("backup_snoozed")
