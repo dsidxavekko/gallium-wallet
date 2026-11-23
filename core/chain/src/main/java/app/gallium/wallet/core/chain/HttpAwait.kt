@@ -19,6 +19,16 @@ internal suspend fun Call.await(): Response = suspendCancellableCoroutine { cont
     })
 }
 
+/** Largest reply any server may send us: a hostile or broken one can't fill the phone's memory. */
+internal const val MAX_REPLY_BYTES = 8L * 1024 * 1024
+
+/** The body as text, refusing anything longer than [MAX_REPLY_BYTES] before it is all in memory. */
+internal fun Response.boundedString(): String {
+    val source = body.source()
+    if (!source.request(MAX_REPLY_BYTES + 1)) return source.readUtf8()
+    throw ChainException("Reply is too large")
+}
+
 /**
  * Runs the call and reads the reply with [read]. A connection that breaks while the body is being read
  * (reset, read timeout) becomes a [ChainException] too, so callers only ever have to catch that.

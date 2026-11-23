@@ -41,6 +41,12 @@ class FrankfurterApiTest {
     }
 
     @Test
+    fun aHugeReplyIsRefusedInsteadOfFillingMemory() = runTest {
+        reply("x".repeat(MAX_REPLY_BYTES.toInt() + 10))
+        assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { api.eurToUsd() } }
+    }
+
+    @Test
     fun httpErrorThrows() = runTest {
         reply("oops", code = 500)
         assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { api.eurToUsd() } }

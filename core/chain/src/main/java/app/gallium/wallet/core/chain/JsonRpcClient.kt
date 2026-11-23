@@ -35,7 +35,7 @@ class JsonRpcClient(private val http: OkHttpClient, private val url: String) {
             .build()
         val text = http.newCall(request).awaitAndRead { response ->
             if (!response.isSuccessful) throw ChainException("HTTP ${response.code} for $method")
-            response.body.string()
+            response.boundedString()
         }
         return parseResult(method, text)
     }
