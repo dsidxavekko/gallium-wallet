@@ -127,4 +127,16 @@ class ArcRpcLiveTest {
         assertTrue(found is NoteKey.Ready && found.key.size == 33)
         assertEquals(NoteKey.NotYet, finder.keyOf(EvmAddress.fromAnyCase("0x" + "5a".repeat(20))))
     }
+
+    /**
+     * "Receive notes" in the app sent one empty payment from this wallet to itself (23.11.2026), and that was the only
+     * transaction it ever signed: its key is readable from that payment alone.
+     */
+    @Test
+    fun liveKeyIsReadableAfterTheTurnOnNotesPayment() = runTest {
+        val finder = NoteRecipients(rpc, ArcscanApi(OkHttpClient(), ArcNetwork.TESTNET.explorerUrl), ArcNetwork.TESTNET)
+        val found = finder.keyOf(EvmAddress("0x07d3a24026149c710F402adFBC0E5C57d671D835"))
+        println("Live note key after turning notes on: $found")
+        assertTrue(found is NoteKey.Ready && found.key.size == 33)
+    }
 }
