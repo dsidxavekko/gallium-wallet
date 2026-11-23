@@ -91,7 +91,18 @@ class ProfiledSeedVault @Inject constructor(
         val result = tracker.attempt(
             open = {
                 val realKey = real.openWalletKey(pin)
-                val decoyKey = if (hasDecoy) decoy.openWalletKey(pin) else null
+                // A broken decoy must never keep the real PIN out; without a decoy a dummy derivation of the same
+                // cost runs, so a wrong PIN takes equally long whether or not a decoy exists.
+                val decoyKey = if (hasDecoy) {
+                    try {
+                        decoy.openWalletKey(pin)
+                    } catch (_: Exception) {
+                        null
+                    }
+                } else {
+                    if (PinRules.isWellFormed(pin)) PinKdf.derive(pin, ByteArray(PinKdf.SALT_BYTES)).fill(0)
+                    null
+                }
                 when {
                     realKey != null -> {
                         decoyKey?.fill(0)
@@ -117,9 +128,17 @@ class ProfiledSeedVault @Inject constructor(
     override fun decoyAddress(): EvmAddress? = if (hasDecoy()) decoy.address() else null
 
     override fun pinUsedByOtherWallet(pin: CharArray): Boolean {
-        val other = if (active.isDecoy) real else decoy
-        if (other === decoy && !decoy.hasWallet()) return false
-        val key = other.openWalletKey(pin) ?: return false
+        if (active.isDecoy) {
+            // Inside the decoy this would be an uncounted way to guess the real PIN, so it goes through the shared
+            // attempt counter like any PIN entry. A pause counts as "used": the new PIN is not accepted meanwhile.
+            return when (val check = tracker.attempt(open = { real.openWalletKey(pin) }, use = { it.fill(0) })) {
+                is PinCheck.Ok -> true
+                is PinCheck.Wrong -> false
+                is PinCheck.LockedOut -> check.retryInMillis >= 0
+            }
+        }
+        if (!decoy.hasWallet()) return false
+        val key = decoy.openWalletKey(pin) ?: return false
         key.fill(0)
         return true
     }
@@ -128,12 +147,18 @@ class ProfiledSeedVault @Inject constructor(
     override fun createDecoy(phrase: SeedPhrase, address: EvmAddress, realPin: CharArray, decoyPin: CharArray): PinCheck<Unit> {
         check(!active.isDecoy) { "The decoy wallet is set up from the real one" }
         check(!decoy.hasWallet()) { "A decoy wallet already exists" }
-        require(!pinUsedByOtherWallet(decoyPin)) { "The decoy PIN must differ from the real PIN" }
+        require(!realPin.contentEquals(decoyPin)) { "The decoy PIN must differ from the real PIN" }
         return real.verifyPin(realPin).also { check ->
             if (check is PinCheck.Ok) {
-                // A fingerprint can be forced on someone: with a decoy, only PINs unlock the app.
+                try {
+                    decoy.save(phrase, address, decoyPin)
+                } catch (e: Exception) {
+                    decoy.erase() // leave neither a half-written decoy nor a changed real wallet
+                    throw e
+                }
+                // A fingerprint can be forced on someone: with a decoy, only PINs unlock the app. Done after the save,
+                // so a failed save keeps biometrics; and while the decoy exists they are ignored anyway.
                 real.disableBiometrics()
-                decoy.save(phrase, address, decoyPin)
             }
         }
     }
@@ -141,7 +166,7 @@ class ProfiledSeedVault @Inject constructor(
     @Synchronized
     override fun changeDecoyPin(realPin: CharArray, oldDecoyPin: CharArray, newDecoyPin: CharArray): PinCheck<Unit> {
         check(hasDecoy()) { "There is no decoy wallet to change" }
-        require(!pinUsedByOtherWallet(newDecoyPin)) { "The decoy PIN must differ from the real PIN" }
+        require(!realPin.contentEquals(newDecoyPin)) { "The decoy PIN must differ from the real PIN" }
         val realCheck = real.verifyPin(realPin)
         if (realCheck !is PinCheck.Ok) return realCheck
         return decoy.changePin(oldDecoyPin, newDecoyPin)

@@ -1,6 +1,8 @@
 package app.gallium.wallet.core.data
 
 import android.util.AtomicFile
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 
@@ -10,9 +12,11 @@ import java.io.DataOutputStream
  * defeats app-level limits anyway.
  */
 internal class PinAttemptTracker(
-    private val file: AtomicFile,
+    private val file: AttemptsFile,
     private val now: () -> DeviceTime,
 ) {
+    constructor(file: AtomicFile, now: () -> DeviceTime) : this(AtomicAttemptsFile(file), now)
+
     @Synchronized
     fun remainingLockout(): Long = PinAttemptPolicy.remainingLockout(read(), now())
 
@@ -48,8 +52,8 @@ internal class PinAttemptTracker(
     }
 
     private fun read(): PinAttempts {
-        if (!file.baseFile.exists()) return PinAttempts()
-        return DataInputStream(file.openRead()).use { input ->
+        if (!file.exists()) return PinAttempts()
+        return DataInputStream(ByteArrayInputStream(file.readBytes())).use { input ->
             require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown attempts format" }
             val failures = input.readInt()
             val last = DeviceTime(input.readLong(), input.readLong(), input.readInt())
@@ -59,15 +63,40 @@ internal class PinAttemptTracker(
 
     private fun write(attempts: PinAttempts) {
         val last = checkNotNull(attempts.lastFailure)
-        val stream = file.startWrite()
-        try {
-            val out = DataOutputStream(stream)
+        val bytes = ByteArrayOutputStream()
+        DataOutputStream(bytes).use { out ->
             out.writeByte(FORMAT_VERSION)
             out.writeInt(attempts.failures)
             out.writeLong(last.wallMillis)
             out.writeLong(last.elapsedMillis)
             out.writeInt(last.bootCount)
-            out.flush()
+        }
+        file.writeBytes(bytes.toByteArray())
+    }
+
+    private companion object {
+        /** Same value as the vault's file format: the file layout did not change when the code moved here. */
+        const val FORMAT_VERSION = 2
+    }
+}
+
+/** Where the wrong-PIN counter is kept: one small file, replaced as a whole. */
+internal interface AttemptsFile {
+    fun exists(): Boolean
+    fun readBytes(): ByteArray
+    fun writeBytes(bytes: ByteArray)
+    fun delete()
+}
+
+private class AtomicAttemptsFile(private val file: AtomicFile) : AttemptsFile {
+    override fun exists() = file.baseFile.exists()
+
+    override fun readBytes(): ByteArray = file.readFully()
+
+    override fun writeBytes(bytes: ByteArray) {
+        val stream = file.startWrite()
+        try {
+            stream.write(bytes)
             file.finishWrite(stream)
         } catch (e: Exception) {
             file.failWrite(stream)
@@ -75,8 +104,5 @@ internal class PinAttemptTracker(
         }
     }
 
-    private companion object {
-        /** Same value as the vault's file format: the file layout did not change when the code moved here. */
-        const val FORMAT_VERSION = 2
-    }
+    override fun delete() = file.delete()
 }
