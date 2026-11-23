@@ -13,7 +13,7 @@ android {
         // The user's own server (`gallium.server` in ~/.gradle/gradle.properties or the GALLIUM_SERVER env var). Not a secret.
         val galliumServer = providers.gradleProperty("gallium.server")
             .orElse(providers.environmentVariable("GALLIUM_SERVER")).orElse("").get()
-        buildConfigField("String", "GALLIUM_SERVER_URL", "\"$galliumServer\"")
+        buildConfigField("String", "GALLIUM_SERVER_URL", "\"${galliumServer.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }
     buildFeatures { buildConfig = true }
     compileOptions {
