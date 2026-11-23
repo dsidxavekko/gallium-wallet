@@ -76,6 +76,7 @@ import app.gallium.wallet.feature.send.SendScreen
 import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.feature.send.SendViewModel
 import app.gallium.wallet.feature.settings.SecurityRoute
+import app.gallium.wallet.feature.settings.NotesScreen
 import app.gallium.wallet.feature.settings.SettingsRoute
 import app.gallium.wallet.feature.split.NewSplitRoute
 import app.gallium.wallet.feature.split.SplitBillRoute
@@ -141,6 +142,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val SECURITY = "security"
     const val ACCESS = "access"
+    const val NOTES = "notes"
     const val GLOSSARY = "glossary?${GlossaryTerm.ARG}={${GlossaryTerm.ARG}}"
 
     /** The glossary; with [term] it opens that term. */
@@ -316,6 +318,7 @@ private fun GalliumNavGraph(
                 onCloudBackup = { navController.navigate(Routes.CLOUD_BACKUP) { launchSingleTop = true } },
                 onSecurity = { navController.navigate(Routes.SECURITY) { launchSingleTop = true } },
                 onAccess = { navController.navigate(Routes.ACCESS) { launchSingleTop = true } },
+                onNotes = { navController.navigate(Routes.NOTES) { launchSingleTop = true } },
             )
         }
         screen(
@@ -326,6 +329,9 @@ private fun GalliumNavGraph(
                 onBack = { navController.popBackStack() },
                 open = GlossaryTerm.byId(entry.arguments?.getString(GlossaryTerm.ARG)),
             )
+        }
+        screen(Routes.NOTES) {
+            NotesScreen(onClose = { navController.popBackStack() })
         }
         screen(Routes.ACCESS) {
             AccessScreen(onBack = { navController.popBackStack() })

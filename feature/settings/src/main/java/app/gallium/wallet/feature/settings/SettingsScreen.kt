@@ -91,6 +91,7 @@ fun SettingsRoute(
     onCloudBackup: (() -> Unit)? = null,
     onSecurity: () -> Unit = {},
     onAccess: () -> Unit = {},
+    onNotes: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -160,6 +161,7 @@ fun SettingsRoute(
         onCloudBackup = onCloudBackup.takeUnless { viewModel.isDecoy },
         onSecurity = onSecurity,
         onAccess = onAccess,
+        onNotes = onNotes.takeUnless { viewModel.isDecoy },
         network = viewModel.network,
         onNetwork = { chosen ->
             viewModel.saveNetwork(chosen)
@@ -195,6 +197,8 @@ fun SettingsScreen(
     /** The "PIN and fingerprint" link; null hides it (previews, screenshots). */
     onSecurity: (() -> Unit)? = null,
     onAccess: (() -> Unit)? = null,
+    /** The "Receive notes" link; null hides it (previews, screenshots, the decoy wallet). */
+    onNotes: (() -> Unit)? = null,
 ) {
     // The network is only changed after a confirmation: mainnet is real money, and the app restarts.
     var switchingTo by remember { mutableStateOf<ArcNetwork?>(null) }
@@ -249,6 +253,7 @@ fun SettingsScreen(
                 onBackupCheck?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, it, Modifier.cascade(cascade, 3)) }
                 onCloudBackup?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_cloud_backup, R.string.settings_cloud_backup_hint, it, Modifier.cascade(cascade, 3)) }
                 onSecurity?.let { SettingsLink(CoreUiR.drawable.ic_lock, R.string.settings_security, R.string.settings_security_hint, it, Modifier.cascade(cascade, 3)) }
+                onNotes?.let { SettingsLink(CoreUiR.drawable.ic_note, R.string.settings_notes, R.string.settings_notes_hint, it, Modifier.cascade(cascade, 3)) }
                 onAccess?.let { SettingsLink(CoreUiR.drawable.ic_visibility, R.string.settings_access, R.string.settings_access_hint, it, Modifier.cascade(cascade, 4)) }
             }
             Spacer(Modifier.height(8.dp))
