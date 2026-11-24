@@ -1,10 +1,9 @@
 name: CI
 
+# CI normally runs in a Daytona sandbox (scripts/ci-daytona.py, status context ci/daytona) after each push.
+# This workflow is kept only as a manual fallback on GitHub-hosted or self-hosted runners.
 on:
-  push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch: # manual re-run, e.g. after switching runners
+  workflow_dispatch:
 
 permissions:
   contents: read
