@@ -2,7 +2,7 @@
 <resources>
 
     <string name="send_to_title">إلى من ترسل؟</string>
-    <string name="send_to_label">الاسم أو العنوان (0x…)</string>
+    <string name="send_to_label">الاسم أو العنوان (‎0x…‎)</string>
     <string name="send_paste">لصق</string>
     <string name="send_scan">مسح QR</string>
     <string name="send_to_bad_format">هذا ليس عنوان Arc. يبدأ بـ 0x ويتبعه 40 حرفًا ورقمًا.</string>

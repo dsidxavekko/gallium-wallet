@@ -117,8 +117,8 @@ fun activityTitle(activity: Activity, names: Map<EvmAddress, String>): String {
 fun activityAmount(activity: Activity): Pair<String?, Color?> {
     if (activity.failed) return stringResource(R.string.activity_failed) to MaterialTheme.colorScheme.error
     return when (val kind = activity.kind) {
-        is Activity.Kind.Received -> "+" + moneyText(kind.money) to (if (kind.money.asset != null) GalliumTheme.colors.success else null)
-        is Activity.Kind.Sent -> "−" + moneyText(kind.money) to null
+        is Activity.Kind.Received -> "\u200E+" + moneyText(kind.money) to (if (kind.money.asset != null) GalliumTheme.colors.success else null)
+        is Activity.Kind.Sent -> "\u200E−" + moneyText(kind.money) to null
         is Activity.Kind.Approved -> if (kind.unlimited) {
             stringResource(R.string.activity_all, kind.token.symbol ?: "?") to MaterialTheme.colorScheme.error
         } else {

@@ -58,6 +58,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -562,7 +564,7 @@ private fun AssetList(assets: List<AssetLine>, leftOut: Set<Asset>, onAsset: (As
                     Column(horizontalAlignment = Alignment.End) {
                         Text(line.text, style = MaterialTheme.typography.titleMedium)
                         // USYC has no price on Arc: say so where it's listed, not on the balance card.
-                        val note = line.usdText ?: if (line.asset in leftOut) stringResource(R.string.home_not_in_total) else null
+                        val note = line.usdText?.let { "\u200E$it" } ?: if (line.asset in leftOut) stringResource(R.string.home_not_in_total) else null
                         note?.let {
                             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -600,7 +602,8 @@ private fun OtherTokenList(tokens: List<OtherTokenLine>, dimmed: Boolean, onToke
 @Composable
 private fun HiddenTokens(tokens: List<OtherTokenLine>, onToken: (EvmAddress) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
-    val turn by animateFloatAsState(if (open) 90f else 0f, label = "chevron")
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val turn by animateFloatAsState(if (open) (if (rtl) -90f else 90f) else 0f, label = "chevron")
     ListGroup {
         GroupedItem(
             leading = { Icon(painterResource(CoreUiR.drawable.ic_visibility_off), contentDescription = null) },
