@@ -108,8 +108,9 @@ Kotlin, Jetpack Compose, Material 3, Hilt; MVVM + Clean Architecture in modules:
 | `core:fuzz-testing`, `core:screenshot-testing` | Test helpers: deterministic fuzzing; Roborazzi screenshot capture |
 | `feature:*` | Onboarding, lock, home, send, receive, swap, split, history, contacts, permissions, tokens, tutorial, backup, access, glossary, settings |
 
-By default the wallet talks only to the Arc RPC (`rpc.testnet.arc.io`, or `rpc.mainnet.arc.io` on mainnet), the
-block explorer API and the ECB exchange rate API; Google is contacted only if the user makes or restores a Drive
+By default the wallet talks only to the Arc RPC (`rpc.testnet.arc.io`, or `rpc.mainnet.arc.io` on mainnet; if Circle's
+node can't be reached it falls back to public nodes of Blockdaemon and QuickNode), the block explorer API and the
+central bank exchange rate API (Frankfurter); Google is contacted only if the user makes or restores a Drive
 backup. There is no analytics and no crash reporting.
 
 ### Optional server: "Check this address"

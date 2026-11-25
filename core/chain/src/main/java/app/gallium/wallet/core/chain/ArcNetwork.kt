@@ -9,6 +9,8 @@ import app.gallium.wallet.core.crypto.EvmAddress
  * [faucetUrl] gives free test dollars; only test networks have one (and only they offer the first-transfer tutorial).
  * [isTestnet] tells test money from real money. [explorerApiAvailable] is false while the network's explorer can't be
  * queried by an app: history, permissions and other-token lists need it and are switched off there.
+ * [rpcUrl] is Circle's own node; [fallbackRpcUrls] are other providers' public nodes, tried only when it can't be
+ * reached (see [JsonRpcClient]).
  */
 data class ArcNetwork(
     val name: String,
@@ -22,7 +24,11 @@ data class ArcNetwork(
     val explorerApiAvailable: Boolean = true,
     /** Uniswap v4 and Permit2, for swapping USDC and EURC. Same deployments on both networks. */
     val swap: SwapContracts? = SwapContracts.ARC,
+    val fallbackRpcUrls: List<String> = emptyList(),
 ) {
+    /** Every node the app may talk to, Circle's first. */
+    val rpcUrls: List<String> get() = listOf(rpcUrl) + fallbackRpcUrls
+
     /** The contract behind [asset]. For USDC it is the ERC-20 interface of the native balance. */
     fun tokenOf(asset: Asset): EvmAddress = when (asset) {
         Asset.USDC -> Usdc.ERC20_ADDRESS
@@ -38,6 +44,7 @@ data class ArcNetwork(
             name = "Arc Testnet",
             chainId = 5_042_002,
             rpcUrl = "https://rpc.testnet.arc.io",
+            fallbackRpcUrls = listOf("https://rpc.blockdaemon.testnet.arc.io", "https://rpc.quicknode.testnet.arc.io"),
             // testnet.arcscan.app redirects here; the API is called directly to skip the redirect.
             explorerUrl = "https://explorer.testnet.arc.io",
             eurc = EvmAddress("0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a"),
@@ -53,6 +60,7 @@ data class ArcNetwork(
             name = "Arc Mainnet",
             chainId = 5_042,
             rpcUrl = "https://rpc.mainnet.arc.io",
+            fallbackRpcUrls = listOf("https://rpc.blockdaemon.mainnet.arc.io", "https://rpc.quicknode.mainnet.arc.io"),
             explorerUrl = "https://explorer.arc.io",
             eurc = EvmAddress("0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1"),
             usyc = EvmAddress("0x8a5D989Bbb96929F689B0200f435f53dA42bF490"),

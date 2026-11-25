@@ -14,4 +14,6 @@ class ChainException(
     val revertData: ByteArray? = null,
     /** The explorer said "too many requests" (HTTP 429): try again in a minute, nothing is wrong. */
     val rateLimited: Boolean = false,
+    /** The JSON-RPC error code the node sent (for example -32014: the block is not imported yet), if any. */
+    val rpcCode: Long? = null,
 ) : IOException(message, cause)

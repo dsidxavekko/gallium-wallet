@@ -1,6 +1,7 @@
 package app.gallium.wallet.core.chain
 
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.Keccak256
 import app.gallium.wallet.core.crypto.SignedTransactionFields
 import java.math.BigInteger
 import kotlinx.coroutines.sync.Mutex
@@ -90,7 +91,16 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
 
     override suspend fun sendRawTransaction(raw: ByteArray): String {
         verifyChain()
-        val result = rpc.call("eth_sendRawTransaction", buildJsonArray { add(Hex.encode(raw)) })
+        val result = try {
+            rpc.call("eth_sendRawTransaction", buildJsonArray { add(Hex.encode(raw)) })
+        } catch (e: ChainException) {
+            // After a node dropped the connection mid-send, the next one may say the transaction is already there
+            // (or even mined, so its nonce is spent). That is a success, but only the chain can confirm it.
+            if (!e.rejectedByNode || !ALREADY_THERE.containsMatchIn(e.message.orEmpty())) throw e
+            val known = Hex.encode(Keccak256.hash(raw))
+            if (rpc.call("eth_getTransactionByHash", buildJsonArray { add(known) }) is JsonNull) throw e
+            return known
+        }
         return hash(result)
     }
 
@@ -180,4 +190,7 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
 }
 
 private val HASH = Regex("^0x[0-9a-fA-F]{64}$")
+
+/** What nodes say when a transaction they are sent is already known to them or its nonce has been used. */
+private val ALREADY_THERE = Regex("already known|known transaction|already imported|nonce too low", RegexOption.IGNORE_CASE)
 
