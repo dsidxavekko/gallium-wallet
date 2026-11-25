@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Hồng</string>
     <string name="settings_accent_hint_wallpaper">Màu theo hình nền điện thoại của bạn</string>
     <string name="settings_accent_hint_fixed">Ứng dụng giữ màu này dù hình nền là gì</string>
-    <string name="settings_currency">Tổng số dư tính bằng</string>
-    <string name="settings_currency_usd">$ Đô la</string>
+    <string name="settings_currency">Hiển thị thêm tổng bằng</string>
     <string name="settings_currency_eur">€ Euro</string>
-    <string name="settings_currency_hint">Tiền của bạn không đổi: chỉ tổng trên màn hình chính được quy đổi, theo tỷ giá của Ngân hàng Trung ương châu Âu (cập nhật hằng ngày).</string>
+    <string name="settings_currency_none">Chỉ đô la</string>
+    <string name="settings_currency_hint">Tiền của bạn không đổi: tổng vẫn tính bằng đô la, và bên dưới hiển thị cùng số tiền đó bằng loại tiền này, theo tỷ giá chính thức của ngân hàng trung ương (cập nhật hằng ngày).</string>
     <string name="settings_network">Mạng Arc</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

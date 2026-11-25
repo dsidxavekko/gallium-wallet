@@ -3,6 +3,7 @@ package app.gallium.wallet.core.chain.fuzz
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.ArcRpc
 import app.gallium.wallet.core.chain.ArcscanApi
+import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.FrankfurterApi
 import app.gallium.wallet.core.chain.HistoryBuilder
@@ -134,6 +135,7 @@ class HostileServerFuzzTest {
         body = hostileBody(random)
         chainIdBody = null
         runBlocking { mustBeResultOrChainException("eurToUsd") { FrankfurterApi(http, "http://fx.test").eurToUsd() } }
+        runBlocking { mustBeResultOrChainException("perUsd") { FrankfurterApi(http, "http://fx.test").perUsd(Fiat.PLN) } }
     }
 
     /** Numbers and hashes a broken explorer could send; each item is dropped, the rest of the list stays. */
@@ -152,7 +154,7 @@ class HostileServerFuzzTest {
 
     @Test
     fun anObjectWhereTheRateShouldBeIsAChainException() {
-        body = """{"date":{"x":1},"rates":{"USD":{"value":1.08}}}"""
+        body = """{"date":{"x":1},"base":"EUR","quote":"USD","rate":{"value":1.08}}"""
         chainIdBody = null
         mustBeResultOrChainException("eurToUsd") { runBlocking { FrankfurterApi(http, "http://fx.test").eurToUsd() } }
     }

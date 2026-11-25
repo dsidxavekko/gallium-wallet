@@ -10,7 +10,6 @@
     <string name="home_settings">Настройки</string>
     <string name="home_lock">Заблокировать кошелёк</string>
     <string name="home_dollars">Доллары</string>
-    <string name="home_euros">Евро</string>
     <string name="home_assets">Активы</string>
     <plurals name="home_hidden_tokens">
         <item quantity="one">%1$d скрытый токен</item>

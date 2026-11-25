@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Pink</string>
     <string name="settings_accent_hint_wallpaper">Die Farben folgen dem Hintergrundbild deines Handys</string>
     <string name="settings_accent_hint_fixed">Die App behält diese Farbe, egal welches Hintergrundbild du hast</string>
-    <string name="settings_currency">Gesamtguthaben in</string>
-    <string name="settings_currency_usd">$ Dollar</string>
+    <string name="settings_currency">Summe zusätzlich anzeigen in</string>
     <string name="settings_currency_eur">€ Euro</string>
-    <string name="settings_currency_hint">Deine Münzen ändern sich nicht: Nur die Summe auf dem Startbildschirm wird umgerechnet, zum Kurs der Europäischen Zentralbank (täglich aktualisiert).</string>
+    <string name="settings_currency_none">Nur Dollar</string>
+    <string name="settings_currency_hint">Deine Münzen ändern sich nicht: Die Summe bleibt in Dollar, und darunter wird derselbe Betrag in dieser Währung gezeigt, zum offiziellen Kurs der Zentralbank (täglich aktualisiert).</string>
     <string name="settings_network">Arc-Netzwerk</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

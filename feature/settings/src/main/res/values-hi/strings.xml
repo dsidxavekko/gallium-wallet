@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">गुलाबी</string>
     <string name="settings_accent_hint_wallpaper">रंग आपके फ़ोन के वॉलपेपर के हिसाब से बदलते हैं</string>
     <string name="settings_accent_hint_fixed">वॉलपेपर कोई भी हो, ऐप यही रंग रखता है</string>
-    <string name="settings_currency">कुल बैलेंस इसमें दिखाएँ</string>
-    <string name="settings_currency_usd">$ डॉलर</string>
+    <string name="settings_currency">कुल राशि इसमें भी दिखाएँ</string>
     <string name="settings_currency_eur">€ यूरो</string>
-    <string name="settings_currency_hint">आपके सिक्के नहीं बदलते: सिर्फ़ मुख्य स्क्रीन का कुल बैलेंस यूरोपीय सेंट्रल बैंक की दर (रोज़ अपडेट होती है) से बदलकर दिखाया जाता है।</string>
+    <string name="settings_currency_none">सिर्फ़ डॉलर</string>
+    <string name="settings_currency_hint">आपके सिक्के नहीं बदलते: कुल राशि डॉलर में ही रहती है, और उसके नीचे वही राशि इस मुद्रा में सेंट्रल बैंक की आधिकारिक दर (रोज़ अपडेट होती है) से दिखाई जाती है।</string>
     <string name="settings_network">Arc नेटवर्क</string>
     <string name="settings_network_testnet">टेस्टनेट</string>
     <string name="settings_network_mainnet">मेननेट</string>

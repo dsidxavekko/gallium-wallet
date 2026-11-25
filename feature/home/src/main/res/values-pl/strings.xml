@@ -10,7 +10,6 @@
     <string name="home_settings">Ustawienia</string>
     <string name="home_lock">Zablokuj portfel</string>
     <string name="home_dollars">Dolary</string>
-    <string name="home_euros">Euro</string>
     <string name="home_assets">Aktywa</string>
     <plurals name="home_hidden_tokens">
         <item quantity="one">%1$d ukryty token</item>

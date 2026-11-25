@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Розовый</string>
     <string name="settings_accent_hint_wallpaper">Цвета подстраиваются под обои телефона</string>
     <string name="settings_accent_hint_fixed">Приложение сохраняет этот цвет, какие бы ни были обои</string>
-    <string name="settings_currency">Общий баланс в</string>
-    <string name="settings_currency_usd">$ Доллары</string>
+    <string name="settings_currency">Показывать сумму также в</string>
     <string name="settings_currency_eur">€ Евро</string>
-    <string name="settings_currency_hint">Ваши монеты не меняются: пересчитывается только сумма на главном экране по курсу Европейского центрального банка (обновляется раз в день).</string>
+    <string name="settings_currency_none">Только доллары</string>
+    <string name="settings_currency_hint">Ваши монеты не меняются: сумма остаётся в долларах, а под ней та же сумма показывается в этой валюте по официальному курсу центрального банка (обновляется раз в день).</string>
     <string name="settings_network">Сеть Arc</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

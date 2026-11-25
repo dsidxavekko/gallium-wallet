@@ -10,7 +10,6 @@
     <string name="home_settings">Ayarlar</string>
     <string name="home_lock">Cüzdanı kilitle</string>
     <string name="home_dollars">Dolar</string>
-    <string name="home_euros">Euro</string>
     <string name="home_assets">Varlıklar</string>
     <plurals name="home_hidden_tokens">
         <item quantity="one">%1$d gizli token</item>

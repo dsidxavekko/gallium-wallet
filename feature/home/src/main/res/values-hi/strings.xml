@@ -10,7 +10,6 @@
     <string name="home_settings">सेटिंग</string>
     <string name="home_lock">वॉलेट लॉक करें</string>
     <string name="home_dollars">डॉलर</string>
-    <string name="home_euros">यूरो</string>
     <string name="home_assets">एसेट</string>
     <plurals name="home_hidden_tokens">
         <item quantity="one">%1$d छिपा टोकन</item>

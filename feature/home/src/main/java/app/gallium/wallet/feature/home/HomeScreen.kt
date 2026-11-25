@@ -260,7 +260,6 @@ private fun BalanceCard(state: HomeUiState) {
                     when (state.balanceLabel) {
                         BalanceLabel.TOTAL -> R.string.home_total_balance
                         BalanceLabel.DOLLARS -> R.string.home_dollars
-                        BalanceLabel.EUROS -> R.string.home_euros
                     },
                 ),
                 style = MaterialTheme.typography.titleMedium,
@@ -277,6 +276,14 @@ private fun BalanceCard(state: HomeUiState) {
                     !state.error -> BalanceSkeleton()
                     else -> BalanceText(stringResource(R.string.home_balance_loading))
                 }
+            }
+            // The same total in the chosen national currency, smaller, under the dollars.
+            state.secondaryText?.let { text ->
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
             }
             // Just the label and the number; a problem shows up here only while there is one.
             AnimatedVisibility(state.error) {

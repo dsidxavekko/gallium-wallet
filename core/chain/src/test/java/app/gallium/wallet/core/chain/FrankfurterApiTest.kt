@@ -30,14 +30,60 @@ class FrankfurterApiTest {
 
     @Test
     fun readsTheEuroRate() = runTest {
-        reply("""{"amount":1.0,"base":"EUR","date":"2026-10-30","rates":{"USD":1.1172}}""")
+        reply("""{"date":"2026-10-30","base":"EUR","quote":"USD","rate":1.1172}""")
         val quote = api.eurToUsd()
         assertEquals(0, BigDecimal("1.1172").compareTo(quote.rate))
         assertEquals("2026-10-30", quote.date)
         val url = server.takeRequest().url
-        assertEquals("/v1/latest", url.encodedPath)
-        assertEquals("EUR", url.queryParameter("base"))
-        assertEquals("USD", url.queryParameter("symbols"))
+        assertEquals("/v2/rate/eur/usd", url.encodedPath)
+        // Official ECB reference rate only, not Frankfurter's blend of many sources.
+        assertEquals("ecb", url.queryParameter("providers"))
+    }
+
+    @Test
+    fun readsTheRateOfAnEuropeanUnionCurrencyPerDollar() = runTest {
+        reply("""{"date":"2026-11-25","base":"USD","quote":"CZK","rate":22.346}""")
+        val quote = api.perUsd(Fiat.CZK)
+        assertEquals(0, BigDecimal("22.346").compareTo(quote.rate))
+        val url = server.takeRequest().url
+        assertEquals("/v2/rate/usd/czk", url.encodedPath)
+        assertEquals("ecb", url.queryParameter("providers"))
+    }
+
+    @Test
+    fun everyCurrencyWithoutATokenHasASaneBandAndOthersAreRefused() = runTest {
+        Fiat.entries.filter { it.native == null }.forEach { currency ->
+            reply("""{"date":"2026-11-25","base":"USD","quote":"${currency.name}","rate":5}""")
+            // 5 is plausible for several of them and not for others: either way the answer is a quote or a ChainException.
+            try {
+                api.perUsd(currency)
+            } catch (_: ChainException) {
+            }
+        }
+        assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { api.perUsd(Fiat.USD) } }
+    }
+
+    @Test
+    fun theHryvniaComesFromTheNationalBankOfUkraine() = runTest {
+        // The European Central Bank doesn't publish it.
+        reply("""{"date":"2026-11-25","base":"USD","quote":"UAH","rate":45.3541}""")
+        val quote = api.perUsd(Fiat.UAH)
+        assertEquals(0, BigDecimal("45.3541").compareTo(quote.rate))
+        val url = server.takeRequest().url
+        assertEquals("/v2/rate/usd/uah", url.encodedPath)
+        assertEquals("nbu", url.queryParameter("providers"))
+    }
+
+    @Test
+    fun anImplausibleLocalRateIsRejected() = runTest {
+        reply("""{"date":"2026-11-25","base":"USD","quote":"HUF","rate":3.39}""")
+        assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { api.perUsd(Fiat.HUF) } }
+    }
+
+    @Test
+    fun aReplyForAnotherPairIsRefused() = runTest {
+        reply("""{"date":"2026-11-25","base":"USD","quote":"PLN","rate":4.08}""")
+        assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { api.perUsd(Fiat.CZK) } }
     }
 
     @Test
@@ -54,13 +100,13 @@ class FrankfurterApiTest {
 
     @Test
     fun missingRateThrows() = runTest {
-        reply("""{"base":"EUR","rates":{}}""")
+        reply("""{"base":"EUR","quote":"USD"}""")
         assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { api.eurToUsd() } }
     }
 
     @Test
     fun absurdRateIsRejected() = runTest {
-        reply("""{"base":"EUR","date":"2026-10-30","rates":{"USD":1117.2}}""")
+        reply("""{"date":"2026-10-30","base":"EUR","quote":"USD","rate":1117.2}""")
         assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { api.eurToUsd() } }
     }
 

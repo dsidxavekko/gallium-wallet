@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Rosa</string>
     <string name="settings_accent_hint_wallpaper">I colori seguono lo sfondo del telefono</string>
     <string name="settings_accent_hint_fixed">L\'app mantiene questo colore qualunque sia lo sfondo</string>
-    <string name="settings_currency">Saldo totale in</string>
-    <string name="settings_currency_usd">$ Dollari</string>
+    <string name="settings_currency">Mostra il totale anche in</string>
     <string name="settings_currency_eur">€ Euro</string>
-    <string name="settings_currency_hint">Le tue monete non cambiano: solo il totale nella schermata principale viene convertito, al tasso della Banca centrale europea (aggiornato ogni giorno).</string>
+    <string name="settings_currency_none">Solo dollari</string>
+    <string name="settings_currency_hint">Le tue monete non cambiano: il totale resta in dollari e sotto compare lo stesso importo in questa valuta, al tasso ufficiale della banca centrale (aggiornato ogni giorno).</string>
     <string name="settings_network">Rete Arc</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

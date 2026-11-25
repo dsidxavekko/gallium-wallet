@@ -10,7 +10,6 @@
     <string name="home_settings">Nastavenia</string>
     <string name="home_lock">Zamknúť peňaženku</string>
     <string name="home_dollars">Doláre</string>
-    <string name="home_euros">Eurá</string>
     <string name="home_assets">Aktíva</string>
     <plurals name="home_hidden_tokens">
         <item quantity="one">%1$d skrytý token</item>

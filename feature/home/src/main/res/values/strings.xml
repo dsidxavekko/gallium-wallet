@@ -10,7 +10,6 @@
     <string name="home_settings">Settings</string>
     <string name="home_lock">Lock wallet</string>
     <string name="home_dollars">Dollars</string>
-    <string name="home_euros">Euros</string>
     <string name="home_assets">Assets</string>
     <plurals name="home_hidden_tokens">
         <item quantity="one">%1$d hidden token</item>

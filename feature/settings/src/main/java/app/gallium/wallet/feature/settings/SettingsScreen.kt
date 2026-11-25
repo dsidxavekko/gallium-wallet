@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -53,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -81,6 +84,7 @@ import app.gallium.wallet.core.ui.motion.cascade
 import app.gallium.wallet.core.ui.motion.rememberCascade
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.theme.seededColorScheme
+import java.util.Currency
 
 @Composable
 fun SettingsRoute(
@@ -411,25 +415,26 @@ private fun SwitchNetworkDialog(target: ArcNetwork, onConfirm: () -> Unit, onDis
 private val ArcNetwork.label: Int
     get() = if (isTestnet) R.string.settings_network_testnet else R.string.settings_network_mainnet
 
-/** Which currency the total on Home is shown in. Only the display changes: balances and payments stay as they are. */
+/**
+ * Which national currency the total on Home is also shown in, smaller below the dollars ("Only dollars" = none).
+ * Only the display changes: balances and payments stay as they are. The row opens a list: there are too many
+ * currencies for a row of buttons.
+ */
 @Composable
 private fun CurrencyChoice(selected: Fiat?, onSelect: (Fiat) -> Unit) {
-    Column(Modifier.padding(16.dp)) {
+    var open by remember { mutableStateOf(false) }
+    if (open) {
+        CurrencyDialog(selected, onSelect = { open = false; onSelect(it) }, onDismiss = { open = false })
+    }
+    Column(Modifier.clickable { open = true }.padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             SettingsIcon(CoreUiR.drawable.ic_currency_exchange)
-            Text(stringResource(R.string.settings_currency), style = MaterialTheme.typography.bodyLarge)
-        }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-            Fiat.entries.forEachIndexed { index, currency ->
-                SegmentedButton(
-                    selected = currency == selected,
-                    onClick = { onSelect(currency) },
-                    shape = SegmentedButtonDefaults.itemShape(index, Fiat.entries.size),
-                    icon = {},
-                ) {
-                    Text(stringResource(currency.label), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
+            Text(stringResource(R.string.settings_currency), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(
+                (selected ?: Fiat.USD).short(),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
         Text(
             stringResource(R.string.settings_currency_hint),
@@ -440,11 +445,45 @@ private fun CurrencyChoice(selected: Fiat?, onSelect: (Fiat) -> Unit) {
     }
 }
 
-private val Fiat.label: Int
-    get() = when (this) {
-        Fiat.USD -> R.string.settings_currency_usd
-        Fiat.EUR -> R.string.settings_currency_eur
-    }
+@Composable
+private fun CurrencyDialog(selected: Fiat?, onSelect: (Fiat) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_currency)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                Fiat.entries.forEach { currency ->
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .selectable(selected = currency == selected, onClick = { onSelect(currency) }, role = Role.RadioButton)
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = currency == selected, onClick = null)
+                        Text(currency.title(), Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_network_cancel)) } },
+    )
+}
+
+/** What the row shows on the right: the currency symbol, or "Only dollars" when none is chosen. */
+@Composable
+private fun Fiat.short(): String = if (this == Fiat.USD) stringResource(R.string.settings_currency_none) else symbol
+
+/** "Only dollars" (nothing extra), "€ Euros", and for the other currencies "CZK · Czech koruna" in the app's language. */
+@Composable
+private fun Fiat.title(): String = when (this) {
+    Fiat.USD -> stringResource(R.string.settings_currency_none)
+    Fiat.EUR -> stringResource(R.string.settings_currency_eur)
+    else -> symbol + " · " + Currency.getInstance(code).getDisplayName(LocalLocale.current.platformLocale)
+}
+
+/** The ISO 4217 code: "USD", "CZK". */
+private val Fiat.code: String get() = name
 
 @Composable
 private fun ThemeChoice(selected: ThemeMode?, onSelect: (ThemeMode) -> Unit) {

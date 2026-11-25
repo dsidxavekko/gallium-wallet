@@ -10,7 +10,6 @@
     <string name="home_settings">Configurações</string>
     <string name="home_lock">Bloquear carteira</string>
     <string name="home_dollars">Dólares</string>
-    <string name="home_euros">Euros</string>
     <string name="home_assets">Ativos</string>
     <plurals name="home_hidden_tokens">
         <item quantity="one">%1$d token oculto</item>

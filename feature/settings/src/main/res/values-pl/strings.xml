@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Różowy</string>
     <string name="settings_accent_hint_wallpaper">Kolory zależą od tapety w Twoim telefonie</string>
     <string name="settings_accent_hint_fixed">Aplikacja zachowuje ten kolor niezależnie od tapety</string>
-    <string name="settings_currency">Łączne saldo w</string>
-    <string name="settings_currency_usd">$ Dolary</string>
+    <string name="settings_currency">Pokaż sumę także w</string>
     <string name="settings_currency_eur">€ Euro</string>
-    <string name="settings_currency_hint">Twoje monety się nie zmieniają: przeliczana jest tylko suma na ekranie głównym, według kursu Europejskiego Banku Centralnego (aktualizowanego codziennie).</string>
+    <string name="settings_currency_none">Tylko dolary</string>
+    <string name="settings_currency_hint">Twoje monety się nie zmieniają: suma zostaje w dolarach, a pod nią ta sama kwota jest pokazana w tej walucie, według oficjalnego kursu banku centralnego (aktualizowanego codziennie).</string>
     <string name="settings_network">Sieć Arc</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

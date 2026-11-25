@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Rose</string>
     <string name="settings_accent_hint_wallpaper">Les couleurs suivent le fond d\'écran de votre téléphone</string>
     <string name="settings_accent_hint_fixed">L\'appli garde cette couleur quel que soit votre fond d\'écran</string>
-    <string name="settings_currency">Solde total en</string>
-    <string name="settings_currency_usd">$ Dollars</string>
+    <string name="settings_currency">Afficher aussi le total en</string>
     <string name="settings_currency_eur">€ Euros</string>
-    <string name="settings_currency_hint">Vos pièces ne changent pas : seul le total de l\'écran principal est converti, au taux de la Banque centrale européenne (mis à jour chaque jour).</string>
+    <string name="settings_currency_none">Dollars seulement</string>
+    <string name="settings_currency_hint">Vos pièces ne changent pas : le total reste en dollars et le même montant s\'affiche en dessous dans cette devise, au taux officiel de la banque centrale (mis à jour chaque jour).</string>
     <string name="settings_network">Réseau Arc</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

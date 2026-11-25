@@ -48,4 +48,16 @@ class WidgetBalanceTest {
     fun usycIsNeverCounted() {
         assertEquals("$100.00", WidgetBalance.text(holding(usdc = "100", usyc = "500"), rate, Fiat.USD))
     }
+
+    @Test
+    fun inAnotherCurrencyTheTotalIsConverted() {
+        assertEquals("2,230.00 Kč", WidgetBalance.text(holding(usdc = "100"), null, Fiat.CZK, BigDecimal("22.30")))
+    }
+
+    @Test
+    fun inAnotherCurrencyWithoutARateTheDollarsAreShown() {
+        assertEquals("$100.00", WidgetBalance.text(holding(usdc = "100"), null, Fiat.CZK, null))
+        // Euros held but no euro rate: still the certain dollars, not a guess.
+        assertEquals("$100.00", WidgetBalance.text(holding(usdc = "100", eurc = "50"), null, Fiat.CZK, BigDecimal("22.30")))
+    }
 }

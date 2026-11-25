@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Ružová</string>
     <string name="settings_accent_hint_wallpaper">Farby sledujú tapetu vášho telefónu</string>
     <string name="settings_accent_hint_fixed">Aplikácia si túto farbu ponechá bez ohľadu na tapetu</string>
-    <string name="settings_currency">Celkový zostatok v</string>
-    <string name="settings_currency_usd">$ Doláre</string>
+    <string name="settings_currency">Zobraziť súčet aj v</string>
     <string name="settings_currency_eur">€ Eurá</string>
-    <string name="settings_currency_hint">Vaše mince sa nemenia: prepočíta sa len súčet na hlavnej obrazovke, podľa kurzu Európskej centrálnej banky (aktualizuje sa denne).</string>
+    <string name="settings_currency_none">Len doláre</string>
+    <string name="settings_currency_hint">Vaše mince sa nemenia: súčet ostáva v dolároch a pod ním sa rovnaká suma ukáže v tejto mene podľa oficiálneho kurzu centrálnej banky (aktualizuje sa denne).</string>
     <string name="settings_network">Sieť Arc</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

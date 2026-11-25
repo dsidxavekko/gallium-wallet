@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Merah muda</string>
     <string name="settings_accent_hint_wallpaper">Warna mengikuti wallpaper ponsel Anda</string>
     <string name="settings_accent_hint_fixed">Aplikasi mempertahankan warna ini apa pun wallpaper Anda</string>
-    <string name="settings_currency">Total saldo dalam</string>
-    <string name="settings_currency_usd">$ Dolar</string>
+    <string name="settings_currency">Tampilkan total juga dalam</string>
     <string name="settings_currency_eur">€ Euro</string>
-    <string name="settings_currency_hint">Koin Anda tidak berubah: hanya total di layar utama yang dikonversi, dengan kurs Bank Sentral Eropa (diperbarui setiap hari).</string>
+    <string name="settings_currency_none">Hanya dolar</string>
+    <string name="settings_currency_hint">Koin Anda tidak berubah: total tetap dalam dolar, dan di bawahnya jumlah yang sama ditampilkan dalam mata uang ini, dengan kurs resmi bank sentral (diperbarui setiap hari).</string>
     <string name="settings_network">Jaringan Arc</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

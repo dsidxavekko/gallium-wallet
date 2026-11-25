@@ -52,19 +52,20 @@ data class AssetLine(val asset: Asset, val text: String, val usdText: String? = 
 data class OtherTokenLine(val token: EvmAddress, val title: String, val symbol: String?, val balance: String?)
 
 /**
- * What the big number is: the total of everything that could be priced, or — while a needed euro rate isn't
- * known yet — only the part that is certain, in its own money ("Dollars" or "Euros").
+ * What the big number is: the total of everything that could be priced in dollars, or — while a needed euro rate
+ * isn't known yet — only the dollars, which are certain.
  */
-enum class BalanceLabel { TOTAL, DOLLARS, EUROS }
+enum class BalanceLabel { TOTAL, DOLLARS }
 
 /** The two actions Simple mode explains the first time: [key] is what [AppSettings.usedActions] remembers. */
 enum class HomeAction(val key: String) { RECEIVE("receive"), SEND("send") }
 
 /**
  * [balanceText] is the big number, null until balances first arrive; on errors the last known values stay.
- * It is the total in the currency chosen in Settings ("$1,563.80" / "€1,399.74"),
- * or only the certain part while no euro rate is known ([balanceLabel]). [leftOut] are held assets the total
- * can't include (USYC has no price on Arc).
+ * It is always the total in dollars ("$1,563.80"), or only the dollars while no euro rate is known
+ * ([balanceLabel]). [secondaryText] is the same total in the currency chosen in Settings, shown smaller below
+ * ("≈ CZK 34,944.67"); null when none is chosen or its rate isn't known yet. [leftOut] are held assets the
+ * total can't include (USYC has no price on Arc).
  * [assets] lists every asset the wallet holds, USDC first, and is empty when it holds only dollars.
  * [refreshing] is true only while a pull-to-refresh the user started is running.
  */
@@ -74,6 +75,7 @@ data class HomeUiState(
     val swapAvailable: Boolean = false,
     val balanceText: String? = null,
     val balanceLabel: BalanceLabel = BalanceLabel.TOTAL,
+    val secondaryText: String? = null,
     val leftOut: Set<Asset> = emptySet(),
     val assets: List<AssetLine> = emptyList(),
     /** The dollars row alone, for when the list shows only because of other tokens. */
@@ -165,10 +167,15 @@ class HomeViewModel internal constructor(
 
     /** The latest balances, kept so a currency switch redraws the total without a network round trip. */
     private var current: Map<Asset, TokenAmount>? = null
+
+    /** The currency chosen in Settings to show below the dollar total; USD means none. */
     private var currency = Fiat.USD
 
     /** The last euro rate seen, so later refreshes don't flicker back to the partial figure while it reloads. */
     private var eurUsd: BigDecimal? = null
+
+    /** Units per dollar of each currency without a token of its own, kept per currency so a switch never reuses another's rate. */
+    private val perUsd = mutableMapOf<Fiat, BigDecimal>()
 
     init {
         settings?.let { prefs ->
@@ -301,13 +308,28 @@ class HomeViewModel internal constructor(
         settings?.let { prefs -> viewModelScope.launch { prefs.snoozeBackupReminder(BackupReminder.snoozeUntil(now())) } }
     }
 
-    private fun show(all: Map<Asset, TokenAmount>) = _state.update { homeBalance(it, all, eurUsd, currency) }
+    private fun show(all: Map<Asset, TokenAmount>) = _state.update { homeBalance(it, all, eurUsd, currency, perUsd[currency]) }
 
-    /** Asks for the euro rate only when the total needs one: no third-party request for everyone else. */
+    /** Asks for rates only when the total needs them: no third-party request for everyone else. */
     private suspend fun loadRate(all: Map<Asset, TokenAmount>) {
-        if (rates == null || !PortfolioValue.needsRate(all, currency)) return
-        val rate = rates.eurUsd() ?: return
-        eurUsd = rate
+        val chosen = currency
+        val needsMain = PortfolioValue.needsRate(all, Fiat.USD)
+        val needsChosen = chosen != Fiat.USD && PortfolioValue.needsRate(all, chosen)
+        if (rates == null || (!needsMain && !needsChosen)) return
+        var gotRate = false
+        if (needsMain || (needsChosen && chosen.native != null)) {
+            rates.eurUsd()?.let {
+                eurUsd = it
+                gotRate = true
+            }
+        }
+        if (needsChosen && chosen.native == null) {
+            rates.perUsd(chosen)?.let {
+                perUsd[chosen] = it
+                gotRate = true
+            }
+        }
+        if (!gotRate) return
         // The latest balances: a refresh may have finished while the rate was loading.
         show(current ?: all)
     }
@@ -324,34 +346,45 @@ internal fun otherLine(token: OtherToken) = OtherTokenLine(
     balance = OtherTokens.balanceText(token),
 )
 
-/** The balance card and asset rows for [all] balances in [currency], given the euro rate if known. */
-internal fun homeBalance(state: HomeUiState, all: Map<Asset, TokenAmount>, eurUsd: BigDecimal?, currency: Fiat = Fiat.USD): HomeUiState {
+/**
+ * The balance card and asset rows for [all] balances: the big number is always dollars, and [secondary] (the
+ * currency chosen in Settings, USD = none) is shown as a smaller line below it once its rate is known.
+ */
+internal fun homeBalance(
+    state: HomeUiState,
+    all: Map<Asset, TokenAmount>,
+    eurUsd: BigDecimal?,
+    secondary: Fiat = Fiat.USD,
+    perUsd: BigDecimal? = null,
+): HomeUiState {
+    val main = Fiat.USD
     val held = all.filter { (asset, amount) -> asset == Asset.USDC || !amount.isZero }
     fun line(asset: Asset, amount: TokenAmount): AssetLine {
-        // Each other-currency row also shows its value in the chosen currency ("≈ $279.30").
-        val converted = if (asset == currency.native) null else PortfolioValue.value(asset, amount, eurUsd, currency)
-        return AssetLine(asset, AssetFormat.balance(asset, amount), converted?.let { FiatFormat.approx(currency, it) })
+        // Each other-currency row also shows its value in dollars ("≈ $279.30").
+        val converted = if (asset == main.native) null else PortfolioValue.value(asset, amount, eurUsd, main)
+        return AssetLine(asset, AssetFormat.balance(asset, amount), converted?.let { FiatFormat.approx(main, it) })
     }
     val dollars = line(Asset.USDC, all[Asset.USDC] ?: Asset.USDC.zero())
     val lines = if (held.size > 1) held.map { (asset, amount) -> line(asset, amount) } else emptyList()
-    if (eurUsd == null && PortfolioValue.needsRate(all, currency)) {
-        // No rate yet: show what is certain, in its own money, and say so. The chosen currency's own token
-        // if there is any, otherwise the dollars.
-        val ownHeld = all[currency.native]?.isZero == false
-        val shown = if (ownHeld) currency else Fiat.USD
+    val secondaryText = secondary.takeIf { it != main && PortfolioValue.ratesKnown(all, eurUsd, it, perUsd) }
+        ?.let { FiatFormat.approx(it, PortfolioValue.total(all, eurUsd, it, perUsd).value) }
+    if (!PortfolioValue.ratesKnown(all, eurUsd, main, null)) {
+        // No euro rate yet: show what is certain, the dollars, and say so.
         return state.copy(
-            balanceText = AssetFormat.balance(shown.native, all[shown.native] ?: shown.native.zero()),
-            balanceLabel = if (shown == Fiat.USD) BalanceLabel.DOLLARS else BalanceLabel.EUROS,
+            balanceText = AssetFormat.balance(Asset.USDC, all[Asset.USDC] ?: Asset.USDC.zero()),
+            balanceLabel = BalanceLabel.DOLLARS,
+            secondaryText = null,
             leftOut = emptySet(),
             assets = lines,
             dollarsLine = dollars,
         )
     }
-    val total = PortfolioValue.total(all, eurUsd, currency)
+    val total = PortfolioValue.total(all, eurUsd, main)
     return state.copy(
         // No "≈" on the big number, even when a rate went into it: the asset rows show what was converted.
-        balanceText = FiatFormat.balance(currency, total.value),
+        balanceText = FiatFormat.balance(main, total.value),
         balanceLabel = BalanceLabel.TOTAL,
+        secondaryText = secondaryText,
         leftOut = total.left,
         assets = lines,
         dollarsLine = dollars,

@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Pembe</string>
     <string name="settings_accent_hint_wallpaper">Renkler telefonunuzun duvar kâğıdını izler</string>
     <string name="settings_accent_hint_fixed">Duvar kâğıdınız ne olursa olsun uygulama bu rengi korur</string>
-    <string name="settings_currency">Toplam bakiye birimi</string>
-    <string name="settings_currency_usd">$ Dolar</string>
+    <string name="settings_currency">Toplamı ayrıca göster</string>
     <string name="settings_currency_eur">€ Euro</string>
-    <string name="settings_currency_hint">Paralarınız değişmez: yalnızca ana ekrandaki toplam, Avrupa Merkez Bankası kuruyla (günlük güncellenir) çevrilir.</string>
+    <string name="settings_currency_none">Yalnızca dolar</string>
+    <string name="settings_currency_hint">Paralarınız değişmez: toplam dolar olarak kalır, altında aynı tutar bu para biriminde merkez bankasının resmî kuruyla (günlük güncellenir) gösterilir.</string>
     <string name="settings_network">Arc ağı</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

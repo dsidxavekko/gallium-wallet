@@ -44,6 +44,17 @@ class HomeScreenshotTest {
     }
 
     @Test
+    fun withNationalCurrency() = captureThemes("home_national_currency") {
+        HomeScreen(
+            state = HomeUiState(networkName = "Arc Mainnet", balanceText = "$1,284.50", secondaryText = "≈ ₴58,251.34"),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
+
+    @Test
     fun simpleMode() = captureThemes("home_simple") {
         HomeScreen(
             state = HomeUiState(networkName = "Arc Testnet", balanceText = "$1,284.50", simple = true, hint = HomeAction.RECEIVE),

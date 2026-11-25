@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">ピンク</string>
     <string name="settings_accent_hint_wallpaper">スマホの壁紙に合わせた色になります</string>
     <string name="settings_accent_hint_fixed">壁紙が変わっても、アプリはこの色のままです</string>
-    <string name="settings_currency">合計残高の表示通貨</string>
-    <string name="settings_currency_usd">$ ドル</string>
+    <string name="settings_currency">合計を次の通貨でも表示</string>
     <string name="settings_currency_eur">€ ユーロ</string>
-    <string name="settings_currency_hint">持っているコインは変わりません。メイン画面の合計だけを、欧州中央銀行のレート（毎日更新）で換算します。</string>
+    <string name="settings_currency_none">ドルのみ</string>
+    <string name="settings_currency_hint">持っているコインは変わりません。合計はドルのまま、その下に同じ金額をこの通貨で、中央銀行の公式レート（毎日更新）で表示します。</string>
     <string name="settings_network">Arcネットワーク</string>
     <string name="settings_network_testnet">テストネット</string>
     <string name="settings_network_mainnet">メインネット</string>

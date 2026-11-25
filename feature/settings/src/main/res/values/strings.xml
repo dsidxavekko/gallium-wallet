@@ -101,10 +101,10 @@
     <string name="settings_accent_pink">Pink</string>
     <string name="settings_accent_hint_wallpaper">Colors follow your phone\'s wallpaper</string>
     <string name="settings_accent_hint_fixed">The app keeps this color whatever your wallpaper is</string>
-    <string name="settings_currency">Total balance in</string>
-    <string name="settings_currency_usd">$ Dollars</string>
+    <string name="settings_currency">Also show total in</string>
     <string name="settings_currency_eur">€ Euros</string>
-    <string name="settings_currency_hint">Your coins don\'t change: only the total on the main screen is converted, at the European Central Bank rate (updated daily).</string>
+    <string name="settings_currency_none">Only dollars</string>
+    <string name="settings_currency_hint">Your coins don\'t change: the total stays in dollars, and the same amount is shown below it in this currency, at the official central bank rate (updated daily).</string>
     <string name="settings_network">Arc network</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

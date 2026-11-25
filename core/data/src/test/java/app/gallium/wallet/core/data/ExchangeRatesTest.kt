@@ -1,6 +1,7 @@
 package app.gallium.wallet.core.data
 
 import app.gallium.wallet.core.chain.ChainException
+import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.chain.FxApi
 import app.gallium.wallet.core.chain.FxQuote
 import java.math.BigDecimal
@@ -22,6 +23,20 @@ class ExchangeRatesTest {
             if (!online) throw ChainException("offline")
             return FxQuote(served, "2026-10-30")
         }
+
+        override suspend fun perUsd(currency: Fiat): FxQuote {
+            localCalls++
+            if (!online) throw ChainException("offline")
+            return FxQuote(BigDecimal("22.30"), "2026-10-30")
+        }
+    }
+
+    private var localCalls = 0
+
+    private class MemoryLocalCache : LocalRateCache {
+        val stored = mutableMapOf<Fiat, CachedRate>()
+        override suspend fun read(currency: Fiat) = stored[currency]
+        override suspend fun write(currency: Fiat, rate: CachedRate) { stored[currency] = rate }
     }
 
     private class MemoryCache(var stored: CachedRate? = null) : RateCache {
@@ -30,7 +45,8 @@ class ExchangeRatesTest {
     }
 
     private val cache = MemoryCache()
-    private val rates = CachedExchangeRates(api, cache) { clock }
+    private val localCache = MemoryLocalCache()
+    private val rates = CachedExchangeRates(api, cache, { clock }, localCache)
 
     @Test
     fun fetchesOnceAndReusesForADay() = runTest {
@@ -71,5 +87,33 @@ class ExchangeRatesTest {
         // The phone's clock was moved back: the stored rate looks newer than now.
         cache.stored = CachedRate(BigDecimal("9.99"), clock + 48 * hour)
         assertEquals(BigDecimal("1.10"), rates.eurUsd())
+    }
+
+    @Test
+    fun otherCurrenciesAreCachedSeparatelyForADay() = runTest {
+        assertEquals(BigDecimal("22.30"), rates.perUsd(Fiat.CZK))
+        clock += 23 * hour
+        assertEquals(BigDecimal("22.30"), rates.perUsd(Fiat.CZK))
+        assertEquals(1, localCalls)
+        // Another currency is its own request, never the first one's rate.
+        rates.perUsd(Fiat.PLN)
+        assertEquals(2, localCalls)
+        assertEquals(setOf(Fiat.CZK, Fiat.PLN), localCache.stored.keys)
+    }
+
+    @Test
+    fun otherCurrenciesUseAStaleRateOfflineUpToAWeekToo() = runTest {
+        rates.perUsd(Fiat.SEK)
+        online = false
+        clock += 6 * 24 * hour
+        assertEquals(BigDecimal("22.30"), rates.perUsd(Fiat.SEK))
+        clock += 2 * 24 * hour
+        assertNull(rates.perUsd(Fiat.SEK))
+    }
+
+    @Test
+    fun withoutALocalCacheThereAreNoOtherCurrencies() = runTest {
+        assertNull(CachedExchangeRates(api, cache, { clock }).perUsd(Fiat.CZK))
+        assertEquals(0, localCalls)
     }
 }

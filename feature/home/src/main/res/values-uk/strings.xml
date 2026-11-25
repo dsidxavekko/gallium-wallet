@@ -10,7 +10,6 @@
     <string name="home_settings">Налаштування</string>
     <string name="home_lock">Заблокувати гаманець</string>
     <string name="home_dollars">Долари</string>
-    <string name="home_euros">Євро</string>
     <string name="home_assets">Активи</string>
     <plurals name="home_hidden_tokens">
         <item quantity="one">%1$d прихований токен</item>

@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Roz</string>
     <string name="settings_accent_hint_wallpaper">Culorile urmează imaginea de fundal a telefonului</string>
     <string name="settings_accent_hint_fixed">Aplicația păstrează această culoare, indiferent de imaginea de fundal</string>
-    <string name="settings_currency">Sold total în</string>
-    <string name="settings_currency_usd">$ Dolari</string>
+    <string name="settings_currency">Arată totalul și în</string>
     <string name="settings_currency_eur">€ Euro</string>
-    <string name="settings_currency_hint">Monedele tale nu se schimbă: doar totalul de pe ecranul principal este convertit, la cursul Băncii Centrale Europene (actualizat zilnic).</string>
+    <string name="settings_currency_none">Doar dolari</string>
+    <string name="settings_currency_hint">Monedele tale nu se schimbă: totalul rămâne în dolari, iar dedesubt apare aceeași sumă în această monedă, la cursul oficial al băncii centrale (actualizat zilnic).</string>
     <string name="settings_network">Rețeaua Arc</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

@@ -92,4 +92,61 @@ class PortfolioValueTest {
         assertTrue(PortfolioValue.value(Asset.USDC, huge, rate, Fiat.EUR)!!.signum() > 0)
         assertTrue(PortfolioValue.value(Asset.EURC, TokenAmount(huge.units, 6), rate)!!.signum() > 0)
     }
+
+    private val perUsd = BigDecimal("22.346")
+
+    @Test
+    fun inAnotherCurrencyDollarsAndEurosAreBothConverted() {
+        val total = PortfolioValue.total(mapOf(Asset.USDC to usdc, Asset.EURC to eurc), rate, Fiat.CZK, perUsd)
+        // (1,284.50 + 250 × 1.1172) × 22.346 = 1,563.80 × 22.346 = 34,944.67…
+        assertEquals("≈ 34,944.67 Kč", FiatFormat.approx(Fiat.CZK, total.value))
+        assertTrue(total.converted)
+        assertTrue(total.left.isEmpty())
+    }
+
+    @Test
+    fun inAnotherCurrencyEvenOnlyDollarsNeedTheRate() {
+        val held = mapOf(Asset.USDC to usdc, Asset.EURC to Asset.EURC.zero())
+        assertTrue(PortfolioValue.needsRate(held, Fiat.PLN))
+        assertFalse(PortfolioValue.ratesKnown(held, null, Fiat.PLN, null))
+        // Dollars alone don't need the euro rate.
+        assertTrue(PortfolioValue.ratesKnown(held, null, Fiat.PLN, BigDecimal("4.08")))
+        assertNull(PortfolioValue.value(Asset.USDC, usdc, null, Fiat.PLN, null))
+    }
+
+    @Test
+    fun inAnotherCurrencyEurosNeedBothRates() {
+        val held = mapOf(Asset.USDC to Asset.USDC.zero(), Asset.EURC to eurc)
+        assertFalse(PortfolioValue.ratesKnown(held, null, Fiat.SEK, BigDecimal("10.25")))
+        assertFalse(PortfolioValue.ratesKnown(held, rate, Fiat.SEK, null))
+        assertTrue(PortfolioValue.ratesKnown(held, rate, Fiat.SEK, BigDecimal("10.25")))
+        assertNull(PortfolioValue.value(Asset.EURC, eurc, null, Fiat.SEK, BigDecimal("10.25")))
+    }
+
+    @Test
+    fun usycIsNeverCountedInAnyCurrency() {
+        assertNull(PortfolioValue.value(Asset.USYC, usyc, rate, Fiat.HUF, BigDecimal("341.5")))
+        val total = PortfolioValue.total(mapOf(Asset.USDC to usdc, Asset.USYC to usyc), rate, Fiat.HUF, BigDecimal("341.5"))
+        assertEquals(setOf(Asset.USYC), total.left)
+    }
+
+    @Test
+    fun usdAndEuroKeepTheirOldRules() {
+        assertTrue(PortfolioValue.ratesKnown(mapOf(Asset.USDC to usdc), null, Fiat.USD, null))
+        assertFalse(PortfolioValue.ratesKnown(mapOf(Asset.EURC to eurc), null, Fiat.USD, BigDecimal("22")))
+        assertEquals(Fiat.entries.filter { it.native == null }.map { it.name }.toSet(), setOf("CZK", "DKK", "HUF", "PLN", "RON", "SEK", "UAH"))
+    }
+
+    @Test
+    fun currenciesAreWrittenWithTheirSymbols() {
+        val amount = BigDecimal("1234.567")
+        assertEquals("₴1,234.56", FiatFormat.balance(Fiat.UAH, amount))
+        assertEquals("1,234.56 Kč", FiatFormat.balance(Fiat.CZK, amount))
+        assertEquals("1,234.56 zł", FiatFormat.balance(Fiat.PLN, amount))
+        assertEquals("1,234.56 Ft", FiatFormat.balance(Fiat.HUF, amount))
+        assertEquals("1,234.56 lei", FiatFormat.balance(Fiat.RON, amount))
+        assertEquals("1,234.56 kr", FiatFormat.balance(Fiat.SEK, amount))
+        assertEquals("≈ 1,234.56 kr", FiatFormat.approx(Fiat.DKK, amount))
+        assertEquals("€1,234.56", FiatFormat.balance(Fiat.EUR, amount))
+    }
 }

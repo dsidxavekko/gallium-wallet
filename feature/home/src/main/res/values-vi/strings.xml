@@ -10,7 +10,6 @@
     <string name="home_settings">Cài đặt</string>
     <string name="home_lock">Khóa ví</string>
     <string name="home_dollars">Đô la</string>
-    <string name="home_euros">Euro</string>
     <string name="home_assets">Tài sản</string>
     <plurals name="home_hidden_tokens">
         <item quantity="other">%1$d token đã ẩn</item>

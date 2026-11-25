@@ -321,7 +321,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun totalInEurosConvertsTheDollars() = runTest(dispatcher) {
+    fun theTotalStaysInDollarsAndEurosShowBelowIt() = runTest(dispatcher) {
         val eurc = ArcNetwork.TESTNET.eurc
         val vm = viewModel(
             Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("1284.5") },
@@ -330,11 +330,11 @@ class HomeViewModelTest {
         )
         vm.refresh()
         advanceUntilIdle()
-        assertEquals("€1,399.74", vm.state.value.balanceText)
+        assertEquals("$1,563.80", vm.state.value.balanceText)
         assertEquals(BalanceLabel.TOTAL, vm.state.value.balanceLabel)
-        // In euros, it's the dollar row that shows a converted value.
+        assertEquals("≈ €1,399.74", vm.state.value.secondaryText)
         assertEquals(
-            listOf(AssetLine(Asset.USDC, "$1,284.50", "≈ €1,149.74"), AssetLine(Asset.EURC, "€250.00")),
+            listOf(AssetLine(Asset.USDC, "$1,284.50"), AssetLine(Asset.EURC, "€250.00", "≈ $279.30")),
             vm.state.value.assets,
         )
     }
@@ -352,10 +352,77 @@ class HomeViewModelTest {
         vm.refresh()
         advanceUntilIdle()
         assertEquals("$1,563.80", vm.state.value.balanceText)
+        assertEquals(null, vm.state.value.secondaryText)
         settings.setTotalCurrency(Fiat.EUR)
         advanceUntilIdle()
-        assertEquals("€1,399.74", vm.state.value.balanceText)
+        assertEquals("$1,563.80", vm.state.value.balanceText)
+        assertEquals("≈ €1,399.74", vm.state.value.secondaryText)
         assertEquals(1, balanceReads)
+    }
+
+    private fun rates(eurUsd: BigDecimal?, perUsd: Map<Fiat, BigDecimal>) = object : ExchangeRates {
+        override suspend fun eurUsd() = eurUsd
+        override suspend fun perUsd(currency: Fiat) = perUsd[currency]
+    }
+
+    @Test
+    fun anotherCurrencyIsShownSmallerBelowTheDollars() = runTest(dispatcher) {
+        val eurc = ArcNetwork.TESTNET.eurc
+        val vm = viewModel(
+            Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("1284.5") },
+            rates = rates(BigDecimal("1.1172"), mapOf(Fiat.CZK to BigDecimal("22.346"))),
+            settings = Settings(Fiat.CZK),
+        )
+        vm.refresh()
+        advanceUntilIdle()
+        // (1,284.50 + 250 × 1.1172) × 22.346 = 34,944.67…
+        assertEquals("$1,563.80", vm.state.value.balanceText)
+        assertEquals(BalanceLabel.TOTAL, vm.state.value.balanceLabel)
+        assertEquals("≈ 34,944.67 Kč", vm.state.value.secondaryText)
+    }
+
+    @Test
+    fun onlyDollarsInAnotherCurrencyNeedNoEuroRate() = runTest(dispatcher) {
+        val vm = viewModel(
+            Rpc { usdc("100") },
+            rates = object : ExchangeRates {
+                override suspend fun eurUsd(): BigDecimal? = error("dollars alone need no euro rate")
+                override suspend fun perUsd(currency: Fiat) = BigDecimal("22.30")
+            },
+            settings = Settings(Fiat.CZK),
+        )
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("$100.00", vm.state.value.balanceText)
+        assertEquals("≈ 2,230.00 Kč", vm.state.value.secondaryText)
+    }
+
+    @Test
+    fun anotherCurrencyWithoutItsRateLeavesOnlyTheDollars() = runTest(dispatcher) {
+        val vm = viewModel(Rpc { usdc("3") }, rates = rates(BigDecimal("1.1172"), emptyMap()), settings = Settings(Fiat.PLN))
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("$3.00", vm.state.value.balanceText)
+        assertEquals(BalanceLabel.TOTAL, vm.state.value.balanceLabel)
+        assertEquals(null, vm.state.value.secondaryText)
+    }
+
+    @Test
+    fun switchingBetweenCurrenciesNeverReusesAnotherCurrencysRate() = runTest(dispatcher) {
+        val settings = Settings(Fiat.CZK)
+        val vm = viewModel(
+            Rpc { usdc("100") },
+            rates = rates(BigDecimal("1.1172"), mapOf(Fiat.CZK to BigDecimal("22.30"))),
+            settings = settings,
+        )
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("≈ 2,230.00 Kč", vm.state.value.secondaryText)
+        // Zloty has no rate: the line goes away instead of showing the crown rate under a zloty sign.
+        settings.setTotalCurrency(Fiat.PLN)
+        advanceUntilIdle()
+        assertEquals(null, vm.state.value.secondaryText)
+        assertEquals("$100.00", vm.state.value.balanceText)
     }
 
     @Test
@@ -424,36 +491,23 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun inEurosWithoutARateOnlyTheEurosAreShown() = runTest(dispatcher) {
+    fun withoutAEuroRateOnlyTheDollarsAreShownAndNoSecondLine() = runTest(dispatcher) {
         val eurc = ArcNetwork.TESTNET.eurc
         val vm = viewModel(Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("3") }, rates = { null }, settings = Settings(Fiat.EUR))
         vm.refresh()
         advanceUntilIdle()
-        assertEquals("€250.00", vm.state.value.balanceText)
-        assertEquals(BalanceLabel.EUROS, vm.state.value.balanceLabel)
+        assertEquals("$3.00", vm.state.value.balanceText)
+        assertEquals(BalanceLabel.DOLLARS, vm.state.value.balanceLabel)
+        assertEquals(null, vm.state.value.secondaryText)
     }
 
     @Test
-    fun inEurosWithOnlyDollarsAndNoRateTheDollarsAreShown() = runTest(dispatcher) {
-        val vm = viewModel(Rpc { usdc("3") }, rates = { null }, settings = Settings(Fiat.EUR))
+    fun noSecondLineWhenNoOtherCurrencyIsChosen() = runTest(dispatcher) {
+        val vm = viewModel(Rpc { usdc("3") }, rates = { error("no rate needed") }, settings = Settings(Fiat.USD))
         vm.refresh()
         advanceUntilIdle()
         assertEquals("$3.00", vm.state.value.balanceText)
-        assertEquals(BalanceLabel.DOLLARS, vm.state.value.balanceLabel)
-    }
-
-    @Test
-    fun onlyEurosInEurosNeedsNoRate() = runTest(dispatcher) {
-        val eurc = ArcNetwork.TESTNET.eurc
-        val vm = viewModel(
-            Rpc(tokens = mapOf(eurc to BigInteger("250000000"))) { usdc("0") },
-            rates = { error("no rate needed") },
-            settings = Settings(Fiat.EUR),
-        )
-        vm.refresh()
-        advanceUntilIdle()
-        assertEquals("€250.00", vm.state.value.balanceText)
-        assertEquals(BalanceLabel.TOTAL, vm.state.value.balanceLabel)
+        assertEquals(null, vm.state.value.secondaryText)
     }
 
     private class Explorer(private val balances: List<ExplorerTokenBalance>, private val sent: List<ExplorerTx> = emptyList()) : ExplorerApi {

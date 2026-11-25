@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Roze</string>
     <string name="settings_accent_hint_wallpaper">Kleuren volgen de achtergrond van je telefoon</string>
     <string name="settings_accent_hint_fixed">De app houdt deze kleur, wat je achtergrond ook is</string>
-    <string name="settings_currency">Totaal saldo in</string>
-    <string name="settings_currency_usd">$ Dollars</string>
+    <string name="settings_currency">Toon het totaal ook in</string>
     <string name="settings_currency_eur">€ Euro\'s</string>
-    <string name="settings_currency_hint">Je munten veranderen niet: alleen het totaal op het hoofdscherm wordt omgerekend, tegen de koers van de Europese Centrale Bank (dagelijks bijgewerkt).</string>
+    <string name="settings_currency_none">Alleen dollars</string>
+    <string name="settings_currency_hint">Je munten veranderen niet: het totaal blijft in dollars en eronder staat hetzelfde bedrag in deze valuta, tegen de officiële koers van de centrale bank (dagelijks bijgewerkt).</string>
     <string name="settings_network">Arc-netwerk</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

@@ -10,7 +10,6 @@
     <string name="home_settings">Impostazioni</string>
     <string name="home_lock">Blocca portafoglio</string>
     <string name="home_dollars">Dollari</string>
-    <string name="home_euros">Euro</string>
     <string name="home_assets">Risorse</string>
     <plurals name="home_hidden_tokens">
         <item quantity="one">%1$d token nascosto</item>

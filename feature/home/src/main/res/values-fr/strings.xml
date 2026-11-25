@@ -10,7 +10,6 @@
     <string name="home_settings">Réglages</string>
     <string name="home_lock">Verrouiller le portefeuille</string>
     <string name="home_dollars">Dollars</string>
-    <string name="home_euros">Euros</string>
     <string name="home_assets">Actifs</string>
     <plurals name="home_hidden_tokens">
         <item quantity="one">%1$d jeton masqué</item>

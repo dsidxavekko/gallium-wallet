@@ -45,7 +45,7 @@ internal abstract class DataModule {
         @Provides
         @Singleton
         fun exchangeRates(api: FxApi, cache: DataStoreRateCache): ExchangeRates =
-            CachedExchangeRates(api, cache, System::currentTimeMillis)
+            CachedExchangeRates(api, cache, System::currentTimeMillis, localCache = cache)
 
         /** Contacts sit next to the wallet files: no backup, encrypted with their own Keystore key. */
         @Provides

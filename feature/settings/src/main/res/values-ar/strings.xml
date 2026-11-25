@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">وردي</string>
     <string name="settings_accent_hint_wallpaper">تتبع الألوان خلفية هاتفك</string>
     <string name="settings_accent_hint_fixed">يحتفظ التطبيق بهذا اللون أيًّا كانت خلفيتك</string>
-    <string name="settings_currency">الرصيد الإجمالي بـ</string>
-    <string name="settings_currency_usd">$ دولار</string>
+    <string name="settings_currency">عرض الإجمالي أيضًا بـ</string>
     <string name="settings_currency_eur">€ يورو</string>
-    <string name="settings_currency_hint">عملاتك لا تتغير: يُحوَّل فقط الإجمالي في الشاشة الرئيسية، بسعر البنك المركزي الأوروبي (يتحدث يوميًا).</string>
+    <string name="settings_currency_none">دولار فقط</string>
+    <string name="settings_currency_hint">عملاتك لا تتغير: يبقى الإجمالي بالدولار، ويظهر المبلغ نفسه تحته بهذه العملة، بالسعر الرسمي للبنك المركزي (يتحدث يوميًا).</string>
     <string name="settings_network">شبكة Arc</string>
     <string name="settings_network_testnet">الشبكة التجريبية</string>
     <string name="settings_network_mainnet">الشبكة الرئيسية</string>

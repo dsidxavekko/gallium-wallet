@@ -63,10 +63,10 @@
     <string name="settings_accent_pink">Rosa</string>
     <string name="settings_accent_hint_wallpaper">As cores seguem o papel de parede do celular</string>
     <string name="settings_accent_hint_fixed">O app mantém esta cor, seja qual for o papel de parede</string>
-    <string name="settings_currency">Saldo total em</string>
-    <string name="settings_currency_usd">$ Dólares</string>
+    <string name="settings_currency">Mostrar o total também em</string>
     <string name="settings_currency_eur">€ Euros</string>
-    <string name="settings_currency_hint">Suas moedas não mudam: só o total da tela principal é convertido, pela taxa do Banco Central Europeu (atualizada diariamente).</string>
+    <string name="settings_currency_none">Só dólares</string>
+    <string name="settings_currency_hint">Suas moedas não mudam: o total continua em dólares e, abaixo dele, o mesmo valor aparece nesta moeda, pela taxa oficial do banco central (atualizada diariamente).</string>
     <string name="settings_network">Rede Arc</string>
     <string name="settings_network_testnet">Testnet</string>
     <string name="settings_network_mainnet">Mainnet</string>

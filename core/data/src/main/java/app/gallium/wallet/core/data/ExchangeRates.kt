@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.gallium.wallet.core.chain.ChainException
+import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.chain.FxApi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.math.BigDecimal
@@ -21,6 +22,9 @@ import kotlinx.coroutines.sync.withLock
 fun interface ExchangeRates {
     /** Dollars per euro, or null when no usable rate is known (never fetched, or too old and offline). */
     suspend fun eurUsd(): BigDecimal?
+
+    /** Units of [currency] per dollar (for currencies without a token of their own), or null when no usable rate is known. */
+    suspend fun perUsd(currency: Fiat): BigDecimal? = null
 }
 
 /** A rate as stored: [fetchedAt] is wall-clock millis. */
@@ -31,6 +35,12 @@ interface RateCache {
     suspend fun write(rate: CachedRate)
 }
 
+/** Per-currency rates as stored: units of the currency per dollar. */
+interface LocalRateCache {
+    suspend fun read(currency: Fiat): CachedRate?
+    suspend fun write(currency: Fiat, rate: CachedRate)
+}
+
 /**
  * Asks the network at most once a day ([FRESH_FOR]). When the network fails, a stored rate up to [USABLE_FOR] old
  * is still used (euro rates move little day to day, and the total is marked "≈" anyway); older than that, none.
@@ -39,19 +49,35 @@ class CachedExchangeRates(
     private val api: FxApi,
     private val cache: RateCache,
     private val now: () -> Long,
+    private val localCache: LocalRateCache? = null,
 ) : ExchangeRates {
     private val mutex = Mutex()
 
     override suspend fun eurUsd(): BigDecimal? = mutex.withLock {
-        val cached = cache.read()?.takeIf { now() - it.fetchedAt >= 0 }
+        resolve(cache.read(), { cache.write(it) }) { api.eurToUsd().rate }
+    }
+
+    override suspend fun perUsd(currency: Fiat): BigDecimal? {
+        val store = localCache ?: return null
+        return mutex.withLock {
+            resolve(store.read(currency), { store.write(currency, it) }) { api.perUsd(currency).rate }
+        }
+    }
+
+    private suspend fun resolve(
+        stored: CachedRate?,
+        write: suspend (CachedRate) -> Unit,
+        fetch: suspend () -> BigDecimal,
+    ): BigDecimal? {
+        val cached = stored?.takeIf { now() - it.fetchedAt >= 0 }
         if (cached != null && now() - cached.fetchedAt < FRESH_FOR) return cached.rate
         val fetched = try {
-            api.eurToUsd().rate
+            fetch()
         } catch (_: ChainException) {
             null
         }
         if (fetched != null) {
-            cache.write(CachedRate(fetched, now()))
+            write(CachedRate(fetched, now()))
             return fetched
         }
         return cached?.takeIf { now() - it.fetchedAt < USABLE_FOR }?.rate
@@ -67,7 +93,7 @@ private val Context.fxStore: DataStore<Preferences> by preferencesDataStore(name
 
 /** Public market data only, so plain preferences are fine. */
 @Singleton
-class DataStoreRateCache @Inject constructor(@ApplicationContext context: Context) : RateCache {
+class DataStoreRateCache @Inject constructor(@ApplicationContext context: Context) : RateCache, LocalRateCache {
     private val store = context.fxStore
 
     override suspend fun read(): CachedRate? {
@@ -81,6 +107,20 @@ class DataStoreRateCache @Inject constructor(@ApplicationContext context: Contex
         store.edit {
             it[RATE] = rate.rate.toPlainString()
             it[FETCHED_AT] = rate.fetchedAt
+        }
+    }
+
+    override suspend fun read(currency: Fiat): CachedRate? {
+        val prefs = store.data.first()
+        val rate = prefs[stringPreferencesKey("usd_per_${currency.name.lowercase()}")]?.toBigDecimalOrNull() ?: return null
+        val at = prefs[longPreferencesKey("usd_per_${currency.name.lowercase()}_at")] ?: return null
+        return CachedRate(rate, at)
+    }
+
+    override suspend fun write(currency: Fiat, rate: CachedRate) {
+        store.edit {
+            it[stringPreferencesKey("usd_per_${currency.name.lowercase()}")] = rate.rate.toPlainString()
+            it[longPreferencesKey("usd_per_${currency.name.lowercase()}_at")] = rate.fetchedAt
         }
     }
 

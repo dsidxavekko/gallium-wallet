@@ -10,7 +10,6 @@
     <string name="home_settings">الإعدادات</string>
     <string name="home_lock">قفل المحفظة</string>
     <string name="home_dollars">دولار</string>
-    <string name="home_euros">يورو</string>
     <string name="home_assets">الأصول</string>
     <plurals name="home_hidden_tokens">
         <item quantity="zero">%1$d رمز مميز مخفي</item>
