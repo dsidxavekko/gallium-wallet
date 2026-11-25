@@ -4,7 +4,7 @@ A self-custody Android wallet for [Arc](https://www.arc.network), Circle's stabl
 built for people who have never used crypto: balances in dollars and euros, big buttons, plain words
 and protection from the scams that hit beginners first.
 
-> **Status:** beta (v0.7.0). All v1 features are done except the last one, an external security audit, which is
+> **Status:** beta (v0.8.0). All v1 features are done except the last one, an external security audit, which is
 > planned and waiting for funding. Many v2 features are already built (see below). The app starts on Arc Testnet.
 > Arc Mainnet can be switched on in Settings → Network, but Gallium has **not been audited**: keep to small amounts.
 > See [SECURITY.md](SECURITY.md). What data leaves the phone: [PRIVACY.md](PRIVACY.md).
