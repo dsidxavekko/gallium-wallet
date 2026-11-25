@@ -37,7 +37,7 @@ data class ArcNetwork(
         val TESTNET = ArcNetwork(
             name = "Arc Testnet",
             chainId = 5_042_002,
-            rpcUrl = "https://rpc.testnet.arc.network",
+            rpcUrl = "https://rpc.testnet.arc.io",
             // testnet.arcscan.app redirects here; the API is called directly to skip the redirect.
             explorerUrl = "https://explorer.testnet.arc.io",
             eurc = EvmAddress("0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a"),

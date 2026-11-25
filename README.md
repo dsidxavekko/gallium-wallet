@@ -108,7 +108,7 @@ Kotlin, Jetpack Compose, Material 3, Hilt; MVVM + Clean Architecture in modules:
 | `core:fuzz-testing`, `core:screenshot-testing` | Test helpers: deterministic fuzzing; Roborazzi screenshot capture |
 | `feature:*` | Onboarding, lock, home, send, receive, swap, split, history, contacts, permissions, tokens, tutorial, backup, access, glossary, settings |
 
-By default the wallet talks only to the Arc RPC (`rpc.testnet.arc.network`, or `rpc.mainnet.arc.io` on mainnet), the
+By default the wallet talks only to the Arc RPC (`rpc.testnet.arc.io`, or `rpc.mainnet.arc.io` on mainnet), the
 block explorer API and the ECB exchange rate API; Google is contacted only if the user makes or restores a Drive
 backup. There is no analytics and no crash reporting.
 
