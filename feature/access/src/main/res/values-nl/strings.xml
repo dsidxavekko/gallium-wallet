@@ -12,4 +12,6 @@
     <string name="access_allowed">Toegestaan</string>
     <string name="access_not_allowed">Niet toegestaan</string>
     <string name="access_never">De wallet vraagt nooit toegang tot je contacten, locatie, microfoon, foto\'s of bestanden. Tik op Camera of Meldingen om ze te wijzigen in de instellingen van je telefoon.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Alleen zolang „Houd telefoons tegen elkaar” open staat op het scherm Ontvangen: om je betaallink te tonen aan een telefoon die tegen de jouwe wordt gehouden.</string>
 </resources>

@@ -12,4 +12,6 @@
     <string name="access_allowed">Povoleno</string>
     <string name="access_not_allowed">Nepovoleno</string>
     <string name="access_never">Peněženka nikdy nežádá o přístup ke kontaktům, poloze, mikrofonu, fotkám ani souborům. Klepnutím na Fotoaparát nebo Oznámení to změníte v nastavení telefonu.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Jen dokud je na obrazovce Přijmout otevřené „Přiložit telefony“: ukáže odkaz k platbě telefonu přiloženému k vašemu.</string>
 </resources>

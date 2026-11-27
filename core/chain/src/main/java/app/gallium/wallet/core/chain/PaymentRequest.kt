@@ -12,6 +12,9 @@ import app.gallium.wallet.core.crypto.EvmAddress
  */
 object PaymentRequest {
 
+    /** The link for "pay me, any amount": the address on this network, which the payer's wallet fills into Send. */
+    fun addressUri(network: ArcNetwork, recipient: EvmAddress): String = "ethereum:${recipient.checksummed}@${network.chainId}"
+
     fun uri(network: ArcNetwork, recipient: EvmAddress, asset: Asset, amount: TokenAmount): String {
         require(amount.decimals == asset.decimals) { "Amount is not in ${asset.symbol} units" }
         require(!amount.isZero) { "A request needs an amount" }

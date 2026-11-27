@@ -12,4 +12,6 @@
     <string name="access_allowed">Permitido</string>
     <string name="access_not_allowed">Não permitido</string>
     <string name="access_never">A carteira nunca pede acesso aos seus contatos, localização, microfone, fotos ou arquivos. Toque em Câmera ou Notificações para alterá-los nas configurações do celular.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Só enquanto «Aproximar os celulares» está aberto na tela Receber: para mostrar seu link de pagamento a um celular encostado no seu.</string>
 </resources>

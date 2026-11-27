@@ -12,4 +12,6 @@
     <string name="access_allowed">अनुमति है</string>
     <string name="access_not_allowed">अनुमति नहीं है</string>
     <string name="access_never">वॉलेट कभी आपके कॉन्टैक्ट, लोकेशन, माइक्रोफ़ोन, फ़ोटो या फ़ाइलों की अनुमति नहीं माँगता। इन्हें फ़ोन की सेटिंग में बदलने के लिए कैमरा या सूचनाएँ पर टैप करें।</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">सिर्फ़ तब जब पाएँ स्क्रीन पर “फ़ोन आपस में सटाएँ” खुला हो: ताकि आपके फ़ोन से सटे फ़ोन को भुगतान लिंक दिखे।</string>
 </resources>

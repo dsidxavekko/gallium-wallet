@@ -12,4 +12,6 @@
     <string name="access_allowed">Diizinkan</string>
     <string name="access_not_allowed">Tidak diizinkan</string>
     <string name="access_never">Dompet tidak pernah meminta akses ke kontak, lokasi, mikrofon, foto, atau file Anda. Ketuk Kamera atau Notifikasi untuk mengubahnya di pengaturan ponsel.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Hanya saat “Tempelkan ponsel” terbuka di layar Terima: untuk menampilkan tautan pembayaran Anda ke ponsel yang ditempelkan ke ponsel Anda.</string>
 </resources>

@@ -12,4 +12,6 @@
     <string name="access_allowed">Consentito</string>
     <string name="access_not_allowed">Non consentito</string>
     <string name="access_never">Il portafoglio non chiede mai l\'accesso a contatti, posizione, microfono, foto o file. Tocca Fotocamera o Notifiche per modificarli nelle impostazioni del telefono.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Solo finché «Avvicina i telefoni» è aperto nella schermata Ricevi: per mostrare il tuo link di pagamento a un telefono avvicinato al tuo.</string>
 </resources>

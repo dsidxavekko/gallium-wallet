@@ -40,6 +40,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import android.app.Activity
+import android.content.ContextWrapper
+import android.provider.Settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -61,6 +69,9 @@ import app.gallium.wallet.core.ui.ExplainLink
 import app.gallium.wallet.core.ui.NetworkLabel
 import app.gallium.wallet.core.ui.TermIds
 import app.gallium.wallet.core.ui.groupTileColor
+import app.gallium.wallet.core.nfc.NfcAvailability
+import app.gallium.wallet.core.nfc.NfcPayload
+import app.gallium.wallet.core.nfc.NfcState
 import app.gallium.wallet.core.ui.qr.QrCode
 import app.gallium.wallet.core.ui.qr.QrMatrix
 import androidx.compose.ui.draw.clip
@@ -83,8 +94,23 @@ fun ReceiveScreen(onBack: () -> Unit, onSplit: () -> Unit, viewModel: ReceiveVie
         resources.getString(R.string.receive_share_request, request.label, state.networkName, address.checksummed, request.uri)
     }
 
-    // Back from the amount step returns to the address, not out of the screen.
-    BackHandler(enabled = state.entry != null, onBack = viewModel::cancelEntry)
+    // Back from the amount step returns to the address, not out of the screen. Back from "hold phones together" too.
+    BackHandler(enabled = state.entry != null || state.tap) { if (state.tap) viewModel.stopTap() else viewModel.cancelEntry() }
+
+    // NFC can be switched on or off while the screen is open, so it is read again every time the person comes back.
+    var nfc by remember { mutableStateOf(NfcAvailability.state(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { nfc = NfcAvailability.state(context) }
+    // Leaving the app ends the tap step: nothing is shown to a reader while the wallet is not in front.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.stopTap() }
+    val link = state.tapLink
+    DisposableEffect(state.tap, nfc, link) {
+        val activity = context.findActivity()
+        if (state.tap && nfc == NfcState.READY && link != null && NfcPayload.offer(link)) activity?.let(NfcAvailability::prefer)
+        onDispose {
+            NfcPayload.withdraw()
+            activity?.let(NfcAvailability::release)
+        }
+    }
 
     ReceiveContent(
         state = state,
@@ -109,7 +135,17 @@ fun ReceiveScreen(onBack: () -> Unit, onSplit: () -> Unit, viewModel: ReceiveVie
         onShareLink = { request -> state.address?.let { shareText(context, requestMessage(request, it)) } },
         onClearRequest = viewModel::clearRequest,
         onSplit = onSplit,
+        nfc = nfc,
+        onStartTap = viewModel::startTap,
+        onStopTap = viewModel::stopTap,
+        onOpenNfcSettings = { context.startActivity(Intent(Settings.ACTION_NFC_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
     )
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -130,6 +166,10 @@ internal fun ReceiveContent(
     onShareLink: (PaymentRequestState) -> Unit = {},
     onClearRequest: () -> Unit = {},
     onSplit: () -> Unit = {},
+    nfc: NfcState = NfcState.UNSUPPORTED,
+    onStartTap: () -> Unit = {},
+    onStopTap: () -> Unit = {},
+    onOpenNfcSettings: () -> Unit = {},
 ) {
     val entry = state.entry
     Scaffold(
@@ -137,7 +177,7 @@ internal fun ReceiveContent(
             TopAppBar(
                 title = { Text(stringResource(if (entry != null) R.string.receive_request else R.string.receive_title)) },
                 navigationIcon = {
-                    IconButton(onClick = if (entry != null) onCancelEntry else onBack) {
+                    IconButton(onClick = if (state.tap) onStopTap else if (entry != null) onCancelEntry else onBack) {
                         Icon(
                             painter = painterResource(CoreUiR.drawable.ic_arrow_back),
                             contentDescription = stringResource(CoreUiR.string.navigate_back),
@@ -160,6 +200,10 @@ internal fun ReceiveContent(
             Box(Modifier.fillMaxSize().padding(padding)) {
                 RequestAmountStep(entry, onAsset, onKey, onBackspace, onShowRequest)
             }
+            return@Scaffold
+        }
+        if (state.tap) {
+            TapStep(state, nfc, padding, onStopTap, onOpenNfcSettings)
             return@Scaffold
         }
         val request = state.request
@@ -252,6 +296,9 @@ internal fun ReceiveContent(
                 FilledTonalButton(onClick = onStartRequest, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Text(stringResource(R.string.receive_request), style = MaterialTheme.typography.titleMedium)
                 }
+                if (nfc != NfcState.UNSUPPORTED) OutlinedButton(onClick = onStartTap, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    ButtonLabel(CoreUiR.drawable.ic_nfc, stringResource(R.string.receive_tap))
+                }
                 // A bill shared with friends is several requests at once: it has its own screen.
                 if (!state.simple) OutlinedButton(onClick = onSplit, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Text(stringResource(R.string.receive_split), style = MaterialTheme.typography.titleMedium)
@@ -270,6 +317,64 @@ internal fun ReceiveContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+/** "Hold phones together": while this is open the phone shows the payment link to a phone held against it. */
+@Composable
+private fun TapStep(
+    state: ReceiveUiState,
+    nfc: NfcState,
+    padding: androidx.compose.foundation.layout.PaddingValues,
+    onDone: () -> Unit,
+    onOpenNfcSettings: () -> Unit,
+) {
+    val request = state.request
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    ) {
+        NetworkLabel(stringResource(R.string.receive_network, state.networkName))
+        Icon(
+            painterResource(CoreUiR.drawable.ic_nfc),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(96.dp),
+        )
+        if (nfc == NfcState.OFF) {
+            Text(stringResource(R.string.receive_tap_off_title), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.receive_tap_off_body),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = onOpenNfcSettings, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                Text(stringResource(R.string.receive_tap_off_button), style = MaterialTheme.typography.titleMedium)
+            }
+        } else {
+            Text(stringResource(R.string.receive_tap_title), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            Text(
+                if (request != null) stringResource(R.string.receive_tap_body_amount, request.label) else stringResource(R.string.receive_tap_body_plain),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(R.string.receive_tap_note),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        FilledTonalButton(onClick = onDone, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            Text(stringResource(R.string.receive_tap_done), style = MaterialTheme.typography.titleMedium)
         }
     }
 }

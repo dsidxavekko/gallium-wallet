@@ -192,25 +192,32 @@ class SecuritySelfCheckTest {
         assertEquals("the widget may only be placed on the home screen", "home_screen", category)
     }
 
+    /** A service only the system can bind: the NFC service (BIND_NFC_SERVICE) has to be exported for "Tap to receive" to work. */
+    private fun systemOnly(e: Element) = e.getAttributeNS(android, "permission") == "android.permission.BIND_NFC_SERVICE"
+
+    private fun reachable(e: Element): Boolean {
+        val flag = e.getAttributeNS(android, "exported")
+        return (flag == "true" || (flag.isEmpty() && e.getElementsByTagName("intent-filter").length > 0)) && !systemOnly(e)
+    }
+
     @Test
     fun onlyTheMainActivityCanBeStartedByOtherApps() {
-        val exported = repo.manifests().flatMap { manifest ->
-            components(manifest).filter { element ->
-                val flag = element.getAttributeNS(android, "exported")
-                flag == "true" || (flag.isEmpty() && element.getElementsByTagName("intent-filter").length > 0)
-            }.map { Finding(manifest.path, "${element(it)} is reachable from other apps") }
-        }
         assertEquals(
             "exactly one entry point: the launcher activity (it also opens ethereum: payment links)",
             listOf(".MainActivity"),
-            repo.manifests().flatMap { manifest ->
-                components(manifest).filter {
-                    val flag = it.getAttributeNS(android, "exported")
-                    flag == "true" || (flag.isEmpty() && it.getElementsByTagName("intent-filter").length > 0)
-                }.map { it.getAttributeNS(android, "name") }
-            },
+            repo.manifests().flatMap { manifest -> components(manifest).filter(::reachable).map { it.getAttributeNS(android, "name") } },
         )
-        assertTrue(exported.size == 1)
+    }
+
+    @Test
+    fun theNfcServiceIsProtectedAndTheOnlyOneOfItsKind() {
+        // HCE needs an exported service. It is safe only because just the system may bind it, and it serves a payment link
+        // (public address and amount) only while the Receive screen is open (NfcPayload).
+        val services = repo.manifests().flatMap { manifest ->
+            components(manifest).filter { it.getAttributeNS(android, "exported") == "true" && it.tagName == "service" }
+                .map { it.getAttributeNS(android, "name") to it.getAttributeNS(android, "permission") }
+        }
+        assertEquals(listOf(".NdefTagService" to "android.permission.BIND_NFC_SERVICE"), services)
     }
 
     private fun element(e: Element) = "${e.tagName} ${e.getAttributeNS(android, "name")}"
@@ -220,6 +227,7 @@ class SecuritySelfCheckTest {
         val allowed = mapOf(
             "android.permission.INTERNET" to "talk to the Arc node and the explorer",
             "android.permission.CAMERA" to "scan QR codes (core:scan)",
+            "android.permission.NFC" to "tap to receive: show a payment link to a phone held against this one (core:nfc); a normal permission, no prompt",
             "android.permission.HIDE_OVERLAY_WINDOWS" to "hide other apps' overlays over the wallet (tapjacking); a normal permission, no prompt",
             "android.permission.POST_NOTIFICATIONS" to "incoming money and suspicious activity alerts (only if switched on in Settings) and reminders for payments the person scheduled",
         )

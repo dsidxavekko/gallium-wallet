@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">राशि हटाएँ</string>
     <string name="receive_usyc_note">USYC सिर्फ़ वही पते रख सकते हैं जिन्हें Circle ने मंज़ूरी दी है।</string>
     <string name="receive_share_request">कृपया मुझे %2$s पर %1$s भेज दें।\n\nपता: %3$s\nभुगतान लिंक: %4$s</string>
+    <string name="receive_tap">फ़ोन आपस में सटाएँ</string>
+    <string name="receive_tap_title">फ़ोन आपस में सटाएँ</string>
+    <string name="receive_tap_body_amount">उनके फ़ोन का पिछला हिस्सा अपने फ़ोन के पिछले हिस्से से सटाएँ। उनसे %1$s चुकाने को कहा जाएगा।</string>
+    <string name="receive_tap_body_plain">उनके फ़ोन का पिछला हिस्सा अपने फ़ोन के पिछले हिस्से से सटाएँ। उन्हें आपका पता दिखेगा और रकम वे खुद चुनेंगे।</string>
+    <string name="receive_tap_note">यह सिर्फ़ फ़ोन के बीच काम करता है, दुकानों के टर्मिनल पर नहीं।</string>
+    <string name="receive_tap_off_title">NFC बंद है</string>
+    <string name="receive_tap_off_body">अपने फ़ोन की सेटिंग में NFC चालू करें, फिर वापस आएँ।</string>
+    <string name="receive_tap_off_button">NFC सेटिंग खोलें</string>
+    <string name="receive_tap_done">हो गया</string>
 </resources>

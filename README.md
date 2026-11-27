@@ -26,6 +26,9 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
 ### Payments
 - **Send and receive** USDC, EURC and USYC: paste, scan a QR code (EIP-681, CAIP-10, common wallet links)
   or pick a contact.
+- **Tap phones together**: on Receive, hold two phones back to back; the other phone opens Send with your address (and
+  the amount you asked for) filled in. The phone acts as an ordinary NFC tag that holds one payment link, only while that
+  screen is open. It works between phones, not at shop terminals.
 - **Payment requests**: ask for an exact amount in USDC, EURC or USYC. Gallium shows a QR code and a link
   (`ethereum:` / EIP-681) that any EVM wallet can scan, and opens such links itself in Send, after unlock.
 - **Instant "Done"**: Arc finality is under a second, so there is no "waiting for confirmations" screen.
@@ -104,7 +107,7 @@ Kotlin, Jetpack Compose, Material 3, Hilt; MVVM + Clean Architecture in modules:
 | `core:crypto` | BIP-39, key derivation, EIP-55, transaction signing |
 | `core:chain` | Arc JSON-RPC client, Arcscan (Blockscout) API, assets and amount conversion, transaction preview, token check, swap quoting, bill splitting |
 | `core:data` | Encrypted seed vault, settings, contacts, history cache, exchange rates, encrypted cloud backup, wallet watcher |
-| `core:ui`, `core:scan` | Theme and shared components; QR scanner |
+| `core:ui`, `core:scan`, `core:nfc` | Theme and shared components; QR scanner; NFC tag for "Tap phones together" |
 | `core:fuzz-testing`, `core:screenshot-testing` | Test helpers: deterministic fuzzing; Roborazzi screenshot capture |
 | `feature:*` | Onboarding, lock, home, send, receive, swap, split, history, contacts, permissions, tokens, tutorial, backup, access, glossary, settings |
 

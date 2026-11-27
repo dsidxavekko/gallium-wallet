@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">金額をクリア</string>
     <string name="receive_usyc_note">USYCを持てるのは、Circleが承認したアドレスだけです。</string>
     <string name="receive_share_request">%2$sで%1$sを送ってください。\n\nアドレス: %3$s\n支払いリンク: %4$s</string>
+    <string name="receive_tap">スマホを近づける</string>
+    <string name="receive_tap_title">スマホを近づけてください</string>
+    <string name="receive_tap_body_amount">相手のスマホの背面を、あなたのスマホの背面に近づけてください。相手には%1$sの支払いが表示されます。</string>
+    <string name="receive_tap_body_plain">相手のスマホの背面を、あなたのスマホの背面に近づけてください。相手にはあなたのアドレスが表示され、金額は相手が選びます。</string>
+    <string name="receive_tap_note">スマホ同士でのみ使えます。お店の決済端末では使えません。</string>
+    <string name="receive_tap_off_title">NFCがオフです</string>
+    <string name="receive_tap_off_body">スマホの設定でNFCをオンにしてから戻ってください。</string>
+    <string name="receive_tap_off_button">NFC設定を開く</string>
+    <string name="receive_tap_done">完了</string>
 </resources>

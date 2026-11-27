@@ -12,4 +12,6 @@
     <string name="access_allowed">İzin verildi</string>
     <string name="access_not_allowed">İzin verilmedi</string>
     <string name="access_never">Cüzdan hiçbir zaman kişilerinize, konumunuza, mikrofonunuza, fotoğraflarınıza veya dosyalarınıza erişim istemez. Telefon ayarlarında değiştirmek için Kamera veya Bildirimler\'e dokunun.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Yalnızca Al ekranında “Telefonları yaklaştır” açıkken: ödeme bağlantınızı telefonunuza yaklaştırılan bir telefona göstermek için.</string>
 </resources>

@@ -36,6 +36,15 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="ethereum" />
             </intent-filter>
+            <!--
+                The same link arriving over NFC ("Tap phones together"). Android offers an NFC tag's link to apps that ask for
+                NDEF_DISCOVERED before it falls back to VIEW, so without this another wallet would win silently.
+            -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="ethereum" />
+            </intent-filter>
         </activity>
 
         <!-- The balance widget. Not exported: only the system's widget host talks to it. -->

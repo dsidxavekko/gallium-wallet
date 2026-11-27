@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">Tutarı temizle</string>
     <string name="receive_usyc_note">USYC yalnızca Circle\'ın onayladığı adreslerde tutulabilir.</string>
     <string name="receive_share_request">Lütfen bana %2$s ağında %1$s gönderin.\n\nAdres: %3$s\nÖdeme bağlantısı: %4$s</string>
+    <string name="receive_tap">Telefonları yaklaştır</string>
+    <string name="receive_tap_title">Telefonları birbirine yaklaştırın</string>
+    <string name="receive_tap_body_amount">Onların telefonunun arkasını sizin telefonunuzun arkasına yaklaştırın. Onlardan %1$s ödemeleri istenecek.</string>
+    <string name="receive_tap_body_plain">Onların telefonunun arkasını sizin telefonunuzun arkasına yaklaştırın. Adresinizi görecek ve tutarı kendileri seçecekler.</string>
+    <string name="receive_tap_note">Yalnızca telefonlar arasında çalışır, mağaza terminallerinde çalışmaz.</string>
+    <string name="receive_tap_off_title">NFC kapalı</string>
+    <string name="receive_tap_off_body">Telefonunuzun ayarlarında NFC\'yi açın, sonra geri dönün.</string>
+    <string name="receive_tap_off_button">NFC ayarlarını aç</string>
+    <string name="receive_tap_done">Tamam</string>
 </resources>

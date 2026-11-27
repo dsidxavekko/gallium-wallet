@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">Убрать сумму</string>
     <string name="receive_usyc_note">USYC могут хранить только адреса, одобренные Circle.</string>
     <string name="receive_share_request">Пожалуйста, отправьте мне %1$s в сети %2$s.\n\nАдрес: %3$s\nСсылка на оплату: %4$s</string>
+    <string name="receive_tap">Приложить телефоны</string>
+    <string name="receive_tap_title">Поднесите телефоны друг к другу</string>
+    <string name="receive_tap_body_amount">Приложите заднюю панель их телефона к задней панели вашего. Им предложат оплатить %1$s.</string>
+    <string name="receive_tap_body_plain">Приложите заднюю панель их телефона к задней панели вашего. Они увидят ваш адрес и сами выберут сумму.</string>
+    <string name="receive_tap_note">Работает только между телефонами, не на кассовых терминалах.</string>
+    <string name="receive_tap_off_title">NFC выключен</string>
+    <string name="receive_tap_off_body">Включите NFC в настройках телефона и вернитесь.</string>
+    <string name="receive_tap_off_button">Открыть настройки NFC</string>
+    <string name="receive_tap_done">Готово</string>
 </resources>

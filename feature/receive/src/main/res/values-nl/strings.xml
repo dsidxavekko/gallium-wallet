@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">Bedrag wissen</string>
     <string name="receive_usyc_note">USYC kan alleen worden bezeten door adressen die Circle heeft goedgekeurd.</string>
     <string name="receive_share_request">Stuur me alsjeblieft %1$s op %2$s.\n\nAdres: %3$s\nBetaallink: %4$s</string>
+    <string name="receive_tap">Houd telefoons tegen elkaar</string>
+    <string name="receive_tap_title">Houd de telefoons tegen elkaar</string>
+    <string name="receive_tap_body_amount">Houd de achterkant van hun telefoon tegen de achterkant van die van jou. Er wordt gevraagd om %1$s te betalen.</string>
+    <string name="receive_tap_body_plain">Houd de achterkant van hun telefoon tegen de achterkant van die van jou. Ze zien je adres en kiezen zelf het bedrag.</string>
+    <string name="receive_tap_note">Werkt alleen tussen telefoons, niet bij betaalterminals in winkels.</string>
+    <string name="receive_tap_off_title">NFC staat uit</string>
+    <string name="receive_tap_off_body">Zet NFC aan in de instellingen van je telefoon en kom dan terug.</string>
+    <string name="receive_tap_off_button">NFC-instellingen openen</string>
+    <string name="receive_tap_done">Klaar</string>
 </resources>

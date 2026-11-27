@@ -12,4 +12,6 @@
     <string name="access_allowed">許可済み</string>
     <string name="access_not_allowed">許可されていません</string>
     <string name="access_never">ウォレットが連絡先、位置情報、マイク、写真、ファイルへのアクセスを求めることはありません。変更するには「カメラ」または「通知」をタップして、スマートフォンの設定を開いてください。</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">「受け取り」画面で「スマホを近づける」を開いている間だけ。近づけたスマホに支払いリンクを見せるために使います。</string>
 </resources>

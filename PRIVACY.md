@@ -30,7 +30,9 @@ Everything is stored in the app's private storage and is removed when you uninst
 | Home-screen widget | The balance text it shows, when it was updated and the network. No address, no keys. |
 
 The app asks Android for three permissions: **Internet**, **Camera** (only to scan a QR code; no picture is stored or
-sent) and **Notifications** (only if you turn the alerts on).
+sent) and **Notifications** (only if you turn the alerts on). It also uses **NFC**, which Android grants without a
+question, only while *Receive → Tap phones together* is open: the phone then shows a payment link (your public address
+and the amount you asked for, the same as the QR code) to a phone held against it. Nothing is sent over the internet.
 
 ## What leaves the phone, and to whom
 

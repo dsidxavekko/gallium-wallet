@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">Hapus jumlah</string>
     <string name="receive_usyc_note">USYC hanya dapat dimiliki oleh alamat yang disetujui Circle.</string>
     <string name="receive_share_request">Tolong kirimkan saya %1$s di %2$s.\n\nAlamat: %3$s\nTautan pembayaran: %4$s</string>
+    <string name="receive_tap">Tempelkan ponsel</string>
+    <string name="receive_tap_title">Tempelkan kedua ponsel</string>
+    <string name="receive_tap_body_amount">Tempelkan bagian belakang ponsel mereka ke bagian belakang ponsel Anda. Mereka akan diminta membayar %1$s.</string>
+    <string name="receive_tap_body_plain">Tempelkan bagian belakang ponsel mereka ke bagian belakang ponsel Anda. Mereka akan melihat alamat Anda dan memilih jumlahnya sendiri.</string>
+    <string name="receive_tap_note">Hanya berfungsi antarponsel, bukan di terminal pembayaran toko.</string>
+    <string name="receive_tap_off_title">NFC mati</string>
+    <string name="receive_tap_off_body">Nyalakan NFC di pengaturan ponsel Anda, lalu kembali.</string>
+    <string name="receive_tap_off_button">Buka pengaturan NFC</string>
+    <string name="receive_tap_done">Selesai</string>
 </resources>

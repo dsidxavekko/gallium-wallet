@@ -20,6 +20,17 @@ class ReceiveRequestTest {
         RequestEntry(asset, keys.fold("") { text, key -> AmountKeys.type(text, key) })
 
     @Test
+    fun tapShowsTheRequestedAmountOrElseJustTheAddress() {
+        val link = app.gallium.wallet.core.chain.PaymentRequest.addressUri(network, me)
+        val plain = ReceiveUiState("Arc Testnet", me, addressLink = link)
+        assertEquals("ethereum:0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266@5042002", plain.tapLink)
+        val request = buildRequest(network, me, typed("25"))!!
+        assertEquals(request.uri, plain.copy(request = request).tapLink)
+        // Nothing to show until the address is known.
+        assertNull(ReceiveUiState("Arc Testnet").tapLink)
+    }
+
+    @Test
     fun noAmountUntilThereIsANonZeroNumber() {
         assertNull(typed("").amount())
         assertNull(typed("0").amount())

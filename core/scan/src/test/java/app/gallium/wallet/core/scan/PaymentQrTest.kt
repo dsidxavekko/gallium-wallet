@@ -17,6 +17,17 @@ class PaymentQrTest {
     private fun units(p: ScannedPayment?) = p?.amount?.units
 
     @Test
+    fun theLinkForAnyAmountOpensSendWithTheAddress() {
+        // What "Tap phones together" shows when no amount was asked for.
+        val link = PaymentRequest.addressUri(ArcNetwork.TESTNET, EvmAddress(to))
+        assertEquals("ethereum:$to@5042002", link)
+        assertEquals(link, PaymentLink.accept(link))
+        val parsed = PaymentQr.parse(link)!!
+        assertEquals(to, parsed.address)
+        assertNull(parsed.amount)
+    }
+
+    @Test
     fun bareAddress() {
         assertEquals(ScannedPayment(to), PaymentQr.parse(to))
         assertEquals(ScannedPayment(to), PaymentQr.parse("  $to\n"))

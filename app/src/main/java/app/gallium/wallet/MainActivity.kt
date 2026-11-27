@@ -35,6 +35,7 @@ import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.ThemeMode
 import app.gallium.wallet.core.data.WalletProfile
 import app.gallium.wallet.core.scan.PaymentLink
+import android.nfc.NfcAdapter
 import app.gallium.wallet.core.ui.SecureFlag
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.feature.lock.LockOverlay
@@ -212,7 +213,8 @@ class MainActivity : FragmentActivity() {
 
     /** Only a readable `ethereum:` link, and only when there is a wallet to pay from. */
     private fun readPaymentLink(intent: Intent?) {
-        if (intent?.action != Intent.ACTION_VIEW || !seedVault.hasWallet()) return
+        val opensLink = intent?.action == Intent.ACTION_VIEW || intent?.action == NfcAdapter.ACTION_NDEF_DISCOVERED
+        if (!opensLink || !seedVault.hasWallet()) return
         PaymentLink.accept(intent.dataString)?.let { paymentLink.value = it }
     }
 

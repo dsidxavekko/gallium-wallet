@@ -12,4 +12,6 @@
     <string name="access_allowed">Permitido</string>
     <string name="access_not_allowed">No permitido</string>
     <string name="access_never">La cartera nunca pide acceso a tus contactos, ubicación, micrófono, fotos o archivos. Toca Cámara o Notificaciones para cambiarlos en los ajustes del teléfono.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Solo mientras «Acercar los teléfonos» está abierto en la pantalla Recibir: para mostrar tu enlace de pago a un teléfono que se acerque al tuyo.</string>
 </resources>

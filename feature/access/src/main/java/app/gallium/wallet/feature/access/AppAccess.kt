@@ -19,6 +19,8 @@ enum class AppAccess(
     INTERNET(null, R.string.access_internet, R.string.access_internet_why, CoreUiR.drawable.ic_public),
     CAMERA(Manifest.permission.CAMERA, R.string.access_camera, R.string.access_camera_why, CoreUiR.drawable.ic_qr_code_scanner),
     NOTIFICATIONS(Manifest.permission.POST_NOTIFICATIONS, R.string.access_notifications, R.string.access_notifications_why, CoreUiR.drawable.ic_bolt),
+    // A normal permission: Android grants it without a question. It is used only while "Tap phones together" is open.
+    NFC(null, R.string.access_nfc, R.string.access_nfc_why, CoreUiR.drawable.ic_nfc),
 }
 
 /** Where an [AppAccess] stands right now. */

@@ -12,4 +12,6 @@
     <string name="access_allowed">Erlaubt</string>
     <string name="access_not_allowed">Nicht erlaubt</string>
     <string name="access_never">Die Wallet fragt nie nach deinen Kontakten, deinem Standort, dem Mikrofon, Fotos oder Dateien. Tippe auf Kamera oder Benachrichtigungen, um sie in den Handy-Einstellungen zu ändern.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Nur solange „Handys aneinanderhalten“ auf dem Bildschirm Empfangen geöffnet ist: um den Zahlungslink einem angehaltenen Handy zu zeigen.</string>
 </resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nfc_service_description">Gallium Wallet: 支払いを受け取る</string>
+</resources>

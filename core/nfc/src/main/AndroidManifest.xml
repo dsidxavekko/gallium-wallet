@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only for "Tap to receive": the phone shows one payment link to a phone held against it. Normal permission, no prompt. -->
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />
+
+    <application>
+        <!--
+            Exported on purpose: the NFC system service must bind to it. Only the system can (BIND_NFC_SERVICE), and it
+            answers only while the Receive screen is open (see NfcPayload).
+        -->
+        <service
+            android:name=".NdefTagService"
+            android:exported="true"
+            android:permission="android.permission.BIND_NFC_SERVICE">
+            <intent-filter>
+                <action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.nfc.cardemulation.host_apdu_service"
+                android:resource="@xml/ndef_apdu_service" />
+        </service>
+    </application>
+</manifest>

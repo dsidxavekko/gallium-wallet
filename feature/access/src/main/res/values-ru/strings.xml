@@ -12,4 +12,6 @@
     <string name="access_allowed">Разрешено</string>
     <string name="access_not_allowed">Не разрешено</string>
     <string name="access_never">Кошелёк никогда не запрашивает доступ к контактам, местоположению, микрофону, фото или файлам. Нажмите «Камера» или «Уведомления», чтобы изменить это в настройках телефона.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Только пока на экране «Получить» открыто «Приложить телефоны»: чтобы показать ссылку на оплату телефону, поднесённому к вашему.</string>
 </resources>

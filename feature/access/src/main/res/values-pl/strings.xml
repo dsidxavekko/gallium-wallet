@@ -12,4 +12,6 @@
     <string name="access_allowed">Dozwolone</string>
     <string name="access_not_allowed">Niedozwolone</string>
     <string name="access_never">Portfel nigdy nie prosi o dostęp do kontaktów, lokalizacji, mikrofonu, zdjęć ani plików. Stuknij Aparat lub Powiadomienia, aby zmienić to w ustawieniach telefonu.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Tylko gdy na ekranie Odbierz jest otwarte „Przyłóż telefony”: pokazuje link do płatności telefonowi przyłożonemu do twojego.</string>
 </resources>

@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">Clear amount</string>
     <string name="receive_usyc_note">USYC can only be held by addresses Circle has approved.</string>
     <string name="receive_share_request">Please send me %1$s on %2$s.\n\nAddress: %3$s\nPayment link: %4$s</string>
+    <string name="receive_tap">Tap phones together</string>
+    <string name="receive_tap_title">Hold phones together</string>
+    <string name="receive_tap_body_amount">Hold the back of their phone against the back of yours. They will be asked to pay %1$s.</string>
+    <string name="receive_tap_body_plain">Hold the back of their phone against the back of yours. They will see your address and choose the amount.</string>
+    <string name="receive_tap_note">Works between phones only, not at shop terminals.</string>
+    <string name="receive_tap_off_title">NFC is off</string>
+    <string name="receive_tap_off_body">Turn on NFC in your phone\'s settings, then come back.</string>
+    <string name="receive_tap_off_button">Open NFC settings</string>
+    <string name="receive_tap_done">Done</string>
 </resources>

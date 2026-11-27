@@ -12,4 +12,6 @@
     <string name="access_allowed">مسموح</string>
     <string name="access_not_allowed">غير مسموح</string>
     <string name="access_never">لا تطلب المحفظة أبدًا الوصول إلى جهات الاتصال أو الموقع أو الميكروفون أو الصور أو الملفات. اضغط على الكاميرا أو الإشعارات لتغييرها من إعدادات هاتفك.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">فقط أثناء فتح «قرّبوا الهاتفين» في شاشة الاستلام: لعرض رابط الدفع الخاص بك لهاتف يُقرَّب من هاتفك.</string>
 </resources>

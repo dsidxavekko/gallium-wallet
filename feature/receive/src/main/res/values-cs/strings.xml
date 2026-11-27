@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">Smazat částku</string>
     <string name="receive_usyc_note">USYC mohou držet jen adresy schválené společností Circle.</string>
     <string name="receive_share_request">Pošlete mi prosím %1$s v síti %2$s.\n\nAdresa: %3$s\nOdkaz k platbě: %4$s</string>
+    <string name="receive_tap">Přiložit telefony</string>
+    <string name="receive_tap_title">Přiložte telefony k sobě</string>
+    <string name="receive_tap_body_amount">Přiložte zadní stranu jejich telefonu k zadní straně vašeho. Budou vyzváni k zaplacení %1$s.</string>
+    <string name="receive_tap_body_plain">Přiložte zadní stranu jejich telefonu k zadní straně vašeho. Uvidí vaši adresu a sami zvolí částku.</string>
+    <string name="receive_tap_note">Funguje jen mezi telefony, ne na platebních terminálech v obchodech.</string>
+    <string name="receive_tap_off_title">NFC je vypnuté</string>
+    <string name="receive_tap_off_body">Zapněte NFC v nastavení telefonu a vraťte se.</string>
+    <string name="receive_tap_off_button">Otevřít nastavení NFC</string>
+    <string name="receive_tap_done">Hotovo</string>
 </resources>

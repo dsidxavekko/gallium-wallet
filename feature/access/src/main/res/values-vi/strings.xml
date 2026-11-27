@@ -12,4 +12,6 @@
     <string name="access_allowed">Được phép</string>
     <string name="access_not_allowed">Không được phép</string>
     <string name="access_never">Ví không bao giờ xin quyền truy cập danh bạ, vị trí, micrô, ảnh hay tệp của bạn. Chạm vào Máy ảnh hoặc Thông báo để thay đổi trong cài đặt điện thoại.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Chỉ khi “Chạm hai điện thoại” đang mở ở màn hình Nhận: để hiện liên kết thanh toán của bạn cho điện thoại áp vào điện thoại của bạn.</string>
 </resources>

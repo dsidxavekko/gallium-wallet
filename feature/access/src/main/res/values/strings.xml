@@ -12,4 +12,6 @@
     <string name="access_allowed">Allowed</string>
     <string name="access_not_allowed">Not allowed</string>
     <string name="access_never">The wallet never asks for your contacts, location, microphone, photos or files. Tap Camera or Notifications to change them in your phone\'s settings.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Only while “Tap phones together” is open on the Receive screen, to show your payment link to a phone held against yours.</string>
 </resources>

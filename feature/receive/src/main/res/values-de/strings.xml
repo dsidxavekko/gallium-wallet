@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">Betrag entfernen</string>
     <string name="receive_usyc_note">USYC können nur von Adressen gehalten werden, die Circle zugelassen hat.</string>
     <string name="receive_share_request">Bitte sende mir %1$s auf %2$s.\n\nAdresse: %3$s\nZahlungslink: %4$s</string>
+    <string name="receive_tap">Handys aneinanderhalten</string>
+    <string name="receive_tap_title">Haltet die Handys aneinander</string>
+    <string name="receive_tap_body_amount">Halte die Rückseite ihres Handys an die Rückseite deines. Sie werden aufgefordert, %1$s zu bezahlen.</string>
+    <string name="receive_tap_body_plain">Halte die Rückseite ihres Handys an die Rückseite deines. Sie sehen deine Adresse und wählen den Betrag selbst.</string>
+    <string name="receive_tap_note">Funktioniert nur zwischen Handys, nicht an Kassenterminals.</string>
+    <string name="receive_tap_off_title">NFC ist aus</string>
+    <string name="receive_tap_off_body">Schalte NFC in den Einstellungen deines Handys ein und komm dann zurück.</string>
+    <string name="receive_tap_off_button">NFC-Einstellungen öffnen</string>
+    <string name="receive_tap_done">Fertig</string>
 </resources>

@@ -12,4 +12,6 @@
     <string name="access_allowed">Дозволено</string>
     <string name="access_not_allowed">Не дозволено</string>
     <string name="access_never">Гаманець ніколи не просить доступу до контактів, місцезнаходження, мікрофона, фото чи файлів. Торкніться «Камера» або «Сповіщення», щоб змінити це в налаштуваннях телефона.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Лише поки на екрані «Отримати» відкрито «Торкнутися телефонами»: щоб показати посилання на оплату телефону, піднесеному до вашого.</string>
 </resources>

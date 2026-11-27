@@ -12,4 +12,6 @@
     <string name="access_allowed">Autorisé</string>
     <string name="access_not_allowed">Non autorisé</string>
     <string name="access_never">Le portefeuille ne demande jamais l\'accès à vos contacts, à votre position, au micro, aux photos ou aux fichiers. Touchez Appareil photo ou Notifications pour les modifier dans les réglages du téléphone.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Seulement tant que « Approcher les téléphones » est ouvert sur l\'écran Recevoir : pour montrer votre lien de paiement à un téléphone approché du vôtre.</string>
 </resources>

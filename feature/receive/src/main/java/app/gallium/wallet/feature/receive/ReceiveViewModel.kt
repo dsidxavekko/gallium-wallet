@@ -51,7 +51,14 @@ data class ReceiveUiState(
     val request: PaymentRequestState? = null,
     /** Simple mode hides "Split a bill". */
     val simple: Boolean = false,
-)
+    /** The "hold phones together" step is open. */
+    val tap: Boolean = false,
+    /** The link for "pay me, any amount", shown to a phone held against this one when no amount was set. */
+    val addressLink: String? = null,
+) {
+    /** What a phone held against this one gets: the requested amount, or just the address. */
+    val tapLink: String? get() = request?.uri ?: addressLink
+}
 
 @HiltViewModel
 class ReceiveViewModel @Inject constructor(
@@ -69,9 +76,14 @@ class ReceiveViewModel @Inject constructor(
             val loaded = withContext(Dispatchers.Default) {
                 val address = seedVault.address()
                 // Without an amount: the plain address, not an EIP-681 link, since every wallet and exchange scanner reads it.
-                ReceiveUiState(network.name, address, address?.let { QrMatrix.encode(it.checksummed) })
+                ReceiveUiState(
+                    network.name,
+                    address,
+                    address?.let { QrMatrix.encode(it.checksummed) },
+                    addressLink = address?.let { PaymentRequest.addressUri(network, it) },
+                )
             }
-            _state.update { loaded.copy(entry = it.entry, request = it.request, simple = it.simple) }
+            _state.update { loaded.copy(entry = it.entry, request = it.request, simple = it.simple, tap = it.tap) }
         }
     }
 
@@ -80,6 +92,10 @@ class ReceiveViewModel @Inject constructor(
         val current = state.request
         state.copy(entry = current?.let { RequestEntry(it.asset, it.asset.plainText(it.amount)) } ?: RequestEntry())
     }
+
+    fun startTap() = _state.update { if (it.tapLink != null) it.copy(tap = true) else it }
+
+    fun stopTap() = _state.update { it.copy(tap = false) }
 
     fun cancelEntry() = _state.update { it.copy(entry = null) }
 

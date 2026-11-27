@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">Xóa số tiền</string>
     <string name="receive_usyc_note">Chỉ các địa chỉ được Circle duyệt mới giữ được USYC.</string>
     <string name="receive_share_request">Vui lòng gửi cho tôi %1$s trên %2$s.\n\nĐịa chỉ: %3$s\nLiên kết thanh toán: %4$s</string>
+    <string name="receive_tap">Chạm hai điện thoại</string>
+    <string name="receive_tap_title">Chạm hai điện thoại vào nhau</string>
+    <string name="receive_tap_body_amount">Áp mặt sau điện thoại của họ vào mặt sau điện thoại của bạn. Họ sẽ được đề nghị thanh toán %1$s.</string>
+    <string name="receive_tap_body_plain">Áp mặt sau điện thoại của họ vào mặt sau điện thoại của bạn. Họ sẽ thấy địa chỉ của bạn và tự chọn số tiền.</string>
+    <string name="receive_tap_note">Chỉ hoạt động giữa các điện thoại, không dùng ở máy thanh toán của cửa hàng.</string>
+    <string name="receive_tap_off_title">NFC đang tắt</string>
+    <string name="receive_tap_off_body">Hãy bật NFC trong cài đặt điện thoại rồi quay lại.</string>
+    <string name="receive_tap_off_button">Mở cài đặt NFC</string>
+    <string name="receive_tap_done">Xong</string>
 </resources>

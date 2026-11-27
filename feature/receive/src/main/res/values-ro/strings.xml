@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">Șterge suma</string>
     <string name="receive_usyc_note">USYC poate fi deținut doar de adresele aprobate de Circle.</string>
     <string name="receive_share_request">Te rog să-mi trimiți %1$s pe %2$s.\n\nAdresă: %3$s\nLink de plată: %4$s</string>
+    <string name="receive_tap">Apropie telefoanele</string>
+    <string name="receive_tap_title">Apropiați telefoanele</string>
+    <string name="receive_tap_body_amount">Apropie spatele telefonului lor de spatele telefonului tău. Li se va cere să plătească %1$s.</string>
+    <string name="receive_tap_body_plain">Apropie spatele telefonului lor de spatele telefonului tău. Vor vedea adresa ta și vor alege singuri suma.</string>
+    <string name="receive_tap_note">Funcționează doar între telefoane, nu la terminalele din magazine.</string>
+    <string name="receive_tap_off_title">NFC este dezactivat</string>
+    <string name="receive_tap_off_body">Activează NFC din setările telefonului, apoi revino.</string>
+    <string name="receive_tap_off_button">Deschide setările NFC</string>
+    <string name="receive_tap_done">Gata</string>
 </resources>

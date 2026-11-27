@@ -22,4 +22,13 @@
     <string name="receive_clear_amount">Rimuovi importo</string>
     <string name="receive_usyc_note">USYC può essere detenuto solo da indirizzi approvati da Circle.</string>
     <string name="receive_share_request">Per favore inviami %1$s su %2$s.\n\nIndirizzo: %3$s\nLink di pagamento: %4$s</string>
+    <string name="receive_tap">Avvicina i telefoni</string>
+    <string name="receive_tap_title">Avvicinate i telefoni</string>
+    <string name="receive_tap_body_amount">Avvicina il retro del loro telefono al retro del tuo. Verrà chiesto loro di pagare %1$s.</string>
+    <string name="receive_tap_body_plain">Avvicina il retro del loro telefono al retro del tuo. Vedranno il tuo indirizzo e sceglieranno l\'importo.</string>
+    <string name="receive_tap_note">Funziona solo tra telefoni, non sui terminali dei negozi.</string>
+    <string name="receive_tap_off_title">L\'NFC è disattivato</string>
+    <string name="receive_tap_off_body">Attiva l\'NFC nelle impostazioni del telefono e torna qui.</string>
+    <string name="receive_tap_off_button">Apri le impostazioni NFC</string>
+    <string name="receive_tap_done">Fatto</string>
 </resources>

@@ -12,4 +12,6 @@
     <string name="access_allowed">Permis</string>
     <string name="access_not_allowed">Nepermis</string>
     <string name="access_never">Portofelul nu cere niciodată acces la contacte, locație, microfon, poze sau fișiere. Atinge Cameră sau Notificări ca să le schimbi în setările telefonului.</string>
+    <string name="access_nfc">NFC</string>
+    <string name="access_nfc_why">Doar cât timp „Apropie telefoanele” este deschis pe ecranul Primește: ca să arate linkul tău de plată unui telefon apropiat de al tău.</string>
 </resources>
