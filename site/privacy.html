@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Gallium Wallet</title>
+<meta name="description" content="What Gallium Wallet stores on the phone, what leaves it, and who can see it.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img class="logo" src="img/mark.png" alt="" width="29" height="36"> Gallium Wallet</a>
+  <nav><a href="./" class="pill">Home</a></nav>
+</header>
+
+<main class="doc">
+<h1>Privacy</h1>
+<p class="lead">Gallium Wallet is a self-custody wallet. This page says plainly what stays on the phone, what leaves it and who can see it. It is a summary of the full policy in the app's repository (PRIVACY.md); if the two ever differ, the repository wins.</p>
+<p class="note">Last updated: 2026-11-26.</p>
+
+<h2>The short version</h2>
+<ul>
+  <li><strong>No account, no email, no phone number, no name.</strong> The app never asks for any of them.</li>
+  <li><strong>No analytics, no crash reports, no ads, no trackers.</strong> A test in the build fails if one is added.</li>
+  <li><strong>Your recovery phrase and keys never leave the phone.</strong> Not to us, not to anyone.</li>
+  <li><strong>Your wallet address is not secret from the network.</strong> Reading a balance means asking a node about your address, and payments are public by design.</li>
+  <li><strong>No automatic backups.</strong> The only thing that can go to your own Google Drive is a recovery-phrase copy you choose to make, encrypted with a password only you know.</li>
+</ul>
+
+<h2>On your phone</h2>
+<p>Everything is stored in the app's private storage and removed when you uninstall. The recovery phrase is encrypted (AES-256-GCM) under a wallet key that is locked by your PIN and, if you turn it on, your fingerprint or face. Contacts, history cache, notes and scheduled transfers are encrypted with Android Keystore keys. The app asks for three permissions: Internet, Camera (only to scan a QR code, nothing is stored or sent) and Notifications (only if you turn alerts on).</p>
+
+<h2>What leaves the phone</h2>
+<table>
+  <tr><th>Who</th><th>What they can see</th></tr>
+  <tr><td>Arc RPC node (Circle), and backup nodes (Blockdaemon, QuickNode) only while Circle's node is unreachable</td><td>Your IP address, your wallet address, the payments you send. Never your phrase or keys.</td></tr>
+  <tr><td>Arc block explorer</td><td>Your IP address and your wallet address, for history, permissions and token checks.</td></tr>
+  <tr><td>Google (only if you use Drive backup)</td><td>That your account uses the app, and an encrypted file Google cannot read.</td></tr>
+  <tr><td>Exchange-rate service (Frankfurter, central bank rates)</td><td>A request for a currency rate, at most once a day. Nothing about you.</td></tr>
+  <tr><td>Circle's faucet (testnet only)</td><td>Only what you do in your browser after tapping "Open faucet".</td></tr>
+</table>
+<p>The app talks to no other servers. These services have their own privacy policies, and a VPN hides your IP from them.</p>
+
+<h2>The optional Gallium server</h2>
+<p>A build can be configured with a server run by the publisher. It receives the recipient's address when you tap "Check this address" (never your own address), and, on Arc Mainnet, it passes explorer requests for history and permissions, so it sees your own wallet address on those screens. The server keeps no request or IP logs; it keeps a record of checked recipient addresses (address, chain, result, day of first and last check) and treats it as sensitive. If you do not want a server to know your address, use a build without one.</p>
+
+<h2>This website</h2>
+<p>This site is static: no cookies, no analytics, no third-party scripts, fonts or images. It is hosted on GitHub Pages, which may keep its own access logs under GitHub's privacy statement.</p>
+
+<h2>What the blockchain makes public</h2>
+<p>Payments on Arc are recorded on a public blockchain. Anyone can see the sender, recipient, token, amount and time of every payment, and this can never be erased. Payment notes are encrypted so only the recipient can read them, but the encrypted bytes are public. If someone learns which address is yours, they can see everything it ever did.</p>
+
+<h2>Your choices</h2>
+<ul>
+  <li>Keep alerts off, and skip the optional address check.</li>
+  <li>Uninstall the app or clear its storage to delete everything on the phone. Keep your recovery phrase safe first: it is then the only way back in.</li>
+  <li>Data already on the blockchain or in third-party services cannot be deleted by us.</li>
+</ul>
+
+<h2>Children</h2>
+<p>The app is not meant for children and does not knowingly collect anything from anyone.</p>
+
+<h2>Contact</h2>
+<p>A contact address will be published together with the public repository.</p>
+</main>
+
+<footer>
+  <p>Gallium Wallet · GPL-3.0</p>
+  <p><a href="./">Home</a></p>
+</footer>
+</body>
+</html>
