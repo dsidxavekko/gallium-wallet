@@ -37,6 +37,19 @@ class Type4TagTest {
     }
 
     @Test
+    fun aReaderGetsNothingMoreOnceTheOfferIsWithdrawn() {
+        var file: ByteArray? = NdefUri.file(link)
+        val tag = Type4Tag { file }
+        assertArrayEquals(ok, tag.send(selectApp))
+        assertArrayEquals(ok, tag.send("00A4000C02 E104"))
+        assertEquals(4, tag.send("00B0000002").size) // the first read works
+
+        file = null // the person left the Receive screen
+        assertArrayEquals(hex("6A82"), tag.send("00B0000002"))
+        assertArrayEquals(hex("6A82"), tag.send("00B0000212"))
+    }
+
+    @Test
     fun aReaderCanFollowTheWholeSequenceAndGetTheLink() {
         val file = NdefUri.file(link)!!
         val tag = Type4Tag { file }

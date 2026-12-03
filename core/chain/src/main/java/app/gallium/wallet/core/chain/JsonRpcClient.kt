@@ -129,9 +129,10 @@ class JsonRpcClient(
     }
 
     private suspend fun send(index: Int, method: String, params: JsonArray): JsonElement {
+        val id = ids.incrementAndGet()
         val body = buildJsonObject {
             put("jsonrpc", "2.0")
-            put("id", ids.incrementAndGet())
+            put("id", id)
             put("method", method)
             put("params", params)
         }
@@ -143,10 +144,10 @@ class JsonRpcClient(
             if (!response.isSuccessful) throw ChainException("HTTP ${response.code} for $method")
             response.boundedString()
         }
-        return parseResult(method, text)
+        return parseResult(method, text, id)
     }
 
-    private fun parseResult(method: String, text: String): JsonElement {
+    private fun parseResult(method: String, text: String, id: Long): JsonElement {
         val reply: JsonObject = try {
             Json.parseToJsonElement(text).jsonObject
         } catch (e: SerializationException) {
@@ -154,6 +155,11 @@ class JsonRpcClient(
         } catch (e: IllegalArgumentException) {
             throw ChainException("Malformed reply to $method", e)
         }
+        // An answer that is not for this request (or not JSON-RPC 2.0) is not an answer: a stale or mixed-up reply must
+        // never be taken for the result of a different call.
+        val version = reply["jsonrpc"]?.let { (it as? JsonPrimitive)?.contentOrNull }
+        if (version != "2.0") throw ChainException("Reply to $method is not JSON-RPC 2.0")
+        if ((reply["id"] as? JsonPrimitive)?.longOrNull != id) throw ChainException("Reply to $method is for another request")
         reply["error"]?.takeIf { it != JsonNull }?.let { error ->
             val fields = runCatching { error.jsonObject }.getOrNull()
             val message = runCatching { fields?.get("message")?.jsonPrimitive?.contentOrNull }.getOrNull()

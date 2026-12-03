@@ -4,6 +4,7 @@
     <string name="permissions_intro">Когда вы пользуетесь приложением (биржей, мостом), вы можете позволить ему позже забирать ваши токены. Отзывайте ненужные разрешения: старое разрешение — так опустошают кошельки.</string>
     <string name="permissions_loading">Ищем разрешения…</string>
     <string name="permissions_empty">Ни одно приложение не может забрать ваши токены. Всё в порядке.</string>
+    <string name="permissions_incomplete">Проверено не всё: у этого кошелька необычно длинный список старых разрешений. Токены Circle проверены первыми.</string>
     <string name="permissions_error">Не удалось загрузить разрешения. Проверьте соединение.</string>
     <string name="permissions_unavailable">Разрешения пока нельзя показать для сети %1$s. Для этого нужен обозреватель сети, который пока не пускает приложения.</string>
     <string name="permissions_retry">Повторить</string>

@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Exchange rates for showing value in dollars. Never used for amounts that are sent. */
+/** Exchange rates for showing value in dollars. Never used to work out an amount that is sent; the swap guard only compares its quote against the euro rate. */
 fun interface ExchangeRates {
     /** Dollars per euro, or null when no usable rate is known (never fetched, or too old and offline). */
     suspend fun eurUsd(): BigDecimal?

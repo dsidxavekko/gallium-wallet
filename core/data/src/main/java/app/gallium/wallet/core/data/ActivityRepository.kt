@@ -174,7 +174,13 @@ class ActivityRepository(
             return@withContext // only a cache
         }
         try {
-            out.write(sealer.seal(ActivityCodec.encode(items.take(CACHE_SIZE), names).encodeToByteArray()))
+            val sealed = sealer.seal(ActivityCodec.encode(items.take(CACHE_SIZE), names).encodeToByteArray())
+            // The file and the key were picked for the wallet open at the start; check it is still the same one.
+            if (loadedFor != profile.value) {
+                file.failWrite(out)
+                return@withContext
+            }
+            out.write(sealed)
             file.finishWrite(out)
         } catch (e: Exception) {
             file.failWrite(out)

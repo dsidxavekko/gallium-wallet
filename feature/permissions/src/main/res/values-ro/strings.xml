@@ -4,6 +4,7 @@
     <string name="permissions_intro">Când folosești o aplicație (un schimb valutar, un pod), poți s-o lași să-ți ia tokenurile mai târziu. Elimină permisiunile de care nu mai ai nevoie — o permisiune veche e modul în care portofelele sunt golite.</string>
     <string name="permissions_loading">Se caută permisiuni…</string>
     <string name="permissions_empty">Nicio aplicație nu-ți poate lua tokenurile. Totul e în regulă.</string>
+    <string name="permissions_incomplete">Nu s-a putut verifica totul: acest portofel are o listă neobișnuit de lungă de permisiuni vechi. Tokenurile Circle au fost verificate primele.</string>
     <string name="permissions_error">Nu am putut încărca permisiunile. Verifică conexiunea.</string>
     <string name="permissions_unavailable">Permisiunile nu pot fi listate încă pe %1$s. Are nevoie de exploratorul rețelei, care deocamdată nu permite aplicațiilor să-l folosească.</string>
     <string name="permissions_retry">Încearcă din nou</string>

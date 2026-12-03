@@ -4,6 +4,7 @@
     <string name="permissions_intro">Quand vous utilisez une appli (une bourse d\'échange, un pont), vous pouvez lui permettre de prendre vos jetons plus tard. Retirez les autorisations dont vous n\'avez plus besoin — une vieille autorisation est la façon dont les portefeuilles sont vidés.</string>
     <string name="permissions_loading">Recherche des autorisations…</string>
     <string name="permissions_empty">Aucune appli ne peut prendre vos jetons. Tout est en ordre.</string>
+    <string name="permissions_incomplete">Tout n\'a pas pu être vérifié : ce portefeuille a une liste inhabituellement longue d\'anciennes autorisations. Les jetons de Circle ont été vérifiés en premier.</string>
     <string name="permissions_error">Impossible de charger les autorisations. Vérifiez votre connexion.</string>
     <string name="permissions_unavailable">Les autorisations ne peuvent pas encore être listées sur %1$s. Cela nécessite l\'explorateur du réseau, qui n\'autorise pas encore les applis à l\'utiliser.</string>
     <string name="permissions_retry">Réessayer</string>

@@ -4,6 +4,7 @@
     <string name="permissions_intro">Als je een app gebruikt (een beurs, een brug), laat je die misschien later je tokens opnemen. Verwijder toestemmingen die je niet meer nodig hebt — zo worden wallets leeggehaald.</string>
     <string name="permissions_loading">Toestemmingen zoeken…</string>
     <string name="permissions_empty">Geen enkele app kan je tokens opnemen. Alles is in orde.</string>
+    <string name="permissions_incomplete">Niet alles kon worden gecontroleerd: deze wallet heeft een ongewoon lange lijst met oude machtigingen. De tokens van Circle zijn als eerste gecontroleerd.</string>
     <string name="permissions_error">Kon de toestemmingen niet laden. Controleer je verbinding.</string>
     <string name="permissions_unavailable">Toestemmingen kunnen op %1$s nog niet worden getoond. Daarvoor is de explorer van het netwerk nodig, en die laat apps er nog niet in.</string>
     <string name="permissions_retry">Probeer opnieuw</string>

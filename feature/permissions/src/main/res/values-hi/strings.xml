@@ -4,6 +4,7 @@
     <string name="permissions_intro">जब आप किसी ऐप (एक्सचेंज, ब्रिज) का इस्तेमाल करते हैं, तो आप उसे बाद में अपने टोकन लेने की छूट दे सकते हैं। जो अनुमतियाँ अब ज़रूरी नहीं, उन्हें हटा दें — पुरानी अनुमति से ही वॉलेट खाली होते हैं।</string>
     <string name="permissions_loading">अनुमतियाँ ढूँढी जा रही हैं…</string>
     <string name="permissions_empty">कोई भी ऐप आपके टोकन नहीं ले सकता। सब ठीक है।</string>
+    <string name="permissions_incomplete">सब कुछ जाँचा नहीं जा सका: इस वॉलेट में पुरानी अनुमतियों की असामान्य रूप से लंबी सूची है। Circle के टोकन सबसे पहले जाँचे गए।</string>
     <string name="permissions_error">अनुमतियाँ लोड नहीं हो सकीं। अपना कनेक्शन जाँचें।</string>
     <string name="permissions_unavailable">%1$s पर अनुमतियों की सूची अभी नहीं दिख सकती। इसके लिए नेटवर्क का एक्सप्लोरर चाहिए, जो अभी तक ऐप्स को इस्तेमाल की छूट नहीं देता।</string>
     <string name="permissions_retry">फिर कोशिश करें</string>

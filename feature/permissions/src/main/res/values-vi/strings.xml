@@ -4,6 +4,7 @@
     <string name="permissions_intro">Khi dùng một ứng dụng (sàn giao dịch, cầu nối), bạn có thể cho nó quyền lấy token của bạn sau này. Hãy gỡ những quyền không còn cần — quyền cũ là cách ví bị rút sạch.</string>
     <string name="permissions_loading">Đang tìm các quyền…</string>
     <string name="permissions_empty">Không ứng dụng nào lấy được token của bạn. Mọi thứ ổn.</string>
+    <string name="permissions_incomplete">Không thể kiểm tra hết: ví này có danh sách quyền cũ dài bất thường. Token của Circle đã được kiểm tra trước.</string>
     <string name="permissions_error">Không tải được các quyền. Hãy kiểm tra kết nối.</string>
     <string name="permissions_unavailable">Chưa liệt kê được quyền trên %1$s. Việc này cần trình khám phá của mạng, hiện chưa cho phép ứng dụng dùng.</string>
     <string name="permissions_retry">Thử lại</string>

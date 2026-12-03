@@ -4,6 +4,7 @@
     <string name="permissions_intro">Gdy korzystasz z aplikacji (giełdy, mostu), możesz pozwolić jej później brać Twoje tokeny. Usuń uprawnienia, których już nie potrzebujesz — stare uprawnienie to sposób, w jaki opróżnia się portfele.</string>
     <string name="permissions_loading">Szukam uprawnień…</string>
     <string name="permissions_empty">Żadna aplikacja nie może brać Twoich tokenów. Wszystko w porządku.</string>
+    <string name="permissions_incomplete">Nie udało się sprawdzić wszystkiego: ten portfel ma niezwykle długą listę starych uprawnień. Tokeny Circle sprawdzono jako pierwsze.</string>
     <string name="permissions_error">Nie udało się wczytać uprawnień. Sprawdź połączenie.</string>
     <string name="permissions_unavailable">Uprawnień nie da się jeszcze wyświetlić w sieci %1$s. Wymaga to eksploratora sieci, który na razie nie pozwala aplikacjom z niego korzystać.</string>
     <string name="permissions_retry">Spróbuj ponownie</string>

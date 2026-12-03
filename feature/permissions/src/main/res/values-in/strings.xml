@@ -4,6 +4,7 @@
     <string name="permissions_intro">Saat Anda memakai aplikasi (penukar, jembatan), Anda mungkin mengizinkannya mengambil token Anda nanti. Hapus izin yang tidak lagi Anda perlukan — izin lama adalah cara dompet dikuras.</string>
     <string name="permissions_loading">Mencari izin…</string>
     <string name="permissions_empty">Tidak ada aplikasi yang dapat mengambil token Anda. Semuanya aman.</string>
+    <string name="permissions_incomplete">Tidak semuanya bisa diperiksa: dompet ini memiliki daftar izin lama yang sangat panjang. Token Circle diperiksa lebih dulu.</string>
     <string name="permissions_error">Tidak dapat memuat izin. Periksa koneksi Anda.</string>
     <string name="permissions_unavailable">Izin belum dapat ditampilkan di %1$s. Ini memerlukan penjelajah blok jaringan, yang sejauh ini belum mengizinkan aplikasi memakainya.</string>
     <string name="permissions_retry">Coba lagi</string>

@@ -14,6 +14,10 @@ from daytona.v0 import CreateSnapshotParams, Image, Resources
 
 SNAPSHOT = "gallium-ci"
 CMDLINE_TOOLS = "commandlinetools-linux-11076708_latest.zip"
+# SHA-256 of the zip above (computed from the download); the build fails on mismatch.
+CMDLINE_TOOLS_SHA256 = "2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258"
+# Digest of the multi-arch index for ubuntu:24.04 (Docker Hub, 2026-12-03). Update on purpose.
+BASE_IMAGE = "ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391"
 SDK_ROOT = "/opt/android-sdk"
 
 
@@ -30,7 +34,7 @@ def main():
     load_env()
     daytona = Daytona()
     image = (
-        Image.base("ubuntu:24.04")
+        Image.base(BASE_IMAGE)
         .env({
             "DEBIAN_FRONTEND": "noninteractive",
             "JAVA_HOME": "/usr/lib/jvm/java-21-openjdk-amd64",
@@ -43,6 +47,7 @@ def main():
             "&& rm -rf /var/lib/apt/lists/*",
             f"mkdir -p {SDK_ROOT}/cmdline-tools && cd /tmp "
             f"&& curl -fsSLo tools.zip https://dl.google.com/android/repository/{CMDLINE_TOOLS} "
+            f"&& echo '{CMDLINE_TOOLS_SHA256}  tools.zip' | sha256sum -c - "
             f"&& unzip -q tools.zip && mv cmdline-tools {SDK_ROOT}/cmdline-tools/latest && rm tools.zip",
             f"yes | {SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true",
             f"{SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager "

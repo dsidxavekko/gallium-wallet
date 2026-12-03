@@ -132,10 +132,11 @@ class SendCompletionTest {
     }
 
     /** From the opened reminder to the PIN pad, typing the PIN. */
-    private fun TestScope.approve(f: Flow, typed: String = pin) {
+    private fun TestScope.approve(f: Flow, typed: String = pin, amount: String? = null) {
         runCurrent()
         f.vm.onRecipientContinue()
         runCurrent()
+        amount?.let { f.vm.onAmountChanged(it) }
         f.vm.onAmountContinue()
         runCurrent()
         assertTrue(f.vm.step.value is SendStep.Review)
@@ -159,6 +160,20 @@ class SendCompletionTest {
         assertEquals(HASH, done.result.hash)
         assertEquals(1, f.node.broadcasts)
         assertEquals(0, f.schedule.transfers.value.size)
+    }
+
+    @Test
+    fun aReminderStaysWhenThePersonSentADifferentAmount() = test {
+        val f = flow()
+        approve(f, amount = "4")
+        await("the countdown") { f.vm.step.value is SendStep.Countdown }
+
+        advanceTimeBy(5_000)
+        runCurrent()
+        assertTrue(f.vm.step.value is SendStep.Done)
+        assertEquals(1, f.node.broadcasts)
+        // $4 went out, not the planned $5: that payment is still waiting.
+        assertEquals(1, f.schedule.transfers.value.size)
     }
 
     @Test

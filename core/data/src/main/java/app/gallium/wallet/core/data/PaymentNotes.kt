@@ -129,11 +129,16 @@ class FilePaymentNotes(
 
     private suspend fun write(notes: Map<String, String>) {
         checkProfile()
+        // The file and the key are picked for the wallet that is open now; the check after sealing makes sure it
+        // is still the same one, so one wallet's data is never written into the other wallet's file.
+        val target = fileOf()
         withContext(io) {
-            val file = AtomicFile(fileOf())
+            val file = AtomicFile(target)
             val out = file.startWrite()
             try {
-                out.write(sealer.seal(PaymentNoteCodec.encode(notes)))
+                val sealed = sealer.seal(PaymentNoteCodec.encode(notes))
+                checkProfile()
+                out.write(sealed)
                 file.finishWrite(out)
             } catch (e: Exception) {
                 file.failWrite(out)

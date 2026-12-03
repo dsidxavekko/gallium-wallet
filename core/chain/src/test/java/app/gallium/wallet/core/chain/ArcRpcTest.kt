@@ -28,7 +28,7 @@ class ArcRpcTest {
     @Before
     fun start() {
         server.start()
-        rpc = ArcRpc(ArcNetwork.TESTNET, JsonRpcClient(OkHttpClient(), server.url("/").toString()))
+        rpc = ArcRpc(ArcNetwork.TESTNET, JsonRpcClient(echoingIds(), server.url("/").toString()))
     }
 
     @After

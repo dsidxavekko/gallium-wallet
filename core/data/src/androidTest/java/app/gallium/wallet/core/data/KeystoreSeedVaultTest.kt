@@ -3,6 +3,7 @@ package app.gallium.wallet.core.data
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.TrustWalletCoreHdWalletFactory
 import app.gallium.wallet.core.crypto.SeedPhrase
 import java.io.File
 import java.security.GeneralSecurityException
@@ -28,7 +29,7 @@ class KeystoreSeedVaultTest {
     private val pin = "482915"
 
     private var time = DeviceTime(wallMillis = 1_000_000, elapsedMillis = 1_000, bootCount = 1)
-    private fun vault() = KeystoreSeedVault(context, now = { time })
+    private fun vault() = KeystoreSeedVault(context, now = { time }, addressOf = TrustWalletCoreHdWalletFactory()::address)
     private fun advance(millis: Long) {
         time = time.copy(wallMillis = time.wallMillis + millis, elapsedMillis = time.elapsedMillis + millis)
     }
@@ -66,35 +67,47 @@ class KeystoreSeedVaultTest {
     }
 
     @Test
-    fun aPlainTextAddressFileMeansNoWallet() {
+    fun aPlainTextAddressFileIsRepairedByThePin() {
         vault().save(phrase, address, pin.toCharArray())
         addressFile.writeText(address.checksummed) // the old format, or someone writing the file by hand
 
+        // The wallet is still there, but nobody vouches for the address until the PIN has opened it.
         val reopened = vault()
-        assertFalse(reopened.hasWallet())
+        assertTrue(reopened.hasWallet())
         assertNull(reopened.address())
+        assertEquals(PinCheck.Ok(Unit), reopened.verifyPin(pin.toCharArray()))
+        assertEquals(address, reopened.address())
+        assertEquals(address, vault().address())
     }
 
     @Test
-    fun aChangedAddressFileMeansNoWallet() {
+    fun aChangedAddressFileIsRepairedByThePin() {
         vault().save(phrase, address, pin.toCharArray())
         val sealed = addressFile.readBytes()
         sealed[sealed.size - 1] = (sealed[sealed.size - 1].toInt() xor 1).toByte()
         addressFile.writeBytes(sealed)
 
+        // The wallet is still there, but nobody vouches for the address until the PIN has opened it.
         val reopened = vault()
-        assertFalse(reopened.hasWallet())
+        assertTrue(reopened.hasWallet())
         assertNull(reopened.address())
+        assertEquals(PinCheck.Ok(Unit), reopened.verifyPin(pin.toCharArray()))
+        assertEquals(address, reopened.address())
+        assertEquals(address, vault().address())
     }
 
     @Test
-    fun aTruncatedAddressFileMeansNoWallet() {
+    fun aTruncatedAddressFileIsRepairedByThePin() {
         vault().save(phrase, address, pin.toCharArray())
         addressFile.writeBytes(addressFile.readBytes().copyOf(5))
 
+        // The wallet is still there, but nobody vouches for the address until the PIN has opened it.
         val reopened = vault()
-        assertFalse(reopened.hasWallet())
+        assertTrue(reopened.hasWallet())
         assertNull(reopened.address())
+        assertEquals(PinCheck.Ok(Unit), reopened.verifyPin(pin.toCharArray()))
+        assertEquals(address, reopened.address())
+        assertEquals(address, vault().address())
     }
 
     @Test
@@ -103,9 +116,13 @@ class KeystoreSeedVaultTest {
         // Sealed by a different Keystore key (the contacts one), so the vault's key can't open it.
         addressFile.writeBytes(KeystoreSealer("gallium_test_other").seal(address.checksummed.encodeToByteArray()))
 
+        // The wallet is still there, but nobody vouches for the address until the PIN has opened it.
         val reopened = vault()
-        assertFalse(reopened.hasWallet())
+        assertTrue(reopened.hasWallet())
         assertNull(reopened.address())
+        assertEquals(PinCheck.Ok(Unit), reopened.verifyPin(pin.toCharArray()))
+        assertEquals(address, reopened.address())
+        assertEquals(address, vault().address())
     }
 
     @Test
@@ -206,5 +223,24 @@ class KeystoreSeedVaultTest {
             // Expected: "key user not authenticated".
         }
         assertFalse(vault.isBiometricsEnabled())
+    }
+
+    @Test
+    fun aPinSlotAskingForAbsurdlyManyRoundsIsRefusedAtOnce() {
+        vault().save(phrase, address, pin.toCharArray())
+        val slot = File(context.noBackupFilesDir, "wallet/pin.slot")
+        val bytes = slot.readBytes()
+        // Layout: version(1) + salt length(4) + salt(16) + rounds(4)
+        val at = 1 + 4 + PinKdf.SALT_BYTES
+        java.nio.ByteBuffer.wrap(bytes).putInt(at, Int.MAX_VALUE)
+        slot.writeBytes(bytes)
+
+        val started = System.nanoTime()
+        try {
+            vault().verifyPin(pin.toCharArray())
+            fail("Expected the slot to be refused")
+        } catch (_: IllegalArgumentException) {
+        }
+        assertTrue((System.nanoTime() - started) < 5_000_000_000L)
     }
 }

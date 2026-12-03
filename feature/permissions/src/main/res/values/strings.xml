@@ -4,6 +4,7 @@
     <string name="permissions_intro">When you use an app (an exchange, a bridge), you may let it take your tokens later. Remove permissions you no longer need — an old permission is how wallets get drained.</string>
     <string name="permissions_loading">Looking for permissions…</string>
     <string name="permissions_empty">No app can take your tokens. You\'re all set.</string>
+    <string name="permissions_incomplete">Not everything could be checked: this wallet has an unusually long list of old permissions. Circle\'s tokens were checked first.</string>
     <string name="permissions_error">Couldn\'t load permissions. Check your connection.</string>
     <string name="permissions_unavailable">Permissions can\'t be listed on %1$s yet. This needs the network\'s explorer, which doesn\'t allow apps to use it so far.</string>
     <string name="permissions_retry">Try again</string>

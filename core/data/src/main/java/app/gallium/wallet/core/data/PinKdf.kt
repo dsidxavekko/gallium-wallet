@@ -8,6 +8,9 @@ internal object PinKdf {
     /** Slows down each guess. The result is also wrapped by a Keystore key, so guesses only work on this device. */
     const val ITERATIONS = 210_000
     const val SALT_BYTES = 16
+
+    /** The most a stored slot may ask for: a damaged or tampered file must not be able to hang the PIN screen. */
+    const val MAX_ITERATIONS = 2_000_000
     private const val KEY_BITS = 256
 
     fun derive(pin: CharArray, salt: ByteArray, iterations: Int = ITERATIONS, keyBits: Int = KEY_BITS): ByteArray {

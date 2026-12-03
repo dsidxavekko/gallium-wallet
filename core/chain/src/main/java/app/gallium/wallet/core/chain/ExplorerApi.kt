@@ -40,10 +40,16 @@ data class ExplorerTokenBalance(
     val flaggedAsScam: Boolean = false,
 )
 
+/** Approval events of one wallet; [complete] is false when there were more than the app is willing to read. */
+data class ApprovalLog(val events: List<ApprovalEvent>, val complete: Boolean)
+
 /** Indexed history the RPC node can't answer quickly. An interface so it can later be the user's own server. */
 interface ExplorerApi {
     /** Every ERC-20 Approval event ever emitted for [owner], across all tokens (approve() and permit() both emit it). */
     suspend fun approvalEvents(owner: EvmAddress): List<ApprovalEvent>
+
+    /** Like [approvalEvents], and says whether the explorer's answer was cut short (too many events to read them all). */
+    suspend fun approvalLog(owner: EvmAddress): ApprovalLog = ApprovalLog(approvalEvents(owner), complete = true)
 
     /** Human name of a verified contract (for a proxy, the name of its implementation), or null. */
     suspend fun contractName(address: EvmAddress): String?
@@ -91,13 +97,16 @@ class ArcscanApi(
     private val baseUrl: String,
 ) : ExplorerApi {
 
-    override suspend fun approvalEvents(owner: EvmAddress): List<ApprovalEvent> {
+    override suspend fun approvalEvents(owner: EvmAddress): List<ApprovalEvent> = approvalLog(owner).events
+
+    override suspend fun approvalLog(owner: EvmAddress): ApprovalLog {
         val ownerTopic = Hex.encode(Abi.word(owner))
         val seen = HashSet<String>()
         val events = ArrayList<ApprovalEvent>()
+        var complete = true
         var fromBlock = 0L
         // The explorer returns at most PAGE_SIZE logs per request; continue from the last block seen.
-        repeat(MAX_PAGES) {
+        for (pageNumber in 1..MAX_PAGES) {
             val url = "$baseUrl/api".toHttpUrl().newBuilder()
                 .addQueryParameter("module", "logs")
                 .addQueryParameter("action", "getLogs")
@@ -107,19 +116,25 @@ class ArcscanApi(
                 .addQueryParameter("topic1", ownerTopic)
                 .addQueryParameter("topic0_1_opr", "and")
                 .build()
-            val page = (getJson(url.toString()) as? JsonObject)?.get("result") as? JsonArray ?: return events
+            val page = (getJson(url.toString()) as? JsonObject)?.get("result") as? JsonArray ?: return ApprovalLog(events, complete)
             var lastBlock = fromBlock
             for (item in page) {
                 val log = item as? JsonObject ?: continue
+                // The position moves on even for an event seen before, or a full page of repeats would end the scan.
+                lastBlock = maxOf(lastBlock, log.quantity("blockNumber")?.toLong() ?: lastBlock)
                 val key = "${log.text("transactionHash")}:${log.text("logIndex")}"
                 if (!seen.add(key)) continue
-                lastBlock = maxOf(lastBlock, log.quantity("blockNumber")?.toLong() ?: lastBlock)
                 parseApproval(log)?.let(events::add)
             }
-            if (page.size < PAGE_SIZE || lastBlock == fromBlock) return events
+            if (page.size < PAGE_SIZE) return ApprovalLog(events, complete)
+            if (lastBlock == fromBlock) {
+                // A whole page inside one block: the rest of that block can't be reached, so go on after it.
+                complete = false
+                lastBlock = fromBlock + 1
+            }
             fromBlock = lastBlock
         }
-        return events
+        return ApprovalLog(events, complete = false)
     }
 
     override suspend fun contractName(address: EvmAddress): String? {

@@ -3,6 +3,7 @@ package app.gallium.wallet.core.data
 import android.content.Context
 import android.util.AtomicFile
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.HdWalletFactory
 import app.gallium.wallet.core.crypto.SeedPhrase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -20,6 +21,7 @@ class ProfiledSeedVault @Inject constructor(
     @ApplicationContext context: Context,
     private val active: ActiveProfile,
     private val paths: ProfilePaths,
+    walletFactory: HdWalletFactory,
 ) : SeedVault, DecoyWallet {
 
     private val now = { KeystoreSeedVault.deviceTime(context) }
@@ -27,8 +29,8 @@ class ProfiledSeedVault @Inject constructor(
         AtomicFile(File(File(context.noBackupFilesDir, ProfilePaths.REAL_DIR).apply { mkdirs() }, "attempts")),
         now,
     )
-    private val real = KeystoreSeedVault(context, now, WalletProfile.REAL, tracker)
-    private val decoy = KeystoreSeedVault(context, now, WalletProfile.DECOY, tracker)
+    private val real = KeystoreSeedVault(context, now, WalletProfile.REAL, tracker, walletFactory::address)
+    private val decoy = KeystoreSeedVault(context, now, WalletProfile.DECOY, tracker, walletFactory::address)
 
     private val open: KeystoreSeedVault get() = if (active.isDecoy) decoy else real
 
@@ -113,6 +115,7 @@ class ProfiledSeedVault @Inject constructor(
                 }
             },
             use = { (profile, key) ->
+                (if (profile == WalletProfile.DECOY) decoy else real).repairAddress(key)
                 key.fill(0)
                 profile
             },
@@ -138,9 +141,13 @@ class ProfiledSeedVault @Inject constructor(
             }
         }
         if (!decoy.hasWallet()) return false
-        val key = decoy.openWalletKey(pin) ?: return false
-        key.fill(0)
-        return true
+        // The same goes the other way round: otherwise a phone left unlocked on the real wallet could be used to
+        // guess the decoy PIN without limit. A pause counts as "used", as above.
+        return when (val check = tracker.attempt(open = { decoy.openWalletKey(pin) }, use = { it.fill(0) })) {
+            is PinCheck.Ok -> true
+            is PinCheck.Wrong -> false
+            is PinCheck.LockedOut -> check.retryInMillis >= 0
+        }
     }
 
     @Synchronized

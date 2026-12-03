@@ -292,11 +292,16 @@ class FileSplitBills(
 
     private suspend fun write(list: List<SplitBill>) {
         checkProfile()
+        // The file and the key are picked for the wallet that is open now; the check after sealing makes sure it
+        // is still the same one, so one wallet's data is never written into the other wallet's file.
+        val target = fileOf()
         withContext(io) {
-            val file = AtomicFile(fileOf())
+            val file = AtomicFile(target)
             val out = file.startWrite()
             try {
-                out.write(sealer.seal(SplitBillCodec.encode(list)))
+                val sealed = sealer.seal(SplitBillCodec.encode(list))
+                checkProfile()
+                out.write(sealed)
                 file.finishWrite(out)
             } catch (e: Exception) {
                 file.failWrite(out)

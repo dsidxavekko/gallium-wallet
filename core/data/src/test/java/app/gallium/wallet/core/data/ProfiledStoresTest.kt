@@ -22,7 +22,8 @@ import org.robolectric.annotation.Config
 class ProfiledStoresTest {
     private val context: Application = RuntimeEnvironment.getApplication()
     private val active = ActiveProfile()
-    private val stores = ProfileDataStores(context, ProfilePaths(context, active), active)
+    private val paths = ProfilePaths(context, active)
+    private val stores = ProfileDataStores(context, paths, active)
     private val settings = DataStoreAppSettings(stores)
 
     @Test
@@ -105,6 +106,24 @@ class ProfiledStoresTest {
         active.set(WalletProfile.REAL)
         assertEquals(1L, watch.ownSent())
         assertEquals(42L, incoming.read().usedAt)
+    }
+
+    @Test
+    fun aRemovedDecoyDoesNotLeaveItsOldSettingsInMemory() = runBlocking {
+        active.set(WalletProfile.DECOY)
+        settings.setTutorialDone(true)
+        assertTrue(settings.tutorialDone.first())
+        active.set(WalletProfile.REAL)
+
+        // The Keystore part of the wipe can't run under Robolectric; the files and the open stores are handled first.
+        runCatching { paths.wipeDecoy() }
+
+        // A new decoy in the same process starts empty, not with what the old one had.
+        active.set(WalletProfile.DECOY)
+        assertFalse(settings.tutorialDone.first())
+        settings.setSuspiciousAlerts(true)
+        assertTrue(settings.suspiciousAlerts.first())
+        active.set(WalletProfile.REAL)
     }
 
     @Test

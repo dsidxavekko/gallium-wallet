@@ -150,6 +150,16 @@ internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllo
                 ExplainLink(TermIds.PERMISSION, Modifier.offset(x = (-12).dp))
             }
         }
+        if (state.incomplete) {
+            item(key = "incomplete") {
+                Text(
+                    stringResource(R.string.permissions_incomplete),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
+            }
+        }
         state.notice?.let { notice ->
             item(key = "notice") {
                 val (text, error) = when (notice) {

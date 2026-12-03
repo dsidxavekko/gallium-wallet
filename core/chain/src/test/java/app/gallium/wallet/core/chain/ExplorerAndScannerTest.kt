@@ -191,6 +191,102 @@ class ExplorerAndScannerTest {
         }
         assertEquals(DryRun.Unchecked, TransactionSimulator(rpc).simulate(owner, spender, TokenAmount.zero(18), ByteArray(0)).dryRun)
     }
+
+    private fun page(count: Int, block: String, firstTx: Int) = (0 until count).joinToString(",", "[", "]") {
+        log(spender, "0x" + "%064x".format(firstTx + it), block)
+    }
+
+    /** A full page that repeats what was already read can't end the scan silently: the answer is marked incomplete. */
+    @Test
+    fun aFullPageInsideOneBlockIsReportedAsIncompleteAndTheScanGoesOn() = runTest {
+        reply("""{"status":"1","message":"OK","result":${page(1000, "0x10", 0)}}""")
+        reply("""{"status":"1","message":"OK","result":${page(1000, "0x10", 0)}}""")
+        reply("""{"status":"1","message":"OK","result":[${log(other, "0x" + "ff".repeat(32), "0x12")}]}""")
+        val log = api.approvalLog(owner)
+        assertFalse(log.complete)
+        assertEquals(1000 + 1, log.events.size)
+        assertEquals(18L, log.events.last().blockNumber)
+        assertEquals(3, server.requestCount)
+    }
+
+    @Test
+    fun anOrdinaryAnswerIsComplete() = runTest {
+        reply("""{"status":"1","message":"OK","result":[${log(spender, "0xaa", "0x10")}]}""")
+        assertTrue(api.approvalLog(owner).complete)
+    }
+
+    private fun strangerPairs(count: Int) = (0 until count).map {
+        val spenderOf = EvmAddress.fromAnyCase("0x" + "%040x".format(it + 1))
+        val tokenOf = EvmAddress.fromAnyCase("0x" + "%040x".format(0x100000 + it))
+        ApprovalEvent(tokenOf, spenderOf, 1, 1000L + it)
+    }
+
+    private fun explorerOf(events: List<ApprovalEvent>, complete: Boolean = true) = object : ExplorerApi {
+        override suspend fun approvalEvents(owner: EvmAddress) = events
+        override suspend fun approvalLog(owner: EvmAddress) = ApprovalLog(events, complete)
+        override suspend fun contractName(address: EvmAddress) = null
+        override suspend fun transactions(address: EvmAddress) = emptyList<ExplorerTx>()
+        override suspend fun tokenTransfers(address: EvmAddress) = emptyList<ExplorerTokenTransfer>()
+        override suspend fun tokenHolders(token: EvmAddress): List<app.gallium.wallet.core.chain.TokenHolder> = error("unused")
+        override suspend fun isVerified(contract: EvmAddress): Boolean = error("unused")
+        override suspend fun tokenBalances(owner: EvmAddress): List<app.gallium.wallet.core.chain.ExplorerTokenBalance> = error("unused")
+    }
+
+    /** Anyone can emit Approval for any wallet: the work stays bounded, and Circle's own token is never the part left out. */
+    @Test
+    fun scannerLimitsTheNumberOfPairsAndChecksCirclesTokensFirst() = runTest {
+        val events = strangerPairs(1_000) + ApprovalEvent(Usdc.ERC20_ADDRESS, spender, 1, 1) // the oldest of all
+        var allowanceCalls = 0
+        val rpc = object : FakeChainRpc() {
+            override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+                when (Abi.selector(data)) {
+                    Erc20.ALLOWANCE -> {
+                        allowanceCalls++
+                        Abi.word(if (to == Usdc.ERC20_ADDRESS) BigInteger.valueOf(5_000_000) else BigInteger.ZERO)
+                    }
+                    Erc20.SYMBOL -> Hex.decode("0x" + "00".repeat(31) + "20" + "00".repeat(31) + "04" + "55534443" + "00".repeat(28))
+                    Erc20.DECIMALS -> Abi.word(BigInteger.valueOf(6))
+                    else -> ByteArray(0)
+                }
+        }
+        val report = AllowanceScanner(explorerOf(events), rpc, TokenReader(rpc)).scanReport(owner)
+        assertEquals(AllowanceScanner.MAX_PAIRS, allowanceCalls)
+        assertFalse(report.complete)
+        assertEquals(listOf(Usdc.ERC20_ADDRESS), report.allowances.map { it.token })
+    }
+
+    @Test
+    fun scannerReportsWhatTheExplorerCutShort() = runTest {
+        val rpc = object : FakeChainRpc() {
+            override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray = Abi.word(BigInteger.ZERO)
+        }
+        assertFalse(AllowanceScanner(explorerOf(strangerPairs(3), complete = false), rpc, TokenReader(rpc)).scanReport(owner).complete)
+        assertTrue(AllowanceScanner(explorerOf(strangerPairs(3)), rpc, TokenReader(rpc)).scanReport(owner).complete)
+    }
+
+    @Test
+    fun aSlowNodeEndsTheScanAtTheDeadlineWithWhatItHas() = runTest {
+        val rpc = object : FakeChainRpc() {
+            override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray {
+                kotlinx.coroutines.delay(10 * 60_000L)
+                return Abi.word(BigInteger.ZERO)
+            }
+        }
+        val report = AllowanceScanner(explorerOf(strangerPairs(3)), rpc, TokenReader(rpc)).scanReport(owner)
+        assertFalse(report.complete)
+        assertTrue(report.allowances.isEmpty())
+    }
+
+    /** A reply that isn't exactly one 32-byte word is not an amount. */
+    @Test
+    fun anAllowanceAnswerOfTheWrongSizeIsIgnored() = runTest {
+        val rpc = object : FakeChainRpc() {
+            override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+                ByteArray(40) { 1 }
+        }
+        val report = AllowanceScanner(explorerOf(listOf(ApprovalEvent(Usdc.ERC20_ADDRESS, spender, 1, 1))), rpc, TokenReader(rpc)).scanReport(owner)
+        assertTrue(report.allowances.isEmpty())
+    }
 }
 
 /** A ChainRpc where every method fails unless a test overrides it. */

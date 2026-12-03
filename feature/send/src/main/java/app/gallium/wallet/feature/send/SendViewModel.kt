@@ -334,8 +334,8 @@ class SendViewModel @Inject constructor(
                 // The note on the chain is sealed for the recipient, so the sender keeps the text to read it later.
                 review.note?.let { note -> quietly { paymentNotes.save(result.hash, note) } }
                 // The reminder this Send was opened for is done. Only for the same payment: if the person changed
-                // the recipient or the token on the way, the reminder is still waiting.
-                scheduled?.takeIf { !review.isTest && it.to == review.recipient && it.asset == review.asset }?.let {
+                // the recipient, the token or the amount on the way, the reminder is still waiting.
+                scheduled?.takeIf { !review.isTest && it.to == review.recipient && it.asset == review.asset && it.amount == review.amount }?.let {
                     quietly { scheduledTransfers.remove(it.id) }
                     scheduled = null
                 }

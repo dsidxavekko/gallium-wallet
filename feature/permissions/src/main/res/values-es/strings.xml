@@ -4,6 +4,7 @@
     <string name="permissions_intro">Cuando usas una app (un servicio de cambio, un puente), puedes dejar que tome tus tokens más adelante. Quita los permisos que ya no necesites — un permiso antiguo es la forma en que vacían las billeteras.</string>
     <string name="permissions_loading">Buscando permisos…</string>
     <string name="permissions_empty">Ninguna app puede tomar tus tokens. Todo en orden.</string>
+    <string name="permissions_incomplete">No se pudo comprobar todo: esta cartera tiene una lista inusualmente larga de permisos antiguos. Los tokens de Circle se comprobaron primero.</string>
     <string name="permissions_error">No se pudieron cargar los permisos. Revisa tu conexión.</string>
     <string name="permissions_unavailable">Los permisos aún no se pueden listar en %1$s. Esto necesita el explorador de la red, que por ahora no permite que lo usen las apps.</string>
     <string name="permissions_retry">Reintentar</string>

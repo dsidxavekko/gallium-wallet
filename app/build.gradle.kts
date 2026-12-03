@@ -76,6 +76,11 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    // Fixed versions of vulnerable transitive dependencies (CameraX/Media3 pull Guava, Wallet Core pulls protobuf)
+    constraints {
+        implementation(libs.guava) { because("fixes vulnerabilities in the 33.3.1 pulled in by CameraX/Media3") }
+        implementation(libs.protobuf.javalite) { because("fixes vulnerabilities in the 3.22.3 pulled in by Wallet Core") }
+    }
     implementation(project(":core:ui"))
     implementation(project(":core:data"))
     implementation(project(":core:scan"))

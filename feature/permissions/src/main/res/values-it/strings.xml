@@ -4,6 +4,7 @@
     <string name="permissions_intro">Quando usi un\'app (uno scambio, un bridge), puoi permetterle di prendere i tuoi token in seguito. Rimuovi le autorizzazioni che non ti servono più: è con una vecchia autorizzazione che si svuotano i portafogli.</string>
     <string name="permissions_loading">Cerco le autorizzazioni…</string>
     <string name="permissions_empty">Nessuna app può prendere i tuoi token. Sei a posto.</string>
+    <string name="permissions_incomplete">Non è stato possibile controllare tutto: questo portafoglio ha un elenco insolitamente lungo di vecchie autorizzazioni. I token di Circle sono stati controllati per primi.</string>
     <string name="permissions_error">Impossibile caricare le autorizzazioni. Controlla la connessione.</string>
     <string name="permissions_unavailable">Le autorizzazioni non si possono ancora elencare su %1$s. Serve l\'explorer della rete, che finora non permette alle app di usarlo.</string>
     <string name="permissions_retry">Riprova</string>

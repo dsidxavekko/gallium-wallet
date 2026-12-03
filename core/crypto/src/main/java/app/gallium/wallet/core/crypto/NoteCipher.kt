@@ -23,7 +23,7 @@ object NoteCipher {
 
     /** Whether [data] starts like a note (it may still be one that isn't for this wallet). */
     fun looksLikeNote(data: ByteArray): Boolean =
-        data.size >= MIN_PAYLOAD && data.copyOfRange(0, HEADER.size).contentEquals(HEADER)
+        data.size in MIN_PAYLOAD..MAX_PAYLOAD && data.copyOfRange(0, HEADER.size).contentEquals(HEADER)
 
     /** Whether [text] can be sent as a note: not blank, at most [MAX_CHARS] characters. */
     fun isAcceptable(text: String): Boolean = text.isNotBlank() && text.codePointCount(0, text.length) <= MAX_CHARS
@@ -117,4 +117,7 @@ object NoteCipher {
 
     /** …plus at least one padded block and the tag. */
     private val MIN_PAYLOAD = FIXED_PART + BLOCK + TAG_BYTES
+
+    /** Largest note this format can hold: [MAX_CHARS] characters of up to 4 bytes, plus the 0x80 mark, padded to whole blocks. */
+    private val MAX_PAYLOAD = FIXED_PART + (MAX_CHARS * 4 + 1 + BLOCK - 1) / BLOCK * BLOCK + TAG_BYTES
 }

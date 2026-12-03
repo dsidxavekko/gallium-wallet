@@ -336,6 +336,8 @@ class SecuritySelfCheckTest {
         // cloud backup: only asks Google for a short-lived token with the drive.appdata scope; it never sees the phrase
         // (the encrypted file goes to Drive over our own OkHttp calls)
         "com.google.android.gms:play-services-auth",
+        // version constraints only: newer, fixed releases of transitive dependencies (no new code path of ours)
+        "com.google.guava:guava", "com.google.protobuf:protobuf-javalite",
         // tests only
         "junit:junit", "org.jetbrains.kotlinx:kotlinx-coroutines-test", "com.squareup.okhttp3:mockwebserver3",
         "androidx.test:runner", "androidx.test.ext:junit", "androidx.compose.ui:ui-test-junit4", "androidx.compose.ui:ui-test-manifest",

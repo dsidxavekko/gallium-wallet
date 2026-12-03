@@ -37,7 +37,7 @@ class JsonRpcFailoverTest {
     }
 
     private fun client(vararg servers: MockWebServer, chainId: Long? = ArcNetwork.TESTNET.chainId) =
-        JsonRpcClient(OkHttpClient(), servers.map { it.url("/").toString() }, chainId) { clock }
+        JsonRpcClient(echoingIds(), servers.map { it.url("/").toString() }, chainId) { clock }
 
     private fun MockWebServer.result(json: String) = enqueue(MockResponse.Builder().body("""{"jsonrpc":"2.0","id":1,"result":$json}""").build())
     private fun MockWebServer.chain(hex: String = "0x4cef52") = result("\"$hex\"")

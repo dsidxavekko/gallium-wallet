@@ -61,6 +61,11 @@ class Type4Tag(private val ndefFile: () -> ByteArray?) {
     }
 
     private fun read(command: ByteArray, p1: Int, p2: Int): ByteArray {
+        // The offer was taken back (the Receive screen closed) while a reader was still reading: it gets nothing more.
+        if (selected == Selected.NDEF && ndefFile() == null) {
+            reset()
+            return status(NOT_FOUND)
+        }
         val file = when (selected) {
             Selected.CC -> CAPABILITY_CONTAINER
             Selected.NDEF -> snapshot

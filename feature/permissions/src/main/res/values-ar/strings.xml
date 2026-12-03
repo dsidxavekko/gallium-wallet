@@ -4,6 +4,7 @@
     <string name="permissions_intro">عندما تستخدم تطبيقًا (منصة تبادل أو جسرًا)، قد تسمح له بأخذ رموزك المميزة لاحقًا. أزل الأذونات التي لم تعد بحاجة إليها — فالإذن القديم هو الطريقة التي تُستنزف بها المحافظ.</string>
     <string name="permissions_loading">جارٍ البحث عن الأذونات…</string>
     <string name="permissions_empty">لا يستطيع أي تطبيق أخذ رموزك المميزة. كل شيء على ما يرام.</string>
+    <string name="permissions_incomplete">تعذّر فحص كل شيء: لدى هذه المحفظة قائمة طويلة بشكل غير معتاد من الأذونات القديمة. فُحصت رموز Circle أولاً.</string>
     <string name="permissions_error">تعذّر تحميل الأذونات. تحقق من اتصالك.</string>
     <string name="permissions_unavailable">لا يمكن عرض الأذونات على %1$s بعد. فهذا يحتاج إلى مستكشف الشبكة، وهو لا يسمح للتطبيقات باستخدامه حتى الآن.</string>
     <string name="permissions_retry">حاول مرة أخرى</string>

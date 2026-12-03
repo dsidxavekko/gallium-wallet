@@ -4,6 +4,7 @@
     <string name="permissions_intro">Když používáte aplikaci (směnárnu, most), můžete jí dovolit brát vaše tokeny i později. Odeberte oprávnění, která už nepotřebujete – právě přes staré oprávnění se peněženky vybírají.</string>
     <string name="permissions_loading">Hledám oprávnění…</string>
     <string name="permissions_empty">Žádná aplikace nemůže brát vaše tokeny. Máte vše v pořádku.</string>
+    <string name="permissions_incomplete">Nepodařilo se zkontrolovat vše: tato peněženka má neobvykle dlouhý seznam starých oprávnění. Tokeny Circle se kontrolovaly jako první.</string>
     <string name="permissions_error">Oprávnění se nepodařilo načíst. Zkontrolujte připojení.</string>
     <string name="permissions_unavailable">Oprávnění zatím nelze v síti %1$s vypsat. Potřebuje to prohlížeč sítě, který zatím aplikacím nedovoluje přístup.</string>
     <string name="permissions_retry">Zkusit znovu</string>

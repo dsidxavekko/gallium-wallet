@@ -63,12 +63,22 @@ class ProfilePaths @Inject constructor(
      * were open for the decoy in this process must not be used afterwards.
      */
     fun wipeDecoy() {
+        // First let go of DataStores that were open for the decoy: they cache their contents, and would show the old
+        // values (or write them back) after the files are gone.
+        wipeListeners.forEach { it() }
         File(context.noBackupFilesDir, DECOY_DIR).deleteRecursively()
         File(context.filesDir, "datastore").listFiles { file -> file.name.endsWith("$DECOY_SUFFIX.preferences_pb") }
             ?.forEach { it.delete() }
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         // Only this app's own keys: other libraries keep Keystore keys here too.
         keyStore.aliases().toList().filter { it.startsWith("gallium_") && it.endsWith(DECOY_SUFFIX) }.forEach(keyStore::deleteEntry)
+    }
+
+    private val wipeListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
+
+    /** [listener] runs at the start of [wipeDecoy], before anything is deleted. */
+    internal fun onDecoyWipe(listener: () -> Unit) {
+        wipeListeners += listener
     }
 
     private fun suffix(profile: WalletProfile) = if (profile == WalletProfile.REAL) "" else DECOY_SUFFIX

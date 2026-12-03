@@ -172,4 +172,29 @@ class ProfileStoresTest {
     }
 
     private fun seedVault(): SeedVault = ActivityRepositoryTest.Vault(owner)
+
+    @Test
+    fun aSwitchWhileSavingNeverWritesIntoTheOtherWalletsFile() = runTest {
+        var switchOnSeal = false
+        val racing = object : Sealer {
+            private val inner = sealer()
+            override fun seal(plain: ByteArray): ByteArray {
+                // The lock screen opens the other wallet exactly while the data is being sealed.
+                if (switchOnSeal) active.set(WalletProfile.DECOY)
+                return inner.seal(plain)
+            }
+            override fun open(sealed: ByteArray) = inner.open(sealed)
+        }
+        val book = FileContactBook({ file("contacts.enc") }, racing, { 1L }, dispatcher(), active.flow)
+        advanceUntilIdle()
+        switchOnSeal = true
+        val failed = runCatching { book.save("Anna", anna) }.isFailure
+        switchOnSeal = false
+        advanceUntilIdle()
+
+        assertTrue(failed)
+        assertTrue(!file("contacts.enc", WalletProfile.DECOY).exists())
+        assertTrue(!file("contacts.enc", WalletProfile.REAL).exists())
+        assertEquals(emptyList<Contact>(), book.contacts.value)
+    }
 }

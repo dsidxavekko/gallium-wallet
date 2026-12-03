@@ -40,6 +40,23 @@ class NoteCipherTest {
     }
 
     @Test
+    fun theLongestPossibleNoteIsStillReadable() {
+        val longest = "\uD83C\uDF55".repeat(NoteCipher.MAX_CHARS) // four bytes each
+        val payload = NoteCipher.encrypt(longest, hex(bobPublic))
+        assertEquals(640, payload.size)
+        assertEquals(longest, NoteCipher.decrypt(payload, bob))
+    }
+
+    @Test
+    fun anOversizedPayloadIsNotEvenLookedAt() {
+        val payload = NoteCipher.encrypt("hello", hex(bobPublic))
+        val huge = payload + ByteArray(5_000_000)
+        assertFalse(NoteCipher.looksLikeNote(huge))
+        assertNull(NoteCipher.decrypt(huge, bob))
+        assertFalse(NoteCipher.looksLikeNote(payload + ByteArray(641 - payload.size)))
+    }
+
+    @Test
     fun roundTrip() {
         for (text in listOf("Pizza 🍕", "Дякую за обід!", "a", "x".repeat(140), "line one\nline two")) {
             val payload = NoteCipher.encrypt(text, hex(bobPublic))

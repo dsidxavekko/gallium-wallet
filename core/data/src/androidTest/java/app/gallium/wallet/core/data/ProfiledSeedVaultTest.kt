@@ -3,6 +3,7 @@ package app.gallium.wallet.core.data
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.TrustWalletCoreHdWalletFactory
 import app.gallium.wallet.core.crypto.SeedPhrase
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -36,7 +37,7 @@ class ProfiledSeedVaultTest {
     /** A new vault over the same files, as after an app restart (the open wallet is forgotten). */
     private fun vault(): ProfiledSeedVault {
         active = ActiveProfile()
-        return ProfiledSeedVault(context, active, paths)
+        return ProfiledSeedVault(context, active, paths, TrustWalletCoreHdWalletFactory())
     }
 
     @Before
@@ -296,5 +297,26 @@ class ProfiledSeedVaultTest {
         assertTrue(decoy.containsAll(setOf("seed.enc", "pin.slot", "address")))
         assertFalse("attempts" in decoy)
         assertTrue("seed.enc" in real)
+    }
+
+    @Test
+    fun guessingTheDecoyPinFromInsideTheRealWalletIsCountedAndPaused() {
+        val vault = both()
+        vault.unlock(realPin.toCharArray())
+        repeat(5) { vault.pinUsedByOtherWallet("11122$it".toCharArray()) }
+        assertTrue(vault.pinLockoutRemaining() > 0)
+        assertTrue(vault.pinUsedByOtherWallet(decoyPin.toCharArray()))
+    }
+
+    @Test
+    fun aDamagedAddressFileOfTheRealWalletIsRepairedOnUnlock() {
+        val vault = realOnly()
+        File(context.noBackupFilesDir, "${ProfilePaths.REAL_DIR}/address").writeBytes(byteArrayOf(1, 2, 3))
+
+        val restarted = vault()
+        assertTrue(restarted.hasWallet())
+        assertEquals(null, restarted.address())
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), restarted.unlock(realPin.toCharArray()))
+        assertEquals(realAddress, restarted.address())
     }
 }

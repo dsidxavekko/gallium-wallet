@@ -46,7 +46,13 @@ sealed interface PermissionsState {
     /** The network's explorer can't be queried, so permissions can't be listed there. */
     data object Unavailable : PermissionsState
 
-    data class Loaded(val items: List<TokenAllowance>, val refreshing: Boolean = false, val notice: Notice? = null) : PermissionsState
+    data class Loaded(
+        val items: List<TokenAllowance>,
+        val refreshing: Boolean = false,
+        val notice: Notice? = null,
+        /** The scan had to stop early (very many old permissions); Circle's tokens were checked first. */
+        val incomplete: Boolean = false,
+    ) : PermissionsState
 
     /** Confirming one removal. [quote] and [preview] arrive while this is shown. */
     data class Confirm(
@@ -82,6 +88,7 @@ class PermissionsViewModel @Inject constructor(
     val state: StateFlow<PermissionsState> = _state.asStateFlow()
 
     private var items: List<TokenAllowance> = emptyList()
+    private var incomplete = false
 
     val approval = SigningApproval(seedVault, viewModelScope) { phrase ->
         val confirm = _state.value as? PermissionsState.Confirm ?: return@SigningApproval
@@ -129,7 +136,7 @@ class PermissionsViewModel @Inject constructor(
         }
         return when (_state.value) {
             is PermissionsState.Confirm -> {
-                _state.value = PermissionsState.Loaded(items)
+                _state.value = PermissionsState.Loaded(items, incomplete = incomplete)
                 true
             }
             PermissionsState.Working -> true
@@ -153,11 +160,13 @@ class PermissionsViewModel @Inject constructor(
         _state.update { if (it is PermissionsState.Loaded) it.copy(refreshing = true, notice = notice) else PermissionsState.Loading }
         viewModelScope.launch {
             _state.value = try {
-                items = scanner.scan(owner).withoutRemoved()
-                PermissionsState.Loaded(items, notice = notice)
+                val report = scanner.scanReport(owner)
+                items = report.allowances.withoutRemoved()
+                incomplete = !report.complete
+                PermissionsState.Loaded(items, notice = notice, incomplete = incomplete)
             } catch (_: ChainException) {
                 items = items.withoutRemoved()
-                if (items.isEmpty() && removed == null) PermissionsState.Error else PermissionsState.Loaded(items, notice = notice)
+                if (items.isEmpty() && removed == null) PermissionsState.Error else PermissionsState.Loaded(items, notice = notice, incomplete = incomplete)
             }
         }
     }
