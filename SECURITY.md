@@ -17,12 +17,12 @@ Never send a real recovery phrase or private key, even to prove a point: a throw
 | Asset | Protection |
 |---|---|
 | Recovery phrase | Encrypted at rest with AES-256-GCM under a random wallet key. Never logged, never in crash reports, never leaves the device. Screens that show it use `FLAG_SECURE`. Backups are disabled. |
-| Wallet key | Stored in two slots: a 6-digit PIN (PBKDF2-HMAC-SHA256, 210k iterations, then wrapped by an Android Keystore key) and optional biometrics (Keystore key bound to `BIOMETRIC_STRONG`, invalidated by new fingerprints). StrongBox when the phone has it. |
+| Wallet key | Stored in two slots: a 6-digit PIN and optional biometrics. The PIN slot lives in one [duress-vault](https://github.com/dsidxavekko/duress-vault) file: four equal slots, Argon2id, and a device secret (an HMAC by an Android Keystore key, StrongBox when available), so a copy of the file cannot be attacked on another machine. Wallets from 0.8.x move into it on the first PIN unlock. The biometric slot is a Keystore key bound to `BIOMETRIC_STRONG`, invalidated by new fingerprints (StrongBox when the phone has it). |
 | Signing | Only after PIN or biometric confirmation, and only after a plain-language preview of the transaction. |
 | Amounts | `BigInteger` / `BigDecimal` only. USDC has 18 decimals natively and 6 as ERC-20; one function converts between them. |
 | Addresses | EIP-55 checksum check; a bad checksum blocks sending. Look-alike (address poisoning) warning before sending. |
 | Network | The node's `eth_chainId` is checked before the first request; a mismatch is an error. |
-| Decoy wallet (optional) | A second, separate wallet with its own phrase, address and PIN slot, opened by typing its PIN on the lock screen. The two wallets use separate files, Keystore keys and stores (contacts, history, notes, per-wallet settings); one wrong-PIN counter is shared, so a second PIN gives no extra guesses, and unlocking always works through both slots so a decoy PIN is not slower or faster. Fingerprint unlock is off while a decoy exists. In the decoy the setting itself, the widget, alerts, Google Drive backup and scheduled sends are off. The decoy is never part of the Drive backup. |
+| Decoy wallet (optional) | A second, separate wallet with its own phrase, address and PIN, opened by typing its PIN on the lock screen. Its PIN, phrase and address live in a slot of the same vault file, which has the same size with or without a decoy; every unlock takes the same time for the real, decoy and a wrong PIN. The decoy's other files (contacts, history, notes, per-wallet settings) are named and encrypted with keys from its vault session, so they cannot be tied to it without its PIN. One wrong-PIN counter is shared, so a second PIN gives no extra guesses. The decoy cannot change its own PIN (only the real PIN can). Fingerprint unlock is off while a decoy exists. In the decoy the setting itself, the widget, alerts, Google Drive backup and scheduled sends are off. The decoy is never part of the Drive backup. |
 | Payment notes | A note is encrypted for the recipient with ECDH on secp256k1 (BouncyCastle, as Android has no such curve), HKDF-SHA256 and AES-256-GCM, with a fresh ephemeral key for every note; the text is padded to a multiple of 64 bytes, so its exact length is not visible. The recipient's key is never taken on trust: it is recovered from the signature of one of their own transactions and used only if its address matches the recipient's. The text a sender wrote is kept only in an encrypted file on their phone (it cannot be read back from the chain). A received note is shown only after PIN or fingerprint, and text with links or hidden characters is not shown. "Receive notes" signs one empty payment to the wallet itself after the usual PIN or fingerprint approval; nothing else is sent. |
 | Optional address check | Only if the build has a server configured, and only when the user taps "Check this address". Sends the recipient's address and the chain ID, never a phrase, keys or the wallet's own address. The answer is advisory, cannot block or approve a payment, and its text is treated as untrusted. Release builds accept HTTPS only. |
 | Optional explorer window | In a build with a server, history, permissions and token checks go through it (it holds the explorer key; the app holds none). The server therefore sees the wallet's own address on those requests, never a phrase or keys. Without a server the testnet uses the public explorer and mainnet has no history. See [PRIVACY.md](PRIVACY.md). |
@@ -37,7 +37,7 @@ the Kotlin sources are under `src/main/java/app/gallium/wallet/`.
 |---|---|---|
 | Key derivation and signing | `core/crypto/**` (about 750 lines): `TrustWalletCoreHdWalletFactory`, `TrustWalletCoreSigner`, `TransactionSigner`, `Eip55`, `Keccak256`, `SeedPhrase` | BIP-39 (12 / 24 words, no passphrase), path `m/44'/60'/0'/0/0`, EIP-1559 signing, that the phrase belongs to the expected address, phrase handling in memory |
 | Payment notes | `core/crypto/**`: `NoteCipher`, `SenderKey`, `Secp256k1`, `NoteReader`; `core/chain/**`: `NoteRecipients` | The note format (`GN` 0x01, ephemeral key, nonce, AES-256-GCM, padding), the ECDH and HKDF construction, public-key recovery from a signed transaction and the check that the key matches the address, and that a malformed or hostile note or transaction never crashes or leaks anything |
-| Key storage and unlock | `core/data/**`: `KeystoreSeedVault`, `ProfiledSeedVault`, `PinAttemptTracker`, `WalletProfile`, `PinKdf`, `PinAttemptPolicy`, `AppLock`, `SeedVault` | Slot format, Keystore key parameters, PIN brute-force limits (5 tries, then pauses from 30 s to 1 h, one counter for both wallets), biometric invalidation, auto-lock after 1 minute in the background, that the decoy wallet cannot be told apart through timing, errors or files that the real wallet would not show, and that no data of one wallet can be read while the other is open |
+| Key storage and unlock | `core/data/**`: `KeystoreSeedVault`, `ProfiledSeedVault`, `DeviceSecret`, `PinAttemptTracker`, `WalletProfile`, `PinKdf`, `PinAttemptPolicy`, `AppLock`, `SeedVault` | Slot format, Keystore key parameters, PIN brute-force limits (5 tries, then pauses from 30 s to 1 h, one counter for both wallets), biometric invalidation, auto-lock after 1 minute in the background, that the decoy wallet cannot be told apart through timing, errors or files that the real wallet would not show, and that no data of one wallet can be read while the other is open |
 | Approval and sending | `core/data/**`: `SigningApproval`, `TransactionSender` | Nothing is signed without a fresh PIN or biometric check; PIN buffers are wiped |
 | Amounts and fees | `core/chain/**`: `Usdc`, `TokenAmount`, `Abi` (with `Erc20`), `Fees`, `TransactionPlanner` | 18 ↔ 6 decimal conversion and its rounding, uint256 bounds, fee estimation and the maximum sendable amount |
 | What the user is shown | `core/chain/**`: `TransactionSimulator` (call decoder, dry run), `TransactionPreviewer`, `TokenCheck`, `LookAlike` | The preview matches what is signed; look-alike and fake-token detection cannot be bypassed trivially |
@@ -45,6 +45,9 @@ the Kotlin sources are under `src/main/java/app/gallium/wallet/`.
 
 Third party: [Trust Wallet Core](https://github.com/trustwallet/wallet-core) (native library for BIP-39, derivation and
 signing). It is wrapped in `core:crypto` and is part of the trust base; its own audit status is Trust Wallet's.
+[duress-vault](https://github.com/dsidxavekko/duress-vault) 0.1.0-alpha.3 (the PIN vault, a native library called
+through JNA; the release AAR is checked against its `SHA256SUMS` and build attestation) is part of the trust base too.
+It is an alpha and has not been audited.
 
 ## How to check the tests yourself
 
@@ -72,8 +75,8 @@ Two kinds of automatic checks run on every change (they are part of `testDebugUn
 ## Known limitations
 
 - **No independent audit yet** (see above).
-- **The PIN has 6 digits.** The slot is protected by PBKDF2 and a Keystore key, and wrong tries are rate limited, but a
-  6-digit PIN is weaker than a long passphrase if an attacker can copy the app's files.
+- **The PIN has 6 digits.** The vault uses Argon2id and a secret bound to the phone's Keystore, and wrong tries are rate
+  limited, but a 6-digit PIN is weaker than a long passphrase if an attacker can copy the app's files.
 - **Arc Mainnet has no history, permission list or look-alike data from past transfers.** The mainnet explorer's API
   sits behind a bot check that apps cannot pass, so those features are switched off there. Look-alike address
   warnings on mainnet only compare against contacts and the wallet's own address.
@@ -83,9 +86,11 @@ Two kinds of automatic checks run on every change (they are part of `testDebugUn
   identifier) and is outside this repository's audit scope. A "green" result is not a safety guarantee; a malicious or
   compromised server could only give wrong advice, never move funds or change what is signed.
 - **The decoy wallet is a deterrent, not a vault.** It helps against someone who forces the user to unlock the app and
-  does not know it exists. It does not hide anything from an examination of the phone with root or forensic tools:
-  the decoy's files (a second folder and keys with a `_2` suffix) are separate and neutrally named, but they are there.
-  Once a decoy exists the fingerprint prompt no longer appears on the lock screen, which someone who knows the user's
+  does not know it exists. It is not built to survive an examination of the phone with root or forensic tools: the
+  vault file does not show whether a decoy exists, but once the decoy has been used its encrypted files (with random
+  names) are on the phone. Inside the decoy, "Change PIN" always fails, because only the real PIN can change PINs.
+  A decoy made by 0.8.x cannot be moved into the vault (that would need both PINs): it is deleted on the first unlock
+  after the update and has to be set up again; its money stays on its address. Once a decoy exists the fingerprint prompt no longer appears on the lock screen, which someone who knows the user's
   habits may notice. A decoy is only believable with a small real balance on its own address. Money on it is
   recoverable only with its recovery phrase, which is shown once when it is created.
 - **One recovery phrase gives one address** in v1 (not counting the optional decoy wallet, which has its own).

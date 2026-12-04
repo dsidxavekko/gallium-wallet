@@ -4,7 +4,7 @@ A self-custody Android wallet for [Arc](https://www.arc.network), Circle's stabl
 built for people who have never used crypto: balances in dollars and euros, big buttons, plain words
 and protection from the scams that hit beginners first.
 
-> **Status:** beta (v0.8.5). All v1 features are done except the last one, an external security audit, which is
+> **Status:** beta (v0.9.0). All v1 features are done except the last one, an external security audit, which is
 > planned and waiting for funding. Many v2 features are already built (see below). The app starts on Arc Testnet.
 > Arc Mainnet can be switched on in Settings → Network, but Gallium has **not been audited**: keep to small amounts.
 > See [SECURITY.md](SECURITY.md). What data leaves the phone: [PRIVACY.md](PRIVACY.md).
@@ -86,8 +86,8 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
 ## Security model
 
 - The recovery phrase is encrypted (AES-256-GCM) with a random wallet key. That key is stored in two slots:
-  a 6-digit PIN (PBKDF2-HMAC-SHA256, 210k iterations, then wrapped by an Android Keystore key) and optional
-  biometrics (a Keystore key bound to `BIOMETRIC_STRONG`, invalidated by new fingerprints). StrongBox is used
+  a 6-digit PIN (a [duress-vault](https://github.com/dsidxavekko/duress-vault) file: Argon2id, bound to the phone by a
+  secret from an Android Keystore key) and optional biometrics (a Keystore key bound to `BIOMETRIC_STRONG`, invalidated by new fingerprints). StrongBox is used
   when available.
 - Signing always requires PIN or biometric confirmation. Keys and the phrase never leave the device, are never
   logged and never reach crash reports.
