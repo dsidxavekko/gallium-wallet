@@ -12,6 +12,7 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -218,6 +219,29 @@ class FileContactBook(
 }
 
 /** AES-256-GCM with a Keystore key that needs no PIN: keeps the file unreadable off the device. */
+/**
+ * AES-256-GCM with a key held in memory (the open decoy wallet's file key, see [DecoyStorage]). Same layout as
+ * [KeystoreSealer]: version, IV, ciphertext and tag.
+ */
+class AesSealer(private val key: ByteArray) : Sealer {
+    init {
+        require(key.size == 32) { "AES-256 key expected" }
+    }
+
+    override fun seal(plain: ByteArray): ByteArray {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES")) }
+        return byteArrayOf(1) + cipher.iv + cipher.doFinal(plain)
+    }
+
+    override fun open(sealed: ByteArray): ByteArray {
+        require(sealed.size > 1 + 12 && sealed[0] == 1.toByte()) { "Unknown format" }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
+            init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, sealed, 1, 12))
+        }
+        return cipher.doFinal(sealed, 1 + 12, sealed.size - 1 - 12)
+    }
+}
+
 class KeystoreSealer(private val aliasOf: () -> String) : Sealer {
 
     constructor(alias: String) : this({ alias })

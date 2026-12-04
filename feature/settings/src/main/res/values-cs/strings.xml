@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Nastaveno. Klepnutím ji spravujete.</string>
     <string name="security_biometrics_off_decoy">Vypnuto, dokud existuje falešná peněženka, protože otisk prstu vám mohou přiložit násilím. PIN funguje vždy.</string>
     <string name="decoy_title">Falešná peněženka</string>
+    <string name="decoy_setup_again">Gallium nyní ukládá PIN kódy novým, bezpečnějším způsobem. Starou falešnou peněženku nešlo přenést, proto byla z tohoto telefonu odstraněna. Nastavte ji prosím znovu. Peníze na její staré adrese zůstaly: otevře je zapsaná fráze pro obnovení falešné peněženky.</string>
     <string name="decoy_intro_title">Druhá peněženka pro každý případ</string>
     <string name="decoy_intro_body">Druhá peněženka s vlastním PINem. Pokud vás někdo nutí aplikaci otevřít, zadejte tento PIN a uvidí jinou peněženku.</string>
     <string name="decoy_intro_phrase">Má vlastní obnovovací frázi a vlastní adresu. Vaše skutečná peněženka zůstane skrytá.</string>

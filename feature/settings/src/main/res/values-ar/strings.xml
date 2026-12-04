@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">تم إعدادها. اضغط لإدارتها.</string>
     <string name="security_biometrics_off_decoy">متوقفة ما دامت هناك محفظة وهمية، لأن البصمة قد تُفرض عليك بالقوة. ويبقى رمز PIN يعمل دائمًا.</string>
     <string name="decoy_title">المحفظة الوهمية</string>
+    <string name="decoy_setup_again">يحفظ Gallium الآن رموز PIN بطريقة جديدة وأكثر أمانًا. تعذّر نقل المحفظة الوهمية القديمة، لذا حُذفت من هذا الهاتف. يُرجى إعدادها من جديد. الأموال على عنوانها القديم ما زالت موجودة: عبارة الاسترداد الخاصة بالمحفظة الوهمية التي دوّنتها تفتحها.</string>
     <string name="decoy_intro_title">محفظة ثانية، تحسّبًا</string>
     <string name="decoy_intro_body">محفظة ثانية لها رمز PIN خاص بها. إذا أجبرك أحد على فتح التطبيق، اكتب رمز PIN هذا فيرون محفظة مختلفة.</string>
     <string name="decoy_intro_phrase">لها عبارة استرداد خاصة بها وعنوان خاص بها. أما محفظتك الحقيقية فتبقى مخفية.</string>

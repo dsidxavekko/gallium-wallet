@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Configurato. Tocca per gestirlo.</string>
     <string name="security_biometrics_off_decoy">Disattivato finché esiste un portafoglio esca, perché l\'impronta può essere imposta con la forza. Il PIN funziona sempre.</string>
     <string name="decoy_title">Portafoglio esca</string>
+    <string name="decoy_setup_again">Ora Gallium conserva i PIN in un modo nuovo e più sicuro. Non è stato possibile trasferire il tuo vecchio portafoglio esca, quindi è stato rimosso da questo telefono. Configuralo di nuovo. I soldi sul suo vecchio indirizzo sono ancora lì: la frase di recupero del portafoglio esca che hai annotato li apre.</string>
     <string name="decoy_intro_title">Un secondo portafoglio, per ogni evenienza</string>
     <string name="decoy_intro_body">Un secondo portafoglio con il suo PIN. Se qualcuno ti costringe ad aprire l\'app, digita questo PIN e vedrà un portafoglio diverso.</string>
     <string name="decoy_intro_phrase">Ha la sua frase di recupero e il suo indirizzo. Il tuo portafoglio vero resta nascosto.</string>

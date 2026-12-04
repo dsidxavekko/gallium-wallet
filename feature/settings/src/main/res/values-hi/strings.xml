@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">सेट हो गया है। संभालने के लिए टैप करें।</string>
     <string name="security_biometrics_off_decoy">नकली वॉलेट रहने तक बंद है, क्योंकि फ़िंगरप्रिंट ज़बरदस्ती लगवाया जा सकता है। PIN हमेशा काम करता है।</string>
     <string name="decoy_title">नकली वॉलेट</string>
+    <string name="decoy_setup_again">Gallium अब PIN को नए, ज़्यादा सुरक्षित तरीके से रखता है। आपका पुराना नकली वॉलेट स्थानांतरित नहीं हो सका, इसलिए उसे इस फ़ोन से हटा दिया गया। कृपया उसे फिर से सेट करें। उसके पुराने पते पर पैसा अब भी है: आपके द्वारा लिखा गया नकली वॉलेट का रिकवरी फ़्रेज़ उसे खोलता है।</string>
     <string name="decoy_intro_title">एहतियात के लिए दूसरा वॉलेट</string>
     <string name="decoy_intro_body">अपने PIN वाला दूसरा वॉलेट। अगर कोई आपको ज़बरदस्ती ऐप खोलने को कहे, तो यह PIN डालें और उन्हें दूसरा वॉलेट दिखेगा।</string>
     <string name="decoy_intro_phrase">इसके अपने रिकवरी शब्द और अपना पता होता है। आपका असली वॉलेट छिपा रहता है।</string>

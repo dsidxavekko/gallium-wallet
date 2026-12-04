@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Configurada. Toca para gestionarla.</string>
     <string name="security_biometrics_off_decoy">Desactivado mientras exista una billetera señuelo, porque pueden obligarte a poner la huella. Tu PIN siempre funciona.</string>
     <string name="decoy_title">Billetera señuelo</string>
+    <string name="decoy_setup_again">Gallium ahora guarda los PIN de una forma nueva y más segura. Tu antigua billetera señuelo no se pudo trasladar, así que se eliminó de este teléfono. Vuelve a configurarla. El dinero de su antigua dirección sigue ahí: la frase de recuperación del señuelo que anotaste lo abre.</string>
     <string name="decoy_intro_title">Una segunda billetera, por si acaso</string>
     <string name="decoy_intro_body">Una segunda billetera con su propio PIN. Si alguien te obliga a abrir la app, escribe este PIN y verá una billetera distinta.</string>
     <string name="decoy_intro_phrase">Tiene su propia frase secreta y su propia dirección. Tu billetera real sigue oculta.</string>

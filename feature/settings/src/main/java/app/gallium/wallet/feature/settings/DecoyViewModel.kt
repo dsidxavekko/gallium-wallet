@@ -36,6 +36,8 @@ sealed interface DecoyStep {
         val address: EvmAddress? = null,
         val notice: DecoyNotice? = null,
         val confirmRemove: Boolean = false,
+        /** A decoy from an older version of the app was deleted when the wallets moved to the new PIN vault. */
+        val setupAgain: Boolean = false,
     ) : DecoyStep
 
     /** What the decoy is and what it changes, before anything is made. */
@@ -103,7 +105,11 @@ class DecoyViewModel internal constructor(
     private var checking = false
 
     private fun overview(notice: DecoyNotice? = null) =
-        DecoyStep.Overview(address = if (decoy.hasDecoy()) decoy.decoyAddress() else null, notice = notice)
+        DecoyStep.Overview(
+            address = if (decoy.hasDecoy()) decoy.decoyAddress() else null,
+            notice = notice,
+            setupAgain = decoy.decoyNeedsSetupAgain(),
+        )
 
     /** "Set up": from the overview of a missing decoy to the explanation. */
     fun onStart() {

@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Eingerichtet. Tippe, um sie zu verwalten.</string>
     <string name="security_biometrics_off_decoy">Aus, solange eine Tarn-Wallet existiert, denn ein Fingerabdruck kann dir aufgezwungen werden. Die PIN funktioniert immer.</string>
     <string name="decoy_title">Tarn-Wallet</string>
+    <string name="decoy_setup_again">Gallium speichert PINs jetzt auf eine neue, sicherere Weise. Ihr altes Tarn-Wallet konnte nicht übernommen werden und wurde von diesem Telefon entfernt. Bitte richten Sie es neu ein. Das Geld auf seiner alten Adresse ist noch da: Die notierte Wiederherstellungsphrase des Tarn-Wallets öffnet es.</string>
     <string name="decoy_intro_title">Eine zweite Wallet, für alle Fälle</string>
     <string name="decoy_intro_body">Eine zweite Wallet mit eigener PIN. Wenn dich jemand zwingt, die App zu öffnen, gib diese PIN ein, und die Person sieht eine andere Wallet.</string>
     <string name="decoy_intro_phrase">Sie hat eine eigene Wiederherstellungsphrase und eine eigene Adresse. Deine echte Wallet bleibt verborgen.</string>

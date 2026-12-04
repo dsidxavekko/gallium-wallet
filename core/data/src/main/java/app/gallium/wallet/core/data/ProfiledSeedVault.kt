@@ -10,64 +10,140 @@ import java.io.File
 import javax.crypto.Cipher
 import javax.inject.Inject
 import javax.inject.Singleton
+import org.json.JSONObject
+import uniffi.duress_ffi.Admin
+import uniffi.duress_ffi.CreateConfig
+import uniffi.duress_ffi.DuressException
+import uniffi.duress_ffi.KdfConfig
+import uniffi.duress_ffi.Profile
+import uniffi.duress_ffi.Session
+import uniffi.duress_ffi.Vault
+import uniffi.duress_ffi.VaultConfig
 
 /**
- * The app's [SeedVault]: two [KeystoreSeedVault]s (the real wallet and the optional decoy) behind one face. Every call
- * goes to the wallet that is open now ([ActiveProfile]); only [unlock] looks at both, and chooses the active wallet.
- * The existence of the decoy is never visible from outside: [hasWallet] and the lock screen see one wallet.
+ * The app's [SeedVault] and [DecoyWallet], on top of the duress vault (duress-vault; the file `s/c7` under
+ * noBackupFilesDir): one file with four equal slots that hold the PINs of both wallets. A PIN opens whichever wallet it
+ * belongs to; the file never shows how many wallets there are, and every unlock takes the same time (at least 750 ms,
+ * Argon2id) whether the PIN is the real one, the decoy's or a wrong one.
+ *
+ * - **Real wallet.** Its slot holds the 32-byte wallet key; the seed phrase stays in `wallet/seed.enc`, encrypted with
+ *   that key, next to the sealed address and the optional biometric slot ([KeystoreSeedVault]). Its other files keep
+ *   their fixed names, because the widget, alerts and scheduled sends read them while the app is locked.
+ * - **Decoy.** Its slot holds the phrase itself and its address. Its other files are named and encrypted with keys
+ *   from its vault session ([DecoyStorage]), so nothing on disk can be tied to it without its PIN.
+ *
+ * Each slot's settings say which wallet it is (`"k": "r"` or `"d"`), and the real wallet's settings say whether a
+ * decoy exists: the app learns that only from inside the encrypted slot, never from a file of its own.
+ *
+ * Wallets made before the vault (Gallium 0.8.x) are moved into it on the first PIN unlock. A decoy of that format
+ * cannot be moved (that would need both PINs at once): it is deleted then, and the real wallet's decoy screen asks the
+ * person to set one up again ([decoyNeedsSetupAgain]).
+ *
+ * Not used (yet): panic PINs. After a panic the real wallet's files outside the vault (address, history, contacts)
+ * would still be readable, because the locked app needs them.
  */
 @Singleton
 class ProfiledSeedVault @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
     private val active: ActiveProfile,
     private val paths: ProfilePaths,
     walletFactory: HdWalletFactory,
 ) : SeedVault, DecoyWallet {
 
     private val now = { KeystoreSeedVault.deviceTime(context) }
+
+    /** App-level pauses after wrong PINs (the vault itself only counts); one counter for both wallets. */
     private val tracker = PinAttemptTracker(
         AtomicFile(File(File(context.noBackupFilesDir, ProfilePaths.REAL_DIR).apply { mkdirs() }, "attempts")),
         now,
     )
     private val real = KeystoreSeedVault(context, now, WalletProfile.REAL, tracker, walletFactory::address)
-    private val decoy = KeystoreSeedVault(context, now, WalletProfile.DECOY, tracker, walletFactory::address)
 
-    private val open: KeystoreSeedVault get() = if (active.isDecoy) decoy else real
-
-    // --- SeedVault: the open wallet ---
-
-    /** Whether the app has a wallet at all: always the real one, so the decoy cannot change what the app shows. */
-    override fun hasWallet(): Boolean = real.hasWallet()
-
-    override fun address(): EvmAddress? = open.address()
-
-    override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) {
-        check(!active.isDecoy) { "The decoy wallet is created with createDecoy" }
-        real.save(phrase, address, pin)
+    private val vault: Vault by lazy {
+        Vault.withFile(paths.vaultFile().path, VaultConfig(deviceSecret = DeviceSecret.get(context)))
     }
 
-    override fun verifyPin(pin: CharArray): PinCheck<Unit> = open.verifyPin(pin)
+    /** What the real wallet's slot says, cached when it was last opened; null until then. */
+    @Volatile
+    private var realState: RealState? = null
 
-    override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = open.readPhrase(pin)
+    /** The open decoy's session (for its file names and keys); null while the real wallet is open. */
+    @Volatile
+    private var decoySession: Session? = null
 
-    override fun pinLockoutRemaining(): Long = open.pinLockoutRemaining()
+    @Volatile
+    private var decoyAddress: EvmAddress? = null
 
-    override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> = open.changePin(oldPin, newPin)
+    // --- SeedVault ---
+
+    /** Whether the app has a wallet at all: always the real one, so the decoy cannot change what the app shows. */
+    override fun hasWallet(): Boolean = real.hasSeedFiles() && (paths.vaultFile().exists() || real.hasLegacyPinSlot())
+
+    override fun address(): EvmAddress? = if (active.isDecoy) decoyAddress else real.address()
+
+    @Synchronized
+    override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) {
+        check(!active.isDecoy) { "The decoy wallet is created with createDecoy" }
+        check(!hasWallet()) { "A wallet already exists" }
+        require(PinRules.isWellFormed(pin)) { "PIN must be ${PinRules.LENGTH} digits" }
+        // A vault left without its wallet's files (an unfinished setup) has nothing to open any more.
+        paths.vaultFile().delete()
+        val walletKey = real.saveWithoutPin(phrase, address)
+        try {
+            val state = RealState()
+            pin.asBytes { bytes -> vault.create(CreateConfig(KdfConfig()), bytes, Profile(walletKey.copyOf(), state.encode())).close() }
+            realState = state
+        } catch (e: Exception) {
+            real.erase()
+            paths.vaultFile().delete()
+            throw e
+        } finally {
+            walletKey.fill(0)
+        }
+    }
+
+    override fun verifyPin(pin: CharArray): PinCheck<Unit> = withOpenWallet(pin) { }
+
+    override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = withOpenWallet(pin) { opened ->
+        when (opened) {
+            is Opened.Real -> real.readPhraseWithKey(opened.walletKey)
+            is Opened.Decoy -> checkNotNull(SeedPhrase.parse(opened.phrase.decodeToString())) { "Stored phrase is corrupted" }
+        }
+    }
+
+    override fun pinLockoutRemaining(): Long = tracker.remainingLockout()
+
+    /**
+     * Replaces the PIN of the real wallet. Inside the decoy this always fails: the vault changes a slot's PIN only with
+     * the real PIN, which the decoy must never ask for.
+     */
+    override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> {
+        require(PinRules.isWellFormed(newPin)) { "PIN must be ${PinRules.LENGTH} digits" }
+        if (active.isDecoy) throw UnsupportedOperationException("A decoy's PIN is changed from the real wallet")
+        return tracker.attempt(open = { openAdmin(oldPin) }, use = { admin ->
+            admin.use { newPin.asBytes(it::changePrimaryPin) }
+        })
+    }
 
     // --- Biometrics: only for the real wallet, and only while there is no decoy ---
 
-    override fun isBiometricsEnabled(): Boolean = !active.isDecoy && !decoy.hasWallet() && real.isBiometricsEnabled()
+    /** The biometric slot exists only while there is no decoy: setting one up deletes it. */
+    override fun isBiometricsEnabled(): Boolean = !active.isDecoy && realState?.decoyId == null && real.isBiometricsEnabled()
 
     override fun biometricCipherForEnroll(): Cipher {
-        check(!active.isDecoy && !decoy.hasWallet()) { "Biometrics are off while a decoy wallet exists" }
+        check(!active.isDecoy && realState?.decoyId == null) { "Biometrics are off while a decoy wallet exists" }
         return real.biometricCipherForEnroll()
     }
 
     override fun disableBiometrics() = real.disableBiometrics()
 
     override fun enableBiometrics(cipher: Cipher, pin: CharArray): PinCheck<Unit> {
-        check(!active.isDecoy && !decoy.hasWallet()) { "Biometrics are off while a decoy wallet exists" }
-        return real.enableBiometrics(cipher, pin)
+        check(!active.isDecoy) { "Biometrics are off while a decoy wallet exists" }
+        return withOpenWallet(pin) { opened ->
+            val realOpened = opened as Opened.Real
+            check(realOpened.state.decoyId == null) { "Biometrics are off while a decoy wallet exists" }
+            real.enableBiometricsWithKey(cipher, realOpened.walletKey)
+        }
     }
 
     override fun biometricCipherForUnlock(): Cipher? = if (isBiometricsEnabled()) real.biometricCipherForUnlock() else null
@@ -75,7 +151,11 @@ class ProfiledSeedVault @Inject constructor(
     override fun unlockWithBiometrics(cipher: Cipher): Boolean {
         if (!isBiometricsEnabled()) return false
         val ok = real.unlockWithBiometrics(cipher)
-        if (ok) active.set(WalletProfile.REAL)
+        if (ok) {
+            // A biometric slot exists only while there is no decoy.
+            realState = realState ?: RealState()
+            enterReal()
+        }
         return ok
     }
 
@@ -84,109 +164,258 @@ class ProfiledSeedVault @Inject constructor(
 
     // --- Lock screen ---
 
-    /**
-     * Tries [pin] on both wallets. When a decoy exists both PINs are always worked through, so a decoy PIN is not
-     * slower or faster to be accepted than the real one.
-     */
-    override fun unlock(pin: CharArray): PinCheck<WalletProfile> {
-        val hasDecoy = decoy.hasWallet()
-        val result = tracker.attempt(
-            open = {
-                val realKey = real.openWalletKey(pin)
-                // A broken decoy must never keep the real PIN out; without a decoy a dummy derivation of the same
-                // cost runs, so a wrong PIN takes equally long whether or not a decoy exists.
-                val decoyKey = if (hasDecoy) {
-                    try {
-                        decoy.openWalletKey(pin)
-                    } catch (_: Exception) {
-                        null
-                    }
-                } else {
-                    if (PinRules.isWellFormed(pin)) PinKdf.derive(pin, ByteArray(PinKdf.SALT_BYTES)).fill(0)
-                    null
-                }
-                when {
-                    realKey != null -> {
-                        decoyKey?.fill(0)
-                        WalletProfile.REAL to realKey
-                    }
-                    decoyKey != null -> WalletProfile.DECOY to decoyKey
-                    else -> null
-                }
-            },
-            use = { (profile, key) ->
-                (if (profile == WalletProfile.DECOY) decoy else real).repairAddress(key)
-                key.fill(0)
-                profile
-            },
-        )
-        if (result is PinCheck.Ok) active.set(result.value)
-        return result
-    }
+    /** Opens whichever wallet [pin] belongs to and makes it the active one: one vault unlock, whatever the PIN. */
+    override fun unlock(pin: CharArray): PinCheck<WalletProfile> =
+        tracker.attempt(open = { openAny(pin) }, use = { opened -> enter(opened) })
 
     // --- DecoyWallet ---
 
-    override fun hasDecoy(): Boolean = !active.isDecoy && decoy.hasWallet()
+    override fun hasDecoy(): Boolean = !active.isDecoy && realState?.decoyId != null
 
-    override fun decoyAddress(): EvmAddress? = if (hasDecoy()) decoy.address() else null
+    override fun decoyAddress(): EvmAddress? = if (hasDecoy()) realState?.decoyAddress else null
 
+    override fun decoyNeedsSetupAgain(): Boolean = !active.isDecoy && realState?.decoyId == null && realState?.redoDecoy == true
+
+    /** Counted like any PIN entry (from either wallet), so it cannot be used to guess the other wallet's PIN. */
     override fun pinUsedByOtherWallet(pin: CharArray): Boolean {
-        if (active.isDecoy) {
-            // Inside the decoy this would be an uncounted way to guess the real PIN, so it goes through the shared
-            // attempt counter like any PIN entry. A pause counts as "used": the new PIN is not accepted meanwhile.
-            return when (val check = tracker.attempt(open = { real.openWalletKey(pin) }, use = { it.fill(0) })) {
-                is PinCheck.Ok -> true
-                is PinCheck.Wrong -> false
-                is PinCheck.LockedOut -> check.retryInMillis >= 0
-            }
-        }
-        if (!decoy.hasWallet()) return false
-        // The same goes the other way round: otherwise a phone left unlocked on the real wallet could be used to
-        // guess the decoy PIN without limit. A pause counts as "used", as above.
-        return when (val check = tracker.attempt(open = { decoy.openWalletKey(pin) }, use = { it.fill(0) })) {
-            is PinCheck.Ok -> true
+        if (!active.isDecoy && !hasDecoy()) return false
+        val check = tracker.attempt(open = { openAny(pin) }, use = { opened ->
+            opened.use { it.profile != active.current }
+        })
+        return when (check) {
+            is PinCheck.Ok -> check.value
             is PinCheck.Wrong -> false
-            is PinCheck.LockedOut -> check.retryInMillis >= 0
+            is PinCheck.LockedOut -> check.retryInMillis >= 0 // a pause counts as "used": no new PIN meanwhile
         }
     }
 
     @Synchronized
     override fun createDecoy(phrase: SeedPhrase, address: EvmAddress, realPin: CharArray, decoyPin: CharArray): PinCheck<Unit> {
         check(!active.isDecoy) { "The decoy wallet is set up from the real one" }
-        check(!decoy.hasWallet()) { "A decoy wallet already exists" }
+        check(!hasDecoy()) { "A decoy wallet already exists" }
         require(!realPin.contentEquals(decoyPin)) { "The decoy PIN must differ from the real PIN" }
-        return real.verifyPin(realPin).also { check ->
-            if (check is PinCheck.Ok) {
-                try {
-                    decoy.save(phrase, address, decoyPin)
-                } catch (e: Exception) {
-                    decoy.erase() // leave neither a half-written decoy nor a changed real wallet
-                    throw e
+        return tracker.attempt(open = { openAdmin(realPin) }, use = { admin ->
+            admin.use {
+                val secret = phrase.reveal().encodeToByteArray()
+                val id = try {
+                    decoyPin.asBytes { bytes -> admin.addDecoy(bytes, Profile(secret, DecoySettings(address).encode())) }
+                } finally {
+                    secret.fill(0)
                 }
-                // A fingerprint can be forced on someone: with a decoy, only PINs unlock the app. Done after the save,
-                // so a failed save keeps biometrics; and while the decoy exists they are ignored anyway.
+                realState = updateRealState(admin) { it.copy(decoyId = id, decoyAddress = address, redoDecoy = false) }
+                // A fingerprint can be forced on someone: with a decoy, only PINs unlock the app.
                 real.disableBiometrics()
             }
-        }
+        })
     }
 
     @Synchronized
     override fun changeDecoyPin(realPin: CharArray, oldDecoyPin: CharArray, newDecoyPin: CharArray): PinCheck<Unit> {
         check(hasDecoy()) { "There is no decoy wallet to change" }
         require(!realPin.contentEquals(newDecoyPin)) { "The decoy PIN must differ from the real PIN" }
-        val realCheck = real.verifyPin(realPin)
-        if (realCheck !is PinCheck.Ok) return realCheck
-        return decoy.changePin(oldDecoyPin, newDecoyPin)
+        val admin = when (val check = tracker.attempt(open = { openAdmin(realPin) }, use = { it })) {
+            is PinCheck.Ok -> check.value
+            is PinCheck.Wrong -> return check
+            is PinCheck.LockedOut -> return check
+        }
+        admin.use {
+            val id = checkNotNull(realState?.decoyId)
+            val old = tracker.attempt(
+                open = { openAny(oldDecoyPin)?.let { opened -> if (opened is Opened.Decoy) opened else null.also { opened.close() } } },
+                use = { it.close() },
+            )
+            if (old !is PinCheck.Ok) return old
+            newDecoyPin.asBytes { bytes -> admin.changeProfilePin(id, bytes) }
+            return PinCheck.Ok(Unit)
+        }
     }
 
     @Synchronized
     override fun removeDecoy(realPin: CharArray): PinCheck<Unit> {
         check(hasDecoy()) { "There is no decoy wallet to remove" }
-        return real.verifyPin(realPin).also { check ->
-            if (check is PinCheck.Ok) {
-                decoy.erase()
-                paths.wipeDecoy()
+        return tracker.attempt(open = { openAdmin(realPin) }, use = { admin ->
+            admin.use {
+                admin.remove(checkNotNull(realState?.decoyId))
+                realState = updateRealState(admin) { it.copy(decoyId = null, decoyAddress = null) }
+            }
+            paths.wipeDecoy()
+        })
+    }
+
+    // --- Opening the vault ---
+
+    /** A wallet that a PIN opened, before it is entered (or only checked). Wipes what it holds when closed. */
+    private sealed interface Opened : AutoCloseable {
+        val profile: WalletProfile
+
+        class Real(val walletKey: ByteArray, val state: RealState) : Opened {
+            override val profile = WalletProfile.REAL
+
+            override fun close() = walletKey.fill(0)
+        }
+
+        class Decoy(val session: Session, val phrase: ByteArray, val address: EvmAddress) : Opened {
+            override val profile = WalletProfile.DECOY
+
+            /** Set when the decoy becomes the open wallet: its session then lives on for the decoy's files. */
+            var keepSession = false
+
+            override fun close() {
+                phrase.fill(0)
+                if (!keepSession) session.close()
             }
         }
+    }
+
+    /** The wallet [pin] opens, or null for a wrong PIN. Moves a wallet of the old format into the vault first. */
+    private fun openAny(pin: CharArray): Opened? {
+        if (!PinRules.isWellFormed(pin)) return null
+        if (!paths.vaultFile().exists()) return migrate(pin)
+        val session = try {
+            pin.asBytes(vault::unlock)
+        } catch (_: DuressException.InvalidPin) {
+            return null
+        }
+        val profile = session.profile()
+        val settings = JSONObject(profile.settings.decodeToString())
+        return if (settings.optString(KIND) == KIND_DECOY) {
+            Opened.Decoy(session, profile.secret, EvmAddress(settings.getString(ADDRESS)))
+        } else {
+            session.close()
+            Opened.Real(profile.secret, RealState.decode(settings))
+        }
+    }
+
+    /** Management of the vault; only the real PIN opens it. Any other PIN behaves exactly as in [openAny]. */
+    private fun openAdmin(pin: CharArray): Admin? {
+        if (!PinRules.isWellFormed(pin)) return null
+        if (!paths.vaultFile().exists()) (migrate(pin) ?: return null).close()
+        return try {
+            pin.asBytes(vault::openAdmin)
+        } catch (_: DuressException.InvalidPin) {
+            null
+        }
+    }
+
+    /**
+     * Moves a wallet made by Gallium 0.8.x into the vault, if [pin] opens its old PIN slot: the wallet key goes into the
+     * vault's real slot, the old slot and its Keystore key are deleted. An old decoy is deleted (see the class notes).
+     */
+    private fun migrate(pin: CharArray): Opened.Real? {
+        if (!real.hasLegacyPinSlot()) return null
+        val walletKey = real.openWalletKey(pin) ?: return null
+        val legacyDecoy = File(context.noBackupFilesDir, ProfilePaths.LEGACY_DECOY_DIR).exists()
+        val state = RealState(redoDecoy = legacyDecoy)
+        try {
+            pin.asBytes { bytes -> vault.create(CreateConfig(KdfConfig()), bytes, Profile(walletKey.copyOf(), state.encode())).close() }
+        } catch (e: Exception) {
+            walletKey.fill(0)
+            paths.vaultFile().delete() // the old slot still works: the move is tried again at the next unlock
+            throw e
+        }
+        real.dropLegacyPinSlot()
+        if (legacyDecoy) paths.wipeLegacyDecoy()
+        return Opened.Real(walletKey, state)
+    }
+
+    /** Makes [opened] the active wallet. */
+    private fun enter(opened: Opened): WalletProfile = when (opened) {
+        is Opened.Real -> opened.use {
+            real.repairAddress(it.walletKey)
+            realState = it.state
+            enterReal()
+            WalletProfile.REAL
+        }
+        is Opened.Decoy -> {
+            opened.keepSession = true
+            opened.use {
+                val previous = decoySession
+                // File names and keys first: stores switch to the decoy's files as soon as the profile changes.
+                paths.openDecoy(DecoyStorage(it.session::blobName, it.session.blobKey()))
+                decoySession = it.session
+                decoyAddress = it.address
+                if (previous !== it.session) previous?.close()
+                active.set(WalletProfile.DECOY)
+            }
+            WalletProfile.DECOY
+        }
+    }
+
+    private fun enterReal() {
+        active.set(WalletProfile.REAL)
+        decoyAddress = null
+        decoySession?.close()
+        decoySession = null
+    }
+
+    /** Runs [block] if [pin] opens the wallet that is open now; the other wallet's PIN counts as a wrong one. */
+    private fun <T> withOpenWallet(pin: CharArray, block: (Opened) -> T): PinCheck<T> = tracker.attempt(
+        open = {
+            openAny(pin)?.let { opened -> if (opened.profile == active.current) opened else null.also { opened.close() } }
+        },
+        use = { opened -> opened.use(block) },
+    )
+
+    /** Rewrites the real wallet's settings in its slot. */
+    private fun updateRealState(admin: Admin, change: (RealState) -> RealState): RealState {
+        val profile = admin.profile()
+        try {
+            val state = change(RealState.decode(JSONObject(profile.settings.decodeToString())))
+            admin.save(Profile(profile.secret, state.encode()))
+            return state
+        } finally {
+            profile.secret.fill(0)
+        }
+    }
+
+    /** The real wallet's settings in the vault: its kind, its decoy (if any) and whether an old decoy was dropped. */
+    private data class RealState(
+        val decoyId: UInt? = null,
+        val decoyAddress: EvmAddress? = null,
+        val redoDecoy: Boolean = false,
+    ) {
+        fun encode(): ByteArray = JSONObject().apply {
+            put(KIND, KIND_REAL)
+            if (decoyId != null && decoyAddress != null) {
+                put(DECOY, JSONObject().put(ID, decoyId.toLong()).put(ADDRESS, decoyAddress.checksummed))
+            }
+            if (redoDecoy) put(REDO, true)
+        }.toString().encodeToByteArray()
+
+        companion object {
+            fun decode(settings: JSONObject): RealState {
+                val decoy = settings.optJSONObject(DECOY)
+                return RealState(
+                    decoyId = decoy?.getLong(ID)?.toUInt(),
+                    decoyAddress = decoy?.getString(ADDRESS)?.let { EvmAddress(it) },
+                    redoDecoy = settings.optBoolean(REDO),
+                )
+            }
+        }
+    }
+
+    private class DecoySettings(val address: EvmAddress) {
+        fun encode(): ByteArray =
+            JSONObject().put(KIND, KIND_DECOY).put(ADDRESS, address.checksummed).toString().encodeToByteArray()
+    }
+
+    private companion object {
+        const val KIND = "k"
+        const val KIND_REAL = "r"
+        const val KIND_DECOY = "d"
+        const val DECOY = "d"
+        const val ID = "i"
+        const val ADDRESS = "a"
+        const val REDO = "n"
+    }
+}
+
+/** The PIN as ASCII bytes for the vault, wiped after [block]. */
+private inline fun <T> CharArray.asBytes(block: (ByteArray) -> T): T {
+    val bytes = ByteArray(size) { this[it].code.toByte() }
+    try {
+        return block(bytes)
+    } finally {
+        bytes.fill(0)
     }
 }

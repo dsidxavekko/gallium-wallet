@@ -5,6 +5,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.security.KeyStore
 import javax.inject.Inject
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,42 +38,108 @@ class ActiveProfile @Inject constructor() {
 }
 
 /**
- * Where each wallet keeps its data. Every store asks here for its file, DataStore name or Keystore alias instead of
- * using a fixed one, so the two wallets never share anything that belongs to a wallet (contacts, history, notes,
- * per-wallet settings). Names for the decoy are neutral: no "decoy" in a file name or key alias.
+ * Names and keys of the open decoy wallet's files, taken from its duress-vault session ([nameOf] is
+ * `Session.blobName`, [blobKey] is `Session.blobKey`). Kept in memory only, while the decoy is the open wallet: without
+ * the decoy's PIN nobody can tell which files on disk are the decoy's, or read them.
+ */
+class DecoyStorage(private val nameOf: (String) -> String, blobKey: ByteArray) {
+    private val key = blobKey.copyOf()
+
+    /** A neutral name (32 hex characters) for the decoy's file [logical]. */
+    fun name(logical: String): String = nameOf(logical)
+
+    /** A 256-bit key for the decoy's file [logical], derived from the decoy's blob key. */
+    fun keyFor(logical: String): ByteArray = Mac.getInstance("HmacSHA256").run {
+        init(SecretKeySpec(key, "HmacSHA256"))
+        doFinal("gallium/file/$logical".encodeToByteArray())
+    }
+
+    internal fun forget() = key.fill(0)
+}
+
+/**
+ * Where each wallet keeps its data. Every store asks here for its file, DataStore name or [Sealer] instead of using a
+ * fixed one, so the two wallets never share anything that belongs to a wallet (contacts, history, notes, per-wallet
+ * settings).
+ *
+ * The real wallet keeps the names it always had: its widget, alerts and scheduled sends read them while the app is
+ * locked. The decoy's files have no fixed names: they sit next to the duress vault, named and encrypted with keys
+ * from the decoy's vault session ([DecoyStorage]), so they can only be found and read with the decoy's PIN.
  */
 @Singleton
 class ProfilePaths @Inject constructor(
     @ApplicationContext private val context: Context,
     private val active: ActiveProfile,
 ) {
+    @Volatile
+    private var decoy: DecoyStorage? = null
+
+    /** Folder of the duress vault file; the open decoy's files live here too. */
+    fun vaultDir(): File = File(context.noBackupFilesDir, VAULT_DIR).apply { mkdirs() }
+
+    /** The duress vault file: one neutral name, the same in every install. */
+    fun vaultFile(): File = File(vaultDir(), VAULT_FILE)
+
+    /** Makes [storage] the source of the decoy's file names and keys; called before the decoy becomes the open wallet. */
+    fun openDecoy(storage: DecoyStorage) {
+        decoy?.takeIf { it !== storage }?.forget()
+        decoy = storage
+    }
+
+    private fun decoyStorage(): DecoyStorage = checkNotNull(decoy) { "The decoy wallet's files are only reachable while it is open" }
+
     /** Folder of wallet files of [profile] (the active one by default); created on demand. */
     fun dir(profile: WalletProfile = active.current): File =
-        File(context.noBackupFilesDir, if (profile == WalletProfile.REAL) REAL_DIR else DECOY_DIR).apply { mkdirs() }
+        if (profile == WalletProfile.REAL) File(context.noBackupFilesDir, REAL_DIR).apply { mkdirs() } else vaultDir()
 
-    /** A file named [name] in the wallet folder of [profile]. */
-    fun file(name: String, profile: WalletProfile = active.current): File = File(dir(profile), name)
-
-    /** Keystore alias of [base] for [profile]. */
-    fun alias(base: String, profile: WalletProfile = active.current): String = base + suffix(profile)
-
-    /** DataStore / preferences name of [base] for [profile]. */
-    fun storeName(base: String, profile: WalletProfile = active.current): String = base + suffix(profile)
+    /** A file named [name] in the wallet folder of [profile]; for the decoy the name on disk is a neutral one. */
+    fun file(name: String, profile: WalletProfile = active.current): File =
+        if (profile == WalletProfile.REAL) File(dir(profile), name) else File(vaultDir(), decoyStorage().name(name))
 
     /**
-     * Deletes everything that belongs to the decoy wallet: its folder, DataStore files and Keystore keys. Stores that
-     * were open for the decoy in this process must not be used afterwards.
+     * Seals a store's file for whichever wallet is open at the time of each call: the real wallet with the Keystore
+     * key [base], the decoy with a key from its vault session.
+     */
+    fun sealer(base: String): Sealer = object : Sealer {
+        private val keystore = KeystoreSealer(base)
+
+        private fun current(): Sealer = if (active.isDecoy) AesSealer(decoyStorage().keyFor(base)) else keystore
+
+        override fun seal(plain: ByteArray): ByteArray = current().seal(plain)
+
+        override fun open(sealed: ByteArray): ByteArray = current().open(sealed)
+    }
+
+    /** DataStore / preferences name of [base] for [profile]. */
+    fun storeName(base: String, profile: WalletProfile = active.current): String =
+        if (profile == WalletProfile.REAL) base else decoyStorage().name("datastore/$base")
+
+    /**
+     * Deletes everything that belongs to the decoy wallet: its files next to the vault and its DataStore files (all
+     * named by the vault, so: every 32-hex name), and what a decoy made by Gallium 0.8.x left. Stores that were open for
+     * the decoy in this process must not be used afterwards.
      */
     fun wipeDecoy() {
         // First let go of DataStores that were open for the decoy: they cache their contents, and would show the old
         // values (or write them back) after the files are gone.
         wipeListeners.forEach { it() }
-        File(context.noBackupFilesDir, DECOY_DIR).deleteRecursively()
-        File(context.filesDir, "datastore").listFiles { file -> file.name.endsWith("$DECOY_SUFFIX.preferences_pb") }
+        decoy?.forget()
+        decoy = null
+        vaultDir().listFiles { file -> BLOB_NAME.matches(file.name) }?.forEach { it.delete() }
+        File(context.filesDir, "datastore").listFiles { file ->
+            BLOB_NAME.matches(file.name.removeSuffix(DATASTORE_EXTENSION)) || file.name.endsWith("$LEGACY_DECOY_SUFFIX$DATASTORE_EXTENSION")
+        }?.forEach { it.delete() }
+        wipeLegacyDecoy()
+    }
+
+    /** Files and Keystore keys of a decoy wallet made by Gallium 0.8.x (a "w2" folder and "_2" names). */
+    fun wipeLegacyDecoy() {
+        File(context.noBackupFilesDir, LEGACY_DECOY_DIR).deleteRecursively()
+        File(context.filesDir, "datastore").listFiles { file -> file.name.endsWith("$LEGACY_DECOY_SUFFIX$DATASTORE_EXTENSION") }
             ?.forEach { it.delete() }
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         // Only this app's own keys: other libraries keep Keystore keys here too.
-        keyStore.aliases().toList().filter { it.startsWith("gallium_") && it.endsWith(DECOY_SUFFIX) }.forEach(keyStore::deleteEntry)
+        keyStore.aliases().toList().filter { it.startsWith("gallium_") && it.endsWith(LEGACY_DECOY_SUFFIX) }.forEach(keyStore::deleteEntry)
     }
 
     private val wipeListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
@@ -81,11 +149,14 @@ class ProfilePaths @Inject constructor(
         wipeListeners += listener
     }
 
-    private fun suffix(profile: WalletProfile) = if (profile == WalletProfile.REAL) "" else DECOY_SUFFIX
-
     companion object {
         const val REAL_DIR = "wallet"
-        const val DECOY_DIR = "w2"
-        const val DECOY_SUFFIX = "_2"
+        const val VAULT_DIR = "s"
+        const val VAULT_FILE = "c7"
+        /** Folder and name suffix of a decoy made by Gallium 0.8.x, before the duress vault; only ever deleted now. */
+        const val LEGACY_DECOY_DIR = "w2"
+        const val LEGACY_DECOY_SUFFIX = "_2"
+        private const val DATASTORE_EXTENSION = ".preferences_pb"
+        private val BLOB_NAME = Regex("[0-9a-f]{32}")
     }
 }

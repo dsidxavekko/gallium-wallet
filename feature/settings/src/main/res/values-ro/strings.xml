@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Configurat. Atinge pentru a-l gestiona.</string>
     <string name="security_biometrics_off_decoy">Dezactivat cât timp există un portofel momeală, deoarece cineva te poate forța să folosești amprenta. PIN-ul funcționează oricum.</string>
     <string name="decoy_title">Portofel momeală</string>
+    <string name="decoy_setup_again">Gallium păstrează acum PIN-urile într-un mod nou, mai sigur. Vechiul portofel momeală nu a putut fi mutat, așa că a fost șters de pe acest telefon. Configurează-l din nou. Banii de pe vechea lui adresă sunt tot acolo: fraza de recuperare a momelii pe care ai notat-o îi deschide.</string>
     <string name="decoy_intro_title">Un al doilea portofel, pentru orice eventualitate</string>
     <string name="decoy_intro_body">Un al doilea portofel cu PIN propriu. Dacă cineva te forțează să deschizi aplicația, tastează acest PIN și vor vedea alt portofel.</string>
     <string name="decoy_intro_phrase">Are propria frază de recuperare și propria adresă. Portofelul tău real rămâne ascuns.</string>

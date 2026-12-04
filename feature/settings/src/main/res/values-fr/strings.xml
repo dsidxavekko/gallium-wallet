@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Configuré. Touchez pour le gérer.</string>
     <string name="security_biometrics_off_decoy">Désactivé tant qu\'un portefeuille leurre existe, car on peut vous forcer à poser votre doigt. Votre PIN fonctionne toujours.</string>
     <string name="decoy_title">Portefeuille leurre</string>
+    <string name="decoy_setup_again">Gallium conserve désormais les codes PIN d’une manière nouvelle et plus sûre. Votre ancien portefeuille leurre n’a pas pu être transféré, il a donc été supprimé de ce téléphone. Configurez-le à nouveau. L’argent sur son ancienne adresse est toujours là : la phrase de récupération du leurre que vous avez notée y donne accès.</string>
     <string name="decoy_intro_title">Un second portefeuille, au cas où</string>
     <string name="decoy_intro_body">Un second portefeuille avec son propre PIN. Si quelqu\'un vous force à ouvrir l\'appli, saisissez ce PIN : il verra un autre portefeuille.</string>
     <string name="decoy_intro_phrase">Il a sa propre phrase secrète et sa propre adresse. Votre vrai portefeuille reste caché.</string>

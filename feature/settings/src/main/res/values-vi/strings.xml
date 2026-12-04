@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Đã thiết lập. Chạm để quản lý.</string>
     <string name="security_biometrics_off_decoy">Tắt khi đang có ví mồi nhử, vì người khác có thể ép bạn dùng vân tay. PIN vẫn dùng được.</string>
     <string name="decoy_title">Ví mồi nhử</string>
+    <string name="decoy_setup_again">Gallium giờ lưu mã PIN theo cách mới, an toàn hơn. Không thể chuyển ví mồi nhử cũ của bạn nên nó đã bị xóa khỏi điện thoại này. Vui lòng thiết lập lại. Tiền ở địa chỉ cũ vẫn còn đó: cụm từ khôi phục của ví mồi nhử mà bạn đã ghi lại sẽ mở được nó.</string>
     <string name="decoy_intro_title">Một ví thứ hai, phòng khi cần</string>
     <string name="decoy_intro_body">Một ví thứ hai có PIN riêng. Nếu ai đó ép bạn mở ứng dụng, hãy nhập PIN này và họ sẽ thấy một ví khác.</string>
     <string name="decoy_intro_phrase">Ví này có cụm từ khôi phục và địa chỉ riêng. Ví thật của bạn vẫn được ẩn đi.</string>

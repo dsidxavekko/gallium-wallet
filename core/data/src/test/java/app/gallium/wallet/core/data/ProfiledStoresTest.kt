@@ -26,6 +26,19 @@ class ProfiledStoresTest {
     private val stores = ProfileDataStores(context, paths, active)
     private val settings = DataStoreAppSettings(stores)
 
+    /** Stands in for a decoy's vault session (the native library does not load under Robolectric). */
+    private fun decoyStorage(seed: String) = DecoyStorage(
+        nameOf = { logical ->
+            java.security.MessageDigest.getInstance("SHA-256").digest("$seed/$logical".toByteArray())
+                .take(16).joinToString("") { "%02x".format(it) }
+        },
+        blobKey = ByteArray(32) { seed.hashCode().toByte() },
+    )
+
+    init {
+        paths.openDecoy(decoyStorage("first"))
+    }
+
     @Test
     fun walletSettingsAreSeparatePerProfile() = runBlocking {
         settings.setTutorialDone(true)
@@ -119,10 +132,51 @@ class ProfiledStoresTest {
         runCatching { paths.wipeDecoy() }
 
         // A new decoy in the same process starts empty, not with what the old one had.
+        paths.openDecoy(decoyStorage("second"))
         active.set(WalletProfile.DECOY)
         assertFalse(settings.tutorialDone.first())
         settings.setSuspiciousAlerts(true)
         assertTrue(settings.suspiciousAlerts.first())
+        active.set(WalletProfile.REAL)
+    }
+
+    @Test
+    fun decoyFilesHaveNeutralNamesAndGoAwayWithTheDecoy() = runBlocking {
+        settings.setTutorialDone(true)
+        java.io.File(paths.dir(WalletProfile.REAL), "contacts.enc").writeText("real")
+        paths.vaultFile().writeText("vault")
+        active.set(WalletProfile.DECOY)
+        settings.setTutorialDone(true)
+        val decoyFile = paths.file("contacts.enc")
+        decoyFile.writeText("decoy")
+        active.set(WalletProfile.REAL)
+
+        // Named by the vault session: 32 hex characters next to the vault file, nothing that says "decoy" or "_2".
+        assertTrue(Regex("[0-9a-f]{32}").matches(decoyFile.name))
+        assertEquals(paths.vaultDir(), decoyFile.parentFile)
+        val dataStores = java.io.File(context.filesDir, "datastore").list().orEmpty().toList()
+        assertTrue(dataStores.any { Regex("[0-9a-f]{32}\\.preferences_pb").matches(it) })
+        assertTrue(dataStores.none { it.contains("_2") })
+
+        runCatching { paths.wipeDecoy() }
+        assertFalse(decoyFile.exists())
+        assertTrue(paths.vaultFile().exists())
+        assertTrue(java.io.File(paths.dir(WalletProfile.REAL), "contacts.enc").exists())
+        assertTrue(java.io.File(context.filesDir, "datastore").list().orEmpty().none { Regex("[0-9a-f]{32}\\.preferences_pb").matches(it) })
+        assertTrue(settings.tutorialDone.first())
+        // Without the decoy's vault session its files cannot even be named.
+        assertTrue(runCatching { paths.file("contacts.enc", WalletProfile.DECOY) }.isFailure)
+    }
+
+    @Test
+    fun decoySealerUsesTheVaultKeyNotTheKeystore() {
+        active.set(WalletProfile.DECOY)
+        val sealer = paths.sealer("gallium_contacts")
+        val sealed = sealer.seal("Mom".toByteArray())
+        assertEquals("Mom", String(sealer.open(sealed)))
+        // Another decoy (another vault session) cannot open it.
+        paths.openDecoy(decoyStorage("other"))
+        assertTrue(runCatching { sealer.open(sealed) }.isFailure)
         active.set(WalletProfile.REAL)
     }
 

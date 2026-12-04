@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Kuruldu. Yönetmek için dokunun.</string>
     <string name="security_biometrics_off_decoy">Yem cüzdan varken kapalıdır, çünkü parmağınız zorla kullanılabilir. PIN\'iniz her zaman çalışır.</string>
     <string name="decoy_title">Yem cüzdan</string>
+    <string name="decoy_setup_again">Gallium artık PIN’leri yeni ve daha güvenli bir şekilde saklıyor. Eski yem cüzdanınız taşınamadı, bu yüzden bu telefondan kaldırıldı. Lütfen yeniden kurun. Eski adresindeki para hâlâ orada: yazdığınız yem cüzdan kurtarma ifadesi onu açar.</string>
     <string name="decoy_intro_title">Her ihtimale karşı ikinci bir cüzdan</string>
     <string name="decoy_intro_body">Kendi PIN\'i olan ikinci bir cüzdan. Biri sizi uygulamayı açmaya zorlarsa bu PIN\'i yazın; farklı bir cüzdan görürler.</string>
     <string name="decoy_intro_phrase">Kendi kurtarma ifadesi ve kendi adresi vardır. Gerçek cüzdanınız gizli kalır.</string>

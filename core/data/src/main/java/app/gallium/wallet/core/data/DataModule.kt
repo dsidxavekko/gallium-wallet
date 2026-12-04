@@ -52,7 +52,7 @@ internal abstract class DataModule {
         @Singleton
         fun contactBook(paths: ProfilePaths, active: ActiveProfile): ContactBook = FileContactBook(
             fileOf = { paths.file("contacts.enc") },
-            sealer = KeystoreSealer { paths.alias("gallium_contacts") },
+            sealer = paths.sealer("gallium_contacts"),
             now = System::currentTimeMillis,
             io = Dispatchers.IO,
             profile = active.flow,
@@ -63,7 +63,7 @@ internal abstract class DataModule {
         @Singleton
         fun scheduledTransfers(paths: ProfilePaths, active: ActiveProfile): ScheduledTransfers = FileScheduledTransfers(
             fileOf = { paths.file("scheduled.enc") },
-            sealer = KeystoreSealer { paths.alias("gallium_scheduled") },
+            sealer = paths.sealer("gallium_scheduled"),
             io = Dispatchers.IO,
             profile = active.flow,
         )
@@ -73,7 +73,7 @@ internal abstract class DataModule {
         @Singleton
         fun splitBills(paths: ProfilePaths, active: ActiveProfile): SplitBills = FileSplitBills(
             fileOf = { paths.file("bills.enc") },
-            sealer = KeystoreSealer { paths.alias("gallium_bills") },
+            sealer = paths.sealer("gallium_bills"),
             io = Dispatchers.IO,
             profile = active.flow,
         )
@@ -83,7 +83,7 @@ internal abstract class DataModule {
         @Singleton
         fun paymentNotes(paths: ProfilePaths, active: ActiveProfile): PaymentNotes = FilePaymentNotes(
             fileOf = { paths.file("notes.enc") },
-            sealer = KeystoreSealer { paths.alias("gallium_notes") },
+            sealer = paths.sealer("gallium_notes"),
             io = Dispatchers.IO,
             profile = active.flow,
         )
@@ -105,7 +105,7 @@ internal abstract class DataModule {
             cacheFileOf = {
                 paths.file(if (network.isTestnet) "history.enc" else "history-${network.chainId}.enc")
             },
-            sealer = KeystoreSealer { paths.alias("gallium_history") },
+            sealer = paths.sealer("gallium_history"),
             now = System::currentTimeMillis,
             io = Dispatchers.IO,
             profile = active.flow,

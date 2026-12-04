@@ -20,7 +20,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 
 /**
  * Opens preference DataStores per wallet profile. The real wallet keeps the store name it always had (so existing
- * installs need no migration); the decoy wallet gets its own file (see [ProfilePaths.storeName]).
+ * installs need no migration); the decoy wallet gets its own file, named by its vault session (see
+ * [ProfilePaths.storeName]).
  *
  * Each file is opened at most once per process: two live DataStore instances for one file would corrupt it.
  * Reads follow [ActiveProfile] (they re-emit when it changes); writes go to the store of the current profile.
@@ -33,6 +34,8 @@ class ProfileDataStores @Inject constructor(
 ) {
     private val open = HashMap<String, DataStore<Preferences>>()
     private val scopes = HashMap<String, CoroutineScope>()
+    /** Names of the stores opened for the decoy wallet in this process. */
+    private val decoyNames = HashSet<String>()
 
     init {
         // After the decoy is removed its stores must not stay in memory with the old contents: a new decoy would start from them.
@@ -40,7 +43,8 @@ class ProfileDataStores @Inject constructor(
     }
 
     private fun forgetDecoy() = synchronized(open) {
-        val names = open.keys.filter { it.endsWith(ProfilePaths.DECOY_SUFFIX) }
+        val names = decoyNames.toList()
+        decoyNames.clear()
         names.forEach { name ->
             open.remove(name)
             scopes.remove(name)?.cancel()
@@ -51,6 +55,7 @@ class ProfileDataStores @Inject constructor(
     fun store(base: String, profile: WalletProfile = active.current): DataStore<Preferences> {
         val name = paths.storeName(base, profile)
         return synchronized(open) {
+            if (profile == WalletProfile.DECOY) decoyNames += name
             open.getOrPut(name) {
                 val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
                 scopes[name] = scope

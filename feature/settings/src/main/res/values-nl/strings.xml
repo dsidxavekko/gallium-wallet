@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Ingesteld. Tik om het te beheren.</string>
     <string name="security_biometrics_off_decoy">Uit zolang er een lokwallet is, omdat iemand je kan dwingen je vingerafdruk te gebruiken. Je pincode werkt altijd.</string>
     <string name="decoy_title">Lokwallet</string>
+    <string name="decoy_setup_again">Gallium bewaart pincodes nu op een nieuwe, veiligere manier. Je oude lokwallet kon niet worden overgezet en is van deze telefoon verwijderd. Stel hem opnieuw in. Het geld op het oude adres staat er nog: de herstelzin van de lokwallet die je hebt opgeschreven opent het.</string>
     <string name="decoy_intro_title">Een tweede wallet, voor het geval dat</string>
     <string name="decoy_intro_body">Een tweede wallet met een eigen pincode. Als iemand je dwingt de app te openen, typ je deze pincode en zien ze een andere wallet.</string>
     <string name="decoy_intro_phrase">Hij heeft een eigen herstelzin en een eigen adres. Je echte wallet blijft verborgen.</string>

@@ -10,4 +10,11 @@
 -keep class * extends com.google.protobuf.GeneratedMessageLite { <fields>; }
 -dontwarn com.google.protobuf.**
 
+# duress-vault 0.1.0-alpha.3 ships no consumer rules yet. Its UniFFI bindings call the native library through JNA,
+# which finds classes, methods and structure fields by reflection and by name.
+-keep class com.sun.jna.** { *; }
+-keepclassmembers class * extends com.sun.jna.** { public *; }
+-keep class uniffi.duress_ffi.** { *; }
+-dontwarn java.awt.**
+
 # kotlinx.serialization, Hilt, CameraX and ZXing bundle their own consumer rules.

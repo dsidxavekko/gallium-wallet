@@ -45,8 +45,12 @@ class ProfiledSeedVaultTest {
         active = ActiveProfile()
         paths = ProfilePaths(context, active)
         File(context.noBackupFilesDir, ProfilePaths.REAL_DIR).deleteRecursively()
+        File(context.noBackupFilesDir, ProfilePaths.VAULT_DIR).deleteRecursively()
         paths.wipeDecoy()
     }
+
+    /** The vault folder, without the lock file the library keeps next to the vault ("c7.lock"). */
+    private fun vaultDirFiles(): Set<String> = paths.vaultDir().list()!!.filterNot { it.endsWith(".lock") }.toSet()
 
     /** A vault with a real wallet, unlocked as the real wallet. */
     private fun realOnly(): ProfiledSeedVault = vault().apply {
@@ -191,7 +195,7 @@ class ProfiledSeedVaultTest {
         assertEquals(PinCheck.Ok(Unit), vault.removeDecoy(realPin.toCharArray()))
         assertFalse(vault.hasDecoy())
         assertNull(vault.decoyAddress())
-        assertTrue(File(context.noBackupFilesDir, ProfilePaths.DECOY_DIR).list().isNullOrEmpty())
+        assertEquals(setOf(ProfilePaths.VAULT_FILE), vaultDirFiles())
 
         val afterRestart = vault()
         assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), afterRestart.unlock(decoyPin.toCharArray()))
@@ -290,13 +294,84 @@ class ProfiledSeedVaultTest {
     }
 
     @Test
-    fun theDecoyWalletKeepsItsFilesOutOfTheRealFolder() {
-        both()
+    fun aDecoyLeavesNoFileOfItsOwn() {
+        val vault = realOnly()
+        val before = context.noBackupFilesDir.list()!!.toSet()
+        val vaultSize = paths.vaultFile().length()
+        assertEquals(PinCheck.Ok(Unit), vault.createDecoy(decoyPhrase, decoyAddress, realPin.toCharArray(), decoyPin.toCharArray()))
+        // The decoy lives in a slot of the vault file, which has the same size with or without it.
+        assertEquals(before, context.noBackupFilesDir.list()!!.toSet())
+        assertEquals(setOf(ProfilePaths.VAULT_FILE), vaultDirFiles())
+        assertEquals(vaultSize, paths.vaultFile().length())
+        // The real wallet's PIN slot is in the vault too, not in a file of its own.
         val real = File(context.noBackupFilesDir, ProfilePaths.REAL_DIR).list()!!.toSet()
-        val decoy = File(context.noBackupFilesDir, ProfilePaths.DECOY_DIR).list()!!.toSet()
-        assertTrue(decoy.containsAll(setOf("seed.enc", "pin.slot", "address")))
-        assertFalse("attempts" in decoy)
         assertTrue("seed.enc" in real)
+        assertFalse("pin.slot" in real)
+        assertFalse(File(context.noBackupFilesDir, ProfilePaths.LEGACY_DECOY_DIR).exists())
+    }
+
+    @Test
+    fun theDecoyCannotChangeItsOwnPin() {
+        val vault = both()
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault.unlock(decoyPin.toCharArray()))
+        try {
+            vault.changePin(decoyPin.toCharArray(), "111222".toCharArray())
+            fail("Only the real PIN can change a slot's PIN")
+        } catch (_: UnsupportedOperationException) {
+        }
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault().unlock(decoyPin.toCharArray()))
+    }
+
+    @Test
+    fun theRealPinCanBeChanged() {
+        val vault = both()
+        vault.unlock(realPin.toCharArray())
+        assertEquals(PinCheck.Ok(Unit), vault.changePin(realPin.toCharArray(), "111222".toCharArray()))
+        val afterRestart = vault()
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), afterRestart.unlock(realPin.toCharArray()))
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), afterRestart.unlock("111222".toCharArray()))
+        assertTrue(afterRestart.hasDecoy())
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault().unlock(decoyPin.toCharArray()))
+    }
+
+    @Test
+    fun aWalletOfTheOldFormatMovesIntoTheVaultAndItsOldDecoyIsDropped() {
+        val now = { KeystoreSeedVault.deviceTime(context) }
+        KeystoreSeedVault(context, now, WalletProfile.REAL).save(realPhrase, realAddress, realPin.toCharArray())
+        KeystoreSeedVault(context, now, WalletProfile.DECOY).save(decoyPhrase, decoyAddress, decoyPin.toCharArray())
+        assertFalse(paths.vaultFile().exists())
+
+        val vault = vault()
+        assertTrue(vault.hasWallet())
+        assertEquals(realAddress, vault.address())
+        // Before the move the old decoy PIN is a wrong PIN, and nothing changes.
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), vault.unlock(decoyPin.toCharArray()))
+        assertFalse(paths.vaultFile().exists())
+
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), vault.unlock(realPin.toCharArray()))
+        assertTrue(paths.vaultFile().exists())
+        assertFalse(File(context.noBackupFilesDir, "${ProfilePaths.REAL_DIR}/pin.slot").exists())
+        assertFalse(File(context.noBackupFilesDir, ProfilePaths.LEGACY_DECOY_DIR).exists())
+        assertFalse(vault.hasDecoy())
+        assertTrue(vault.decoyNeedsSetupAgain())
+        assertEquals(PinCheck.Ok(realPhrase), vault.readPhrase(realPin.toCharArray()))
+
+        val afterRestart = vault()
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), afterRestart.unlock(decoyPin.toCharArray()))
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), afterRestart.unlock(realPin.toCharArray()))
+        assertTrue(afterRestart.decoyNeedsSetupAgain())
+        assertEquals(PinCheck.Ok(Unit), afterRestart.createDecoy(decoyPhrase, decoyAddress, realPin.toCharArray(), decoyPin.toCharArray()))
+        assertFalse(afterRestart.decoyNeedsSetupAgain())
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault().unlock(decoyPin.toCharArray()))
+    }
+
+    @Test
+    fun aWalletOfTheOldFormatWithoutADecoyNeedsNoNewDecoy() {
+        KeystoreSeedVault(context, { KeystoreSeedVault.deviceTime(context) }, WalletProfile.REAL)
+            .save(realPhrase, realAddress, realPin.toCharArray())
+        val vault = vault()
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), vault.unlock(realPin.toCharArray()))
+        assertFalse(vault.decoyNeedsSetupAgain())
     }
 
     @Test

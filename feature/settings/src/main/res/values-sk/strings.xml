@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Nastavená. Klepnutím ju spravujte.</string>
     <string name="security_biometrics_off_decoy">Vypnuté, kým existuje návnadová peňaženka, pretože odtlačok prsta vás môže niekto prinútiť priložiť. PIN funguje vždy.</string>
     <string name="decoy_title">Návnadová peňaženka</string>
+    <string name="decoy_setup_again">Gallium teraz ukladá PIN kódy novým, bezpečnejším spôsobom. Starú návnadovú peňaženku sa nepodarilo preniesť, preto bola z tohto telefónu odstránená. Nastavte ju prosím znova. Peniaze na jej starej adrese zostali: otvorí ich zapísaná fráza na obnovenie návnadovej peňaženky.</string>
     <string name="decoy_intro_title">Druhá peňaženka pre všetky prípady</string>
     <string name="decoy_intro_body">Druhá peňaženka s vlastným PIN-om. Ak vás niekto prinúti otvoriť aplikáciu, zadajte tento PIN a uvidí inú peňaženku.</string>
     <string name="decoy_intro_phrase">Má vlastnú frázu na obnovenie a vlastnú adresu. Vaša skutočná peňaženka zostane skrytá.</string>

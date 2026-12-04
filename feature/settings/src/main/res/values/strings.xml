@@ -48,6 +48,7 @@
     <string name="security_decoy_hint_set">Set up. Tap to manage it.</string>
     <string name="security_biometrics_off_decoy">Off while a decoy wallet exists, because a fingerprint can be forced on you. Your PIN always works.</string>
     <string name="decoy_title">Decoy wallet</string>
+    <string name="decoy_setup_again">Gallium now keeps PINs in a new, safer way. Your old decoy wallet could not be moved, so it was removed from this phone. Please set it up again. Money on its old address is still there: the decoy recovery phrase you wrote down opens it.</string>
     <string name="decoy_intro_title">A second wallet, just in case</string>
     <string name="decoy_intro_body">A second wallet with its own PIN. If someone forces you to open the app, type this PIN and they see a different wallet.</string>
     <string name="decoy_intro_phrase">It has its own recovery phrase and its own address. Your real wallet stays hidden.</string>

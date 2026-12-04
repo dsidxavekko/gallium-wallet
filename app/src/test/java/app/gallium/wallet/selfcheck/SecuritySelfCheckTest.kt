@@ -331,6 +331,9 @@ class SecuritySelfCheckTest {
         "org.jetbrains.kotlinx:kotlinx-serialization-json", "com.squareup.okhttp3:okhttp", "com.google.zxing:core",
         // keys and signing: changing this one needs a talk first (CLAUDE.md)
         "com.trustwallet:wallet-core",
+        // the PIN vault (duress-vault, a local AAR in core/data/libs) calls its native library through JNA; JNA itself
+        // only loads and calls native code, it has no network or storage of its own
+        "net.java.dev.jna:jna",
         // payment notes: secp256k1 ECDH and public-key recovery inside core:crypto only (Android's providers lack the curve)
         "org.bouncycastle:bcprov-jdk18on",
         // cloud backup: only asks Google for a short-lived token with the drive.appdata scope; it never sees the phrase

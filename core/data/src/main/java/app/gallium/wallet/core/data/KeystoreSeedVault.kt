@@ -57,7 +57,7 @@ class KeystoreSeedVault internal constructor(
     private val keyguard: KeyguardManager? = context.getSystemService(KeyguardManager::class.java)
     private val dir = File(
         context.noBackupFilesDir,
-        if (profile == WalletProfile.REAL) ProfilePaths.REAL_DIR else ProfilePaths.DECOY_DIR,
+        if (profile == WalletProfile.REAL) ProfilePaths.REAL_DIR else ProfilePaths.LEGACY_DECOY_DIR,
     ).apply { mkdirs() }
     private val seedFile = AtomicFile(File(dir, "seed.enc"))
     private val pinFile = AtomicFile(File(dir, "pin.slot"))
@@ -65,7 +65,7 @@ class KeystoreSeedVault internal constructor(
     private val addressFile = AtomicFile(File(dir, "address"))
     private val random = SecureRandom()
 
-    private val aliasSuffix = if (profile == WalletProfile.REAL) "" else ProfilePaths.DECOY_SUFFIX
+    private val aliasSuffix = if (profile == WalletProfile.REAL) "" else ProfilePaths.LEGACY_DECOY_SUFFIX
     private val pinWrapAlias = PIN_WRAP_KEY_ALIAS + aliasSuffix
     private val bioAlias = BIO_KEY_ALIAS + aliasSuffix
     private val addressAlias = ADDRESS_KEY_ALIAS + aliasSuffix
@@ -87,7 +87,8 @@ class KeystoreSeedVault internal constructor(
      */
     override fun hasWallet(): Boolean = seedFile.baseFile.exists() && pinFile.baseFile.exists() && addressFile.baseFile.exists()
 
-    override fun address(): EvmAddress? = if (hasWallet()) readAddress() else null
+    /** Needs only the seed and address files: with the duress vault there is no pin.slot here. */
+    override fun address(): EvmAddress? = if (hasSeedFiles()) readAddress() else null
 
     /**
      * Called with the wallet key right after the PIN or biometrics opened the wallet: if the address file doesn't
@@ -151,6 +152,64 @@ class KeystoreSeedVault internal constructor(
         } finally {
             plain.fill(0)
             walletKey.fill(0)
+        }
+    }
+
+    // --- Used by ProfiledSeedVault, where the PIN slot lives in the duress vault instead of pin.slot ---
+
+    /** The seed and address files are in place (whatever holds the wallet key: pin.slot or the duress vault). */
+    internal fun hasSeedFiles(): Boolean = seedFile.baseFile.exists() && addressFile.baseFile.exists()
+
+    /** A PIN slot of the format before the duress vault (0.8.x): moved into the vault at the first unlock. */
+    internal fun hasLegacyPinSlot(): Boolean = pinFile.baseFile.exists()
+
+    /**
+     * Encrypts and stores the phrase and the address under a new random wallet key, without a PIN slot, and returns
+     * that key: the caller keeps it in the duress vault and wipes it.
+     */
+    @Synchronized
+    internal fun saveWithoutPin(phrase: SeedPhrase, address: EvmAddress): ByteArray {
+        clearLeftovers()
+        val walletKey = ByteArray(WALLET_KEY_BYTES).also(random::nextBytes)
+        val plain = phrase.reveal().encodeToByteArray()
+        try {
+            val seed = gcmEncrypt(walletKey, plain)
+            write(seedFile) { out ->
+                out.writeByte(FORMAT_VERSION)
+                out.writeBlob(seed)
+            }
+            // Written last: hasSeedFiles() becomes true only when everything else is in place.
+            write(addressFile) { it.write(addressSealer.seal(address.checksummed.encodeToByteArray())) }
+            verifiedAddress = address
+            return walletKey
+        } catch (e: Exception) {
+            walletKey.fill(0)
+            throw e
+        } finally {
+            plain.fill(0)
+        }
+    }
+
+    /** Deletes the legacy PIN slot and its Keystore key, once the wallet key is safely in the duress vault. */
+    @Synchronized
+    internal fun dropLegacyPinSlot() {
+        pinFile.delete()
+        deleteKey(pinWrapAlias)
+    }
+
+    /** The phrase, decrypted with a wallet key that came out of the duress vault. */
+    internal fun readPhraseWithKey(walletKey: ByteArray): SeedPhrase {
+        repairAddress(walletKey)
+        return decryptSeed(walletKey)
+    }
+
+    /** Stores [walletKey] (from the duress vault) under the biometric key that [cipher] belongs to. */
+    @Synchronized
+    internal fun enableBiometricsWithKey(cipher: Cipher, walletKey: ByteArray) {
+        val encrypted = cipher.doFinal(walletKey)
+        write(bioFile) { out ->
+            out.writeByte(FORMAT_VERSION)
+            out.writeBlob(cipher.iv + encrypted)
         }
     }
 

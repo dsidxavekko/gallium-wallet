@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Skonfigurowany. Dotknij, aby nim zarządzać.</string>
     <string name="security_biometrics_off_decoy">Wyłączone, dopóki istnieje portfel-przynęta, bo ktoś może zmusić cię do przyłożenia palca. PIN zawsze działa.</string>
     <string name="decoy_title">Portfel-przynęta</string>
+    <string name="decoy_setup_again">Gallium przechowuje teraz kody PIN w nowy, bezpieczniejszy sposób. Starego portfela-przynęty nie udało się przenieść, więc został usunięty z tego telefonu. Skonfiguruj go ponownie. Pieniądze na jego starym adresie nadal tam są: otworzy je zapisana fraza odzyskiwania przynęty.</string>
     <string name="decoy_intro_title">Drugi portfel na wszelki wypadek</string>
     <string name="decoy_intro_body">Drugi portfel z własnym PIN-em. Jeśli ktoś zmusi cię do otwarcia aplikacji, wpisz ten PIN, a zobaczy inny portfel.</string>
     <string name="decoy_intro_phrase">Ma własną frazę odzyskiwania i własny adres. Twój prawdziwy portfel pozostaje ukryty.</string>

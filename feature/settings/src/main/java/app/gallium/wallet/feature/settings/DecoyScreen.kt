@@ -187,6 +187,14 @@ private fun Overview(step: DecoyStep.Overview, actions: DecoyActions) {
             )
         }
         if (step.address == null) {
+            if (step.setupAgain) {
+                Text(
+                    stringResource(R.string.decoy_setup_again),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                )
+            }
             Text(
                 stringResource(R.string.decoy_intro_body),
                 style = MaterialTheme.typography.bodyLarge,

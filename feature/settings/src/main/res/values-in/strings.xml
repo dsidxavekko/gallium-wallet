@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">Sudah diatur. Ketuk untuk mengelolanya.</string>
     <string name="security_biometrics_off_decoy">Nonaktif selama ada dompet umpan, karena sidik jari bisa dipaksakan pada Anda. PIN Anda selalu berfungsi.</string>
     <string name="decoy_title">Dompet umpan</string>
+    <string name="decoy_setup_again">Gallium kini menyimpan PIN dengan cara baru yang lebih aman. Dompet umpan lama Anda tidak dapat dipindahkan, jadi dihapus dari ponsel ini. Silakan atur ulang. Uang di alamat lamanya masih ada: frasa pemulihan umpan yang Anda catat dapat membukanya.</string>
     <string name="decoy_intro_title">Dompet kedua, untuk berjaga-jaga</string>
     <string name="decoy_intro_body">Dompet kedua dengan PIN sendiri. Jika seseorang memaksa Anda membuka aplikasi, ketik PIN ini dan mereka akan melihat dompet yang berbeda.</string>
     <string name="decoy_intro_phrase">Dompet ini punya frasa pemulihan dan alamat sendiri. Dompet asli Anda tetap tersembunyi.</string>

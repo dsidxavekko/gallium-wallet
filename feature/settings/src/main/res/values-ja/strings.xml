@@ -90,6 +90,7 @@
     <string name="security_decoy_hint_set">設定済みです。タップして管理します。</string>
     <string name="security_biometrics_off_decoy">ダミーウォレットがある間はオフです。指紋は無理やり使わされることがあるためです。PINはいつでも使えます。</string>
     <string name="decoy_title">ダミーウォレット</string>
+    <string name="decoy_setup_again">Gallium は PIN を新しい、より安全な方法で保存するようになりました。以前のダミーウォレットは移行できなかったため、このスマートフォンから削除されました。もう一度設定してください。古いアドレスの資金はそのまま残っています。書き留めたダミーウォレットのリカバリーフレーズで開けます。</string>
     <string name="decoy_intro_title">念のための2つ目のウォレット</string>
     <string name="decoy_intro_body">専用のPINで開く2つ目のウォレットです。誰かに無理やりアプリを開かされたら、このPINを入力すると、別のウォレットが表示されます。</string>
     <string name="decoy_intro_phrase">専用のリカバリーフレーズとアドレスがあります。本物のウォレットは隠れたままです。</string>

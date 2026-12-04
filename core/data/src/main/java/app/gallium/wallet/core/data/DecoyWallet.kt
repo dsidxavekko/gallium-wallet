@@ -18,6 +18,12 @@ interface DecoyWallet {
     fun decoyAddress(): EvmAddress?
 
     /**
+     * True when a decoy made by an older version of the app had to be deleted while moving the wallets into the duress
+     * vault, and the person should set it up again. Only in the real wallet, until a new decoy is created.
+     */
+    fun decoyNeedsSetupAgain(): Boolean = false
+
+    /**
      * True if [pin] already opens the other wallet (the decoy while the real one is open, the real one while the decoy
      * is). Does not count as a wrong try. Both PINs have to differ, so a new PIN is checked with this first.
      */
