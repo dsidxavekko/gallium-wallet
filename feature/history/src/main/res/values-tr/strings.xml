@@ -39,4 +39,9 @@
     <string name="history_note_biometrics_title">Notu oku</string>
     <string name="history_note_biometrics_cancel">PIN kullan</string>
     <string name="history_note_pin_title">Notu okumak için PIN\'inizi girin</string>
+    <string name="history_explain">Açıkla</string>
+    <string name="history_explain_loading">İşlem okunuyor…</string>
+    <string name="history_explain_caption">Herkese açık verilerden otomatik olarak yazıldı. Yanlış olabilir.</string>
+    <string name="history_explain_failed">Şu anda açıklanamadı</string>
+    <string name="history_explain_retry">Tekrar dene</string>
 </resources>

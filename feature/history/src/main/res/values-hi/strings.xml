@@ -39,4 +39,9 @@
     <string name="history_note_biometrics_title">नोट पढ़ें</string>
     <string name="history_note_biometrics_cancel">PIN इस्तेमाल करें</string>
     <string name="history_note_pin_title">नोट पढ़ने के लिए अपना PIN डालें</string>
+    <string name="history_explain">इसे समझाएँ</string>
+    <string name="history_explain_loading">लेनदेन पढ़ा जा रहा है…</string>
+    <string name="history_explain_caption">सार्वजनिक डेटा से अपने-आप लिखा गया। यह गलत हो सकता है।</string>
+    <string name="history_explain_failed">अभी समझा नहीं सके</string>
+    <string name="history_explain_retry">फिर कोशिश करें</string>
 </resources>

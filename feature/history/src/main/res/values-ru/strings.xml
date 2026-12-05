@@ -41,4 +41,9 @@
     <string name="history_note_biometrics_title">Прочитать заметку</string>
     <string name="history_note_biometrics_cancel">Ввести PIN</string>
     <string name="history_note_pin_title">Введите PIN, чтобы прочитать заметку</string>
+    <string name="history_explain">Объяснить</string>
+    <string name="history_explain_loading">Читаем транзакцию…</string>
+    <string name="history_explain_caption">Написано автоматически по публичным данным. Может быть неточным.</string>
+    <string name="history_explain_failed">Сейчас не удалось объяснить</string>
+    <string name="history_explain_retry">Попробовать снова</string>
 </resources>

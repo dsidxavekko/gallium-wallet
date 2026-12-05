@@ -40,4 +40,9 @@
     <string name="history_note_biometrics_title">Citește nota</string>
     <string name="history_note_biometrics_cancel">Folosește PIN</string>
     <string name="history_note_pin_title">Introdu PIN-ul pentru a citi nota</string>
+    <string name="history_explain">Explică</string>
+    <string name="history_explain_loading">Se citește tranzacția…</string>
+    <string name="history_explain_caption">Scris automat din date publice. Poate fi greșit.</string>
+    <string name="history_explain_failed">Nu am putut explica acum</string>
+    <string name="history_explain_retry">Încearcă din nou</string>
 </resources>

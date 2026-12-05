@@ -104,4 +104,18 @@ class HistoryScreenshotTest {
     }
 
     @Test fun unknownTokenDetails() = captureThemes("history_details_unknown_token") { ActivityDetailsScreen(items[5], state, "https://x", onBack = {}) }
+
+    @Test fun approvedDetailsExplained() = captureThemes("history_details_explained") {
+        ActivityDetailsScreen(
+            items[3],
+            state,
+            "https://x",
+            onBack = {},
+            explanation = ExplainUi.Explained("You let XyloRouter spend all of your USDC. It can move it at any time until you remove this permission."),
+        )
+    }
+
+    @Test fun calledDetailsExplainFailed() = captureThemes("history_details_explain_failed") {
+        ActivityDetailsScreen(Activity("0x09", t - 900, Activity.Kind.Called(xylo), fee), state, "https://x", onBack = {}, explanation = ExplainUi.Failed)
+    }
 }

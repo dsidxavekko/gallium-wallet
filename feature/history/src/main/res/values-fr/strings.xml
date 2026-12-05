@@ -40,4 +40,9 @@
     <string name="history_note_biometrics_title">Lire la note</string>
     <string name="history_note_biometrics_cancel">Utiliser le PIN</string>
     <string name="history_note_pin_title">Saisissez votre code PIN pour lire la note</string>
+    <string name="history_explain">Expliquer</string>
+    <string name="history_explain_loading">Lecture de la transaction…</string>
+    <string name="history_explain_caption">Rédigé automatiquement à partir de données publiques. Peut être inexact.</string>
+    <string name="history_explain_failed">Impossible de l\'expliquer pour le moment</string>
+    <string name="history_explain_retry">Réessayer</string>
 </resources>

@@ -8,6 +8,7 @@ import app.gallium.wallet.core.chain.HistoryLookAlikes
 import app.gallium.wallet.core.chain.LookAlike
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.CallExplainApi
 import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.PaymentNote
 import app.gallium.wallet.core.chain.ForeignText
@@ -30,10 +31,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 /** History as shown: [names] are contact names over explorer names; [contacts] marks who is already saved. */
 data class HistoryUiState(
@@ -119,6 +123,24 @@ sealed interface NoteUi {
     data object NotKept : NoteUi
 }
 
+/** What the details show about a plain-words explanation of a contract call, written by the app's server. */
+sealed interface ExplainUi {
+    /** Not offered: not a contract call of the wallet's own, or the build has no server. */
+    data object None : ExplainUi
+
+    /** The "Explain this" button. Nothing is sent before the person taps it. */
+    data object Offered : ExplainUi
+
+    /** The server is reading the transaction. */
+    data object Loading : ExplainUi
+
+    /** The explanation, already cleaned of links by the API. It is machine-written and can be wrong. */
+    data class Explained(val text: String) : ExplainUi
+
+    /** The server couldn't explain it; the person may try again. */
+    data object Failed : ExplainUi
+}
+
 /** One activity in detail, with "Save as contact" for the people (not contracts) involved. */
 @HiltViewModel
 class ActivityDetailsViewModel @Inject constructor(
@@ -130,6 +152,7 @@ class ActivityDetailsViewModel @Inject constructor(
     private val noteReader: NoteReader,
     private val paymentNotes: PaymentNotes,
     private val rpc: ChainRpc,
+    private val callExplain: CallExplainApi,
 ) : ViewModel() {
 
     val activity: Activity? = savedState.get<String>(HASH_ARG)?.let(repository::find)
@@ -207,6 +230,45 @@ class ActivityDetailsViewModel @Inject constructor(
 
     val explorerUrl: String? = activity?.let { "${network.explorerUrl}/tx/${it.hash}" }
 
+    private val chainId = network.chainId
+
+    /** Explanations by transaction hash, kept while the screen lives so a second look doesn't ask the server again. */
+    private val explanations = MutableStateFlow<Map<String, ExplainUi>>(emptyMap())
+
+    /** Only contract calls the wallet itself made (a permission given or removed, any other call), and only with a server. */
+    private val explainable: Boolean = activity?.let { canExplain(it, callExplain.isAvailable) } == true
+
+    val explanation: StateFlow<ExplainUi> = explanations.map { stateOf(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, stateOf(explanations.value))
+
+    private fun stateOf(known: Map<String, ExplainUi>): ExplainUi {
+        val item = activity ?: return ExplainUi.None
+        if (!explainable) return ExplainUi.None
+        return known[item.hash] ?: ExplainUi.Offered
+    }
+
+    /** Sends the transaction's hash to the server, only on the person's tap. A known explanation is not asked for again. */
+    fun explain() {
+        val item = activity ?: return
+        if (!explainable) return
+        when (explanations.value[item.hash]) {
+            ExplainUi.Loading, is ExplainUi.Explained -> return
+            else -> Unit
+        }
+        explanations.update { it + (item.hash to ExplainUi.Loading) }
+        viewModelScope.launch {
+            val result = try {
+                ExplainUi.Explained(callExplain.explain(item.hash, chainId))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // ChainException is the expected failure; anything else from the network is treated the same.
+                ExplainUi.Failed
+            }
+            explanations.update { it + (item.hash to result) }
+        }
+    }
+
     // Starts from what is already in memory: the header's names are right in the very first frame,
     // so the row's title flies into place without changing on the way.
     val state: StateFlow<HistoryUiState> = combine(repository.state, contactBook.contacts) { activity, contacts ->
@@ -241,5 +303,14 @@ class ActivityDetailsViewModel @Inject constructor(
 
     companion object {
         const val HASH_ARG = "hash"
+
+        /** A contract call sent by the wallet itself ([Activity.fee] is set only for those), when the server is there. */
+        internal fun canExplain(activity: Activity, available: Boolean): Boolean {
+            if (!available || activity.fee == null) return false
+            return when (activity.kind) {
+                is Activity.Kind.Called, is Activity.Kind.Approved, is Activity.Kind.Revoked -> true
+                is Activity.Kind.Sent, is Activity.Kind.Received -> false
+            }
+        }
     }
 }

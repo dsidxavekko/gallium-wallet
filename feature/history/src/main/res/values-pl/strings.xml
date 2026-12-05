@@ -41,4 +41,9 @@
     <string name="history_note_biometrics_title">Przeczytaj notatkę</string>
     <string name="history_note_biometrics_cancel">Użyj PIN-u</string>
     <string name="history_note_pin_title">Wpisz PIN, aby przeczytać notatkę</string>
+    <string name="history_explain">Wyjaśnij</string>
+    <string name="history_explain_loading">Odczytuję transakcję…</string>
+    <string name="history_explain_caption">Napisane automatycznie na podstawie publicznych danych. Może zawierać błędy.</string>
+    <string name="history_explain_failed">Nie udało się teraz tego wyjaśnić</string>
+    <string name="history_explain_retry">Spróbuj ponownie</string>
 </resources>

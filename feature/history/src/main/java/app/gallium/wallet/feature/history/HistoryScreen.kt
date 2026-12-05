@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -252,6 +254,7 @@ fun ActivityDetailsRoute(
         return
     }
     val note by viewModel.note.collectAsStateWithLifecycle()
+    val explanation by viewModel.explanation.collectAsStateWithLifecycle()
     val approval = viewModel.approval
     val approvalState by approval.state.collectAsStateWithLifecycle()
     // Back from the PIN pad returns to the details, not out of them.
@@ -285,6 +288,8 @@ fun ActivityDetailsRoute(
         note = note,
         onReadNote = readNote,
         onRevealNote = viewModel::revealNote,
+        explanation = explanation,
+        onExplain = viewModel::explain,
         activity = activity,
         state = state,
         explorerUrl = viewModel.explorerUrl,
@@ -313,6 +318,8 @@ internal fun ActivityDetailsScreen(
     note: NoteUi = NoteUi.None,
     onReadNote: () -> Unit = {},
     onRevealNote: () -> Unit = {},
+    explanation: ExplainUi = ExplainUi.None,
+    onExplain: () -> Unit = {},
 ) {
     val lookAlike = state.lookAlikes[activity.hash]
     val context = LocalContext.current
@@ -414,6 +421,7 @@ internal fun ActivityDetailsScreen(
                 )
             }
             NoteTile(note, onReadNote, onRevealNote)
+            ExplainBlock(explanation, onExplain)
             // Short facts in one tile: label on the left, value on the right.
             ListGroup {
                 DetailRows {
@@ -480,6 +488,60 @@ private fun NoteTile(note: NoteUi, onRead: () -> Unit, onReveal: () -> Unit) {
                 else -> null
             },
         )
+    }
+}
+
+/**
+ * "Explain this" for a contract call: a button (nothing goes to the server before the tap), then the server's
+ * plain-words text with a caption that it is machine-written, or a failure line with a retry.
+ */
+@Composable
+private fun ExplainBlock(explanation: ExplainUi, onExplain: () -> Unit) {
+    when (explanation) {
+        ExplainUi.None -> Unit
+        ExplainUi.Offered -> OutlinedButton(onClick = onExplain, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            Icon(painterResource(CoreUiR.drawable.ic_lightbulb), contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(stringResource(R.string.history_explain), modifier = Modifier.padding(start = 8.dp))
+        }
+        ExplainUi.Loading -> Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            Text(
+                stringResource(R.string.history_explain_loading),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        is ExplainUi.Explained -> Card(
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(painterResource(CoreUiR.drawable.ic_lightbulb), contentDescription = null)
+                    Text(explanation.text, style = MaterialTheme.typography.bodyLarge)
+                }
+                Text(stringResource(R.string.history_explain_caption), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        ExplainUi.Failed -> Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.history_explain_failed),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onExplain) { Text(stringResource(R.string.history_explain_retry)) }
+        }
     }
 }
 

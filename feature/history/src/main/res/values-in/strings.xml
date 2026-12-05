@@ -38,4 +38,9 @@
     <string name="history_note_biometrics_title">Baca catatan</string>
     <string name="history_note_biometrics_cancel">Pakai PIN</string>
     <string name="history_note_pin_title">Masukkan PIN untuk membaca catatan</string>
+    <string name="history_explain">Jelaskan</string>
+    <string name="history_explain_loading">Membaca transaksi…</string>
+    <string name="history_explain_caption">Ditulis otomatis dari data publik. Bisa saja keliru.</string>
+    <string name="history_explain_failed">Tidak dapat menjelaskan saat ini</string>
+    <string name="history_explain_retry">Coba lagi</string>
 </resources>

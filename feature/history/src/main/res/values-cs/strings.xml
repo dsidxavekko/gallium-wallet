@@ -41,4 +41,9 @@
     <string name="history_note_biometrics_title">Přečíst poznámku</string>
     <string name="history_note_biometrics_cancel">Použít PIN</string>
     <string name="history_note_pin_title">Zadejte PIN a přečtěte poznámku</string>
+    <string name="history_explain">Vysvětlit</string>
+    <string name="history_explain_loading">Čtu transakci…</string>
+    <string name="history_explain_caption">Napsáno automaticky z veřejných dat. Může být nepřesné.</string>
+    <string name="history_explain_failed">Teď se to nepodařilo vysvětlit</string>
+    <string name="history_explain_retry">Zkusit znovu</string>
 </resources>

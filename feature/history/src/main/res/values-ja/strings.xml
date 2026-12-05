@@ -38,4 +38,9 @@
     <string name="history_note_biometrics_title">メモを読む</string>
     <string name="history_note_biometrics_cancel">PINを使う</string>
     <string name="history_note_pin_title">PINを入力してメモを読む</string>
+    <string name="history_explain">説明を見る</string>
+    <string name="history_explain_loading">取引を読み込んでいます…</string>
+    <string name="history_explain_caption">公開データから自動で作成されました。誤りがある可能性があります。</string>
+    <string name="history_explain_failed">今は説明できませんでした</string>
+    <string name="history_explain_retry">再試行</string>
 </resources>
