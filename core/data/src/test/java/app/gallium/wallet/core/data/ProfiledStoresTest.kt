@@ -3,6 +3,9 @@ package app.gallium.wallet.core.data
 import android.app.Application
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Fiat
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.preferencesDataStoreFile
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -26,14 +29,32 @@ class ProfiledStoresTest {
     private val stores = ProfileDataStores(context, paths, active)
     private val settings = DataStoreAppSettings(stores)
 
+    /** A decoy slot's settings in memory, as its vault session would keep them. */
+    private class MemorySlot(var json: String = """{"k":"d","a":"0x00000000000000000000000000000000000000d1"}""") : ProfileSettings {
+        var writes = 0
+
+        override fun read() = json.encodeToByteArray()
+
+        override fun write(settings: ByteArray) {
+            writes++
+            json = settings.decodeToString()
+        }
+    }
+
+    private val slots = HashMap<String, MemorySlot>()
+
     /** Stands in for a decoy's vault session (the native library does not load under Robolectric). */
-    private fun decoyStorage(seed: String) = DecoyStorage(
+    private fun decoyStorage(seed: String, slot: ProfileSettings = slots.getOrPut(seed) { MemorySlot() }) = DecoyStorage(
         nameOf = { logical ->
             java.security.MessageDigest.getInstance("SHA-256").digest("$seed/$logical".toByteArray())
                 .take(16).joinToString("") { "%02x".format(it) }
         },
         blobKey = ByteArray(32) { seed.hashCode().toByte() },
+        slot = slot,
     )
+
+    private fun decoyDataStoreFiles() = java.io.File(context.filesDir, "datastore").list().orEmpty()
+        .filter { Regex("[0-9a-f]{32}\\.preferences_pb").matches(it) }
 
     init {
         paths.openDecoy(decoyStorage("first"))
@@ -155,7 +176,8 @@ class ProfiledStoresTest {
         assertTrue(Regex("[0-9a-f]{32}").matches(decoyFile.name))
         assertEquals(paths.vaultDir(), decoyFile.parentFile)
         val dataStores = java.io.File(context.filesDir, "datastore").list().orEmpty().toList()
-        assertTrue(dataStores.any { Regex("[0-9a-f]{32}\\.preferences_pb").matches(it) })
+        // The decoy's preferences live in its vault slot: no DataStore file of its own.
+        assertTrue(decoyDataStoreFiles().isEmpty())
         assertTrue(dataStores.none { it.contains("_2") })
 
         runCatching { paths.wipeDecoy() }
@@ -166,6 +188,74 @@ class ProfiledStoresTest {
         assertTrue(settings.tutorialDone.first())
         // Without the decoy's vault session its files cannot even be named.
         assertTrue(runCatching { paths.file("contacts.enc", WalletProfile.DECOY) }.isFailure)
+    }
+
+    @Test
+    fun decoyPreferencesGoIntoItsVaultSlotAndNoFile() = runBlocking {
+        active.set(WalletProfile.DECOY)
+        settings.setTutorialDone(true)
+        settings.markActionUsed("receive")
+        settings.markCloudBackedUp(7L)
+        active.set(WalletProfile.REAL)
+
+        assertTrue(decoyDataStoreFiles().isEmpty())
+        val slot = org.json.JSONObject(slots.getValue("first").json)
+        // The decoy's kind and address stay as they were; the preferences sit next to them.
+        assertEquals("d", slot.getString("k"))
+        assertEquals("0x00000000000000000000000000000000000000d1", slot.getString("a"))
+        val stored = slot.getJSONObject(SlotSettings.PREFS).getJSONObject("settings")
+        assertEquals(true, stored.getBoolean("b:tutorial_done"))
+        assertEquals(7L, stored.getLong("l:backup_cloud"))
+        assertEquals("receive", stored.getJSONArray("S:used_actions").getString(0))
+    }
+
+    @Test
+    fun theSameDecoyUnlockedAgainKeepsItsPreferences() = runBlocking {
+        active.set(WalletProfile.DECOY)
+        settings.setTutorialDone(true)
+        active.set(WalletProfile.REAL)
+
+        // A new session of the same decoy (another unlock): the stores already handed out keep working through it.
+        val again = MemorySlot(slots.getValue("first").json)
+        paths.openDecoy(decoyStorage("first", again))
+        active.set(WalletProfile.DECOY)
+        assertTrue(settings.tutorialDone.first())
+        settings.setIncomingAlerts(true)
+        assertTrue(settings.incomingAlerts.first())
+        assertEquals(1, again.writes)
+        active.set(WalletProfile.REAL)
+    }
+
+    @Test
+    fun aDecoyFileFromGallium090IsMovedIntoTheSlot() = runBlocking {
+        // What Gallium 0.9.0 left: the decoy's settings in a DataStore file named by its session.
+        val name = paths.storeName("settings", WalletProfile.DECOY)
+        val old = context.preferencesDataStoreFile(name)
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+        androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(scope = scope, produceFile = { old })
+            .edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("tutorial_done")] = true }
+        scope.cancel()
+        assertTrue(old.exists())
+
+        active.set(WalletProfile.DECOY)
+        assertTrue(settings.tutorialDone.first())
+        active.set(WalletProfile.REAL)
+        assertFalse(old.exists())
+        assertTrue(org.json.JSONObject(slots.getValue("first").json).getJSONObject(SlotSettings.PREFS)
+            .getJSONObject("settings").getBoolean("b:tutorial_done"))
+    }
+
+    @Test
+    fun aSlotThatRefusesTheWriteDoesNotBreakTheWallet() = runBlocking {
+        val full = object : ProfileSettings {
+            override fun read() = """{"k":"d","a":"0x00000000000000000000000000000000000000d2"}""".encodeToByteArray()
+            override fun write(settings: ByteArray) = throw IllegalStateException("does not fit")
+        }
+        paths.openDecoy(decoyStorage("full", full))
+        active.set(WalletProfile.DECOY)
+        settings.setTutorialDone(true)
+        assertTrue(settings.tutorialDone.first())
+        active.set(WalletProfile.REAL)
     }
 
     @Test

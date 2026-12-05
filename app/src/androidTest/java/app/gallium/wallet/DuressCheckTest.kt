@@ -194,12 +194,26 @@ class DuressCheckTest {
         }
         settle()
         val layout = signatureOfRootWith(homeLockButton)
+        useTheWallet()
         return ScenarioScreen(wallet = openAddress(), layout = layout)
     }
 
     /**
-     * The open wallet's address, as the app holds it. Home shows no address, and opening Receive to read it would be
-     * an action of its own (the app remembers which actions were used), which this check must not add.
+     * The same small action in every wallet that opens: Receive and back. The app remembers which actions were used,
+     * so this is a write a person causes, not the unlock; the state checks then cover use as well as unlocking.
+     */
+    private fun useTheWallet() {
+        compose.onNode(hasText("Receive") and hasClickAction()).performClick()
+        compose.waitUntil(TIMEOUT) { !exists(homeLockButton) }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            (resumedActivity() as MainActivity).onBackPressedDispatcher.onBackPressed()
+        }
+        waitFor(homeLockButton)
+        compose.waitForIdle()
+    }
+
+    /**
+     * The open wallet's address, as the app holds it (Home shows no address).
      */
     private fun openAddress(): String = checkNotNull(hooks.seedVault().address()) { "no open wallet" }.checksummed
 

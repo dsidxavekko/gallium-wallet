@@ -20,8 +20,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 
 /**
  * Opens preference DataStores per wallet profile. The real wallet keeps the store name it always had (so existing
- * installs need no migration); the decoy wallet gets its own file, named by its vault session (see
- * [ProfilePaths.storeName]).
+ * installs need no migration); the decoy wallet's stores live inside its own vault slot ([SlotSettings]), so using the
+ * decoy never creates a file. [ProfilePaths.storeName] still names them: it keys them in memory, and finds the files
+ * Gallium 0.9.0 made for a decoy, which are moved into the slot.
  *
  * Each file is opened at most once per process: two live DataStore instances for one file would corrupt it.
  * Reads follow [ActiveProfile] (they re-emit when it changes); writes go to the store of the current profile.
@@ -57,9 +58,14 @@ class ProfileDataStores @Inject constructor(
         return synchronized(open) {
             if (profile == WalletProfile.DECOY) decoyNames += name
             open.getOrPut(name) {
-                val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-                scopes[name] = scope
-                PreferenceDataStoreFactory.create(scope = scope, produceFile = { context.preferencesDataStoreFile(name) })
+                if (profile == WalletProfile.DECOY) {
+                    // Inside the decoy's vault slot; a file Gallium 0.9.0 made for it is moved in and deleted.
+                    paths.decoySettings().store(base, legacy = context.preferencesDataStoreFile(name))
+                } else {
+                    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+                    scopes[name] = scope
+                    PreferenceDataStoreFactory.create(scope = scope, produceFile = { context.preferencesDataStoreFile(name) })
+                }
             }
         }
     }

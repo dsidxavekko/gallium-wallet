@@ -1,11 +1,14 @@
 package app.gallium.wallet.core.data
 
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.TrustWalletCoreHdWalletFactory
 import app.gallium.wallet.core.crypto.SeedPhrase
 import java.io.File
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -308,6 +311,30 @@ class ProfiledSeedVaultTest {
         assertTrue("seed.enc" in real)
         assertFalse("pin.slot" in real)
         assertFalse(File(context.noBackupFilesDir, ProfilePaths.LEGACY_DECOY_DIR).exists())
+    }
+
+    @Test
+    fun theDecoysPreferencesLiveInItsSlotAndSurviveARestart() = runBlocking {
+        val vault = both()
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault.unlock(decoyPin.toCharArray()))
+        val stores = ProfileDataStores(context, paths, active)
+        val tutorial = booleanPreferencesKey("tutorial_done")
+        stores.edit("settings") { it[tutorial] = true }
+        // Written into the decoy's slot through its session: no DataStore file, the vault keeps its size.
+        assertTrue(File(context.filesDir, "datastore").list().orEmpty().none { Regex("[0-9a-f]{32}\\.preferences_pb").matches(it) })
+        assertEquals(16637L, paths.vaultFile().length())
+
+        // The same decoy unlocked again in this process, then after a restart: the preference is still there.
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault.unlock(decoyPin.toCharArray()))
+        assertEquals(true, stores.store("settings").data.first()[tutorial])
+        val afterRestart = vault()
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), afterRestart.unlock(decoyPin.toCharArray()))
+        assertEquals(true, ProfileDataStores(context, paths, active).store("settings").data.first()[tutorial])
+        // The decoy still opens as the decoy: its kind and address in the slot were kept.
+        assertEquals(decoyAddress, afterRestart.address())
+        // The real wallet does not see it.
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), afterRestart.unlock(realPin.toCharArray()))
+        assertEquals(null, ProfileDataStores(context, paths, active).store("settings").data.first()[tutorial])
     }
 
     @Test

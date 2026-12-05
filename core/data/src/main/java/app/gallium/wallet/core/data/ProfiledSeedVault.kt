@@ -331,7 +331,7 @@ class ProfiledSeedVault @Inject constructor(
             opened.use {
                 val previous = decoySession
                 // File names and keys first: stores switch to the decoy's files as soon as the profile changes.
-                paths.openDecoy(DecoyStorage(it.session::blobName, it.session.blobKey()))
+                paths.openDecoy(DecoyStorage(it.session::blobName, it.session.blobKey(), SessionSettings(it.session)))
                 decoySession = it.session
                 decoyAddress = it.address
                 if (previous !== it.session) previous?.close()
@@ -392,6 +392,17 @@ class ProfiledSeedVault @Inject constructor(
                 )
             }
         }
+    }
+
+    /** A slot's settings through its open session. The secret read along with them is wiped at once. */
+    private class SessionSettings(private val session: Session) : ProfileSettings {
+        override fun read(): ByteArray {
+            val profile = session.profile()
+            profile.secret.fill(0)
+            return profile.settings
+        }
+
+        override fun write(settings: ByteArray) = session.setSettings(settings)
     }
 
     private class DecoySettings(val address: EvmAddress) {

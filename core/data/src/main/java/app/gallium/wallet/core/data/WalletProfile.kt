@@ -39,11 +39,18 @@ class ActiveProfile @Inject constructor() {
 
 /**
  * Names and keys of the open decoy wallet's files, taken from its duress-vault session ([nameOf] is
- * `Session.blobName`, [blobKey] is `Session.blobKey`). Kept in memory only, while the decoy is the open wallet: without
+ * `Session.blobName`, [blobKey] is `Session.blobKey`), and its slot's settings for its preferences. Kept in memory only, while the decoy is the open wallet: without
  * the decoy's PIN nobody can tell which files on disk are the decoy's, or read them.
  */
-class DecoyStorage(private val nameOf: (String) -> String, blobKey: ByteArray) {
+class DecoyStorage(private val nameOf: (String) -> String, blobKey: ByteArray, internal val slot: ProfileSettings) {
     private val key = blobKey.copyOf()
+
+    /** Tells two sessions of the same decoy apart from two decoys, without saying anything else. */
+    internal val identity: String = nameOf("gallium/decoy")
+
+    /** The decoy's preferences, inside its own vault slot ([SlotSettings]); shared by sessions of the same decoy. */
+    var settings = SlotSettings(slot)
+        internal set
 
     /** A neutral name (32 hex characters) for the decoy's file [logical]. */
     fun name(logical: String): String = nameOf(logical)
@@ -82,11 +89,19 @@ class ProfilePaths @Inject constructor(
 
     /** Makes [storage] the source of the decoy's file names and keys; called before the decoy becomes the open wallet. */
     fun openDecoy(storage: DecoyStorage) {
-        decoy?.takeIf { it !== storage }?.forget()
+        val previous = decoy
+        // The same decoy unlocked again: keep its preferences (and the stores reading them), use the new session.
+        if (previous != null && previous !== storage && previous.identity == storage.identity) {
+            storage.settings = previous.settings.also { it.rebind(storage.slot) }
+        }
+        previous?.takeIf { it !== storage }?.forget()
         decoy = storage
     }
 
     private fun decoyStorage(): DecoyStorage = checkNotNull(decoy) { "The decoy wallet's files are only reachable while it is open" }
+
+    /** The open decoy's preferences, kept in its vault slot. */
+    fun decoySettings(): SlotSettings = decoyStorage().settings
 
     /** Folder of wallet files of [profile] (the active one by default); created on demand. */
     fun dir(profile: WalletProfile = active.current): File =
