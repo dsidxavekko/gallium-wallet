@@ -37,4 +37,9 @@
     <string name="home_notes_body">حالياً لا يستطيع أحد إرفاق ملاحظة بالمال الذي يرسله إليك. التفعيل يكلف جزءاً صغيراً من سنت، مرة واحدة.</string>
     <string name="home_notes_turn_on">تفعيل</string>
     <string name="home_notes_later">ليس الآن</string>
+    <string name="home_update_title">يتوفر إصدار جديد</string>
+    <string name="home_update_body">صدر الإصدار %1$s. نزّله من موقع Gallium.</string>
+    <string name="home_update_download">تنزيل</string>
+    <string name="home_update_later">لاحقًا</string>
+    <string name="home_message_close">إغلاق</string>
 </resources>

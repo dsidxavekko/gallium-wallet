@@ -33,4 +33,9 @@
     <string name="home_notes_body">Şu anda kimse size gönderdiği paraya not ekleyemiyor. Açmak bir kez, bir sentin çok küçük bir kısmına mal olur.</string>
     <string name="home_notes_turn_on">Aç</string>
     <string name="home_notes_later">Şimdi değil</string>
+    <string name="home_update_title">Yeni bir sürüm var</string>
+    <string name="home_update_body">%1$s sürümü çıktı. Gallium web sitesinden indirin.</string>
+    <string name="home_update_download">İndir</string>
+    <string name="home_update_later">Sonra</string>
+    <string name="home_message_close">Kapat</string>
 </resources>

@@ -34,4 +34,9 @@
     <string name="home_notes_body">Per ora nessuno può aggiungere una nota al denaro che ti invia. Attivarlo costa una frazione di centesimo, una volta sola.</string>
     <string name="home_notes_turn_on">Attiva</string>
     <string name="home_notes_later">Non ora</string>
+    <string name="home_update_title">È disponibile una nuova versione</string>
+    <string name="home_update_body">È uscita la versione %1$s. Scaricala dal sito di Gallium.</string>
+    <string name="home_update_download">Scarica</string>
+    <string name="home_update_later">Più tardi</string>
+    <string name="home_message_close">Chiudi</string>
 </resources>

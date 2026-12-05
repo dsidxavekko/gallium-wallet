@@ -34,4 +34,9 @@
     <string name="home_notes_body">Pour l\'instant, personne ne peut joindre une note à l\'argent qu\'il vous envoie. L\'activation coûte une fraction de centime, une seule fois.</string>
     <string name="home_notes_turn_on">Activer</string>
     <string name="home_notes_later">Pas maintenant</string>
+    <string name="home_update_title">Une nouvelle version est disponible</string>
+    <string name="home_update_body">La version %1$s est sortie. Téléchargez-la sur le site de Gallium.</string>
+    <string name="home_update_download">Télécharger</string>
+    <string name="home_update_later">Plus tard</string>
+    <string name="home_message_close">Fermer</string>
 </resources>

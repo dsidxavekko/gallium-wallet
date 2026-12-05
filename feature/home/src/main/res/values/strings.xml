@@ -33,4 +33,9 @@
     <string name="home_notes_body">Right now nobody can attach a note to money they send you. Turning it on costs a fraction of a cent, once.</string>
     <string name="home_notes_turn_on">Turn on</string>
     <string name="home_notes_later">Not now</string>
+    <string name="home_update_title">A new version is available</string>
+    <string name="home_update_body">Version %1$s is out. Get it from the Gallium website.</string>
+    <string name="home_update_download">Download</string>
+    <string name="home_update_later">Later</string>
+    <string name="home_message_close">Close</string>
 </resources>

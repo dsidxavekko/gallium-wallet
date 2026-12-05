@@ -35,4 +35,9 @@
     <string name="home_notes_body">Зараз ніхто не може додати нотатку до грошей, які надсилає вам. Увімкнення коштує частку цента, один раз.</string>
     <string name="home_notes_turn_on">Увімкнути</string>
     <string name="home_notes_later">Не зараз</string>
+    <string name="home_update_title">Доступна нова версія</string>
+    <string name="home_update_body">Вийшла версія %1$s. Завантажте її з сайту Gallium.</string>
+    <string name="home_update_download">Завантажити</string>
+    <string name="home_update_later">Пізніше</string>
+    <string name="home_message_close">Закрити</string>
 </resources>

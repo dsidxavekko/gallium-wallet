@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,6 +67,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.PublisherMessage
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.ui.AssetIcon
 import app.gallium.wallet.core.ui.GroupedItem
@@ -100,6 +102,7 @@ fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
         onPauseOrDispose { }
@@ -128,8 +131,16 @@ fun HomeRoute(
         onSnoozeBackupCheck = viewModel::snoozeBackupCheck,
         onLock = viewModel::lockNow,
         onDismissHint = viewModel::dismissHint,
+        // No browser on the phone: nothing to open, the card stays.
+        onDownloadUpdate = { runCatching { uriHandler.openUri(WEBSITE) } },
+        onDismissUpdate = viewModel::dismissUpdate,
+        onDismissMessage = viewModel::dismissMessage,
     )
 }
+
+/** Where new releases are published. */
+private const val WEBSITE = "https://dsidxavekko.github.io/gallium-wallet/"
+
 
 /**
  * Single main screen: total balance in dollars and large Send / Receive buttons.
@@ -156,6 +167,9 @@ fun HomeScreen(
     onDismissNotes: () -> Unit = {},
     onLock: () -> Unit = {},
     onDismissHint: () -> Unit = {},
+    onDownloadUpdate: () -> Unit = {},
+    onDismissUpdate: () -> Unit = {},
+    onDismissMessage: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -199,6 +213,20 @@ fun HomeScreen(
             ) {
                 BalanceCard(state)
                 ActionButtons(state.swapAvailable, onSend, onReceive, onSwap)
+                AnimatedVisibility(state.message != null, enter = sectionEnter, exit = sectionExit) {
+                    val message = rememberLast(state.message)
+                    Column {
+                        Spacer(Modifier.height(8.dp))
+                        if (message != null) MessageCard(message, onDismissMessage)
+                    }
+                }
+                AnimatedVisibility(state.newVersion != null, enter = sectionEnter, exit = sectionExit) {
+                    val version = rememberLast(state.newVersion)
+                    Column {
+                        Spacer(Modifier.height(8.dp))
+                        if (version != null) UpdateCard(version, onDownloadUpdate, onDismissUpdate)
+                    }
+                }
                 AnimatedVisibility(state.hint != null, enter = sectionEnter, exit = sectionExit) {
                     // Keeps the last hint while the card fades out.
                     val hint = rememberLast(state.hint)
@@ -376,6 +404,66 @@ private fun HintCard(action: HomeAction, onDismiss: () -> Unit) {
                 modifier = Modifier.align(Alignment.End),
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
             ) { Text(stringResource(R.string.home_hint_dismiss)) }
+        }
+    }
+}
+
+/** The publisher's message for everyone: amber when it is a [PublisherMessage.warning], calm otherwise. */
+@Composable
+private fun MessageCard(message: PublisherMessage, onClose: () -> Unit) {
+    val container = if (message.warning) GalliumTheme.colors.warningContainer else MaterialTheme.colorScheme.secondaryContainer
+    val content = if (message.warning) GalliumTheme.colors.onWarningContainer else MaterialTheme.colorScheme.onSecondaryContainer
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
+    ) {
+        Row(
+            Modifier.padding(start = 20.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(painterResource(if (message.warning) CoreUiR.drawable.ic_warning else CoreUiR.drawable.ic_info), contentDescription = null)
+            Text(
+                message.text,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f).padding(vertical = 12.dp),
+            )
+            IconButton(onClick = onClose) {
+                Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.home_message_close))
+            }
+        }
+    }
+}
+
+/** A newer release is out: where to get it. */
+@Composable
+private fun UpdateCard(version: String, onDownload: () -> Unit, onLater: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(painterResource(CoreUiR.drawable.ic_arrow_downward), contentDescription = null)
+                Text(stringResource(R.string.home_update_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                stringResource(R.string.home_update_body, version),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                TextButton(onClick = onLater) { Text(stringResource(R.string.home_update_later)) }
+                Button(onClick = onDownload) { Text(stringResource(R.string.home_update_download)) }
+            }
         }
     }
 }

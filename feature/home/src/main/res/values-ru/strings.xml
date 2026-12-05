@@ -35,4 +35,9 @@
     <string name="home_notes_body">Сейчас никто не может добавить заметку к деньгам, которые отправляет вам. Включение стоит долю цента, один раз.</string>
     <string name="home_notes_turn_on">Включить</string>
     <string name="home_notes_later">Не сейчас</string>
+    <string name="home_update_title">Доступна новая версия</string>
+    <string name="home_update_body">Вышла версия %1$s. Скачайте её с сайта Gallium.</string>
+    <string name="home_update_download">Скачать</string>
+    <string name="home_update_later">Позже</string>
+    <string name="home_message_close">Закрыть</string>
 </resources>

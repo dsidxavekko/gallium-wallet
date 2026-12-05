@@ -33,4 +33,9 @@
     <string name="home_notes_body">Op dit moment kan niemand een notitie toevoegen aan geld dat hij je stuurt. Inschakelen kost eenmalig een fractie van een cent.</string>
     <string name="home_notes_turn_on">Inschakelen</string>
     <string name="home_notes_later">Niet nu</string>
+    <string name="home_update_title">Er is een nieuwe versie</string>
+    <string name="home_update_body">Versie %1$s is uit. Download hem via de website van Gallium.</string>
+    <string name="home_update_download">Downloaden</string>
+    <string name="home_update_later">Later</string>
+    <string name="home_message_close">Sluiten</string>
 </resources>

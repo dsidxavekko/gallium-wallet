@@ -34,4 +34,9 @@
     <string name="home_notes_body">Acum nimeni nu poate adăuga o notiță la banii pe care ți-i trimite. Activarea costă o fracțiune de cent, o singură dată.</string>
     <string name="home_notes_turn_on">Activează</string>
     <string name="home_notes_later">Nu acum</string>
+    <string name="home_update_title">Este disponibilă o versiune nouă</string>
+    <string name="home_update_body">Versiunea %1$s a apărut. Descarc-o de pe site-ul Gallium.</string>
+    <string name="home_update_download">Descarcă</string>
+    <string name="home_update_later">Mai târziu</string>
+    <string name="home_message_close">Închide</string>
 </resources>

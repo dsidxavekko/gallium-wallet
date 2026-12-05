@@ -35,4 +35,9 @@
     <string name="home_notes_body">Zatím nikdo nemůže přidat poznámku k penězům, které vám posílá. Zapnutí stojí zlomek centu, jednou.</string>
     <string name="home_notes_turn_on">Zapnout</string>
     <string name="home_notes_later">Teď ne</string>
+    <string name="home_update_title">Je k dispozici nová verze</string>
+    <string name="home_update_body">Vyšla verze %1$s. Stáhněte si ji z webu Gallium.</string>
+    <string name="home_update_download">Stáhnout</string>
+    <string name="home_update_later">Později</string>
+    <string name="home_message_close">Zavřít</string>
 </resources>

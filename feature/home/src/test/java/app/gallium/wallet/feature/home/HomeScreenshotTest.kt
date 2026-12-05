@@ -1,6 +1,7 @@
 package app.gallium.wallet.feature.home
 
 import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.PublisherMessage
 import app.gallium.wallet.core.crypto.EvmAddress
 import java.util.TimeZone
 import org.junit.Before
@@ -91,6 +92,50 @@ class HomeScreenshotTest {
     fun notesCard() = captureThemes("home_notes") {
         HomeScreen(
             state = HomeUiState(networkName = "Arc Testnet", balanceText = "$12.00", offerNotes = true),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
+
+    @Test
+    fun updateCard() = captureThemes("home_update") {
+        HomeScreen(
+            state = HomeUiState(networkName = "Arc Mainnet", balanceText = "$12.00", newVersion = "0.9.2"),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
+
+    @Test
+    fun publisherMessage() = captureThemes("home_message") {
+        HomeScreen(
+            state = HomeUiState(
+                networkName = "Arc Mainnet",
+                balanceText = "$12.00",
+                message = PublisherMessage("Arc Mainnet is upgrading tonight at 22:00 UTC. Transfers may take a few minutes.", warning = false),
+            ),
+            onRefresh = {},
+            onSend = {},
+            onReceive = {},
+            onSettings = {},
+        )
+    }
+
+    /** A warning from the publisher, together with a new version, in Simple mode. */
+    @Test
+    fun publisherWarningAndUpdate() = captureThemes("home_message_warning") {
+        HomeScreen(
+            state = HomeUiState(
+                networkName = "Arc Mainnet",
+                balanceText = "$12.00",
+                simple = true,
+                newVersion = "0.9.2",
+                message = PublisherMessage("Version 0.9.0 has a bug in Send. Please update now.", warning = true),
+            ),
             onRefresh = {},
             onSend = {},
             onReceive = {},

@@ -7,7 +7,10 @@ import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
+import app.gallium.wallet.core.chain.AppVersion
 import app.gallium.wallet.core.chain.NoteKey
+import app.gallium.wallet.core.chain.NoticeApi
+import app.gallium.wallet.core.chain.PublisherMessage
 import app.gallium.wallet.core.chain.NoteRecipients
 import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.chain.FiatFormat
@@ -28,7 +31,9 @@ import app.gallium.wallet.core.data.ExchangeRates
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.TokenChoices
 import app.gallium.wallet.core.data.TokenVisibility
+import android.content.Context
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.math.BigDecimal
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
@@ -97,6 +102,10 @@ data class HomeUiState(
     val simple: Boolean = false,
     /** Simple mode: the action to explain right now (Receive first, then Send), null once both were tried. */
     val hint: HomeAction? = null,
+    /** A newer release than the one installed, from the Gallium server ("0.9.2"); null when none or dismissed. */
+    val newVersion: String? = null,
+    /** The publisher's message for everyone, from the Gallium server; null when none or closed. */
+    val message: PublisherMessage? = null,
 )
 
 @HiltViewModel
@@ -114,6 +123,9 @@ class HomeViewModel internal constructor(
     private val profile: ActiveProfile? = null,
     private val now: () -> Long = System::currentTimeMillis,
     private val noteRecipients: NoteRecipients? = null,
+    private val noticeApi: NoticeApi? = null,
+    /** The installed app's version name ("0.9.1"), null when unknown. */
+    private val appVersion: String? = null,
 ) : ViewModel() {
 
     @Inject constructor(
@@ -128,7 +140,14 @@ class HomeViewModel internal constructor(
         appLock: AppLock,
         profile: ActiveProfile,
         noteRecipients: NoteRecipients,
-    ) : this(seedVault, rpc, balances, history, rates, settings, Dispatchers.IO, explorer, visibility, appLock, profile, noteRecipients = noteRecipients)
+        noticeApi: NoticeApi,
+        @ApplicationContext context: Context,
+    ) : this(
+        seedVault, rpc, balances, history, rates, settings, Dispatchers.IO, explorer, visibility, appLock, profile,
+        noteRecipients = noteRecipients,
+        noticeApi = noticeApi,
+        appVersion = installedVersion(context),
+    )
 
     /** Held tokens that aren't Circle's, null until the explorer first answers. */
     private val others = MutableStateFlow<List<OtherToken>?>(null)
@@ -178,6 +197,7 @@ class HomeViewModel internal constructor(
     private val perUsd = mutableMapOf<Fiat, BigDecimal>()
 
     init {
+        loadNotice()
         settings?.let { prefs ->
             // The backup reminder counts from the first time the app runs with a wallet. Not for the decoy: it never
             // shows the reminder, and the write would create its settings file the first time it is opened, so the
@@ -226,6 +246,29 @@ class HomeViewModel internal constructor(
             }
         }
     }
+
+    /**
+     * Asks the Gallium server once per screen for the newest release and the publisher's message. The request is the
+     * same for everyone; a failure shows nothing.
+     */
+    private fun loadNotice() {
+        val api = noticeApi?.takeIf { it.isAvailable } ?: return
+        viewModelScope.launch {
+            val notice = try {
+                api.notice()
+            } catch (_: ChainException) {
+                return@launch
+            }
+            val newer = notice.latestVersion?.takeIf { latest -> appVersion != null && AppVersion.isNewer(latest, appVersion) }
+            _state.update { it.copy(newVersion = newer, message = notice.message) }
+        }
+    }
+
+    /** "Later" on the new-version card: gone until Home is built again. */
+    fun dismissUpdate() = _state.update { it.copy(newVersion = null) }
+
+    /** The close button on the publisher's message: gone until Home is built again. */
+    fun dismissMessage() = _state.update { it.copy(message = null) }
 
     /** The notes offer is worked out once per screen: it costs explorer requests, and the answer rarely changes. */
     private var notesChecked = false
@@ -340,6 +383,10 @@ class HomeViewModel internal constructor(
         const val OTHERS_INTERVAL_MS = 60_000L
     }
 }
+
+/** The installed app's version name, or null if the system can't tell. */
+private fun installedVersion(context: Context): String? =
+    runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
 
 internal fun otherLine(token: OtherToken) = OtherTokenLine(
     token = token.token,

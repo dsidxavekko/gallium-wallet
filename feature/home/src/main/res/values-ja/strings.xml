@@ -32,4 +32,9 @@
     <string name="home_notes_body">今は、あなたに送金する人がメモを添えることができません。オンにする費用は1セントのごく一部で、一度だけです。</string>
     <string name="home_notes_turn_on">オンにする</string>
     <string name="home_notes_later">今はしない</string>
+    <string name="home_update_title">新しいバージョンがあります</string>
+    <string name="home_update_body">バージョン %1$s が公開されました。Gallium のウェブサイトからダウンロードしてください。</string>
+    <string name="home_update_download">ダウンロード</string>
+    <string name="home_update_later">後で</string>
+    <string name="home_message_close">閉じる</string>
 </resources>

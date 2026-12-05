@@ -35,4 +35,9 @@
     <string name="home_notes_body">Teraz nikt nie może dodać notatki do pieniędzy, które Ci wysyła. Włączenie kosztuje ułamek centa, jednorazowo.</string>
     <string name="home_notes_turn_on">Włącz</string>
     <string name="home_notes_later">Nie teraz</string>
+    <string name="home_update_title">Dostępna jest nowa wersja</string>
+    <string name="home_update_body">Wyszła wersja %1$s. Pobierz ją ze strony Gallium.</string>
+    <string name="home_update_download">Pobierz</string>
+    <string name="home_update_later">Później</string>
+    <string name="home_message_close">Zamknij</string>
 </resources>

@@ -33,4 +33,9 @@
     <string name="home_notes_body">Im Moment kann niemand eine Notiz zu Geld hinzufügen, das er dir sendet. Das Einschalten kostet einmalig einen Bruchteil eines Cents.</string>
     <string name="home_notes_turn_on">Einschalten</string>
     <string name="home_notes_later">Nicht jetzt</string>
+    <string name="home_update_title">Eine neue Version ist da</string>
+    <string name="home_update_body">Version %1$s ist erschienen. Lade sie von der Gallium-Website herunter.</string>
+    <string name="home_update_download">Herunterladen</string>
+    <string name="home_update_later">Später</string>
+    <string name="home_message_close">Schließen</string>
 </resources>

@@ -18,6 +18,9 @@ import app.gallium.wallet.core.chain.ExplorerApi
 import app.gallium.wallet.core.chain.ExplorerTokenBalance
 import app.gallium.wallet.core.chain.ExplorerTx
 import app.gallium.wallet.core.chain.NoteRecipients
+import app.gallium.wallet.core.chain.NoticeApi
+import app.gallium.wallet.core.chain.PublisherMessage
+import app.gallium.wallet.core.chain.ServerNotice
 import app.gallium.wallet.core.crypto.SignedTransactionFields
 import app.gallium.wallet.core.data.TokenChoices
 import app.gallium.wallet.core.data.TokenVisibility
@@ -75,7 +78,12 @@ class HomeViewModelTest {
         appLock: AppLock? = null,
         profile: ActiveProfile? = null,
         noteRecipients: NoteRecipients? = null,
-    ) = HomeViewModel(Vault(vaultAddress), rpc, AssetBalances(rpc), null, rates, settings, dispatcher, explorer, visibility, appLock, profile, { clock }, noteRecipients)
+        noticeApi: NoticeApi? = null,
+        appVersion: String? = "0.9.1",
+    ) = HomeViewModel(
+        Vault(vaultAddress), rpc, AssetBalances(rpc), null, rates, settings, dispatcher, explorer, visibility, appLock, profile, { clock },
+        noteRecipients, noticeApi, appVersion,
+    )
 
     private var clock = 1_000_000_000_000L
 
@@ -517,6 +525,81 @@ class HomeViewModelTest {
         advanceUntilIdle()
         assertEquals("$3.00", vm.state.value.balanceText)
         assertEquals(null, vm.state.value.secondaryText)
+    }
+
+    /** The Gallium server's notice: [answer] null means the request fails. */
+    private class Notice(private val answer: ServerNotice?, override val isAvailable: Boolean = true) : NoticeApi {
+        var calls = 0
+
+        override suspend fun notice(): ServerNotice {
+            calls++
+            return answer ?: throw ChainException("Server down")
+        }
+    }
+
+    private fun TestScope.noticeShown(answer: ServerNotice?, appVersion: String? = "0.9.1", available: Boolean = true): HomeUiState {
+        val vm = viewModel(Rpc { usdc("1") }, noticeApi = Notice(answer, available), appVersion = appVersion)
+        advanceUntilIdle()
+        return vm.state.value
+    }
+
+    @Test
+    fun aNewerReleaseIsOffered() = runTest(dispatcher) {
+        assertEquals("0.9.2", noticeShown(ServerNotice("0.9.2", null)).newVersion)
+        assertEquals("1.0", noticeShown(ServerNotice("1.0", null), appVersion = "0.9.1-debug").newVersion)
+    }
+
+    @Test
+    fun theSameOrAnOlderReleaseIsNotOffered() = runTest(dispatcher) {
+        assertNull(noticeShown(ServerNotice("0.9.1", null)).newVersion)
+        assertNull(noticeShown(ServerNotice("0.9.0", null)).newVersion)
+        assertNull(noticeShown(ServerNotice(null, null)).newVersion)
+        // The installed version is unknown: nothing to compare with.
+        assertNull(noticeShown(ServerNotice("0.9.2", null), appVersion = null).newVersion)
+    }
+
+    @Test
+    fun noServerMeansNoRequestAndNoCards() = runTest(dispatcher) {
+        val api = Notice(ServerNotice("0.9.2", PublisherMessage("Hello", warning = false)), isAvailable = false)
+        val vm = viewModel(Rpc { usdc("1") }, noticeApi = api)
+        advanceUntilIdle()
+        assertEquals(0, api.calls)
+        assertNull(vm.state.value.newVersion)
+        assertNull(vm.state.value.message)
+    }
+
+    @Test
+    fun aFailingServerShowsNothing() = runTest(dispatcher) {
+        val state = noticeShown(null)
+        assertNull(state.newVersion)
+        assertNull(state.message)
+        assertFalse(state.error)
+    }
+
+    @Test
+    fun thePublishersMessageIsShownAndCloseHidesIt() = runTest(dispatcher) {
+        val warning = PublisherMessage("Mainnet is slow today", warning = true)
+        val vm = viewModel(Rpc { usdc("1") }, noticeApi = Notice(ServerNotice("0.9.1", warning)))
+        advanceUntilIdle()
+        assertEquals(warning, vm.state.value.message)
+        vm.dismissMessage()
+        advanceUntilIdle()
+        assertNull(vm.state.value.message)
+    }
+
+    @Test
+    fun laterHidesTheNewVersionAndRefreshesDoNotAskAgain() = runTest(dispatcher) {
+        val api = Notice(ServerNotice("0.9.2", PublisherMessage("Hello", warning = false)))
+        val vm = viewModel(Rpc { usdc("1") }, noticeApi = api)
+        advanceUntilIdle()
+        vm.dismissUpdate()
+        vm.refresh()
+        vm.refresh(manual = true)
+        advanceUntilIdle()
+        assertNull(vm.state.value.newVersion)
+        // Closing one card leaves the other.
+        assertEquals("Hello", vm.state.value.message?.text)
+        assertEquals(1, api.calls)
     }
 
     private class Explorer(private val balances: List<ExplorerTokenBalance>, private val sent: List<ExplorerTx> = emptyList()) : ExplorerApi {
