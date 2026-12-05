@@ -483,6 +483,15 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun theDecoyWalletDoesNotStartTheBackupClock() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        val profile = ActiveProfile().apply { set(WalletProfile.DECOY) }
+        viewModel(Rpc { usdc("3") }, settings = settings, profile = profile)
+        advanceUntilIdle()
+        assertEquals(null, settings.backup.value.startedAt)
+    }
+
+    @Test
     fun noWalletMeansNoBackupClock() = runTest(dispatcher) {
         val settings = Settings(Fiat.USD)
         viewModel(Rpc { usdc("3") }, vaultAddress = null, settings = settings)

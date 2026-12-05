@@ -179,8 +179,10 @@ class HomeViewModel internal constructor(
 
     init {
         settings?.let { prefs ->
-            // The backup reminder counts from the first time the app runs with a wallet.
-            if (seedVault.hasWallet()) viewModelScope.launch { prefs.startBackupClock(now()) }
+            // The backup reminder counts from the first time the app runs with a wallet. Not for the decoy: it never
+            // shows the reminder, and the write would create its settings file the first time it is opened, so the
+            // app's files would change just because the decoy's PIN was typed.
+            if (seedVault.hasWallet() && profile?.isDecoy != true) viewModelScope.launch { prefs.startBackupClock(now()) }
             viewModelScope.launch {
                 prefs.totalCurrency.collect { chosen ->
                     currency = chosen
