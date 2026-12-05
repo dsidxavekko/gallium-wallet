@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">Het mislukte op het netwerk. Alleen de kleine kosten zijn betaald.</string>
     <string name="permissions_failed_unknown">De verbinding viel weg. Trek omlaag om te vernieuwen en te zien of het gelukt is.</string>
     <string name="permissions_back">Terug naar de lijst</string>
+    <string name="permissions_check_button">Deze app controleren</string>
+    <string name="permissions_check_checking">Controleren…</string>
+    <string name="permissions_check_failed">Controleren lukt nu niet.</string>
+    <string name="permissions_check_green">Geen waarschuwingssignalen</string>
+    <string name="permissions_check_yellow">Wees voorzichtig</string>
+    <string name="permissions_check_red">Lijkt gevaarlijk</string>
+    <string name="permissions_check_green_text">Niets verdachts gevonden. Dat is geen garantie dat de app veilig is.</string>
+    <string name="permissions_check_yellow_text">Wees voorzichtig met deze app. Herken je hem niet, verwijder dan de toestemming.</string>
+    <string name="permissions_check_red_text">Deze app lijkt gevaarlijk. Verwijder de toestemming.</string>
 </resources>

@@ -1,9 +1,11 @@
 package app.gallium.wallet.feature.permissions
 
 import app.gallium.wallet.core.chain.Abi
+import app.gallium.wallet.core.chain.AddressRisk
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.DryRun
 import app.gallium.wallet.core.chain.Erc20
+import app.gallium.wallet.core.chain.RiskLevel
 import app.gallium.wallet.core.chain.FeeSuggestion
 import app.gallium.wallet.core.chain.Simulation
 import app.gallium.wallet.core.chain.TokenAllowance
@@ -53,6 +55,38 @@ class PermissionsScreenshotTest {
     @Test
     fun removed() = captureThemes("permissions_removed") {
         PermissionList(PermissionsState.Loaded(emptyList(), notice = Notice.Removed), onRemove = {})
+    }
+
+    private val vault = EvmAddress("0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC")
+    private val pool = EvmAddress("0x90F79bf6EB2c4f870365E785982E1f101E93b906")
+
+    private fun permission(spender: EvmAddress, name: String?) =
+        TokenAllowance(Usdc.ERC20_ADDRESS, usdcInfo, spender, name, Abi.MAX_UINT256, given, Asset.USDC)
+
+    /** Before a check, while it runs, and after it failed. */
+    @Test
+    fun checkStates() = captureThemes("permissions_check_states") {
+        PermissionList(
+            PermissionsState.Loaded(listOf(permission(router, "XyloRouter"), permission(bridge, null), permission(vault, "Vault"))),
+            onRemove = {},
+            appChecks = mapOf(bridge to AppCheck.Checking, vault to AppCheck.Failed),
+        )
+    }
+
+    /** Each colour: green with the app's own words (no server text), yellow and red with the server's. */
+    @Test
+    fun checkResults() = captureThemes("permissions_check_results") {
+        PermissionList(
+            PermissionsState.Loaded(listOf(permission(router, "XyloRouter"), permission(bridge, null), permission(pool, "Pool"))),
+            onRemove = {},
+            appChecks = mapOf(
+                router to AppCheck.Done(AddressRisk(RiskLevel.Green, null)),
+                bridge to AppCheck.Done(
+                    AddressRisk(RiskLevel.Yellow, "The code of this app is not published. If you don't recognise this app, remove the permission."),
+                ),
+                pool to AppCheck.Done(AddressRisk(RiskLevel.Red, "This address is on a list of known scams. Remove the permission.")),
+            ),
+        )
     }
 
     @Test

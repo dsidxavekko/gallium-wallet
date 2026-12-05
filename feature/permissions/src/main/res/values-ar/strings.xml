@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">فشلت العملية على الشبكة. أُنفقت الرسوم الصغيرة فقط.</string>
     <string name="permissions_failed_unknown">انقطع الاتصال. اسحب للتحديث لترى هل تمت العملية.</string>
     <string name="permissions_back">العودة إلى القائمة</string>
+    <string name="permissions_check_button">فحص هذا التطبيق</string>
+    <string name="permissions_check_checking">جارٍ الفحص…</string>
+    <string name="permissions_check_failed">تعذّر الفحص الآن.</string>
+    <string name="permissions_check_green">لا توجد علامات تحذير</string>
+    <string name="permissions_check_yellow">احذر</string>
+    <string name="permissions_check_red">يبدو خطيرًا</string>
+    <string name="permissions_check_green_text">لم نجد شيئًا مريبًا. هذا ليس ضمانًا بأنه آمن.</string>
+    <string name="permissions_check_yellow_text">احذر من هذا التطبيق. إن لم تكن تعرفه، فأزل الإذن.</string>
+    <string name="permissions_check_red_text">يبدو هذا التطبيق خطيرًا. أزل الإذن.</string>
 </resources>

@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">У мережі сталася помилка. Витрачено лише невелику комісію.</string>
     <string name="permissions_failed_unknown">З’єднання обірвалося. Потягніть вниз, щоб оновити й дізнатися, чи все минуло.</string>
     <string name="permissions_back">Назад до списку</string>
+    <string name="permissions_check_button">Перевірити цей застосунок</string>
+    <string name="permissions_check_checking">Перевіряємо…</string>
+    <string name="permissions_check_failed">Зараз не вдалося перевірити.</string>
+    <string name="permissions_check_green">Тривожних ознак немає</string>
+    <string name="permissions_check_yellow">Будьте обережні</string>
+    <string name="permissions_check_red">Виглядає небезпечно</string>
+    <string name="permissions_check_green_text">Нічого підозрілого не знайдено. Але це не гарантія, що він безпечний.</string>
+    <string name="permissions_check_yellow_text">Будьте обережні з цим застосунком. Якщо ви його не впізнаєте, вилучіть дозвіл.</string>
+    <string name="permissions_check_red_text">Цей застосунок виглядає небезпечним. Вилучіть дозвіл.</string>
 </resources>

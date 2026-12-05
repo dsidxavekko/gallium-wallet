@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">V sieti to zlyhalo. Minul sa len malý poplatok.</string>
     <string name="permissions_failed_unknown">Pripojenie sa prerušilo. Potiahnutím obnovíte a uvidíte, či to prešlo.</string>
     <string name="permissions_back">Späť na zoznam</string>
+    <string name="permissions_check_button">Skontrolovať túto aplikáciu</string>
+    <string name="permissions_check_checking">Kontrolujeme…</string>
+    <string name="permissions_check_failed">Teraz sa to nepodarilo skontrolovať.</string>
+    <string name="permissions_check_green">Žiadne varovné signály</string>
+    <string name="permissions_check_yellow">Buďte opatrní</string>
+    <string name="permissions_check_red">Vyzerá nebezpečne</string>
+    <string name="permissions_check_green_text">Nič podozrivé sme nenašli. Nie je to však záruka, že je bezpečná.</string>
+    <string name="permissions_check_yellow_text">S touto aplikáciou buďte opatrní. Ak ju nepoznáte, povolenie odstráňte.</string>
+    <string name="permissions_check_red_text">Táto aplikácia vyzerá nebezpečne. Odstráňte povolenie.</string>
 </resources>

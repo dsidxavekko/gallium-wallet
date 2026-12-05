@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">It failed on the network. Only the small fee was spent.</string>
     <string name="permissions_failed_unknown">The connection dropped. Pull to refresh to see if it went through.</string>
     <string name="permissions_back">Back to the list</string>
+    <string name="permissions_check_button">Check this app</string>
+    <string name="permissions_check_checking">Checking…</string>
+    <string name="permissions_check_failed">Couldn\'t check right now.</string>
+    <string name="permissions_check_green">No warning signs</string>
+    <string name="permissions_check_yellow">Be careful</string>
+    <string name="permissions_check_red">Looks dangerous</string>
+    <string name="permissions_check_green_text">Nothing looked wrong. That is not a promise that it is safe.</string>
+    <string name="permissions_check_yellow_text">Be careful with this app. If you don\'t recognise it, remove the permission.</string>
+    <string name="permissions_check_red_text">This app looks dangerous. Remove the permission.</string>
 </resources>

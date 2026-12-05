@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">Nie udało się w sieci. Wydano tylko drobną opłatę.</string>
     <string name="permissions_failed_unknown">Połączenie się zerwało. Pociągnij, aby odświeżyć i sprawdzić, czy się udało.</string>
     <string name="permissions_back">Wróć do listy</string>
+    <string name="permissions_check_button">Sprawdź tę aplikację</string>
+    <string name="permissions_check_checking">Sprawdzanie…</string>
+    <string name="permissions_check_failed">Nie udało się teraz sprawdzić.</string>
+    <string name="permissions_check_green">Brak sygnałów ostrzegawczych</string>
+    <string name="permissions_check_yellow">Zachowaj ostrożność</string>
+    <string name="permissions_check_red">Wygląda niebezpiecznie</string>
+    <string name="permissions_check_green_text">Nie znaleziono niczego podejrzanego. To jednak nie gwarancja, że jest bezpieczna.</string>
+    <string name="permissions_check_yellow_text">Uważaj na tę aplikację. Jeśli jej nie rozpoznajesz, usuń uprawnienie.</string>
+    <string name="permissions_check_red_text">Ta aplikacja wygląda niebezpiecznie. Usuń uprawnienie.</string>
 </resources>

@@ -2,6 +2,9 @@ package app.gallium.wallet.feature.permissions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.gallium.wallet.core.chain.AddressRisk
+import app.gallium.wallet.core.chain.AddressRiskApi
+import app.gallium.wallet.core.chain.AddressRole
 import app.gallium.wallet.core.chain.AllowanceScanner
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
@@ -34,6 +37,15 @@ sealed interface Notice {
     data object Removed : Notice
 
     data class Failed(val reason: SendFailure) : Notice
+}
+
+/** The server's opinion of one app (the spender of a permission), asked for only when the person taps "Check this app". */
+sealed interface AppCheck {
+    data object Checking : AppCheck
+
+    data class Done(val risk: AddressRisk) : AppCheck
+
+    data object Failed : AppCheck
 }
 
 enum class ConfirmProblem { NotEnoughForFee, Network }
@@ -78,6 +90,7 @@ class PermissionsViewModel @Inject constructor(
     private val previewer: TransactionPreviewer,
     private val sender: TransactionSender,
     private val history: ActivityRepository,
+    private val riskApi: AddressRiskApi,
 ) : ViewModel() {
 
     val owner: EvmAddress = checkNotNull(seedVault.address()) { "No wallet" }
@@ -86,6 +99,13 @@ class PermissionsViewModel @Inject constructor(
 
     private val _state = MutableStateFlow<PermissionsState>(PermissionsState.Loading)
     val state: StateFlow<PermissionsState> = _state.asStateFlow()
+
+    /** False when this build has no server: the screen then doesn't offer "Check this app" at all. */
+    val appCheckAvailable: Boolean get() = riskApi.isAvailable
+
+    // Keyed by the spender, outside [state]: a result stays on its card when the list reloads.
+    private val _appChecks = MutableStateFlow<Map<EvmAddress, AppCheck>>(emptyMap())
+    val appChecks: StateFlow<Map<EvmAddress, AppCheck>> = _appChecks.asStateFlow()
 
     private var items: List<TokenAllowance> = emptyList()
     private var incomplete = false
@@ -125,6 +145,23 @@ class PermissionsViewModel @Inject constructor(
             } catch (_: ChainException) {
                 updateConfirm(item) { it.copy(problem = ConfirmProblem.Network) }
             }
+        }
+    }
+
+    /**
+     * Asks the server about [spender]. Only on a tap, never by itself: the server sees the address of an app the person
+     * uses. A second tap while a check is running does nothing; after a failure it tries again.
+     */
+    fun onCheckApp(spender: EvmAddress) {
+        if (!riskApi.isAvailable || _appChecks.value[spender] == AppCheck.Checking) return
+        _appChecks.update { it + (spender to AppCheck.Checking) }
+        viewModelScope.launch {
+            val result = try {
+                AppCheck.Done(riskApi.check(spender, rpc.network.chainId, AddressRole.Spender))
+            } catch (_: ChainException) {
+                AppCheck.Failed
+            }
+            _appChecks.update { it + (spender to result) }
         }
     }
 

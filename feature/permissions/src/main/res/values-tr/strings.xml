@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">Ağda başarısız oldu. Yalnızca küçük ücret harcandı.</string>
     <string name="permissions_failed_unknown">Bağlantı koptu. Gerçekleşip gerçekleşmediğini görmek için aşağı çekip yenileyin.</string>
     <string name="permissions_back">Listeye dön</string>
+    <string name="permissions_check_button">Bu uygulamayı kontrol et</string>
+    <string name="permissions_check_checking">Kontrol ediliyor…</string>
+    <string name="permissions_check_failed">Şu anda kontrol edilemedi.</string>
+    <string name="permissions_check_green">Uyarı işareti yok</string>
+    <string name="permissions_check_yellow">Dikkatli olun</string>
+    <string name="permissions_check_red">Tehlikeli görünüyor</string>
+    <string name="permissions_check_green_text">Şüpheli bir şey bulunmadı. Bu, güvenli olduğunun garantisi değildir.</string>
+    <string name="permissions_check_yellow_text">Bu uygulamaya karşı dikkatli olun. Tanımıyorsanız izni kaldırın.</string>
+    <string name="permissions_check_red_text">Bu uygulama tehlikeli görünüyor. İzni kaldırın.</string>
 </resources>

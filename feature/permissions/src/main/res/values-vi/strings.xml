@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">Thao tác thất bại trên mạng. Chỉ mất khoản phí nhỏ.</string>
     <string name="permissions_failed_unknown">Kết nối bị gián đoạn. Kéo để làm mới và xem thao tác có thành công không.</string>
     <string name="permissions_back">Về danh sách</string>
+    <string name="permissions_check_button">Kiểm tra ứng dụng này</string>
+    <string name="permissions_check_checking">Đang kiểm tra…</string>
+    <string name="permissions_check_failed">Hiện không kiểm tra được.</string>
+    <string name="permissions_check_green">Không có dấu hiệu đáng ngại</string>
+    <string name="permissions_check_yellow">Hãy cẩn thận</string>
+    <string name="permissions_check_red">Có vẻ nguy hiểm</string>
+    <string name="permissions_check_green_text">Không thấy điều gì đáng ngờ. Điều đó không đảm bảo ứng dụng này an toàn.</string>
+    <string name="permissions_check_yellow_text">Hãy cẩn thận với ứng dụng này. Nếu bạn không nhận ra nó, hãy gỡ quyền.</string>
+    <string name="permissions_check_red_text">Ứng dụng này có vẻ nguy hiểm. Hãy gỡ quyền.</string>
 </resources>

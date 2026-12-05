@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">A eșuat în rețea. S-a cheltuit doar taxa mică.</string>
     <string name="permissions_failed_unknown">Conexiunea s-a întrerupt. Trage pentru a reîmprospăta și a vedea dacă a trecut.</string>
     <string name="permissions_back">Înapoi la listă</string>
+    <string name="permissions_check_button">Verifică această aplicație</string>
+    <string name="permissions_check_checking">Se verifică…</string>
+    <string name="permissions_check_failed">Nu am putut verifica acum.</string>
+    <string name="permissions_check_green">Niciun semnal de alarmă</string>
+    <string name="permissions_check_yellow">Fii atent</string>
+    <string name="permissions_check_red">Pare periculoasă</string>
+    <string name="permissions_check_green_text">Nu am găsit nimic suspect. Asta nu garantează că este sigură.</string>
+    <string name="permissions_check_yellow_text">Fii atent cu această aplicație. Dacă nu o recunoști, elimină permisiunea.</string>
+    <string name="permissions_check_red_text">Această aplicație pare periculoasă. Elimină permisiunea.</string>
 </resources>

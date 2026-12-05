@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">Im Netzwerk ist es fehlgeschlagen. Nur die kleine Gebühr wurde ausgegeben.</string>
     <string name="permissions_failed_unknown">Die Verbindung ist abgebrochen. Zieh zum Aktualisieren, um zu sehen, ob es geklappt hat.</string>
     <string name="permissions_back">Zurück zur Liste</string>
+    <string name="permissions_check_button">Diese App prüfen</string>
+    <string name="permissions_check_checking">Wird geprüft…</string>
+    <string name="permissions_check_failed">Die Prüfung ist gerade nicht möglich.</string>
+    <string name="permissions_check_green">Keine Warnzeichen</string>
+    <string name="permissions_check_yellow">Vorsicht</string>
+    <string name="permissions_check_red">Wirkt gefährlich</string>
+    <string name="permissions_check_green_text">Nichts Auffälliges gefunden. Das ist aber keine Garantie, dass sie sicher ist.</string>
+    <string name="permissions_check_yellow_text">Seien Sie bei dieser App vorsichtig. Wenn Sie sie nicht kennen, entfernen Sie die Berechtigung.</string>
+    <string name="permissions_check_red_text">Diese App wirkt gefährlich. Entfernen Sie die Berechtigung.</string>
 </resources>

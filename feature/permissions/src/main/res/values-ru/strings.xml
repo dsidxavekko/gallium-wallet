@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">Не получилось в сети. Потрачена только небольшая комиссия.</string>
     <string name="permissions_failed_unknown">Соединение прервалось. Потяните вниз, чтобы обновить и проверить, прошло ли.</string>
     <string name="permissions_back">Назад к списку</string>
+    <string name="permissions_check_button">Проверить это приложение</string>
+    <string name="permissions_check_checking">Проверяем…</string>
+    <string name="permissions_check_failed">Сейчас не удалось проверить.</string>
+    <string name="permissions_check_green">Тревожных признаков нет</string>
+    <string name="permissions_check_yellow">Будьте осторожны</string>
+    <string name="permissions_check_red">Выглядит опасно</string>
+    <string name="permissions_check_green_text">Ничего подозрительного не найдено. Но это не гарантия, что оно безопасно.</string>
+    <string name="permissions_check_yellow_text">Будьте осторожны с этим приложением. Если вы его не узнаёте, отзовите разрешение.</string>
+    <string name="permissions_check_red_text">Это приложение выглядит опасным. Отзовите разрешение.</string>
 </resources>

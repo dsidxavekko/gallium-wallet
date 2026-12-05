@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">Échec sur le réseau. Seuls les petits frais ont été dépensés.</string>
     <string name="permissions_failed_unknown">La connexion a été coupée. Tirez pour actualiser et voir si cela est passé.</string>
     <string name="permissions_back">Retour à la liste</string>
+    <string name="permissions_check_button">Vérifier cette appli</string>
+    <string name="permissions_check_checking">Vérification…</string>
+    <string name="permissions_check_failed">Impossible de vérifier pour le moment.</string>
+    <string name="permissions_check_green">Aucun signal d\'alerte</string>
+    <string name="permissions_check_yellow">Soyez prudent</string>
+    <string name="permissions_check_red">Semble dangereuse</string>
+    <string name="permissions_check_green_text">Rien de suspect trouvé. Ce n\'est pas une garantie qu\'elle est sûre.</string>
+    <string name="permissions_check_yellow_text">Soyez prudent avec cette appli. Si vous ne la reconnaissez pas, retirez l\'autorisation.</string>
+    <string name="permissions_check_red_text">Cette appli semble dangereuse. Retirez l\'autorisation.</string>
 </resources>

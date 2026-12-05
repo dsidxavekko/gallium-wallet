@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">Falló en la red. Solo se gastó la pequeña comisión.</string>
     <string name="permissions_failed_unknown">Se cortó la conexión. Desliza para actualizar y ver si se completó.</string>
     <string name="permissions_back">Volver a la lista</string>
+    <string name="permissions_check_button">Revisar esta app</string>
+    <string name="permissions_check_checking">Revisando…</string>
+    <string name="permissions_check_failed">No se pudo revisar ahora.</string>
+    <string name="permissions_check_green">Sin señales de alerta</string>
+    <string name="permissions_check_yellow">Ten cuidado</string>
+    <string name="permissions_check_red">Parece peligrosa</string>
+    <string name="permissions_check_green_text">No encontramos nada sospechoso. Eso no garantiza que sea segura.</string>
+    <string name="permissions_check_yellow_text">Ten cuidado con esta app. Si no la reconoces, quita el permiso.</string>
+    <string name="permissions_check_red_text">Esta app parece peligrosa. Quita el permiso.</string>
 </resources>

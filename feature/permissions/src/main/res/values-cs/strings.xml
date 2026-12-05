@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">V síti to selhalo. Utratil se jen malý poplatek.</string>
     <string name="permissions_failed_unknown">Spojení se přerušilo. Přetažením obnovte a zjistěte, zda to prošlo.</string>
     <string name="permissions_back">Zpět na seznam</string>
+    <string name="permissions_check_button">Zkontrolovat tuto aplikaci</string>
+    <string name="permissions_check_checking">Kontrolujeme…</string>
+    <string name="permissions_check_failed">Teď se to nepodařilo zkontrolovat.</string>
+    <string name="permissions_check_green">Žádné varovné signály</string>
+    <string name="permissions_check_yellow">Buďte opatrní</string>
+    <string name="permissions_check_red">Vypadá nebezpečně</string>
+    <string name="permissions_check_green_text">Nic podezřelého jsme nenašli. Není to ale záruka, že je bezpečná.</string>
+    <string name="permissions_check_yellow_text">S touto aplikací buďte opatrní. Pokud ji nepoznáváte, oprávnění odeberte.</string>
+    <string name="permissions_check_red_text">Tato aplikace vypadá nebezpečně. Odeberte oprávnění.</string>
 </resources>

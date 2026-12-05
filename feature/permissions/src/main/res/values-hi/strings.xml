@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">नेटवर्क पर यह नाकाम रहा। सिर्फ़ छोटा सा शुल्क लगा।</string>
     <string name="permissions_failed_unknown">कनेक्शन टूट गया। देखने के लिए नीचे खींचकर रीफ़्रेश करें कि यह हुआ या नहीं।</string>
     <string name="permissions_back">सूची पर वापस</string>
+    <string name="permissions_check_button">इस ऐप की जाँच करें</string>
+    <string name="permissions_check_checking">जाँच हो रही है…</string>
+    <string name="permissions_check_failed">अभी जाँच नहीं हो सकी।</string>
+    <string name="permissions_check_green">कोई चेतावनी संकेत नहीं</string>
+    <string name="permissions_check_yellow">सावधान रहें</string>
+    <string name="permissions_check_red">खतरनाक लगता है</string>
+    <string name="permissions_check_green_text">कुछ भी संदिग्ध नहीं मिला। यह इस बात की गारंटी नहीं कि यह सुरक्षित है।</string>
+    <string name="permissions_check_yellow_text">इस ऐप से सावधान रहें। अगर आप इसे नहीं पहचानते, तो अनुमति हटा दें।</string>
+    <string name="permissions_check_red_text">यह ऐप खतरनाक लगता है। अनुमति हटा दें।</string>
 </resources>

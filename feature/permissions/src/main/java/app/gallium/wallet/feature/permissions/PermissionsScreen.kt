@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -41,7 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.DryRun
+import app.gallium.wallet.core.chain.RiskLevel
 import app.gallium.wallet.core.chain.TokenAllowance
+import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SendFailure
@@ -70,6 +73,7 @@ import java.util.Locale
 fun PermissionsScreen(onClose: () -> Unit, viewModel: PermissionsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val approvalState by viewModel.approval.state.collectAsStateWithLifecycle()
+    val appChecks by viewModel.appChecks.collectAsStateWithLifecycle()
     val approval = viewModel.approval
     val back = { if (!viewModel.onBack()) onClose() }
     BackHandler { back() }
@@ -124,7 +128,12 @@ fun PermissionsScreen(onClose: () -> Unit, viewModel: PermissionsViewModel = hil
                     Button(onClick = viewModel::refresh) { Text(stringResource(R.string.permissions_retry)) }
                 }
                 is PermissionsState.Loaded -> PullToRefreshBox(isRefreshing = s.refreshing, onRefresh = viewModel::refresh) {
-                    PermissionList(s, onRemove = viewModel::onRemove)
+                    PermissionList(
+                        s,
+                        onRemove = viewModel::onRemove,
+                        appChecks = if (viewModel.appCheckAvailable) appChecks else null,
+                        onCheckApp = viewModel::onCheckApp,
+                    )
                 }
                 is PermissionsState.Confirm -> ConfirmRemoval(s, viewModel.owner, onConfirm = approve)
             }
@@ -132,8 +141,17 @@ fun PermissionsScreen(onClose: () -> Unit, viewModel: PermissionsViewModel = hil
     }
 }
 
+/**
+ * [appChecks] is null when the build has no server: no card offers "Check this app" then. Otherwise it holds the
+ * checks asked for so far, by spender.
+ */
 @Composable
-internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllowance) -> Unit) {
+internal fun PermissionList(
+    state: PermissionsState.Loaded,
+    onRemove: (TokenAllowance) -> Unit,
+    appChecks: Map<EvmAddress, AppCheck>? = null,
+    onCheckApp: (EvmAddress) -> Unit = {},
+) {
     val cascade = rememberCascade()
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -197,14 +215,30 @@ internal fun PermissionList(state: PermissionsState.Loaded, onRemove: (TokenAllo
         }
         if (state.items.isNotEmpty()) {
             item(key = "list") { ListGroup(Modifier.animateItem()) {
-                    state.items.forEachIndexed { index, item -> PermissionCard(item, onRemove, Modifier.cascade(cascade, index)) }
+                    state.items.forEachIndexed { index, item ->
+                        PermissionCard(
+                            item,
+                            onRemove,
+                            checkOffered = appChecks != null,
+                            check = appChecks?.get(item.spender),
+                            onCheckApp = onCheckApp,
+                            modifier = Modifier.cascade(cascade, index),
+                        )
+                    }
                 } }
         }
     }
 }
 
 @Composable
-private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> Unit, modifier: Modifier = Modifier) {
+private fun PermissionCard(
+    item: TokenAllowance,
+    onRemove: (TokenAllowance) -> Unit,
+    checkOffered: Boolean,
+    check: AppCheck?,
+    onCheckApp: (EvmAddress) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     // The symbol a contract reports is whatever it likes ("USDC"): only Circle's own address names the token.
     val official = item.official
     val symbol = official?.symbol ?: stringResource(CoreUiR.string.preview_unknown_token)
@@ -263,13 +297,81 @@ private fun PermissionCard(item: TokenAllowance, onRemove: (TokenAllowance) -> U
                     )
                     FilledTonalButton(onClick = { onRemove(item) }) { Text(stringResource(R.string.permissions_revoke)) }
                 }
+                if (checkOffered) AppCheckSection(check, onCheck = { onCheckApp(item.spender) })
+            }
+        }
+    }
+}
+
+/** "Check this app" ([check] is null until asked for): a text button, then a coloured note with the server's opinion of the app. Advice only. */
+@Composable
+private fun AppCheckSection(check: AppCheck?, onCheck: () -> Unit) {
+    when (check) {
+        null -> TextButton(onClick = onCheck, modifier = Modifier.offset(x = (-12).dp)) {
+            Text(stringResource(R.string.permissions_check_button))
+        }
+        AppCheck.Checking -> Row(
+            Modifier.padding(vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            Text(stringResource(R.string.permissions_check_checking), style = MaterialTheme.typography.bodyMedium)
+        }
+        AppCheck.Failed -> Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.permissions_check_failed),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = onCheck) { Text(stringResource(R.string.permissions_retry)) }
+        }
+        is AppCheck.Done -> {
+            val colors = GalliumTheme.colors
+            val scheme = MaterialTheme.colorScheme
+            val level = check.risk.level
+            val (container, content) = when (level) {
+                RiskLevel.Green -> colors.successContainer to colors.onSuccessContainer
+                RiskLevel.Yellow -> colors.warningContainer to colors.onWarningContainer
+                RiskLevel.Red -> scheme.errorContainer to scheme.onErrorContainer
+            }
+            val icon = when (level) {
+                RiskLevel.Green -> CoreUiR.drawable.ic_verified_user
+                RiskLevel.Yellow -> CoreUiR.drawable.ic_warning
+                RiskLevel.Red -> CoreUiR.drawable.ic_error
+            }
+            val title = when (level) {
+                RiskLevel.Green -> R.string.permissions_check_green
+                RiskLevel.Yellow -> R.string.permissions_check_yellow
+                RiskLevel.Red -> R.string.permissions_check_red
+            }
+            // The server's own words when it sent fit ones; otherwise ours for the colour.
+            val fallback = when (level) {
+                RiskLevel.Green -> R.string.permissions_check_green_text
+                RiskLevel.Yellow -> R.string.permissions_check_yellow_text
+                RiskLevel.Red -> R.string.permissions_check_red_text
+            }
+            Surface(
+                color = container,
+                contentColor = content,
+                shape = MaterialTheme.shapes.large,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            ) {
+                Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+                        Text(check.risk.summary ?: stringResource(fallback), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-internal fun ConfirmRemoval(state: PermissionsState.Confirm, owner: app.gallium.wallet.core.crypto.EvmAddress, onConfirm: () -> Unit) {
+internal fun ConfirmRemoval(state: PermissionsState.Confirm, owner: EvmAddress, onConfirm: () -> Unit) {
     val ready = state.preview != null && state.problem == null && state.preview.simulation.dryRun !is DryRun.Fails
     StepLayout(bottom = { BigButton(stringResource(R.string.permissions_confirm_button), onClick = onConfirm, enabled = ready) }) {
         Text(stringResource(R.string.permissions_confirm_title), style = MaterialTheme.typography.headlineSmall)

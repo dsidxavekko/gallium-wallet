@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">Falhou na rede. Só a pequena taxa foi gasta.</string>
     <string name="permissions_failed_unknown">A conexão caiu. Puxe para atualizar e ver se foi concluído.</string>
     <string name="permissions_back">Voltar à lista</string>
+    <string name="permissions_check_button">Verificar este app</string>
+    <string name="permissions_check_checking">Verificando…</string>
+    <string name="permissions_check_failed">Não foi possível verificar agora.</string>
+    <string name="permissions_check_green">Nenhum sinal de alerta</string>
+    <string name="permissions_check_yellow">Tenha cuidado</string>
+    <string name="permissions_check_red">Parece perigoso</string>
+    <string name="permissions_check_green_text">Nada suspeito encontrado. Isso não garante que ele seja seguro.</string>
+    <string name="permissions_check_yellow_text">Tenha cuidado com este app. Se você não o reconhece, remova a permissão.</string>
+    <string name="permissions_check_red_text">Este app parece perigoso. Remova a permissão.</string>
 </resources>

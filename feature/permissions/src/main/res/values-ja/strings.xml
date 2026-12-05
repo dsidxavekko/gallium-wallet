@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">ネットワークで失敗しました。少額の手数料だけが使われました。</string>
     <string name="permissions_failed_unknown">接続が切れました。引っ張って更新し、完了したか確認してください。</string>
     <string name="permissions_back">一覧に戻る</string>
+    <string name="permissions_check_button">このアプリをチェック</string>
+    <string name="permissions_check_checking">確認中…</string>
+    <string name="permissions_check_failed">今は確認できませんでした。</string>
+    <string name="permissions_check_green">警告サインはありません</string>
+    <string name="permissions_check_yellow">注意してください</string>
+    <string name="permissions_check_red">危険そうです</string>
+    <string name="permissions_check_green_text">怪しい点は見つかりませんでした。ただし、安全だという保証ではありません。</string>
+    <string name="permissions_check_yellow_text">このアプリには注意してください。心当たりがなければ、許可を削除してください。</string>
+    <string name="permissions_check_red_text">このアプリは危険そうです。許可を削除してください。</string>
 </resources>

@@ -27,4 +27,13 @@
     <string name="permissions_failed_reverted">Gagal di jaringan. Hanya biaya kecil yang terpakai.</string>
     <string name="permissions_failed_unknown">Koneksi terputus. Tarik ke bawah untuk menyegarkan dan melihat apakah berhasil.</string>
     <string name="permissions_back">Kembali ke daftar</string>
+    <string name="permissions_check_button">Periksa aplikasi ini</string>
+    <string name="permissions_check_checking">Memeriksa…</string>
+    <string name="permissions_check_failed">Tidak bisa memeriksa saat ini.</string>
+    <string name="permissions_check_green">Tidak ada tanda bahaya</string>
+    <string name="permissions_check_yellow">Hati-hati</string>
+    <string name="permissions_check_red">Tampak berbahaya</string>
+    <string name="permissions_check_green_text">Tidak ditemukan hal mencurigakan. Itu bukan jaminan bahwa aplikasi ini aman.</string>
+    <string name="permissions_check_yellow_text">Hati-hati dengan aplikasi ini. Jika Anda tidak mengenalinya, hapus izinnya.</string>
+    <string name="permissions_check_red_text">Aplikasi ini tampak berbahaya. Hapus izinnya.</string>
 </resources>
