@@ -26,7 +26,7 @@ dependencies {
     implementation(libs.okhttp)
     // duress-vault (MIT OR Apache-2.0): the PIN vault for the real and decoy wallets. The release AAR from
     // github.com/dsidxavekko/duress-vault, checked with SHA256SUMS and `gh attestation verify` before it was added.
-    implementation(files("libs/duress-android-0.1.0-alpha.3.aar"))
+    implementation(files("libs/duress-android-0.1.0-alpha.4.aar"))
     implementation(libs.jna) { artifact { type = "aar" } }
     api(libs.kotlinx.coroutines.core)
     implementation(libs.hilt.android)

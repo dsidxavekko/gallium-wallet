@@ -45,7 +45,7 @@ the Kotlin sources are under `src/main/java/app/gallium/wallet/`.
 
 Third party: [Trust Wallet Core](https://github.com/trustwallet/wallet-core) (native library for BIP-39, derivation and
 signing). It is wrapped in `core:crypto` and is part of the trust base; its own audit status is Trust Wallet's.
-[duress-vault](https://github.com/dsidxavekko/duress-vault) 0.1.0-alpha.3 (the PIN vault, a native library called
+[duress-vault](https://github.com/dsidxavekko/duress-vault) 0.1.0-alpha.4 (the PIN vault, a native library called
 through JNA; the release AAR is checked against its `SHA256SUMS` and build attestation) is part of the trust base too.
 It is an alpha and has not been audited.
 
