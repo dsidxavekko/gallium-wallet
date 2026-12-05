@@ -48,4 +48,15 @@
     <string name="history_explain_caption">كُتب تلقائيًا من بيانات عامة. قد يكون غير دقيق.</string>
     <string name="history_explain_failed">تعذّر الشرح الآن</string>
     <string name="history_explain_retry">أعد المحاولة</string>
+    <string name="history_report">الإبلاغ عن هذا العنوان</string>
+    <string name="history_report_title">الإبلاغ عن هذا العنوان؟</string>
+    <string name="history_report_text">سنراجعه يدويًا. إن كان احتيالًا، فسيُحذَّر مستخدمو Gallium الآخرون قبل أن يدفعوا إليه. يُرسَل هذا العنوان فقط.</string>
+    <string name="history_report_scam">إنه احتيال</string>
+    <string name="history_report_look_alike">ينسخ عنوانًا أعرفه</string>
+    <string name="history_report_impersonation">ينتحل شخصية شخص آخر</string>
+    <string name="history_report_confirm">إبلاغ</string>
+    <string name="history_report_cancel">إلغاء</string>
+    <string name="history_report_sending">جارٍ إرسال البلاغ…</string>
+    <string name="history_report_done">شكرًا. سنراجعه.</string>
+    <string name="history_report_failed">تعذّر إرسال البلاغ</string>
 </resources>

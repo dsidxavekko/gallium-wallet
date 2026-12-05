@@ -118,4 +118,12 @@ class HistoryScreenshotTest {
     @Test fun calledDetailsExplainFailed() = captureThemes("history_details_explain_failed") {
         ActivityDetailsScreen(Activity("0x09", t - 900, Activity.Kind.Called(xylo), fee), state, "https://x", onBack = {}, explanation = ExplainUi.Failed)
     }
+
+    @Test fun receivedDetailsReportDialog() = captureThemes("history_details_report_dialog") {
+        ActivityDetailsScreen(items[0], state, "https://x", onBack = {}, report = ReportUi.Offered, reportDialogOpen = true)
+    }
+
+    @Test fun receivedDetailsReported() = captureThemes("history_details_reported") {
+        ActivityDetailsScreen(items[5], state, "https://x", onBack = {}, report = ReportUi.Done)
+    }
 }

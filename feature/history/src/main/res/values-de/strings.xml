@@ -44,4 +44,15 @@
     <string name="history_explain_caption">Automatisch aus öffentlichen Daten geschrieben. Kann falsch sein.</string>
     <string name="history_explain_failed">Konnte das gerade nicht erklären</string>
     <string name="history_explain_retry">Erneut versuchen</string>
+    <string name="history_report">Diese Adresse melden</string>
+    <string name="history_report_title">Diese Adresse melden?</string>
+    <string name="history_report_text">Wir prüfen sie von Hand. Ist es Betrug, werden andere Gallium-Nutzer gewarnt, bevor sie an sie zahlen. Gesendet wird nur diese Adresse.</string>
+    <string name="history_report_scam">Es ist Betrug</string>
+    <string name="history_report_look_alike">Sie ahmt eine mir bekannte Adresse nach</string>
+    <string name="history_report_impersonation">Sie gibt sich als jemand anderes aus</string>
+    <string name="history_report_confirm">Melden</string>
+    <string name="history_report_cancel">Abbrechen</string>
+    <string name="history_report_sending">Meldung wird gesendet…</string>
+    <string name="history_report_done">Danke. Wir sehen uns das an.</string>
+    <string name="history_report_failed">Meldung konnte nicht gesendet werden</string>
 </resources>

@@ -45,4 +45,15 @@
     <string name="history_explain_caption">Scritto automaticamente da dati pubblici. Potrebbe essere sbagliato.</string>
     <string name="history_explain_failed">Impossibile spiegarlo adesso</string>
     <string name="history_explain_retry">Riprova</string>
+    <string name="history_report">Segnala questo indirizzo</string>
+    <string name="history_report_title">Segnalare questo indirizzo?</string>
+    <string name="history_report_text">Lo controlleremo a mano. Se è una truffa, gli altri utenti di Gallium saranno avvisati prima di pagarlo. Viene inviato solo questo indirizzo.</string>
+    <string name="history_report_scam">È una truffa</string>
+    <string name="history_report_look_alike">Imita un indirizzo che conosco</string>
+    <string name="history_report_impersonation">Si spaccia per qualcun altro</string>
+    <string name="history_report_confirm">Segnala</string>
+    <string name="history_report_cancel">Annulla</string>
+    <string name="history_report_sending">Invio della segnalazione…</string>
+    <string name="history_report_done">Grazie. Lo controlleremo.</string>
+    <string name="history_report_failed">Impossibile inviare la segnalazione</string>
 </resources>

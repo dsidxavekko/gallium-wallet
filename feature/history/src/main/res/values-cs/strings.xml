@@ -46,4 +46,15 @@
     <string name="history_explain_caption">Napsáno automaticky z veřejných dat. Může být nepřesné.</string>
     <string name="history_explain_failed">Teď se to nepodařilo vysvětlit</string>
     <string name="history_explain_retry">Zkusit znovu</string>
+    <string name="history_report">Nahlásit tuto adresu</string>
+    <string name="history_report_title">Nahlásit tuto adresu?</string>
+    <string name="history_report_text">Zkontrolujeme ji ručně. Pokud jde o podvod, ostatní uživatelé Gallium budou varováni dřív, než na ni zaplatí. Odešle se jen tato adresa.</string>
+    <string name="history_report_scam">Je to podvod</string>
+    <string name="history_report_look_alike">Napodobuje adresu, kterou znám</string>
+    <string name="history_report_impersonation">Vydává se za někoho jiného</string>
+    <string name="history_report_confirm">Nahlásit</string>
+    <string name="history_report_cancel">Zrušit</string>
+    <string name="history_report_sending">Odesíláme hlášení…</string>
+    <string name="history_report_done">Děkujeme. Podíváme se na to.</string>
+    <string name="history_report_failed">Hlášení se nepodařilo odeslat</string>
 </resources>

@@ -43,4 +43,15 @@
     <string name="history_explain_caption">Được viết tự động từ dữ liệu công khai. Có thể sai.</string>
     <string name="history_explain_failed">Hiện không giải thích được</string>
     <string name="history_explain_retry">Thử lại</string>
+    <string name="history_report">Báo cáo địa chỉ này</string>
+    <string name="history_report_title">Báo cáo địa chỉ này?</string>
+    <string name="history_report_text">Chúng tôi sẽ kiểm tra thủ công. Nếu là lừa đảo, những người dùng Gallium khác sẽ được cảnh báo trước khi thanh toán cho địa chỉ này. Chỉ địa chỉ này được gửi đi.</string>
+    <string name="history_report_scam">Đây là lừa đảo</string>
+    <string name="history_report_look_alike">Nó sao chép một địa chỉ tôi biết</string>
+    <string name="history_report_impersonation">Nó giả mạo người khác</string>
+    <string name="history_report_confirm">Báo cáo</string>
+    <string name="history_report_cancel">Hủy</string>
+    <string name="history_report_sending">Đang gửi báo cáo…</string>
+    <string name="history_report_done">Cảm ơn. Chúng tôi sẽ xem xét.</string>
+    <string name="history_report_failed">Không gửi được báo cáo</string>
 </resources>

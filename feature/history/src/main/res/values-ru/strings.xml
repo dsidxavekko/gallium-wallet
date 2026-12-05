@@ -46,4 +46,15 @@
     <string name="history_explain_caption">Написано автоматически по публичным данным. Может быть неточным.</string>
     <string name="history_explain_failed">Сейчас не удалось объяснить</string>
     <string name="history_explain_retry">Попробовать снова</string>
+    <string name="history_report">Пожаловаться на адрес</string>
+    <string name="history_report_title">Пожаловаться на этот адрес?</string>
+    <string name="history_report_text">Мы проверим его вручную. Если это мошенники, других пользователей Gallium предупредят, прежде чем они заплатят на него. Отправляется только этот адрес.</string>
+    <string name="history_report_scam">Это мошенники</string>
+    <string name="history_report_look_alike">Он копирует знакомый мне адрес</string>
+    <string name="history_report_impersonation">Выдаёт себя за кого-то другого</string>
+    <string name="history_report_confirm">Пожаловаться</string>
+    <string name="history_report_cancel">Отмена</string>
+    <string name="history_report_sending">Отправляем жалобу…</string>
+    <string name="history_report_done">Спасибо. Мы проверим.</string>
+    <string name="history_report_failed">Не удалось отправить жалобу</string>
 </resources>

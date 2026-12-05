@@ -13,6 +13,8 @@ import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.PaymentNote
 import app.gallium.wallet.core.chain.ForeignText
 import app.gallium.wallet.core.chain.Hex
+import app.gallium.wallet.core.chain.InboxApi
+import app.gallium.wallet.core.chain.ReportReason
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.NoteCipher
 import app.gallium.wallet.core.crypto.NoteReader
@@ -141,6 +143,24 @@ sealed interface ExplainUi {
     data object Failed : ExplainUi
 }
 
+/** What the details show about reporting the other side of a payment to the app's publisher. */
+sealed interface ReportUi {
+    /** Not offered: not a payment, the wallet's own address, one of Circle's token contracts, or the build has no server. */
+    data object None : ReportUi
+
+    /** The "Report this address" button. Nothing is sent before the person taps it and confirms the dialog. */
+    data object Offered : ReportUi
+
+    /** The report is on its way. */
+    data object Sending : ReportUi
+
+    /** The server took the report; the button is gone for this address while the screen lives. */
+    data object Done : ReportUi
+
+    /** The report didn't go out; a retry sends it again with the same [reason] the person chose. */
+    data class Failed(val reason: ReportReason) : ReportUi
+}
+
 /** One activity in detail, with "Save as contact" for the people (not contracts) involved. */
 @HiltViewModel
 class ActivityDetailsViewModel @Inject constructor(
@@ -153,6 +173,7 @@ class ActivityDetailsViewModel @Inject constructor(
     private val paymentNotes: PaymentNotes,
     private val rpc: ChainRpc,
     private val callExplain: CallExplainApi,
+    private val inbox: InboxApi,
 ) : ViewModel() {
 
     val activity: Activity? = savedState.get<String>(HASH_ARG)?.let(repository::find)
@@ -269,6 +290,44 @@ class ActivityDetailsViewModel @Inject constructor(
         }
     }
 
+    /** The address that may be reported: the other side of a payment, never the wallet itself or a Circle token contract. */
+    private val reportable: EvmAddress? = activity?.let { reportTarget(it, repository.state.value.owner, network, inbox.isAvailable) }
+
+    /** Report states by address, kept while the screen lives: a reported address isn't offered again. */
+    private val reports = MutableStateFlow<Map<EvmAddress, ReportUi>>(emptyMap())
+
+    val report: StateFlow<ReportUi> = reports.map { reportStateOf(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, reportStateOf(reports.value))
+
+    private fun reportStateOf(known: Map<EvmAddress, ReportUi>): ReportUi {
+        val address = reportable ?: return ReportUi.None
+        return known[address] ?: ReportUi.Offered
+    }
+
+    /**
+     * Sends the counterparty's address, the chain ID and [reason]: called only after the person confirmed the dialog
+     * (or tapped "Try again" after a failure). Nothing else goes with it.
+     */
+    fun reportAddress(reason: ReportReason) {
+        val address = reportable ?: return
+        when (reports.value[address]) {
+            ReportUi.Sending, ReportUi.Done -> return
+            else -> Unit
+        }
+        reports.update { it + (address to ReportUi.Sending) }
+        viewModelScope.launch {
+            val result = try {
+                inbox.reportAddress(address, chainId, reason)
+                ReportUi.Done
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                ReportUi.Failed(reason)
+            }
+            reports.update { it + (address to result) }
+        }
+    }
+
     // Starts from what is already in memory: the header's names are right in the very first frame,
     // so the row's title flies into place without changing on the way.
     val state: StateFlow<HistoryUiState> = combine(repository.state, contactBook.contacts) { activity, contacts ->
@@ -303,6 +362,22 @@ class ActivityDetailsViewModel @Inject constructor(
 
     companion object {
         const val HASH_ARG = "hash"
+
+        /**
+         * The address a person may report for [activity]: whoever paid the wallet or was paid by it (also for unknown
+         * tokens), when the server is there. Never the wallet's own address ([owner]; unknown → nothing offered) and
+         * never one of Circle's official token contracts on [network].
+         */
+        internal fun reportTarget(activity: Activity, owner: EvmAddress?, network: ArcNetwork, available: Boolean): EvmAddress? {
+            if (!available || owner == null) return null
+            val address = when (val kind = activity.kind) {
+                is Activity.Kind.Sent -> kind.to
+                is Activity.Kind.Received -> kind.from
+                is Activity.Kind.Approved, is Activity.Kind.Revoked, is Activity.Kind.Called -> return null
+            }
+            if (address == owner || network.assetOf(address) != null) return null
+            return address
+        }
 
         /** A contract call sent by the wallet itself ([Activity.fee] is set only for those), when the server is there. */
         internal fun canExplain(activity: Activity, available: Boolean): Boolean {

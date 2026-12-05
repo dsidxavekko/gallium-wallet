@@ -43,4 +43,15 @@
     <string name="history_explain_caption">公開データから自動で作成されました。誤りがある可能性があります。</string>
     <string name="history_explain_failed">今は説明できませんでした</string>
     <string name="history_explain_retry">再試行</string>
+    <string name="history_report">このアドレスを報告</string>
+    <string name="history_report_title">このアドレスを報告しますか？</string>
+    <string name="history_report_text">担当者が手作業で確認します。詐欺であれば、ほかの Gallium ユーザーが支払う前に警告が表示されます。送信されるのはこのアドレスだけです。</string>
+    <string name="history_report_scam">詐欺です</string>
+    <string name="history_report_look_alike">知っているアドレスに似せています</string>
+    <string name="history_report_impersonation">別の人になりすましています</string>
+    <string name="history_report_confirm">報告</string>
+    <string name="history_report_cancel">キャンセル</string>
+    <string name="history_report_sending">報告を送信しています…</string>
+    <string name="history_report_done">ありがとうございます。確認します。</string>
+    <string name="history_report_failed">報告を送信できませんでした</string>
 </resources>

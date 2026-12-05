@@ -46,4 +46,15 @@
     <string name="history_explain_caption">Napisane automatycznie na podstawie publicznych danych. Może zawierać błędy.</string>
     <string name="history_explain_failed">Nie udało się teraz tego wyjaśnić</string>
     <string name="history_explain_retry">Spróbuj ponownie</string>
+    <string name="history_report">Zgłoś ten adres</string>
+    <string name="history_report_title">Zgłosić ten adres?</string>
+    <string name="history_report_text">Sprawdzimy go ręcznie. Jeśli to oszustwo, inni użytkownicy Gallium zostaną ostrzeżeni, zanim na niego zapłacą. Wysyłany jest tylko ten adres.</string>
+    <string name="history_report_scam">To oszustwo</string>
+    <string name="history_report_look_alike">Podszywa się pod znany mi adres</string>
+    <string name="history_report_impersonation">Udaje kogoś innego</string>
+    <string name="history_report_confirm">Zgłoś</string>
+    <string name="history_report_cancel">Anuluj</string>
+    <string name="history_report_sending">Wysyłanie zgłoszenia…</string>
+    <string name="history_report_done">Dziękujemy. Sprawdzimy to.</string>
+    <string name="history_report_failed">Nie udało się wysłać zgłoszenia</string>
 </resources>

@@ -44,4 +44,15 @@
     <string name="history_explain_caption">Automatisch geschreven op basis van openbare gegevens. Kan onjuist zijn.</string>
     <string name="history_explain_failed">Kon dit nu niet uitleggen</string>
     <string name="history_explain_retry">Opnieuw proberen</string>
+    <string name="history_report">Dit adres melden</string>
+    <string name="history_report_title">Dit adres melden?</string>
+    <string name="history_report_text">We controleren het met de hand. Is het oplichting, dan worden andere Gallium-gebruikers gewaarschuwd voordat ze ernaar betalen. Alleen dit adres wordt verstuurd.</string>
+    <string name="history_report_scam">Het is oplichting</string>
+    <string name="history_report_look_alike">Het lijkt op een adres dat ik ken</string>
+    <string name="history_report_impersonation">Het doet zich voor als iemand anders</string>
+    <string name="history_report_confirm">Melden</string>
+    <string name="history_report_cancel">Annuleren</string>
+    <string name="history_report_sending">Melding versturen…</string>
+    <string name="history_report_done">Bedankt. We gaan het bekijken.</string>
+    <string name="history_report_failed">Kan de melding niet versturen</string>
 </resources>

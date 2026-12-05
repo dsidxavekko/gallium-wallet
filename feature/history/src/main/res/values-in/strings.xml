@@ -43,4 +43,15 @@
     <string name="history_explain_caption">Ditulis otomatis dari data publik. Bisa saja keliru.</string>
     <string name="history_explain_failed">Tidak dapat menjelaskan saat ini</string>
     <string name="history_explain_retry">Coba lagi</string>
+    <string name="history_report">Laporkan alamat ini</string>
+    <string name="history_report_title">Laporkan alamat ini?</string>
+    <string name="history_report_text">Kami akan memeriksanya secara manual. Jika ini penipuan, pengguna Gallium lain akan diperingatkan sebelum membayar ke alamat ini. Hanya alamat ini yang dikirim.</string>
+    <string name="history_report_scam">Ini penipuan</string>
+    <string name="history_report_look_alike">Meniru alamat yang saya kenal</string>
+    <string name="history_report_impersonation">Menyamar sebagai orang lain</string>
+    <string name="history_report_confirm">Laporkan</string>
+    <string name="history_report_cancel">Batal</string>
+    <string name="history_report_sending">Mengirim laporan…</string>
+    <string name="history_report_done">Terima kasih. Kami akan memeriksanya.</string>
+    <string name="history_report_failed">Laporan tidak dapat dikirim</string>
 </resources>

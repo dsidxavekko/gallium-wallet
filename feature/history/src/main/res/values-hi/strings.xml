@@ -44,4 +44,15 @@
     <string name="history_explain_caption">सार्वजनिक डेटा से अपने-आप लिखा गया। यह गलत हो सकता है।</string>
     <string name="history_explain_failed">अभी समझा नहीं सके</string>
     <string name="history_explain_retry">फिर कोशिश करें</string>
+    <string name="history_report">इस पते की रिपोर्ट करें</string>
+    <string name="history_report_title">इस पते की रिपोर्ट करें?</string>
+    <string name="history_report_text">हम इसे हाथ से जाँचेंगे। अगर यह धोखा है, तो Gallium के दूसरे उपयोगकर्ताओं को इसे भुगतान करने से पहले चेतावनी दी जाएगी। सिर्फ़ यही पता भेजा जाता है।</string>
+    <string name="history_report_scam">यह धोखा है</string>
+    <string name="history_report_look_alike">यह मेरे जाने-पहचाने पते की नकल है</string>
+    <string name="history_report_impersonation">यह किसी और होने का दिखावा करता है</string>
+    <string name="history_report_confirm">रिपोर्ट करें</string>
+    <string name="history_report_cancel">रद्द करें</string>
+    <string name="history_report_sending">रिपोर्ट भेजी जा रही है…</string>
+    <string name="history_report_done">धन्यवाद। हम इसे देखेंगे।</string>
+    <string name="history_report_failed">रिपोर्ट नहीं भेजी जा सकी</string>
 </resources>

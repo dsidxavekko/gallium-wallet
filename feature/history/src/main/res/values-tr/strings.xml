@@ -44,4 +44,15 @@
     <string name="history_explain_caption">Herkese açık verilerden otomatik olarak yazıldı. Yanlış olabilir.</string>
     <string name="history_explain_failed">Şu anda açıklanamadı</string>
     <string name="history_explain_retry">Tekrar dene</string>
+    <string name="history_report">Bu adresi bildir</string>
+    <string name="history_report_title">Bu adres bildirilsin mi?</string>
+    <string name="history_report_text">Elle kontrol edeceğiz. Dolandırıcılıksa diğer Gallium kullanıcıları ona ödeme yapmadan önce uyarılacak. Yalnızca bu adres gönderilir.</string>
+    <string name="history_report_scam">Dolandırıcılık</string>
+    <string name="history_report_look_alike">Tanıdığım bir adresi taklit ediyor</string>
+    <string name="history_report_impersonation">Başka biri gibi davranıyor</string>
+    <string name="history_report_confirm">Bildir</string>
+    <string name="history_report_cancel">İptal</string>
+    <string name="history_report_sending">Bildirim gönderiliyor…</string>
+    <string name="history_report_done">Teşekkürler. İnceleyeceğiz.</string>
+    <string name="history_report_failed">Bildirim gönderilemedi</string>
 </resources>

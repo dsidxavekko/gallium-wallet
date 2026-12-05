@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -22,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -51,6 +56,7 @@ import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.DollarFormat
 import app.gallium.wallet.core.chain.FeeSummary
+import app.gallium.wallet.core.chain.ReportReason
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.ActivityState
@@ -255,6 +261,7 @@ fun ActivityDetailsRoute(
     }
     val note by viewModel.note.collectAsStateWithLifecycle()
     val explanation by viewModel.explanation.collectAsStateWithLifecycle()
+    val report by viewModel.report.collectAsStateWithLifecycle()
     val approval = viewModel.approval
     val approvalState by approval.state.collectAsStateWithLifecycle()
     // Back from the PIN pad returns to the details, not out of them.
@@ -290,6 +297,8 @@ fun ActivityDetailsRoute(
         onRevealNote = viewModel::revealNote,
         explanation = explanation,
         onExplain = viewModel::explain,
+        report = report,
+        onReport = viewModel::reportAddress,
         activity = activity,
         state = state,
         explorerUrl = viewModel.explorerUrl,
@@ -320,6 +329,10 @@ internal fun ActivityDetailsScreen(
     onRevealNote: () -> Unit = {},
     explanation: ExplainUi = ExplainUi.None,
     onExplain: () -> Unit = {},
+    report: ReportUi = ReportUi.None,
+    onReport: (ReportReason) -> Unit = {},
+    /** For screenshots: the report dialog already open. */
+    reportDialogOpen: Boolean = false,
 ) {
     val lookAlike = state.lookAlikes[activity.hash]
     val context = LocalContext.current
@@ -420,6 +433,7 @@ internal fun ActivityDetailsScreen(
                     leading = name?.let { { ContactAvatar(it) } },
                 )
             }
+            ReportBlock(report, onReport, reportDialogOpen)
             NoteTile(note, onReadNote, onRevealNote)
             ExplainBlock(explanation, onExplain)
             // Short facts in one tile: label on the left, value on the right.
@@ -543,6 +557,104 @@ private fun ExplainBlock(explanation: ExplainUi, onExplain: () -> Unit) {
             TextButton(onClick = onExplain) { Text(stringResource(R.string.history_explain_retry)) }
         }
     }
+}
+
+/**
+ * "Report this address" under the counterparty: a tap opens a dialog that says what is sent and asks why; only
+ * "Report" there sends anything. Then a sending line, a thank-you, or a failure line with a retry (same reason).
+ */
+@Composable
+private fun ReportBlock(report: ReportUi, onReport: (ReportReason) -> Unit, dialogOpen: Boolean) {
+    var open by rememberSaveable { mutableStateOf(dialogOpen) }
+    if (open && (report == ReportUi.Offered || report is ReportUi.Failed)) {
+        ReportDialog(onReport = { open = false; onReport(it) }, onDismiss = { open = false })
+    }
+    when (report) {
+        ReportUi.None -> Unit
+        ReportUi.Offered -> TextButton(onClick = { open = true }, modifier = Modifier.padding(start = 4.dp)) {
+            Icon(painterResource(CoreUiR.drawable.ic_warning), contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(stringResource(R.string.history_report), modifier = Modifier.padding(start = 8.dp))
+        }
+        ReportUi.Sending -> Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            Text(
+                stringResource(R.string.history_report_sending),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        ReportUi.Done -> Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painterResource(CoreUiR.drawable.ic_check_circle),
+                contentDescription = null,
+                tint = GalliumTheme.colors.success,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                stringResource(R.string.history_report_done),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        is ReportUi.Failed -> Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.history_report_failed),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { onReport(report.reason) }) { Text(stringResource(R.string.history_explain_retry)) }
+        }
+    }
+}
+
+/** Why the person reports the address; "Report" stays off until a reason is chosen. */
+@Composable
+private fun ReportDialog(onReport: (ReportReason) -> Unit, onDismiss: () -> Unit) {
+    var reason by rememberSaveable { mutableStateOf<ReportReason?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.history_report_title)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.history_report_text))
+                Column(Modifier.padding(top = 8.dp).selectableGroup()) {
+                    ReportReason.entries.forEach { choice ->
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .selectable(selected = choice == reason, onClick = { reason = choice }, role = Role.RadioButton)
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = choice == reason, onClick = null)
+                            Text(stringResource(choice.label()), Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { reason?.let(onReport) }, enabled = reason != null) { Text(stringResource(R.string.history_report_confirm)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.history_report_cancel)) } },
+    )
+}
+
+private fun ReportReason.label(): Int = when (this) {
+    ReportReason.Scam -> R.string.history_report_scam
+    ReportReason.LookAlike -> R.string.history_report_look_alike
+    ReportReason.Impersonation -> R.string.history_report_impersonation
 }
 
 private fun openUrl(context: Context, url: String) {

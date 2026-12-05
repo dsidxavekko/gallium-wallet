@@ -45,4 +45,15 @@
     <string name="history_explain_caption">Scris automat din date publice. Poate fi greșit.</string>
     <string name="history_explain_failed">Nu am putut explica acum</string>
     <string name="history_explain_retry">Încearcă din nou</string>
+    <string name="history_report">Raportează această adresă</string>
+    <string name="history_report_title">Raportezi această adresă?</string>
+    <string name="history_report_text">O vom verifica manual. Dacă e o înșelătorie, ceilalți utilizatori Gallium vor fi avertizați înainte să plătească la ea. Se trimite doar această adresă.</string>
+    <string name="history_report_scam">E o înșelătorie</string>
+    <string name="history_report_look_alike">Copiază o adresă pe care o cunosc</string>
+    <string name="history_report_impersonation">Se dă drept altcineva</string>
+    <string name="history_report_confirm">Raportează</string>
+    <string name="history_report_cancel">Anulează</string>
+    <string name="history_report_sending">Se trimite raportul…</string>
+    <string name="history_report_done">Mulțumim. Ne vom uita.</string>
+    <string name="history_report_failed">Raportul nu a putut fi trimis</string>
 </resources>

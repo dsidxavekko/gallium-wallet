@@ -46,4 +46,15 @@
     <string name="history_explain_caption">Написано автоматично з публічних даних. Може бути неточним.</string>
     <string name="history_explain_failed">Зараз не вдалося пояснити</string>
     <string name="history_explain_retry">Спробувати ще</string>
+    <string name="history_report">Поскаржитися на адресу</string>
+    <string name="history_report_title">Поскаржитися на цю адресу?</string>
+    <string name="history_report_text">Ми перевіримо її вручну. Якщо це шахраї, інших користувачів Gallium попередять, перш ніж вони заплатять на неї. Надсилається лише ця адреса.</string>
+    <string name="history_report_scam">Це шахраї</string>
+    <string name="history_report_look_alike">Вона копіює знайому мені адресу</string>
+    <string name="history_report_impersonation">Видає себе за когось іншого</string>
+    <string name="history_report_confirm">Поскаржитися</string>
+    <string name="history_report_cancel">Скасувати</string>
+    <string name="history_report_sending">Надсилаємо скаргу…</string>
+    <string name="history_report_done">Дякуємо. Ми перевіримо.</string>
+    <string name="history_report_failed">Не вдалося надіслати скаргу</string>
 </resources>
