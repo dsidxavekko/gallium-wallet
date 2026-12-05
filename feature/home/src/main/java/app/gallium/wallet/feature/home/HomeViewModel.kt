@@ -255,7 +255,7 @@ class HomeViewModel internal constructor(
         val api = noticeApi?.takeIf { it.isAvailable } ?: return
         viewModelScope.launch {
             val notice = try {
-                api.notice()
+                api.notice(rpcNetwork.chainId)
             } catch (_: ChainException) {
                 return@launch
             }

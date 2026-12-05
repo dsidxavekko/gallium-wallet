@@ -54,5 +54,10 @@ internal object ChainModule {
 
     @Provides
     @Singleton
+    fun inboxApi(http: OkHttpClient): InboxApi =
+        if (GalliumServer.isConfigured) ServerInboxApi(http, GalliumServer.baseUrl) else UnavailableInboxApi
+
+    @Provides
+    @Singleton
     fun fxApi(http: OkHttpClient): FxApi = FrankfurterApi(http)
 }

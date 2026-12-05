@@ -18,14 +18,17 @@ data class ServerNotice(val latestVersion: String?, val message: PublisherMessag
 interface NoticeApi {
     val isAvailable: Boolean
 
-    /** Throws [ChainException] when the server can't be reached or its answer makes no sense. */
-    suspend fun notice(): ServerNotice
+    /**
+     * Throws [ChainException] when the server can't be reached or its answer makes no sense. [chainId] picks the
+     * network whose health the message may be about (the server writes one on its own when that network has trouble).
+     */
+    suspend fun notice(chainId: Long? = null): ServerNotice
 }
 
 object UnavailableNoticeApi : NoticeApi {
     override val isAvailable: Boolean = false
 
-    override suspend fun notice(): ServerNotice = throw ChainException("No server configured")
+    override suspend fun notice(chainId: Long?): ServerNotice = throw ChainException("No server configured")
 }
 
 class ServerNoticeApi(http: OkHttpClient, private val baseUrl: String) : NoticeApi {
@@ -33,8 +36,9 @@ class ServerNoticeApi(http: OkHttpClient, private val baseUrl: String) : NoticeA
 
     override val isAvailable: Boolean = true
 
-    override suspend fun notice(): ServerNotice {
-        val request = Request.Builder().url("${baseUrl.trimEnd('/')}/v1/notice").get().build()
+    override suspend fun notice(chainId: Long?): ServerNotice {
+        val query = chainId?.let { "?chainId=$it" }.orEmpty()
+        val request = Request.Builder().url("${baseUrl.trimEnd('/')}/v1/notice$query").get().build()
         val text = http.newCall(request).awaitAndRead { response ->
             if (!response.isSuccessful) throw ChainException("Notice HTTP ${response.code}")
             response.boundedString()

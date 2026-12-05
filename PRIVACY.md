@@ -71,7 +71,15 @@ this applies and the features below are simply absent. It does these things:
    (method name, numbers, shortened addresses, token amounts); the explanation is kept in the server's memory by hash,
    without anything about you, until the server restarts.
 5. **Version and notices**: when the app opens, it asks the server for the newest version number and any message from
-   the publisher (for example "payments are slow right now"). Nothing about you is sent with this request.
+   the publisher (for example "payments are slow right now"), naming only the network the app is on. Nothing about you
+   is sent with this request.
+6. **"Report this address"** in a transaction's details: only after you pick a reason and confirm. The server receives
+   **the reported address, the chain ID and the reason** (one of three fixed words). It keeps the address, the reasons,
+   a counter and the days of the first and last report, tells the publisher by Telegram, and changes nothing until the
+   publisher has checked it by hand.
+7. **"Send feedback"** in Settings: only when you tap Send. The server receives **the text you wrote and the app's
+   version**, stores them with the day, and forwards them to the publisher by Telegram (so Telegram carries that text
+   too). The app refuses to send text that looks like a recovery phrase or a private key.
 
 What the server does with it:
 

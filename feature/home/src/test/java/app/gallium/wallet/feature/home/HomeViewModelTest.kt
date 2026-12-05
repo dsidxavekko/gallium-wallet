@@ -531,7 +531,7 @@ class HomeViewModelTest {
     private class Notice(private val answer: ServerNotice?, override val isAvailable: Boolean = true) : NoticeApi {
         var calls = 0
 
-        override suspend fun notice(): ServerNotice {
+        override suspend fun notice(chainId: Long?): ServerNotice {
             calls++
             return answer ?: throw ChainException("Server down")
         }
