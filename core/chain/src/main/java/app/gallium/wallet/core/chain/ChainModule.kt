@@ -44,5 +44,15 @@ internal object ChainModule {
 
     @Provides
     @Singleton
+    fun noticeApi(http: OkHttpClient): NoticeApi =
+        if (GalliumServer.isConfigured) ServerNoticeApi(http, GalliumServer.baseUrl) else UnavailableNoticeApi
+
+    @Provides
+    @Singleton
+    fun callExplainApi(http: OkHttpClient): CallExplainApi =
+        if (GalliumServer.isConfigured) ServerCallExplainApi(http, GalliumServer.baseUrl) else UnavailableCallExplainApi
+
+    @Provides
+    @Singleton
     fun fxApi(http: OkHttpClient): FxApi = FrankfurterApi(http)
 }

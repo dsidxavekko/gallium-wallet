@@ -3,8 +3,8 @@
 Gallium Wallet is a self-custody wallet. This page says plainly what stays on the phone, what leaves it, who can see it
 and what is public by nature. It describes the app in this repository.
 
-_Last updated: 2026-11-21. The optional Gallium server described below is not hosted anywhere yet; the sections about it
-apply only to a build that is configured with a server address._
+_Last updated: 2026-12-05. The optional Gallium server described below runs on a rented virtual server (Vultr); the
+sections about it apply only to a build that is configured with a server address._
 
 ## The short version
 
@@ -52,7 +52,7 @@ they receive; we do not control them. Using a VPN hides your IP address from the
 ## The optional Gallium server
 
 A build can be pointed at a server run by the app's publisher (`gallium.server` at build time). Without one, none of
-this applies and the features below are simply absent. It does two things:
+this applies and the features below are simply absent. It does these things:
 
 1. **"Check this address"**: only when you tap the button on the recipient step of Send. The server receives the
    **recipient's address and the chain ID**. It answers with a green, yellow or red advice card. It never receives your
@@ -62,20 +62,31 @@ this applies and the features below are simply absent. It does two things:
    **your own wallet address** whenever those screens or the background alerts refresh, together with the connection it
    arrives on. **If you do not want a server to know which address is yours, use a build without one** (on Arc Testnet
    the app then asks the public explorer directly).
+3. **"Check this app"** on the App permissions screen: only when you tap it. The server receives the **address of the
+   app that holds the permission** (a contract) and the chain ID, and answers with an advice card. These checks are
+   not recorded.
+4. **"Explain this"** in a transaction's details: only when you tap it. The server receives **that transaction's hash**
+   and the chain ID. The hash is public, but it points to your own transaction, so the server can tell it is yours.
+   The server reads the transaction from the explorer and a language model writes the explanation from cleaned facts
+   (method name, numbers, shortened addresses, token amounts); the explanation is kept in the server's memory by hash,
+   without anything about you, until the server restarts.
+5. **Version and notices**: when the app opens, it asks the server for the newest version number and any message from
+   the publisher (for example "payments are slow right now"). Nothing about you is sent with this request.
 
 What the server does with it:
 
 - **No request logs and no IP logs.** The IP address is used only for rate limiting, in memory, as a salted hash that
-  is lost on restart. (A hosting provider or reverse proxy in front of the server may keep its own logs; the publisher
-  will say so here once a host is chosen.)
+  is lost on restart. The reverse proxy in front of it (Caddy) writes no access log. The hosting provider (Vultr) sees
+  traffic to the server like any network operator but not its contents, which are encrypted (HTTPS).
 - **It keeps a record of checked recipient addresses**: the address, the chain, the colour and reasons of the result,
   the day (not the time) of the first and last check, and a counter. **Not** stored: IP address, any identifier of your
   phone, time of day, the order of requests, or anything from the app. Records for explorer-window requests are not
   kept at all. A record is reused for a few days to answer faster. Because it lists addresses people were about to pay,
   it is treated as sensitive and access is restricted.
 - **Other services behind the server.** A block-explorer data provider (Blockscout) receives the queries the server
-  makes for you. A language model writes the short advice sentence; it is given only the colour and fixed reason
-  codes, never an address.
+  makes for you, and GitHub is asked once an hour for the newest release. A language model writes the short advice
+  sentence; it is given only the colour and fixed reason codes, never an address. For "Explain this" it is given the
+  cleaned facts of that one transaction, never your address in full.
 - The server is outside this repository. Its own notes are in its project documentation.
 
 ## What the blockchain makes public

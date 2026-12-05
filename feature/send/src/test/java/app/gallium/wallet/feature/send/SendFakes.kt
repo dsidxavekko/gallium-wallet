@@ -2,6 +2,7 @@ package app.gallium.wallet.feature.send
 
 import app.gallium.wallet.core.chain.AddressRisk
 import app.gallium.wallet.core.chain.AddressRiskApi
+import app.gallium.wallet.core.chain.AddressRole
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
@@ -120,7 +121,7 @@ internal class ControlledRiskApi(override val isAvailable: Boolean = true) : Add
 
     val calls = mutableListOf<Call>()
 
-    override suspend fun check(address: EvmAddress, chainId: Long): AddressRisk {
+    override suspend fun check(address: EvmAddress, chainId: Long, role: AddressRole): AddressRisk {
         val call = Call(address, chainId).also(calls::add)
         return call.answer.await()
     }

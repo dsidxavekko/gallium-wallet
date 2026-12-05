@@ -15,6 +15,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 enum class RiskLevel { Green, Yellow, Red }
 
+/** Who the address is to the person: someone they pay, or an app that holds a permission to spend their tokens. */
+enum class AddressRole { Recipient, Spender }
+
 /**
  * The server's opinion of an address. [summary] is one or two plain sentences, or null when the server's text was
  * not fit to show: the colour is still good, and the screen then uses its own words for it.
@@ -29,15 +32,18 @@ interface AddressRiskApi {
     /** False when this build has no server to ask: the screen then doesn't offer the check at all. */
     val isAvailable: Boolean
 
-    /** Throws [ChainException] when the server can't be reached or its answer makes no sense. */
-    suspend fun check(address: EvmAddress, chainId: Long): AddressRisk
+    /**
+     * Throws [ChainException] when the server can't be reached or its answer makes no sense. For a [AddressRole.Spender]
+     * the server judges an app's contract (published code, age) and its advice is about removing the permission.
+     */
+    suspend fun check(address: EvmAddress, chainId: Long, role: AddressRole = AddressRole.Recipient): AddressRisk
 }
 
 /** No server configured (the build has no `gallium.server`). */
 object UnavailableAddressRiskApi : AddressRiskApi {
     override val isAvailable: Boolean = false
 
-    override suspend fun check(address: EvmAddress, chainId: Long): AddressRisk =
+    override suspend fun check(address: EvmAddress, chainId: Long, role: AddressRole): AddressRisk =
         throw ChainException("No server configured")
 }
 
@@ -52,10 +58,11 @@ class ServerAddressRiskApi(http: OkHttpClient, private val baseUrl: String) : Ad
 
     override val isAvailable: Boolean = true
 
-    override suspend fun check(address: EvmAddress, chainId: Long): AddressRisk {
+    override suspend fun check(address: EvmAddress, chainId: Long, role: AddressRole): AddressRisk {
         val body = buildJsonObject {
             put("address", address.checksummed)
             put("chainId", chainId)
+            if (role == AddressRole.Spender) put("role", "spender")
         }.toString().toRequestBody(JSON)
         val request = Request.Builder().url("${baseUrl.trimEnd('/')}/v1/address-risk").post(body).build()
         val text = http.newCall(request).awaitAndRead { response ->

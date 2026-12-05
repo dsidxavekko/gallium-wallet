@@ -46,6 +46,16 @@ class AddressRiskApiTest {
     }
 
     @Test
+    fun aSpenderCheckSaysSo() {
+        reply("""{"level":"green","summary":"Looks fine."}""")
+        runBlocking { api.check(address, 5042002, AddressRole.Spender) }
+        assertEquals(
+            """{"address":"${address.checksummed}","chainId":5042002,"role":"spender"}""",
+            server.takeRequest().body!!.utf8(),
+        )
+    }
+
+    @Test
     fun readsEachColour() {
         reply("""{"level":"green","summary":"A."}""")
         assertEquals(RiskLevel.Green, check().level)
