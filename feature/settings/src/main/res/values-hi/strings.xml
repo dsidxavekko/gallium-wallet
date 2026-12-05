@@ -150,4 +150,15 @@
     <string name="notes_pin_title">नोट चालू करने के लिए अपना PIN दर्ज करें</string>
     <string name="notes_biometrics_title">नोट चालू करने की पुष्टि करें</string>
     <string name="notes_biometrics_cancel">PIN इस्तेमाल करें</string>
+    <string name="settings_feedback">फ़ीडबैक भेजें</string>
+    <string name="settings_feedback_hint">बताएं कि क्या ठीक करना या जोड़ना है</string>
+    <string name="feedback_title">फ़ीडबैक भेजें</string>
+    <string name="feedback_intro">बताएं कि क्या उलझन भरा है, क्या काम नहीं कर रहा या क्या कमी है। हम हर संदेश पढ़ते हैं।</string>
+    <string name="feedback_field_label">आपका संदेश</string>
+    <string name="feedback_privacy">सिर्फ़ यह टेक्स्ट और ऐप का वर्शन भेजा जाता है। अपना रिकवरी फ़्रेज़, PIN या कुछ भी निजी न लिखें।</string>
+    <string name="feedback_secret_warning">यह रिकवरी फ़्रेज़ या प्राइवेट की जैसा लगता है। इसे कभी किसी को न भेजें, हमें भी नहीं।</string>
+    <string name="feedback_send">भेजें</string>
+    <string name="feedback_sent_title">धन्यवाद! आपका संदेश भेज दिया गया।</string>
+    <string name="feedback_done">हो गया</string>
+    <string name="feedback_failed">भेजा नहीं जा सका। अपना कनेक्शन जांचें और फिर से कोशिश करें।</string>
 </resources>

@@ -96,6 +96,7 @@ fun SettingsRoute(
     onSecurity: () -> Unit = {},
     onAccess: () -> Unit = {},
     onNotes: () -> Unit = {},
+    onFeedback: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -166,6 +167,7 @@ fun SettingsRoute(
         onSecurity = onSecurity,
         onAccess = onAccess,
         onNotes = onNotes.takeUnless { viewModel.isDecoy },
+        onFeedback = onFeedback.takeIf { viewModel.feedbackAvailable },
         network = viewModel.network,
         onNetwork = { chosen ->
             viewModel.saveNetwork(chosen)
@@ -203,6 +205,8 @@ fun SettingsScreen(
     onAccess: (() -> Unit)? = null,
     /** The "Receive notes" link; null hides it (previews, screenshots, the decoy wallet). */
     onNotes: (() -> Unit)? = null,
+    /** The "Send feedback" link; null hides it (no server, previews, screenshots, the decoy wallet). */
+    onFeedback: (() -> Unit)? = null,
 ) {
     // The network is only changed after a confirmation: mainnet is real money, and the app restarts.
     var switchingTo by remember { mutableStateOf<ArcNetwork?>(null) }
@@ -298,6 +302,12 @@ fun SettingsScreen(
                 GroupedTile(Modifier.cascade(cascade, 7)) { ThemeChoice(themeMode, onThemeMode) }
                 GroupedTile(Modifier.cascade(cascade, 8)) { AccentChoice(accentColor, onAccentColor) }
                 GroupedTile(Modifier.cascade(cascade, 9)) { CurrencyChoice(totalCurrency, onTotalCurrency) }
+            }
+            onFeedback?.let {
+                Spacer(Modifier.height(8.dp))
+                ListGroup {
+                    SettingsLink(R.drawable.ic_feedback, R.string.settings_feedback, R.string.settings_feedback_hint, it, Modifier.cascade(cascade, 10))
+                }
             }
             AppVersion()
         }

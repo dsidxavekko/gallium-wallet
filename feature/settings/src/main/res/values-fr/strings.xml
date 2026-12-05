@@ -150,4 +150,15 @@
     <string name="notes_pin_title">Saisissez votre PIN pour activer les notes</string>
     <string name="notes_biometrics_title">Confirmer l\'activation des notes</string>
     <string name="notes_biometrics_cancel">Utiliser le PIN</string>
+    <string name="settings_feedback">Envoyer un avis</string>
+    <string name="settings_feedback_hint">Dites-nous quoi corriger ou ajouter</string>
+    <string name="feedback_title">Envoyer un avis</string>
+    <string name="feedback_intro">Dites-nous ce qui est déroutant, cassé ou manquant. Nous lisons chaque message.</string>
+    <string name="feedback_field_label">Votre message</string>
+    <string name="feedback_privacy">Seuls ce texte et la version de l\'application sont envoyés. N\'écrivez ni votre phrase de récupération, ni votre PIN, ni rien de privé.</string>
+    <string name="feedback_secret_warning">Cela ressemble à une phrase de récupération ou à une clé privée. Ne l\'envoyez jamais à personne, même pas à nous.</string>
+    <string name="feedback_send">Envoyer</string>
+    <string name="feedback_sent_title">Merci ! Votre message a été envoyé.</string>
+    <string name="feedback_done">Terminé</string>
+    <string name="feedback_failed">Envoi impossible. Vérifiez votre connexion et réessayez.</string>
 </resources>

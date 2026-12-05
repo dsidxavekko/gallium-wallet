@@ -150,4 +150,15 @@
     <string name="notes_pin_title">Введіть PIN, щоб увімкнути нотатки</string>
     <string name="notes_biometrics_title">Підтвердьте вмикання нотаток</string>
     <string name="notes_biometrics_cancel">Ввести PIN</string>
+    <string name="settings_feedback">Надіслати відгук</string>
+    <string name="settings_feedback_hint">Розкажіть, що виправити чи додати</string>
+    <string name="feedback_title">Надіслати відгук</string>
+    <string name="feedback_intro">Розкажіть, що незрозуміло, не працює чи чого бракує. Ми читаємо кожне повідомлення.</string>
+    <string name="feedback_field_label">Ваше повідомлення</string>
+    <string name="feedback_privacy">Надсилається лише цей текст і версія застосунку. Не пишіть фразу відновлення, PIN чи щось особисте.</string>
+    <string name="feedback_secret_warning">Схоже на фразу відновлення або приватний ключ. Ніколи нікому їх не надсилайте, навіть нам.</string>
+    <string name="feedback_send">Надіслати</string>
+    <string name="feedback_sent_title">Дякуємо! Повідомлення надіслано.</string>
+    <string name="feedback_done">Готово</string>
+    <string name="feedback_failed">Не вдалося надіслати. Перевірте з\'єднання і спробуйте ще раз.</string>
 </resources>

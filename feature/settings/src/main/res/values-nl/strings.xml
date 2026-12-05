@@ -150,4 +150,15 @@
     <string name="notes_pin_title">Voer je pincode in om notities in te schakelen</string>
     <string name="notes_biometrics_title">Keur het inschakelen van notities goed</string>
     <string name="notes_biometrics_cancel">Pincode gebruiken</string>
+    <string name="settings_feedback">Feedback sturen</string>
+    <string name="settings_feedback_hint">Vertel ons wat we moeten verbeteren of toevoegen</string>
+    <string name="feedback_title">Feedback sturen</string>
+    <string name="feedback_intro">Vertel ons wat onduidelijk is, niet werkt of ontbreekt. We lezen elk bericht.</string>
+    <string name="feedback_field_label">Je bericht</string>
+    <string name="feedback_privacy">Alleen deze tekst en de versie van de app worden verstuurd. Schrijf geen herstelzin, pincode of iets privés.</string>
+    <string name="feedback_secret_warning">Dit lijkt op een herstelzin of een privésleutel. Stuur die nooit naar iemand, ook niet naar ons.</string>
+    <string name="feedback_send">Versturen</string>
+    <string name="feedback_sent_title">Bedankt! Je bericht is verstuurd.</string>
+    <string name="feedback_done">Klaar</string>
+    <string name="feedback_failed">Versturen mislukt. Controleer je verbinding en probeer het opnieuw.</string>
 </resources>

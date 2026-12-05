@@ -150,4 +150,16 @@
     <string name="notes_pin_title">Enter your PIN to turn on notes</string>
     <string name="notes_biometrics_title">Approve turning on notes</string>
     <string name="notes_biometrics_cancel">Use PIN</string>
+    <string name="settings_feedback">Send feedback</string>
+    <string name="settings_feedback_hint">Tell us what to fix or add</string>
+    <string name="feedback_title">Send feedback</string>
+    <string name="feedback_intro">Tell us what is confusing, broken or missing. We read every message.</string>
+    <string name="feedback_field_label">Your message</string>
+    <string name="feedback_privacy">Only this text and the app\'s version are sent. Don\'t write your recovery phrase, PIN or anything private.</string>
+    <string name="feedback_secret_warning">This looks like a recovery phrase or a private key. Never send it to anyone, including us.</string>
+    <string name="feedback_send">Send</string>
+    <string name="feedback_sent_title">Thanks! Your message was sent.</string>
+    <string name="feedback_done">Done</string>
+    <string name="feedback_failed">Couldn\'t send it. Check your connection and try again.</string>
+    <string name="feedback_counter" translatable="false">%1$d / %2$d</string>
 </resources>

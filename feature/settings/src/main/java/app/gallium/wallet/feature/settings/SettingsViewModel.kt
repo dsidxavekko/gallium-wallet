@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Fiat
+import app.gallium.wallet.core.chain.InboxApi
 import app.gallium.wallet.core.chain.NetworkChoice
 import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.ActiveProfile
@@ -22,10 +23,14 @@ class SettingsViewModel @Inject constructor(
     private val networkChoice: NetworkChoice,
     val network: ArcNetwork,
     private val profile: ActiveProfile,
+    private val inbox: InboxApi,
 ) : ViewModel() {
 
     /** The decoy wallet has no backups and no scheduled transfers: those entries are hidden while it is open. */
     val isDecoy: Boolean get() = profile.isDecoy
+
+    /** Feedback goes through the Gallium server: hidden without one, and in the decoy wallet like "Receive notes". */
+    val feedbackAvailable: Boolean get() = inbox.isAvailable && !profile.isDecoy
 
     /** The first-transfer tutorial needs free test dollars: only test networks offer it. */
     val tutorialAvailable: Boolean = network.faucetUrl != null

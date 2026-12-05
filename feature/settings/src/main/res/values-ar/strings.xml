@@ -150,4 +150,15 @@
     <string name="notes_pin_title">أدخل رمز PIN لتفعيل الملاحظات</string>
     <string name="notes_biometrics_title">وافق على تفعيل الملاحظات</string>
     <string name="notes_biometrics_cancel">استخدام PIN</string>
+    <string name="settings_feedback">إرسال ملاحظات</string>
+    <string name="settings_feedback_hint">أخبرنا بما يجب إصلاحه أو إضافته</string>
+    <string name="feedback_title">إرسال ملاحظات</string>
+    <string name="feedback_intro">أخبرنا بما هو مربك أو معطّل أو ناقص. نقرأ كل رسالة.</string>
+    <string name="feedback_field_label">رسالتك</string>
+    <string name="feedback_privacy">يُرسَل هذا النص وإصدار التطبيق فقط. لا تكتب عبارة الاسترداد أو رمز PIN أو أي شيء خاص.</string>
+    <string name="feedback_secret_warning">يبدو هذا كعبارة استرداد أو مفتاح خاص. لا ترسله أبدًا لأي أحد، حتى لنا.</string>
+    <string name="feedback_send">إرسال</string>
+    <string name="feedback_sent_title">شكرًا! تم إرسال رسالتك.</string>
+    <string name="feedback_done">تم</string>
+    <string name="feedback_failed">تعذّر الإرسال. تحقّق من اتصالك وحاول مرة أخرى.</string>
 </resources>

@@ -150,4 +150,15 @@
     <string name="notes_pin_title">Notları açmak için PIN\'inizi girin</string>
     <string name="notes_biometrics_title">Notların açılmasını onaylayın</string>
     <string name="notes_biometrics_cancel">PIN kullan</string>
+    <string name="settings_feedback">Geri bildirim gönder</string>
+    <string name="settings_feedback_hint">Neyi düzeltmemizi veya eklememizi istediğinizi yazın</string>
+    <string name="feedback_title">Geri bildirim gönder</string>
+    <string name="feedback_intro">Neyin kafa karıştırıcı, bozuk veya eksik olduğunu yazın. Her mesajı okuyoruz.</string>
+    <string name="feedback_field_label">Mesajınız</string>
+    <string name="feedback_privacy">Yalnızca bu metin ve uygulamanın sürümü gönderilir. Kurtarma ifadenizi, PIN\'inizi veya özel bir şey yazmayın.</string>
+    <string name="feedback_secret_warning">Bu bir kurtarma ifadesine veya özel anahtara benziyor. Bunu asla kimseye göndermeyin, bize bile.</string>
+    <string name="feedback_send">Gönder</string>
+    <string name="feedback_sent_title">Teşekkürler! Mesajınız gönderildi.</string>
+    <string name="feedback_done">Tamam</string>
+    <string name="feedback_failed">Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
 </resources>

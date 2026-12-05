@@ -150,4 +150,15 @@
     <string name="notes_pin_title">メモをオンにするには PIN を入力してください</string>
     <string name="notes_biometrics_title">メモをオンにすることを承認</string>
     <string name="notes_biometrics_cancel">PIN を使う</string>
+    <string name="settings_feedback">フィードバックを送る</string>
+    <string name="settings_feedback_hint">直してほしい点や追加してほしい機能を教えてください</string>
+    <string name="feedback_title">フィードバックを送る</string>
+    <string name="feedback_intro">わかりにくい点、動かない点、足りない点を教えてください。すべてのメッセージを読んでいます。</string>
+    <string name="feedback_field_label">メッセージ</string>
+    <string name="feedback_privacy">送信されるのはこのテキストとアプリのバージョンだけです。リカバリーフレーズ、PIN、個人的な情報は書かないでください。</string>
+    <string name="feedback_secret_warning">リカバリーフレーズか秘密鍵のようです。誰にも、私たちにも絶対に送らないでください。</string>
+    <string name="feedback_send">送信</string>
+    <string name="feedback_sent_title">ありがとうございます！メッセージを送信しました。</string>
+    <string name="feedback_done">完了</string>
+    <string name="feedback_failed">送信できませんでした。接続を確認して、もう一度お試しください。</string>
 </resources>

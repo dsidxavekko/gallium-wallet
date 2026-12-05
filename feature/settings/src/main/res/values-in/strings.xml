@@ -150,4 +150,15 @@
     <string name="notes_pin_title">Masukkan PIN untuk mengaktifkan catatan</string>
     <string name="notes_biometrics_title">Setujui pengaktifan catatan</string>
     <string name="notes_biometrics_cancel">Pakai PIN</string>
+    <string name="settings_feedback">Kirim masukan</string>
+    <string name="settings_feedback_hint">Beri tahu kami apa yang perlu diperbaiki atau ditambah</string>
+    <string name="feedback_title">Kirim masukan</string>
+    <string name="feedback_intro">Beri tahu kami apa yang membingungkan, rusak, atau kurang. Kami membaca setiap pesan.</string>
+    <string name="feedback_field_label">Pesan Anda</string>
+    <string name="feedback_privacy">Hanya teks ini dan versi aplikasi yang dikirim. Jangan tulis frasa pemulihan, PIN, atau hal pribadi apa pun.</string>
+    <string name="feedback_secret_warning">Ini tampak seperti frasa pemulihan atau kunci pribadi. Jangan pernah mengirimkannya kepada siapa pun, termasuk kami.</string>
+    <string name="feedback_send">Kirim</string>
+    <string name="feedback_sent_title">Terima kasih! Pesan Anda sudah terkirim.</string>
+    <string name="feedback_done">Selesai</string>
+    <string name="feedback_failed">Gagal mengirim. Periksa koneksi Anda dan coba lagi.</string>
 </resources>

@@ -150,4 +150,15 @@
     <string name="notes_pin_title">Nhập mã PIN để bật ghi chú</string>
     <string name="notes_biometrics_title">Xác nhận bật ghi chú</string>
     <string name="notes_biometrics_cancel">Dùng PIN</string>
+    <string name="settings_feedback">Gửi góp ý</string>
+    <string name="settings_feedback_hint">Cho chúng tôi biết cần sửa hoặc thêm gì</string>
+    <string name="feedback_title">Gửi góp ý</string>
+    <string name="feedback_intro">Cho chúng tôi biết điều gì khó hiểu, bị lỗi hoặc còn thiếu. Chúng tôi đọc mọi tin nhắn.</string>
+    <string name="feedback_field_label">Tin nhắn của bạn</string>
+    <string name="feedback_privacy">Chỉ văn bản này và phiên bản ứng dụng được gửi đi. Đừng viết cụm từ khôi phục, mã PIN hay bất cứ điều gì riêng tư.</string>
+    <string name="feedback_secret_warning">Đây có vẻ là cụm từ khôi phục hoặc khóa riêng tư. Đừng bao giờ gửi nó cho ai, kể cả chúng tôi.</string>
+    <string name="feedback_send">Gửi</string>
+    <string name="feedback_sent_title">Cảm ơn! Tin nhắn của bạn đã được gửi.</string>
+    <string name="feedback_done">Xong</string>
+    <string name="feedback_failed">Không gửi được. Hãy kiểm tra kết nối và thử lại.</string>
 </resources>

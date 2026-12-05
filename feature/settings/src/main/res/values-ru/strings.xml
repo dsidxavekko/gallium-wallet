@@ -150,4 +150,15 @@
     <string name="notes_pin_title">Введите PIN, чтобы включить заметки</string>
     <string name="notes_biometrics_title">Подтвердите включение заметок</string>
     <string name="notes_biometrics_cancel">Ввести PIN</string>
+    <string name="settings_feedback">Отправить отзыв</string>
+    <string name="settings_feedback_hint">Расскажите, что исправить или добавить</string>
+    <string name="feedback_title">Отправить отзыв</string>
+    <string name="feedback_intro">Расскажите, что непонятно, не работает или чего не хватает. Мы читаем каждое сообщение.</string>
+    <string name="feedback_field_label">Ваше сообщение</string>
+    <string name="feedback_privacy">Отправляется только этот текст и версия приложения. Не пишите фразу восстановления, PIN или что-то личное.</string>
+    <string name="feedback_secret_warning">Похоже на фразу восстановления или приватный ключ. Никогда никому их не отправляйте, даже нам.</string>
+    <string name="feedback_send">Отправить</string>
+    <string name="feedback_sent_title">Спасибо! Сообщение отправлено.</string>
+    <string name="feedback_done">Готово</string>
+    <string name="feedback_failed">Не удалось отправить. Проверьте соединение и попробуйте ещё раз.</string>
 </resources>

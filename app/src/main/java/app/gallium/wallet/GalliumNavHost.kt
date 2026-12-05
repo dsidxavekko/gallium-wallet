@@ -76,6 +76,7 @@ import app.gallium.wallet.feature.send.SendScreen
 import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.feature.send.SendViewModel
 import app.gallium.wallet.feature.settings.SecurityRoute
+import app.gallium.wallet.feature.settings.FeedbackScreen
 import app.gallium.wallet.feature.settings.NotesScreen
 import app.gallium.wallet.feature.settings.SettingsRoute
 import app.gallium.wallet.feature.split.NewSplitRoute
@@ -143,6 +144,7 @@ private object Routes {
     const val SECURITY = "security"
     const val ACCESS = "access"
     const val NOTES = "notes"
+    const val FEEDBACK = "feedback"
     const val GLOSSARY = "glossary?${GlossaryTerm.ARG}={${GlossaryTerm.ARG}}"
 
     /** The glossary; with [term] it opens that term. */
@@ -320,6 +322,7 @@ private fun GalliumNavGraph(
                 onSecurity = { navController.navigate(Routes.SECURITY) { launchSingleTop = true } },
                 onAccess = { navController.navigate(Routes.ACCESS) { launchSingleTop = true } },
                 onNotes = { navController.navigate(Routes.NOTES) { launchSingleTop = true } },
+                onFeedback = { navController.navigate(Routes.FEEDBACK) { launchSingleTop = true } },
             )
         }
         screen(
@@ -333,6 +336,9 @@ private fun GalliumNavGraph(
         }
         screen(Routes.NOTES) {
             NotesScreen(onClose = { navController.popBackStack() })
+        }
+        screen(Routes.FEEDBACK) {
+            FeedbackScreen(onClose = { navController.popBackStack() })
         }
         screen(Routes.ACCESS) {
             AccessScreen(onBack = { navController.popBackStack() })

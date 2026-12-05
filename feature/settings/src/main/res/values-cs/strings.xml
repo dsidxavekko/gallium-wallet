@@ -150,4 +150,15 @@
     <string name="notes_pin_title">Zadejte PIN pro zapnutí poznámek</string>
     <string name="notes_biometrics_title">Potvrďte zapnutí poznámek</string>
     <string name="notes_biometrics_cancel">Použít PIN</string>
+    <string name="settings_feedback">Poslat zpětnou vazbu</string>
+    <string name="settings_feedback_hint">Napište nám, co opravit nebo přidat</string>
+    <string name="feedback_title">Poslat zpětnou vazbu</string>
+    <string name="feedback_intro">Napište nám, co je matoucí, nefunguje nebo chybí. Čteme každou zprávu.</string>
+    <string name="feedback_field_label">Vaše zpráva</string>
+    <string name="feedback_privacy">Odesílá se jen tento text a verze aplikace. Nepište frázi pro obnovení, PIN ani nic soukromého.</string>
+    <string name="feedback_secret_warning">Vypadá to jako fráze pro obnovení nebo soukromý klíč. Nikdy je nikomu neposílejte, ani nám.</string>
+    <string name="feedback_send">Odeslat</string>
+    <string name="feedback_sent_title">Děkujeme! Zpráva byla odeslána.</string>
+    <string name="feedback_done">Hotovo</string>
+    <string name="feedback_failed">Odeslání se nezdařilo. Zkontrolujte připojení a zkuste to znovu.</string>
 </resources>

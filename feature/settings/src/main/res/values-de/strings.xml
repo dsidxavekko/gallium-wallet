@@ -150,4 +150,15 @@
     <string name="notes_pin_title">PIN eingeben, um Notizen einzuschalten</string>
     <string name="notes_biometrics_title">Einschalten der Notizen bestätigen</string>
     <string name="notes_biometrics_cancel">PIN verwenden</string>
+    <string name="settings_feedback">Feedback senden</string>
+    <string name="settings_feedback_hint">Sag uns, was wir verbessern oder ergänzen sollen</string>
+    <string name="feedback_title">Feedback senden</string>
+    <string name="feedback_intro">Sag uns, was unklar ist, nicht funktioniert oder fehlt. Wir lesen jede Nachricht.</string>
+    <string name="feedback_field_label">Deine Nachricht</string>
+    <string name="feedback_privacy">Gesendet werden nur dieser Text und die App-Version. Schreib keine Wiederherstellungsphrase, keine PIN und nichts Privates.</string>
+    <string name="feedback_secret_warning">Das sieht nach einer Wiederherstellungsphrase oder einem privaten Schlüssel aus. Schick sie niemals jemandem, auch nicht uns.</string>
+    <string name="feedback_send">Senden</string>
+    <string name="feedback_sent_title">Danke! Deine Nachricht wurde gesendet.</string>
+    <string name="feedback_done">Fertig</string>
+    <string name="feedback_failed">Senden fehlgeschlagen. Prüfe deine Verbindung und versuch es noch einmal.</string>
 </resources>

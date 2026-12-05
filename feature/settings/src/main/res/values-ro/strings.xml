@@ -150,4 +150,15 @@
     <string name="notes_pin_title">Introdu PIN-ul ca să activezi notițele</string>
     <string name="notes_biometrics_title">Aprobă activarea notițelor</string>
     <string name="notes_biometrics_cancel">Folosește PIN-ul</string>
+    <string name="settings_feedback">Trimite feedback</string>
+    <string name="settings_feedback_hint">Spune-ne ce să reparăm sau să adăugăm</string>
+    <string name="feedback_title">Trimite feedback</string>
+    <string name="feedback_intro">Spune-ne ce e neclar, ce nu merge sau ce lipsește. Citim fiecare mesaj.</string>
+    <string name="feedback_field_label">Mesajul tău</string>
+    <string name="feedback_privacy">Se trimit doar acest text și versiunea aplicației. Nu scrie fraza de recuperare, PIN-ul sau ceva privat.</string>
+    <string name="feedback_secret_warning">Pare o frază de recuperare sau o cheie privată. Nu o trimite nimănui, nici măcar nouă.</string>
+    <string name="feedback_send">Trimite</string>
+    <string name="feedback_sent_title">Mulțumim! Mesajul tău a fost trimis.</string>
+    <string name="feedback_done">Gata</string>
+    <string name="feedback_failed">Nu s-a putut trimite. Verifică conexiunea și încearcă din nou.</string>
 </resources>
