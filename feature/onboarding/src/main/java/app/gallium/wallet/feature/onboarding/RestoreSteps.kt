@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.gallium.wallet.core.ui.BigButton
+import app.gallium.wallet.core.ui.NoKeyboardLearning
 
 /** Restore from Google Drive: the steps before the usual "confirm address, PIN, save" of an import. */
 @Composable
@@ -57,21 +58,23 @@ internal fun RestorePasswordStep(wrong: Boolean, onSubmit: (CharArray) -> Unit) 
             }, enabled = password.isNotEmpty())
         },
     ) {
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text(stringResource(R.string.onboarding_restore_password_label)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-            isError = wrong,
-            supportingText = if (wrong) {
-                { Text(stringResource(R.string.onboarding_restore_wrong)) }
-            } else {
-                null
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        NoKeyboardLearning {
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text(stringResource(R.string.onboarding_restore_password_label)) },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                isError = wrong,
+                supportingText = if (wrong) {
+                    { Text(stringResource(R.string.onboarding_restore_wrong)) }
+                } else {
+                    null
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

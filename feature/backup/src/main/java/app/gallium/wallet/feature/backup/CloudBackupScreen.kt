@@ -35,6 +35,7 @@ import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.ui.BigButton
+import app.gallium.wallet.core.ui.NoKeyboardLearning
 import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.ResultHeader
 import app.gallium.wallet.core.ui.SecureWindow
@@ -190,36 +191,38 @@ private fun PasswordStep(error: PasswordError?, onSubmit: (CharArray, CharArray)
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.error,
         )
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text(stringResource(R.string.cloud_password_label)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-            isError = error == PasswordError.TooShort || error == PasswordError.Weak,
-            supportingText = { Text(stringResource(R.string.cloud_password_rule)) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = repeat,
-            onValueChange = { repeat = it },
-            label = { Text(stringResource(R.string.cloud_password_repeat)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-            isError = error == PasswordError.Mismatch,
-            supportingText = error?.let { { Text(
-                stringResource(
-                    when (it) {
-                        PasswordError.Mismatch -> R.string.cloud_error_mismatch
-                        PasswordError.Weak -> R.string.cloud_error_weak
-                        PasswordError.TooShort -> R.string.cloud_error_short
-                    },
-                ),
-            ) } },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        NoKeyboardLearning {
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text(stringResource(R.string.cloud_password_label)) },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                isError = error == PasswordError.TooShort || error == PasswordError.Weak,
+                supportingText = { Text(stringResource(R.string.cloud_password_rule)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = repeat,
+                onValueChange = { repeat = it },
+                label = { Text(stringResource(R.string.cloud_password_repeat)) },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                isError = error == PasswordError.Mismatch,
+                supportingText = error?.let { { Text(
+                    stringResource(
+                        when (it) {
+                            PasswordError.Mismatch -> R.string.cloud_error_mismatch
+                            PasswordError.Weak -> R.string.cloud_error_weak
+                            PasswordError.TooShort -> R.string.cloud_error_short
+                        },
+                    ),
+                ) } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
