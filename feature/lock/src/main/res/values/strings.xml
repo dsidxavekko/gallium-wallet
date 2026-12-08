@@ -14,4 +14,6 @@
     <string name="lock_forgot_title">Forgot your PIN?</string>
     <string name="lock_forgot_body">Your PIN can\'t be recovered. To get back in, reinstall Gallium Wallet and restore your wallet with your secret words.</string>
     <string name="lock_forgot_ok">OK</string>
+    <string name="lock_check_failed">The PIN couldn\'t be checked. Please try again.</string>
+    <string name="lock_unreadable">This wallet can\'t be opened on this phone: its storage is damaged or the phone\'s security key was reset. This is not a wrong PIN, and your money is safe. Reinstall Gallium Wallet and restore your wallet with your secret words or your Google Drive backup.</string>
 </resources>

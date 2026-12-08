@@ -6,6 +6,7 @@ import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.WalletProfile
+import app.gallium.wallet.core.data.WalletUnreadableException
 import javax.crypto.Cipher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,12 +27,15 @@ import org.robolectric.annotation.Config
 private class FakeVault(private val realPin: String, private val decoyPin: String? = null) : SeedVault {
     var wrongTries = 0
     var lockoutMillis = 0L
+    /** Thrown by every PIN check and by the lockout read, as by a damaged storage. */
+    var failure: Exception? = null
 
     override fun hasWallet() = true
     override fun address(): EvmAddress? = null
     override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) = error("unused")
     override fun verifyPin(pin: CharArray): PinCheck<Unit> = error("The lock screen must use unlock")
     override fun unlock(pin: CharArray): PinCheck<WalletProfile> {
+        failure?.let { throw it }
         if (lockoutMillis > 0) return PinCheck.LockedOut(lockoutMillis)
         val typed = String(pin)
         return when (typed) {
@@ -45,7 +49,7 @@ private class FakeVault(private val realPin: String, private val decoyPin: Strin
         }
     }
     override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = error("unused")
-    override fun pinLockoutRemaining() = lockoutMillis
+    override fun pinLockoutRemaining() = failure?.let { throw it } ?: lockoutMillis
     override fun isBiometricsEnabled() = false
     override fun biometricCipherForEnroll(): Cipher = error("unused")
     override fun disableBiometrics() = Unit
@@ -136,5 +140,36 @@ class LockViewModelTest {
         settle(model)
         assertTrue(lock.locked.value)
         assertTrue(model.state.value.message is LockMessage.Wait)
+    }
+
+    @Test
+    fun anUnreadableWalletSaysSoInsteadOfWrongPin() {
+        val vault = FakeVault("482913").apply { failure = WalletUnreadableException() }
+        val lock = AppLock(vault)
+        val model = LockViewModel(vault, lock)
+        type(model, "482913")
+        settle(model)
+        assertTrue(lock.locked.value)
+        assertEquals(LockMessage.Unreadable, model.state.value.message)
+        assertEquals(0, vault.wrongTries)
+    }
+
+    @Test
+    fun aStorageHiccupIsShownAsAFailedCheck() {
+        val vault = FakeVault("482913").apply { failure = IllegalStateException("keystore") }
+        val model = LockViewModel(vault, AppLock(vault))
+        type(model, "482913")
+        settle(model)
+        assertEquals(LockMessage.CheckFailed, model.state.value.message)
+        assertTrue(model.state.value.canType)
+    }
+
+    @Test
+    fun aFailingLockoutReadDoesNotCrashTheLockScreen() {
+        val vault = FakeVault("482913").apply { failure = IllegalArgumentException("Unknown attempts format") }
+        val model = LockViewModel(vault, AppLock(vault))
+        model.onShown()
+        Thread.sleep(100)
+        assertTrue(model.state.value.canType)
     }
 }

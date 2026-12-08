@@ -15,4 +15,6 @@
     <string name="lock_forgot_title">¿Olvidaste tu PIN?</string>
     <string name="lock_forgot_body">Tu PIN no se puede recuperar. Para volver a entrar, reinstala Gallium Wallet y restaura tu billetera con tus palabras secretas.</string>
     <string name="lock_forgot_ok">Aceptar</string>
+    <string name="lock_check_failed">No se pudo comprobar el PIN. Inténtalo de nuevo.</string>
+    <string name="lock_unreadable">Este monedero no se puede abrir en este teléfono: su almacenamiento está dañado o se restableció la clave de seguridad del teléfono. No es un PIN incorrecto y tu dinero está a salvo. Reinstala Gallium Wallet y restaura tu monedero con tus palabras secretas o tu copia de seguridad de Google Drive.</string>
 </resources>

@@ -15,4 +15,6 @@
     <string name="lock_forgot_title">Code PIN oublié ?</string>
     <string name="lock_forgot_body">Votre code PIN ne peut pas être récupéré. Pour revenir, réinstallez Gallium Wallet et restaurez votre portefeuille avec vos mots secrets.</string>
     <string name="lock_forgot_ok">OK</string>
+    <string name="lock_check_failed">Le code PIN n\'a pas pu être vérifié. Réessayez.</string>
+    <string name="lock_unreadable">Ce portefeuille ne peut pas être ouvert sur ce téléphone : son stockage est endommagé ou la clé de sécurité du téléphone a été réinitialisée. Ce n\'est pas un code PIN erroné, et votre argent est en sécurité. Réinstallez Gallium Wallet et restaurez votre portefeuille avec vos mots secrets ou votre sauvegarde Google Drive.</string>
 </resources>

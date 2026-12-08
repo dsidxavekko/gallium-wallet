@@ -117,4 +117,37 @@ class PinAttemptTrackerTest {
         tracker.clear()
         assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), tracker.wrong())
     }
+
+    @Test
+    fun aDamagedCounterFileGivesFreshTriesInsteadOfFailingEveryPin() {
+        file.bytes = byteArrayOf(0x02, 0x00)
+        assertEquals(0L, tracker().remainingLockout())
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), tracker().wrong())
+        file.bytes = byteArrayOf(0x7f)
+        assertEquals(PinCheck.Ok("key"), tracker().right())
+    }
+
+    @Test
+    fun anUnreadableWalletIsNotCountedAsAWrongPin() {
+        val tracker = tracker()
+        repeat(2) { tracker.wrong() }
+        repeat(3) {
+            try {
+                tracker.attempt<Unit, Unit>(open = { throw WalletUnreadableException() }, use = { })
+                fail()
+            } catch (_: WalletUnreadableException) {
+            }
+        }
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 2), tracker.wrong())
+    }
+
+    @Test
+    fun anUnreadableWalletOnAFreshCounterLeavesNoCount() {
+        try {
+            tracker().attempt<Unit, Unit>(open = { throw WalletUnreadableException() }, use = { })
+            fail()
+        } catch (_: WalletUnreadableException) {
+        }
+        assertFalse(file.exists())
+    }
 }

@@ -24,6 +24,9 @@ internal class PinAttemptTracker(
      * Runs one PIN try. [open] returns what the PIN opens (or null if it opens nothing), [use] works with it.
      * The try is counted as wrong before the slow check, so killing the process mid-check gives no free guess;
      * a right PIN clears the count once [use] has finished, a failing [use] leaves it counted.
+     *
+     * The one exception is a [WalletUnreadableException] from [open]: the storage itself can't be opened with any PIN,
+     * so the try says nothing about the PIN and the count goes back to what it was.
      */
     @Synchronized
     fun <K, T> attempt(open: () -> K?, use: (K) -> T): PinCheck<T> {
@@ -35,7 +38,12 @@ internal class PinAttemptTracker(
         val next = PinAttemptPolicy.afterFailure(attempts, time)
         write(next)
 
-        val opened = open()
+        val opened = try {
+            open()
+        } catch (e: WalletUnreadableException) {
+            if (attempts.lastFailure == null) file.delete() else write(attempts)
+            throw e
+        }
         if (opened == null) {
             val nextWait = PinAttemptPolicy.remainingLockout(next, time)
             return if (nextWait > 0) PinCheck.LockedOut(nextWait) else PinCheck.Wrong(PinAttemptPolicy.freeAttemptsLeft(next))
@@ -51,13 +59,23 @@ internal class PinAttemptTracker(
         file.delete()
     }
 
+    /**
+     * The saved count. A damaged or unreadable file counts as no earlier failures: losing the count only gives back the
+     * free tries (and deleting the file needs root anyway), while throwing here would make every PIN entry fail and the
+     * lock screen unusable.
+     */
     private fun read(): PinAttempts {
         if (!file.exists()) return PinAttempts()
-        return DataInputStream(ByteArrayInputStream(file.readBytes())).use { input ->
-            require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown attempts format" }
-            val failures = input.readInt()
-            val last = DeviceTime(input.readLong(), input.readLong(), input.readInt())
-            PinAttempts(failures, last)
+        return try {
+            DataInputStream(ByteArrayInputStream(file.readBytes())).use { input ->
+                require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown attempts format" }
+                val failures = input.readInt()
+                val last = DeviceTime(input.readLong(), input.readLong(), input.readInt())
+                require(failures >= 0) { "Negative failure count" }
+                PinAttempts(failures, last)
+            }
+        } catch (_: Exception) {
+            PinAttempts()
         }
     }
 

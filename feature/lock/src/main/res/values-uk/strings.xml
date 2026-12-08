@@ -16,4 +16,6 @@
     <string name="lock_forgot_title">Забули PIN?</string>
     <string name="lock_forgot_body">PIN неможливо відновити. Щоб повернутися, перевстановіть Gallium Wallet і відновіть гаманець за вашими секретними словами.</string>
     <string name="lock_forgot_ok">OK</string>
+    <string name="lock_check_failed">Не вдалося перевірити PIN. Спробуйте ще раз.</string>
+    <string name="lock_unreadable">Цей гаманець не відкривається на цьому телефоні: його сховище пошкоджене або ключ безпеки телефона скинуто. Це не хибний PIN, і ваші гроші в безпеці. Перевстановіть Gallium Wallet і відновіть гаманець за секретними словами або з резервної копії в Google Drive.</string>
 </resources>

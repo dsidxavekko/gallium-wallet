@@ -16,4 +16,6 @@
     <string name="lock_forgot_title">Zabudli ste PIN?</string>
     <string name="lock_forgot_body">PIN sa nedá obnoviť. Ak sa chcete vrátiť, preinštalujte Gallium Wallet a obnovte peňaženku pomocou svojich tajných slov.</string>
     <string name="lock_forgot_ok">OK</string>
+    <string name="lock_check_failed">PIN sa nepodarilo overiť. Skúste to znova.</string>
+    <string name="lock_unreadable">Túto peňaženku nemožno v tomto telefóne otvoriť: jej úložisko je poškodené alebo bol obnovený bezpečnostný kľúč telefónu. Nejde o nesprávny PIN a vaše peniaze sú v bezpečí. Preinštalujte Gallium Wallet a obnovte peňaženku pomocou tajných slov alebo zálohy na Disku Google.</string>
 </resources>

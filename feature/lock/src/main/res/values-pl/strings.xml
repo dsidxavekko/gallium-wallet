@@ -16,4 +16,6 @@
     <string name="lock_forgot_title">Nie pamiętasz PIN-u?</string>
     <string name="lock_forgot_body">PIN-u nie da się odzyskać. Aby wrócić, zainstaluj Gallium Wallet ponownie i przywróć portfel za pomocą tajnych słów.</string>
     <string name="lock_forgot_ok">OK</string>
+    <string name="lock_check_failed">Nie udało się sprawdzić PIN-u. Spróbuj ponownie.</string>
+    <string name="lock_unreadable">Tego portfela nie da się otworzyć na tym telefonie: jego pamięć jest uszkodzona albo klucz bezpieczeństwa telefonu został zresetowany. To nie jest błędny PIN, a Twoje pieniądze są bezpieczne. Zainstaluj ponownie Gallium Wallet i przywróć portfel za pomocą tajnych słów lub kopii zapasowej z Dysku Google.</string>
 </resources>

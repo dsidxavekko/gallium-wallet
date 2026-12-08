@@ -13,4 +13,6 @@
     <string name="lock_forgot_title">Lupa PIN Anda?</string>
     <string name="lock_forgot_body">PIN Anda tidak dapat dipulihkan. Untuk masuk kembali, instal ulang Gallium Wallet dan pulihkan dompet Anda dengan kata-kata rahasia Anda.</string>
     <string name="lock_forgot_ok">OK</string>
+    <string name="lock_check_failed">PIN tidak dapat diperiksa. Silakan coba lagi.</string>
+    <string name="lock_unreadable">Dompet ini tidak dapat dibuka di ponsel ini: penyimpanannya rusak atau kunci keamanan ponsel telah disetel ulang. Ini bukan PIN yang salah, dan uang Anda aman. Instal ulang Gallium Wallet dan pulihkan dompet Anda dengan kata-kata rahasia atau cadangan Google Drive Anda.</string>
 </resources>

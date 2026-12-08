@@ -264,36 +264,36 @@ class ProfiledSeedVaultTest {
     }
 
     @Test
-    fun pinUsedByOtherWalletWorksInBothDirections() {
+    fun checkNewPinWorksInBothDirections() {
         val vault = both()
         vault.unlock(realPin.toCharArray())
         // From the real wallet: is this the decoy's PIN?
-        assertTrue(vault.pinUsedByOtherWallet(decoyPin.toCharArray()))
-        assertFalse(vault.pinUsedByOtherWallet("111222".toCharArray()))
-        assertFalse(vault.pinUsedByOtherWallet(realPin.toCharArray()))
+        assertEquals(NewPinCheck.Taken, vault.checkNewPin(decoyPin.toCharArray()))
+        assertEquals(NewPinCheck.Free, vault.checkNewPin("111222".toCharArray()))
+        assertEquals(NewPinCheck.Free, vault.checkNewPin(realPin.toCharArray()))
 
         // From the decoy: is this the real PIN?
         val inDecoy = vault()
         inDecoy.unlock(decoyPin.toCharArray())
-        assertTrue(inDecoy.pinUsedByOtherWallet(realPin.toCharArray()))
-        assertFalse(inDecoy.pinUsedByOtherWallet("111222".toCharArray()))
+        assertEquals(NewPinCheck.Taken, inDecoy.checkNewPin(realPin.toCharArray()))
+        assertEquals(NewPinCheck.Free, inDecoy.checkNewPin("111222".toCharArray()))
     }
 
     @Test
-    fun pinUsedByOtherWalletIsFalseWithoutADecoy() {
+    fun checkNewPinIsFreeWithoutADecoy() {
         val vault = realOnly()
-        assertFalse(vault.pinUsedByOtherWallet(decoyPin.toCharArray()))
-        assertFalse(vault.pinUsedByOtherWallet(realPin.toCharArray()))
+        assertEquals(NewPinCheck.Free, vault.checkNewPin(decoyPin.toCharArray()))
+        assertEquals(NewPinCheck.Free, vault.checkNewPin(realPin.toCharArray()))
     }
 
     @Test
     fun guessingTheRealPinFromInsideTheDecoyIsCountedAndPaused() {
         val vault = both()
         vault.unlock(decoyPin.toCharArray())
-        repeat(5) { vault.pinUsedByOtherWallet("11122$it".toCharArray()) }
+        repeat(5) { vault.checkNewPin("11122$it".toCharArray()) }
         assertTrue(vault.pinLockoutRemaining() > 0)
-        // While paused the check never says "free", so a guess cannot slip through unnoticed.
-        assertTrue(vault.pinUsedByOtherWallet(realPin.toCharArray()))
+        // While paused the check never says "free", so a guess cannot slip through unnoticed, and it isn't "taken".
+        assertTrue(vault.checkNewPin(realPin.toCharArray()) is NewPinCheck.Paused)
     }
 
     @Test
@@ -405,9 +405,9 @@ class ProfiledSeedVaultTest {
     fun guessingTheDecoyPinFromInsideTheRealWalletIsCountedAndPaused() {
         val vault = both()
         vault.unlock(realPin.toCharArray())
-        repeat(5) { vault.pinUsedByOtherWallet("11122$it".toCharArray()) }
+        repeat(5) { vault.checkNewPin("11122$it".toCharArray()) }
         assertTrue(vault.pinLockoutRemaining() > 0)
-        assertTrue(vault.pinUsedByOtherWallet(decoyPin.toCharArray()))
+        assertTrue(vault.checkNewPin(decoyPin.toCharArray()) is NewPinCheck.Paused)
     }
 
     @Test
@@ -420,5 +420,41 @@ class ProfiledSeedVaultTest {
         assertEquals(null, restarted.address())
         assertEquals(PinCheck.Ok(WalletProfile.REAL), restarted.unlock(realPin.toCharArray()))
         assertEquals(realAddress, restarted.address())
+    }
+
+    @Test
+    fun aDeletedAddressFileKeepsTheWalletAndIsRebuiltOnUnlock() {
+        realOnly()
+        assertTrue(File(context.noBackupFilesDir, "${ProfilePaths.REAL_DIR}/address").delete())
+
+        val restarted = vault()
+        // Still a wallet: onboarding must not be offered over it, and save() must refuse.
+        assertTrue(restarted.hasWallet())
+        assertNull(restarted.address())
+        try {
+            restarted.save(decoyPhrase, decoyAddress, decoyPin.toCharArray())
+            fail("A wallet already exists")
+        } catch (_: IllegalStateException) {
+        }
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), restarted.unlock(realPin.toCharArray()))
+        assertEquals(realAddress, restarted.address())
+    }
+
+    @Test
+    fun aLostDeviceKeyIsReportedAndTheTryIsNotCounted() {
+        realOnly()
+        // As after a Keystore reset: the key the vault was made with is gone (a new one is made on the next use).
+        java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry("gallium_device")
+
+        val restarted = vault()
+        assertTrue(restarted.hasWallet())
+        repeat(3) {
+            try {
+                restarted.unlock(realPin.toCharArray())
+                fail("A lost device key must not look like a wrong PIN")
+            } catch (_: WalletUnreadableException) {
+            }
+        }
+        assertEquals(0L, restarted.pinLockoutRemaining())
     }
 }

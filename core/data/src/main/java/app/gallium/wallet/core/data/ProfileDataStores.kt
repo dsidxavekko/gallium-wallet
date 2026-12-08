@@ -2,12 +2,15 @@ package app.gallium.wallet.core.data
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -16,6 +19,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 
 /**
@@ -25,6 +29,9 @@ import kotlinx.coroutines.flow.flatMapLatest
  * Gallium 0.9.0 made for a decoy, which are moved into the slot.
  *
  * Each file is opened at most once per process: two live DataStore instances for one file would corrupt it.
+ * Every store here only holds preferences that are cheap to lose (theme, tried actions, alert baselines, hidden
+ * tokens, the widget's last number): a damaged file is replaced with empty preferences rather than failing every read,
+ * because the only other way out for the person would be "Clear storage", which also deletes the wallet itself.
  * Reads follow [ActiveProfile] (they re-emit when it changes); writes go to the store of the current profile.
  */
 @Singleton
@@ -64,7 +71,11 @@ class ProfileDataStores @Inject constructor(
                 } else {
                     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
                     scopes[name] = scope
-                    PreferenceDataStoreFactory.create(scope = scope, produceFile = { context.preferencesDataStoreFile(name) })
+                    PreferenceDataStoreFactory.create(
+                        corruptionHandler = resetWhenDamaged(),
+                        scope = scope,
+                        produceFile = { context.preferencesDataStoreFile(name) },
+                    )
                 }
             }
         }
@@ -72,10 +83,21 @@ class ProfileDataStores @Inject constructor(
 
     /** Contents of the store named [base] for the active profile; switches stores when the profile changes. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun data(base: String): Flow<Preferences> = active.flow.flatMapLatest { store(base, it).data }
+    fun data(base: String): Flow<Preferences> = active.flow.flatMapLatest { store(base, it).data.emptyOnReadError() }
 
     /** Edits the store named [base] of the active profile. */
     suspend fun edit(base: String, transform: suspend (MutablePreferences) -> Unit) {
         store(base).edit(transform)
     }
+}
+
+/** For a preferences store whose contents are cheap to lose: a damaged file is replaced with empty preferences. */
+internal fun resetWhenDamaged() = ReplaceFileCorruptionHandler { emptyPreferences() }
+
+/**
+ * A preferences flow that shows the defaults when the file can't be read (a disk error, not damage: damage is handled
+ * by [resetWhenDamaged]), instead of failing the screen that reads it.
+ */
+internal fun Flow<Preferences>.emptyOnReadError(): Flow<Preferences> = catch { e ->
+    if (e is IOException) emit(emptyPreferences()) else throw e
 }

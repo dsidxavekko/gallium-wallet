@@ -2,7 +2,7 @@ package app.gallium.wallet.feature.lock
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.layout.Arrangement
+import app.gallium.wallet.core.ui.CenteredScrollColumn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -97,11 +97,8 @@ internal fun LockContent(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(
-                Modifier.weight(1f).fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-            ) {
+            // Scrolls at a large font size, so the title and the wrong-PIN message are never cut off above the pad.
+            CenteredScrollColumn(Modifier.weight(1f).fillMaxWidth()) {
                 // Whose lock screen this is: the app's mark, as on the welcome screen.
                 Surface(
                     modifier = Modifier.size(64.dp),
@@ -160,6 +157,8 @@ private fun messageText(message: LockMessage?): String? = when (message) {
         stringResource(R.string.lock_wrong_pin)
     }
     is LockMessage.Wait -> stringResource(R.string.lock_wait, formatWait(message.seconds))
+    LockMessage.CheckFailed -> stringResource(R.string.lock_check_failed)
+    LockMessage.Unreadable -> stringResource(R.string.lock_unreadable)
 }
 
 @Preview(showBackground = true)

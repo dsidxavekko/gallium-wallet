@@ -22,4 +22,6 @@ class LockScreenshotTest {
     @Test fun wrongPin() = lock("wrong", LockUiState(message = LockMessage.WrongPin(freeAttemptsLeft = 2)))
 
     @Test fun waitAfterTooManyTries() = lock("wait", LockUiState(message = LockMessage.Wait(seconds = 30)))
+
+    @Test fun unreadableWallet() = lock("unreadable", LockUiState(message = LockMessage.Unreadable))
 }

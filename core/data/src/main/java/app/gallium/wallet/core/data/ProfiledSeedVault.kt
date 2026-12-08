@@ -59,8 +59,10 @@ class ProfiledSeedVault @Inject constructor(
     )
     private val real = KeystoreSeedVault(context, now, WalletProfile.REAL, tracker, walletFactory::address)
 
+    /** Throws [WalletUnreadableException] (and is tried again next time) when the device key the vault needs is gone. */
     private val vault: Vault by lazy {
-        Vault.withFile(paths.vaultFile().path, VaultConfig(deviceSecret = DeviceSecret.get(context)))
+        val file = paths.vaultFile()
+        Vault.withFile(file.path, VaultConfig(deviceSecret = DeviceSecret.get(context, vaultExists = file.exists())))
     }
 
     /** What the real wallet's slot says, cached when it was last opened; null until then. */
@@ -76,8 +78,12 @@ class ProfiledSeedVault @Inject constructor(
 
     // --- SeedVault ---
 
-    /** Whether the app has a wallet at all: always the real one, so the decoy cannot change what the app shows. */
-    override fun hasWallet(): Boolean = real.hasSeedFiles() && (paths.vaultFile().exists() || real.hasLegacyPinSlot())
+    /**
+     * Whether the app has a wallet at all: always the real one, so the decoy cannot change what the app shows. Decided by
+     * the encrypted phrase and the PIN slot only: a lost address file must never look like "no wallet", or onboarding
+     * would offer a fresh start that erases a wallet that can still be opened (the address is rebuilt on unlock).
+     */
+    override fun hasWallet(): Boolean = real.hasSeedFile() && (paths.vaultFile().exists() || real.hasLegacyPinSlot())
 
     override fun address(): EvmAddress? = if (active.isDecoy) decoyAddress else real.address()
 
@@ -88,8 +94,9 @@ class ProfiledSeedVault @Inject constructor(
         require(PinRules.isWellFormed(pin)) { "PIN must be ${PinRules.LENGTH} digits" }
         // A vault left without its wallet's files (an unfinished setup) has nothing to open any more.
         paths.vaultFile().delete()
-        val walletKey = real.saveWithoutPin(phrase, address)
+        var walletKey: ByteArray? = null
         try {
+            walletKey = real.saveWithoutPin(phrase, address)
             val state = RealState()
             pin.asBytes { bytes -> vault.create(CreateConfig(KdfConfig()), bytes, Profile(walletKey.copyOf(), state.encode())).close() }
             realState = state
@@ -98,7 +105,7 @@ class ProfiledSeedVault @Inject constructor(
             paths.vaultFile().delete()
             throw e
         } finally {
-            walletKey.fill(0)
+            walletKey?.fill(0)
         }
     }
 
@@ -107,6 +114,7 @@ class ProfiledSeedVault @Inject constructor(
     override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = withOpenWallet(pin) { opened ->
         when (opened) {
             is Opened.Real -> real.readPhraseWithKey(opened.walletKey)
+            // opened.phrase is wiped when withOpenWallet closes `opened`: only the parsed SeedPhrase leaves this block.
             is Opened.Decoy -> checkNotNull(SeedPhrase.parse(opened.phrase.decodeToString())) { "Stored phrase is corrupted" }
         }
     }
@@ -177,15 +185,16 @@ class ProfiledSeedVault @Inject constructor(
     override fun decoyNeedsSetupAgain(): Boolean = !active.isDecoy && realState?.decoyId == null && realState?.redoDecoy == true
 
     /** Counted like any PIN entry (from either wallet), so it cannot be used to guess the other wallet's PIN. */
-    override fun pinUsedByOtherWallet(pin: CharArray): Boolean {
-        if (!active.isDecoy && !hasDecoy()) return false
+    override fun checkNewPin(pin: CharArray): NewPinCheck {
+        if (!active.isDecoy && !hasDecoy()) return NewPinCheck.Free
         val check = tracker.attempt(open = { openAny(pin) }, use = { opened ->
             opened.use { it.profile != active.current }
         })
         return when (check) {
-            is PinCheck.Ok -> check.value
-            is PinCheck.Wrong -> false
-            is PinCheck.LockedOut -> check.retryInMillis >= 0 // a pause counts as "used": no new PIN meanwhile
+            is PinCheck.Ok -> if (check.value) NewPinCheck.Taken else NewPinCheck.Free
+            is PinCheck.Wrong -> NewPinCheck.Free
+            // Nothing could be checked (or this try started the pause): no new PIN meanwhile, but it isn't "taken".
+            is PinCheck.LockedOut -> NewPinCheck.Paused(check.retryInMillis)
         }
     }
 
@@ -196,15 +205,23 @@ class ProfiledSeedVault @Inject constructor(
         require(!realPin.contentEquals(decoyPin)) { "The decoy PIN must differ from the real PIN" }
         return tracker.attempt(open = { openAdmin(realPin) }, use = { admin ->
             admin.use {
+                // A fingerprint can be forced on someone: with a decoy, only PINs unlock the app. Turned off before the
+                // decoy exists, so no failure below can leave a decoy next to a working fingerprint.
+                real.disableBiometrics()
                 val secret = phrase.reveal().encodeToByteArray()
                 val id = try {
                     decoyPin.asBytes { bytes -> admin.addDecoy(bytes, Profile(secret, DecoySettings(address).encode())) }
                 } finally {
                     secret.fill(0)
                 }
-                realState = updateRealState(admin) { it.copy(decoyId = id, decoyAddress = address, redoDecoy = false) }
-                // A fingerprint can be forced on someone: with a decoy, only PINs unlock the app.
-                real.disableBiometrics()
+                realState = try {
+                    updateRealState(admin) { it.copy(decoyId = id, decoyAddress = address, redoDecoy = false) }
+                } catch (e: Exception) {
+                    // The real slot doesn't name the decoy: take the slot away again, or it would open a wallet the
+                    // app can neither show nor remove.
+                    runCatching { admin.remove(id) }
+                    throw e
+                }
             }
         })
     }
@@ -235,10 +252,21 @@ class ProfiledSeedVault @Inject constructor(
         check(hasDecoy()) { "There is no decoy wallet to remove" }
         return tracker.attempt(open = { openAdmin(realPin) }, use = { admin ->
             admin.use {
-                admin.remove(checkNotNull(realState?.decoyId))
+                val id = checkNotNull(realState?.decoyId)
+                val address = realState?.decoyAddress
+                // The real slot forgets the decoy first: if that fails, nothing changed and removing can be tried again.
                 realState = updateRealState(admin) { it.copy(decoyId = null, decoyAddress = null) }
+                try {
+                    admin.remove(id)
+                } catch (e: Exception) {
+                    // Put the record back, so the decoy can still be managed (and removed) from here.
+                    realState = runCatching { updateRealState(admin) { it.copy(decoyId = id, decoyAddress = address) } }
+                        .getOrNull() ?: realState
+                    throw e
+                }
             }
-            paths.wipeDecoy()
+            // The slot is gone; leftover files can't be opened without it, so deleting them is best effort.
+            runCatching { paths.wipeDecoy() }
         })
     }
 
@@ -254,6 +282,10 @@ class ProfiledSeedVault @Inject constructor(
             override fun close() = walletKey.fill(0)
         }
 
+        /**
+         * [phrase] is the decoy's phrase as stored in its slot. It is only valid until [close], which wipes it: read it
+         * inside the `use` block that owns this object, never keep or return the array itself.
+         */
         class Decoy(val session: Session, val phrase: ByteArray, val address: EvmAddress) : Opened {
             override val profile = WalletProfile.DECOY
 
@@ -267,7 +299,10 @@ class ProfiledSeedVault @Inject constructor(
         }
     }
 
-    /** The wallet [pin] opens, or null for a wrong PIN. Moves a wallet of the old format into the vault first. */
+    /**
+     * The wallet [pin] opens, or null for a wrong PIN. Moves a wallet of the old format into the vault first.
+     * Throws [WalletUnreadableException] when the vault (or the slot the PIN opened) is damaged.
+     */
     private fun openAny(pin: CharArray): Opened? {
         if (!PinRules.isWellFormed(pin)) return null
         if (!paths.vaultFile().exists()) return migrate(pin)
@@ -275,14 +310,24 @@ class ProfiledSeedVault @Inject constructor(
             pin.asBytes(vault::unlock)
         } catch (_: DuressException.InvalidPin) {
             return null
+        } catch (e: DuressException) {
+            throw damageOr(e)
         }
         val profile = session.profile()
-        val settings = JSONObject(profile.settings.decodeToString())
-        return if (settings.optString(KIND) == KIND_DECOY) {
-            Opened.Decoy(session, profile.secret, EvmAddress(settings.getString(ADDRESS)))
-        } else {
+        return try {
+            val settings = JSONObject(profile.settings.decodeToString())
+            if (settings.optString(KIND) == KIND_DECOY) {
+                Opened.Decoy(session, profile.secret, EvmAddress(settings.getString(ADDRESS)))
+            } else {
+                val state = RealState.decode(settings)
+                session.close()
+                Opened.Real(profile.secret, state)
+            }
+        } catch (e: Exception) {
+            // The PIN was right, but what its slot says can't be read.
+            profile.secret.fill(0)
             session.close()
-            Opened.Real(profile.secret, RealState.decode(settings))
+            throw WalletUnreadableException(e)
         }
     }
 
@@ -294,7 +339,15 @@ class ProfiledSeedVault @Inject constructor(
             pin.asBytes(vault::openAdmin)
         } catch (_: DuressException.InvalidPin) {
             null
+        } catch (e: DuressException) {
+            throw damageOr(e)
         }
+    }
+
+    /** A damaged vault file becomes [WalletUnreadableException]; other vault errors (disk, busy) stay as they are. */
+    private fun damageOr(e: DuressException): Exception = when (e) {
+        is DuressException.Corrupt, is DuressException.NotInitialized -> WalletUnreadableException(e)
+        else -> e
     }
 
     /**

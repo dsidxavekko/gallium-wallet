@@ -15,4 +15,6 @@
     <string name="lock_forgot_title">Ai uitat PIN-ul?</string>
     <string name="lock_forgot_body">PIN-ul nu poate fi recuperat. Ca să intri din nou, reinstalează Gallium Wallet și restaurează-ți portofelul cu cuvintele secrete.</string>
     <string name="lock_forgot_ok">OK</string>
+    <string name="lock_check_failed">PIN-ul nu a putut fi verificat. Încearcă din nou.</string>
+    <string name="lock_unreadable">Acest portofel nu poate fi deschis pe acest telefon: spațiul său de stocare este deteriorat sau cheia de securitate a telefonului a fost resetată. Nu este un PIN greșit, iar banii tăi sunt în siguranță. Reinstalează Gallium Wallet și restaurează portofelul cu cuvintele secrete sau cu copia de rezervă din Google Drive.</string>
 </resources>

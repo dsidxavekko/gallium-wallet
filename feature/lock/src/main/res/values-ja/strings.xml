@@ -13,4 +13,6 @@
     <string name="lock_forgot_title">PINを忘れましたか？</string>
     <string name="lock_forgot_body">PINは復元できません。再び使うには、Gallium Walletを入れ直し、リカバリーフレーズでウォレットを復元してください。</string>
     <string name="lock_forgot_ok">OK</string>
+    <string name="lock_check_failed">PIN を確認できませんでした。もう一度お試しください。</string>
+    <string name="lock_unreadable">このウォレットはこのスマートフォンでは開けません。保存領域が破損しているか、スマートフォンのセキュリティキーがリセットされました。PIN の間違いではなく、お金は安全です。Gallium Wallet を再インストールし、秘密の単語または Google ドライブのバックアップからウォレットを復元してください。</string>
 </resources>

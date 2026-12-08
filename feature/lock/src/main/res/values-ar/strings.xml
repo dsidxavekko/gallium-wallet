@@ -18,4 +18,6 @@
     <string name="lock_forgot_title">نسيت رمز PIN؟</string>
     <string name="lock_forgot_body">لا يمكن استرداد رمز PIN. للعودة، أعد تثبيت Gallium Wallet واستعد محفظتك بكلماتك السرية.</string>
     <string name="lock_forgot_ok">حسنًا</string>
+    <string name="lock_check_failed">تعذّر التحقق من رمز PIN. يُرجى المحاولة مرة أخرى.</string>
+    <string name="lock_unreadable">لا يمكن فتح هذه المحفظة على هذا الهاتف: مساحة تخزينها تالفة أو أُعيد تعيين مفتاح أمان الهاتف. هذا ليس رمز PIN خاطئًا، وأموالك في أمان. أعد تثبيت Gallium Wallet واستعد محفظتك بكلماتك السرية أو بنسختك الاحتياطية على Google Drive.</string>
 </resources>

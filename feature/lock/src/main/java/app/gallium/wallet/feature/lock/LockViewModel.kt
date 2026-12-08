@@ -8,6 +8,7 @@ import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.PinBuffer
+import app.gallium.wallet.core.data.WalletUnreadableException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.crypto.Cipher
 import javax.inject.Inject
@@ -27,6 +28,15 @@ sealed interface LockMessage {
 
     /** Too many wrong PINs; [seconds] until the next try. */
     data class Wait(val seconds: Long) : LockMessage
+
+    /** The PIN couldn't be checked this time (a storage or Keystore hiccup); nothing was counted against it. */
+    data object CheckFailed : LockMessage
+
+    /**
+     * The wallet's storage on this phone can't be opened with any PIN (damaged, or the phone's security key was reset).
+     * Not a wrong PIN: the way back is the recovery phrase.
+     */
+    data object Unreadable : LockMessage
 }
 
 data class LockUiState(
@@ -52,9 +62,10 @@ class LockViewModel @Inject constructor(
     /** Called each time the lock screen appears. */
     fun onShown() {
         pin.clear()
-        _state.value = LockUiState(biometricsEnabled = seedVault.isBiometricsEnabled())
+        _state.value = LockUiState(biometricsEnabled = runCatching { seedVault.isBiometricsEnabled() }.getOrDefault(false))
         viewModelScope.launch {
-            val wait = withContext(Dispatchers.IO) { seedVault.pinLockoutRemaining() }
+            // A storage error here must not crash the lock screen: the PIN pad is the way in.
+            val wait = withContext(Dispatchers.IO) { runCatching { seedVault.pinLockoutRemaining() }.getOrDefault(0L) }
             if (wait > 0) startCountdown(wait)
         }
     }
@@ -91,20 +102,25 @@ class LockViewModel @Inject constructor(
         pin.clear()
         _state.update { it.copy(checking = true) }
         viewModelScope.launch {
+            var failure: LockMessage? = null
             val result = withContext(Dispatchers.IO) {
                 try {
                     seedVault.unlock(typed)
                 } catch (e: CancellationException) {
                     throw e
+                } catch (_: WalletUnreadableException) {
+                    failure = LockMessage.Unreadable
+                    null
                 } catch (_: Exception) {
-                    // A Keystore or file hiccup: say nothing about the PIN, just let the person try again.
+                    // A Keystore or file hiccup: say nothing about the PIN, only that it couldn't be checked.
+                    failure = LockMessage.CheckFailed
                     null
                 } finally {
                     typed.fill('0')
                 }
             }
             when (result) {
-                null -> _state.update { it.copy(entered = 0, checking = false) }
+                null -> _state.update { it.copy(entered = 0, checking = false, message = failure) }
                 is PinCheck.Ok -> unlocked()
                 is PinCheck.Wrong -> _state.update {
                     it.copy(entered = 0, checking = false, message = LockMessage.WrongPin(result.freeAttemptsLeft))

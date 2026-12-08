@@ -14,4 +14,6 @@
     <string name="lock_forgot_title">PIN vergessen?</string>
     <string name="lock_forgot_body">Deine PIN lässt sich nicht wiederherstellen. Um wieder hineinzukommen, installiere Gallium Wallet neu und stelle deine Wallet mit deinen geheimen Wörtern wieder her.</string>
     <string name="lock_forgot_ok">OK</string>
+    <string name="lock_check_failed">Die PIN konnte nicht geprüft werden. Bitte versuchen Sie es erneut.</string>
+    <string name="lock_unreadable">Diese Wallet lässt sich auf diesem Telefon nicht öffnen: Ihr Speicher ist beschädigt oder der Sicherheitsschlüssel des Telefons wurde zurückgesetzt. Das ist keine falsche PIN, und Ihr Geld ist sicher. Installieren Sie Gallium Wallet neu und stellen Sie Ihre Wallet mit Ihren geheimen Wörtern oder Ihrer Google-Drive-Sicherung wieder her.</string>
 </resources>

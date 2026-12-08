@@ -14,4 +14,6 @@
     <string name="lock_forgot_title">अपना PIN भूल गए?</string>
     <string name="lock_forgot_body">आपका PIN वापस नहीं लाया जा सकता। अंदर आने के लिए Gallium Wallet दोबारा इंस्टॉल करें और अपने सीक्रेट शब्दों से वॉलेट रिस्टोर करें।</string>
     <string name="lock_forgot_ok">ठीक है</string>
+    <string name="lock_check_failed">PIN की जाँच नहीं हो सकी। कृपया फिर से कोशिश करें।</string>
+    <string name="lock_unreadable">यह वॉलेट इस फ़ोन पर नहीं खुल सकता: इसका स्टोरेज खराब हो गया है या फ़ोन की सुरक्षा कुंजी रीसेट हो गई है। यह गलत PIN नहीं है, और आपका पैसा सुरक्षित है। Gallium Wallet को फिर से इंस्टॉल करें और अपने गुप्त शब्दों या Google Drive बैकअप से वॉलेट रीस्टोर करें।</string>
 </resources>

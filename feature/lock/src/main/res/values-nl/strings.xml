@@ -14,4 +14,6 @@
     <string name="lock_forgot_title">Pincode vergeten?</string>
     <string name="lock_forgot_body">Je pincode kan niet worden hersteld. Om weer binnen te komen, installeer je Gallium Wallet opnieuw en herstel je je wallet met je herstelwoorden.</string>
     <string name="lock_forgot_ok">OK</string>
+    <string name="lock_check_failed">De pincode kon niet worden gecontroleerd. Probeer het opnieuw.</string>
+    <string name="lock_unreadable">Deze wallet kan op deze telefoon niet worden geopend: de opslag is beschadigd of de beveiligingssleutel van de telefoon is opnieuw ingesteld. Dit is geen verkeerde pincode en je geld is veilig. Installeer Gallium Wallet opnieuw en herstel je wallet met je geheime woorden of je Google Drive-back-up.</string>
 </resources>

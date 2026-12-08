@@ -82,13 +82,14 @@ class KeystoreSeedVault internal constructor(
     private var verifiedAddress: EvmAddress? = null
 
     /**
-     * True when all three files are there, even if the address file doesn't verify: a damaged address must never look
-     * like "no wallet", because the person would be offered a fresh start that erases a wallet that can still be opened.
+     * True when the seed and the PIN slot are there, whatever the address file says: a damaged or missing address must
+     * never look like "no wallet", because the person would be offered a fresh start that erases a wallet that can
+     * still be opened. The address is rebuilt from the phrase at the next unlock.
      */
-    override fun hasWallet(): Boolean = seedFile.baseFile.exists() && pinFile.baseFile.exists() && addressFile.baseFile.exists()
+    override fun hasWallet(): Boolean = seedFile.baseFile.exists() && pinFile.baseFile.exists()
 
-    /** Needs only the seed and address files: with the duress vault there is no pin.slot here. */
-    override fun address(): EvmAddress? = if (hasSeedFiles()) readAddress() else null
+    /** Needs only the seed file: with the duress vault there is no pin.slot here. Null until a lost address is rebuilt. */
+    override fun address(): EvmAddress? = if (hasSeedFile()) readAddress() else null
 
     /**
      * Called with the wallet key right after the PIN or biometrics opened the wallet: if the address file doesn't
@@ -110,11 +111,13 @@ class KeystoreSeedVault internal constructor(
     }
 
     /**
-     * The sealed address, or null if the file isn't a valid one: tampered, truncated, left in the old plain-text
-     * format, sealed by another key, or not a checksummed address. Other failures (Keystore, disk) are thrown.
+     * The sealed address, or null if the file isn't a valid one: missing, tampered, truncated, left in the old
+     * plain-text format, sealed by another key, or not a checksummed address. Other failures (Keystore, disk) are
+     * thrown. Only a good address is remembered: a bad file is read again next time (it may have been repaired).
      */
     private fun readAddress(): EvmAddress? {
         verifiedAddress?.let { return it }
+        if (!addressFile.baseFile.exists()) return null
         val address = try {
             EvmAddress(addressSealer.open(addressFile.readFully()).decodeToString())
         } catch (_: BadPaddingException) { // includes AEADBadTagException: the seal doesn't match
@@ -125,8 +128,10 @@ class KeystoreSeedVault internal constructor(
             null
         } catch (_: IndexOutOfBoundsException) { // truncated
             null
+        } catch (_: java.io.FileNotFoundException) { // deleted meanwhile
+            null
         }
-        verifiedAddress = address
+        if (address != null) verifiedAddress = address
         return address
     }
 
@@ -146,7 +151,7 @@ class KeystoreSeedVault internal constructor(
                 out.writeBlob(seed)
             }
             write(pinFile) { out -> pinSlot.writeTo(out) }
-            // Written last: hasWallet() becomes true only when everything else is in place.
+            // The address last: if it is lost on the way, the next unlock rebuilds it from the phrase.
             write(addressFile) { it.write(addressSealer.seal(address.checksummed.encodeToByteArray())) }
             verifiedAddress = address
         } finally {
@@ -157,8 +162,11 @@ class KeystoreSeedVault internal constructor(
 
     // --- Used by ProfiledSeedVault, where the PIN slot lives in the duress vault instead of pin.slot ---
 
-    /** The seed and address files are in place (whatever holds the wallet key: pin.slot or the duress vault). */
-    internal fun hasSeedFiles(): Boolean = seedFile.baseFile.exists() && addressFile.baseFile.exists()
+    /**
+     * The encrypted phrase is in place (whatever holds the wallet key: pin.slot or the duress vault). The address file
+     * doesn't count: it can be rebuilt from the phrase.
+     */
+    internal fun hasSeedFile(): Boolean = seedFile.baseFile.exists()
 
     /** A PIN slot of the format before the duress vault (0.8.x): moved into the vault at the first unlock. */
     internal fun hasLegacyPinSlot(): Boolean = pinFile.baseFile.exists()
@@ -178,7 +186,6 @@ class KeystoreSeedVault internal constructor(
                 out.writeByte(FORMAT_VERSION)
                 out.writeBlob(seed)
             }
-            // Written last: hasSeedFiles() becomes true only when everything else is in place.
             write(addressFile) { it.write(addressSealer.seal(address.checksummed.encodeToByteArray())) }
             verifiedAddress = address
             return walletKey
@@ -332,16 +339,35 @@ class KeystoreSeedVault internal constructor(
         return openWithPin(pin)
     }
 
+    /**
+     * The wallet key, or null for a wrong PIN. Everything checked before the PIN itself (the slot's format, its round
+     * count, the Keystore key and its seal) doesn't depend on the PIN: when that fails the slot is damaged, and that is
+     * reported as [WalletUnreadableException], never as a wrong PIN.
+     */
     private fun openWithPin(pin: CharArray): ByteArray? {
-        val slot = DataInputStream(pinFile.openRead()).use { input ->
-            require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown PIN slot format" }
-            PinSlot(salt = input.readBlob(), iterations = input.readInt(), wrapped = input.readBlob())
+        val slot: PinSlot
+        val inner: ByteArray
+        try {
+            slot = DataInputStream(pinFile.openRead()).use { input ->
+                require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown PIN slot format" }
+                PinSlot(salt = input.readBlob(), iterations = input.readInt(), wrapped = input.readBlob())
+            }
+            require(slot.iterations in 1..PinKdf.MAX_ITERATIONS) { "PIN slot asks for an unreasonable number of rounds" }
+            val wrapKey = checkNotNull(existingKey(pinWrapAlias)) { "PIN key is missing" }
+            val unwrap = Cipher.getInstance(TRANSFORMATION)
+            unwrap.init(Cipher.DECRYPT_MODE, wrapKey, GCMParameterSpec(GCM_TAG_BITS, slot.wrapped, 0, GCM_IV_BYTES))
+            inner = unwrap.doFinal(slot.wrapped, GCM_IV_BYTES, slot.wrapped.size - GCM_IV_BYTES)
+        } catch (e: java.io.EOFException) {
+            throw WalletUnreadableException(e)
+        } catch (e: IllegalArgumentException) {
+            throw WalletUnreadableException(e)
+        } catch (e: IllegalStateException) {
+            throw WalletUnreadableException(e)
+        } catch (e: AEADBadTagException) {
+            throw WalletUnreadableException(e)
+        } catch (e: KeyPermanentlyInvalidatedException) {
+            throw WalletUnreadableException(e)
         }
-        require(slot.iterations in 1..PinKdf.MAX_ITERATIONS) { "PIN slot asks for an unreasonable number of rounds" }
-        val wrapKey = checkNotNull(existingKey(pinWrapAlias)) { "PIN key is missing" }
-        val unwrap = Cipher.getInstance(TRANSFORMATION)
-        unwrap.init(Cipher.DECRYPT_MODE, wrapKey, GCMParameterSpec(GCM_TAG_BITS, slot.wrapped, 0, GCM_IV_BYTES))
-        val inner = unwrap.doFinal(slot.wrapped, GCM_IV_BYTES, slot.wrapped.size - GCM_IV_BYTES)
 
         val pinKey = PinKdf.derive(pin, slot.salt, slot.iterations)
         return try {
@@ -423,6 +449,8 @@ class KeystoreSeedVault internal constructor(
         return try {
             generateKey(alias, biometricBound, strongBox = true)
         } catch (_: StrongBoxUnavailableException) {
+            // A failed first try can leave a half-made entry behind: start clean.
+            deleteKey(alias)
             generateKey(alias, biometricBound, strongBox = false)
         } catch (_: ProviderException) {
             // Some devices report a missing or broken StrongBox with a plain ProviderException instead.

@@ -13,4 +13,6 @@
     <string name="lock_forgot_title">Quên PIN của bạn?</string>
     <string name="lock_forgot_body">Không thể lấy lại PIN. Để vào lại, hãy cài lại Gallium Wallet và khôi phục ví bằng các từ bí mật của bạn.</string>
     <string name="lock_forgot_ok">OK</string>
+    <string name="lock_check_failed">Không kiểm tra được mã PIN. Vui lòng thử lại.</string>
+    <string name="lock_unreadable">Không thể mở ví này trên điện thoại này: bộ nhớ của ví bị hỏng hoặc khóa bảo mật của điện thoại đã bị đặt lại. Đây không phải là sai mã PIN, và tiền của bạn vẫn an toàn. Hãy cài lại Gallium Wallet và khôi phục ví bằng các từ bí mật hoặc bản sao lưu trên Google Drive.</string>
 </resources>

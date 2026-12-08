@@ -16,6 +16,13 @@ sealed interface PinCheck<out T> {
 }
 
 /**
+ * The wallet's storage on this phone can't be opened with any PIN: the vault file is damaged, or the phone's Keystore
+ * lost the key the vault was made with. This is not a wrong PIN and is not counted as one. The money is safe on the
+ * network; the way back is the recovery phrase (or a Drive backup) in a fresh install.
+ */
+class WalletUnreadableException(cause: Throwable? = null) : Exception("The wallet's storage can't be opened", cause)
+
+/**
  * Stores the single wallet of the app: the encrypted seed phrase and its public address.
  * The phrase can be decrypted with the app PIN, or — if the user turned it on — with biometrics.
  * PIN arrays passed in are wiped by the caller after the call.
@@ -36,6 +43,7 @@ interface SeedVault {
     /**
      * The lock screen's check: finds which wallet [pin] opens (the real one or, if the person set one up, the decoy),
      * makes it the active one and tells which. A try that opens neither counts as one wrong PIN.
+     * Throws [WalletUnreadableException] when the storage can't be opened with any PIN.
      */
     fun unlock(pin: CharArray): PinCheck<WalletProfile> = verifyPin(pin).let { check ->
         when (check) {

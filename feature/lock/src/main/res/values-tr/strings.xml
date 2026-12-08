@@ -14,4 +14,6 @@
     <string name="lock_forgot_title">PIN\'inizi mi unuttunuz?</string>
     <string name="lock_forgot_body">PIN\'iniz geri getirilemez. Tekrar girmek için Gallium Wallet\'ı yeniden yükleyin ve cüzdanınızı gizli kelimelerinizle geri yükleyin.</string>
     <string name="lock_forgot_ok">Tamam</string>
+    <string name="lock_check_failed">PIN kontrol edilemedi. Lütfen tekrar deneyin.</string>
+    <string name="lock_unreadable">Bu cüzdan bu telefonda açılamıyor: depolama alanı hasarlı ya da telefonun güvenlik anahtarı sıfırlandı. Bu yanlış bir PIN değil ve paranız güvende. Gallium Wallet\'ı yeniden yükleyin ve cüzdanınızı gizli kelimelerinizle veya Google Drive yedeğinizle geri yükleyin.</string>
 </resources>
