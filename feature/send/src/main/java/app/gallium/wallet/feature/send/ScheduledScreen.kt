@@ -17,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,9 +52,10 @@ fun ScheduledRoute(
     val items by viewModel.items.collectAsStateWithLifecycle()
     // "Due" turns on by itself while the list is open.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(30_000)
+    // Wakes when the next transfer falls due (at most every 30 s), so "Due" is not up to half a minute late.
+    LaunchedEffect(items) {
+        while (isActive) {
+            delay(ScheduledTick.untilNext(now, items.orEmpty().map { it.transfer.at }))
             now = System.currentTimeMillis()
         }
     }
@@ -157,4 +159,15 @@ private fun ScheduledDialog(item: ScheduledItem, onSendNow: () -> Unit, onCancel
             }
         },
     )
+}
+
+/** When the "Due" labels of the scheduled list need to be looked at again. */
+internal object ScheduledTick {
+    const val MAX_MILLIS = 30_000L
+
+    /** Milliseconds from [now] to the next due time in [dueTimes] that is still ahead, capped at [MAX_MILLIS]. */
+    fun untilNext(now: Long, dueTimes: List<Long>): Long {
+        val next = dueTimes.filter { it > now }.minOrNull() ?: return MAX_MILLIS
+        return (next - now).coerceIn(1, MAX_MILLIS)
+    }
 }

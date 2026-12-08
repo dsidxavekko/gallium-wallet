@@ -54,4 +54,12 @@ class ScheduledSendPlanTest {
         val step = ScheduledSendPlan.next(known = emptySet(), current = listOf(soon), now = now)
         assertEquals(listOf(soon), step.enqueue)
     }
+
+    @Test
+    fun onlyDueTransfersOfThisNetworkAreRunAgain() {
+        val due = transfer("due", at = 5_000)
+        val later = transfer("later", at = 20_000)
+        val otherNetwork = ScheduledTransfer("other", 5042, Asset.USDC, to, TokenAmount(BigInteger.TEN.pow(18), 18), 5_000)
+        assertEquals(listOf(due), ScheduledSendPlan.due(listOf(due, later, otherNetwork), now, chainId = 5042002))
+    }
 }

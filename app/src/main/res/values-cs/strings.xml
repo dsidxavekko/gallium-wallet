@@ -3,21 +3,21 @@
     <string name="app_name">Gallium Wallet</string>
     <string name="alert_channel_name">Příchozí peníze</string>
     <string name="alert_incoming_title">Přišly vám peníze</string>
-    <string name="alert_incoming_text">Do vaší peněženky dorazilo %1$s</string>
+    <string name="alert_incoming_text">Do vaší peněženky dorazily peníze. Otevřete aplikaci a uvidíte kolik.</string>
 
     <string name="alert_suspicious_channel_name">Podezřelá aktivita</string>
     <string name="alert_suspicious_public_title">Možný problém s vaší peněženkou</string>
     <string name="alert_suspicious_unknown_title">Platba, kterou jste neprovedli</string>
     <string name="alert_suspicious_unknown_text">Vaše peněženka odeslala platbu, ale ne z této aplikace. Pokud jste to nebyli vy, může mít vaši obnovovací frázi někdo jiný.</string>
     <string name="alert_suspicious_money_title">Z peněženky odešly peníze</string>
-    <string name="alert_suspicious_money_text">%1$s odešlo bez platby z této aplikace.</string>
+    <string name="alert_suspicious_money_text">Odešly bez platby z této aplikace. Otevřete aplikaci a zkontrolujte to.</string>
     <string name="alert_suspicious_permission_title">Nová aplikace může utrácet vaše peníze</string>
     <string name="alert_suspicious_permission_all">Aplikace teď může utratit VŠECHNY vaše %1$s. Pokud ji neznáte, odeberte jí oprávnění v Nastavení → Oprávnění aplikací.</string>
     <string name="alert_suspicious_permission_some">Aplikace teď může utratit část vašich %1$s. Zkontrolujte ji v Nastavení → Oprávnění aplikací.</string>
     <string name="alert_suspicious_token_other">tokenů</string>
     <string name="scheduled_channel_name">Naplánované platby</string>
     <string name="scheduled_alert_title">Čas odeslat platbu</string>
-    <string name="scheduled_alert_text">%1$s pro %2$s. Klepnutím zkontrolujte a potvrďte.</string>
+    <string name="scheduled_alert_text">Je čas na naplánovanou platbu. Klepnutím ji zkontrolujte a potvrďte.</string>
 
     <string name="widget_name">Zůstatek</string>
     <string name="widget_description">Váš celkový zůstatek se zkratkami pro odeslání a přijetí.</string>

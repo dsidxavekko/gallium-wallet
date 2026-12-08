@@ -3,21 +3,21 @@
     <string name="app_name">Gallium Wallet</string>
     <string name="alert_channel_name">Bani primiți</string>
     <string name="alert_incoming_title">Ai primit bani</string>
-    <string name="alert_incoming_text">%1$s au ajuns în portofelul tău</string>
+    <string name="alert_incoming_text">Au ajuns bani în portofelul tău. Deschide aplicația ca să vezi suma.</string>
 
     <string name="alert_suspicious_channel_name">Activitate suspectă</string>
     <string name="alert_suspicious_public_title">Posibilă problemă cu portofelul tău</string>
     <string name="alert_suspicious_unknown_title">O plată pe care nu ai făcut-o tu</string>
     <string name="alert_suspicious_unknown_text">Portofelul tău a trimis o plată, dar nu din această aplicație. Dacă nu ai fost tu, altcineva ar putea avea fraza ta de recuperare.</string>
     <string name="alert_suspicious_money_title">Banii au ieșit din portofelul tău</string>
-    <string name="alert_suspicious_money_text">%1$s au ieșit fără o plată din această aplicație.</string>
+    <string name="alert_suspicious_money_text">Au ieșit bani fără o plată din această aplicație. Deschide aplicația ca să verifici.</string>
     <string name="alert_suspicious_permission_title">O aplicație nouă îți poate cheltui banii</string>
     <string name="alert_suspicious_permission_all">O aplicație îți poate cheltui acum TOȚI %1$s. Elimină-o din Setări → Permisiunile aplicațiilor dacă nu o cunoști.</string>
     <string name="alert_suspicious_permission_some">O aplicație îți poate cheltui acum o parte din %1$s. Verifică-o în Setări → Permisiunile aplicațiilor.</string>
     <string name="alert_suspicious_token_other">tokenuri</string>
     <string name="scheduled_channel_name">Plăți programate</string>
     <string name="scheduled_alert_title">E timpul să trimiți o plată</string>
-    <string name="scheduled_alert_text">%1$s către %2$s. Atinge pentru a verifica și a confirma.</string>
+    <string name="scheduled_alert_text">A venit momentul unei plăți programate. Atinge pentru a verifica și a confirma.</string>
 
     <string name="widget_name">Sold</string>
     <string name="widget_description">Soldul tău total, cu scurtături pentru trimitere și primire.</string>

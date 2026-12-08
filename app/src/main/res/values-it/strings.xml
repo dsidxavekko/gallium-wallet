@@ -3,21 +3,21 @@
     <string name="app_name">Gallium Wallet</string>
     <string name="alert_channel_name">Denaro in arrivo</string>
     <string name="alert_incoming_title">Hai ricevuto denaro</string>
-    <string name="alert_incoming_text">%1$s è arrivato nel tuo portafoglio</string>
+    <string name="alert_incoming_text">Sono arrivati dei soldi nel tuo portafoglio. Apri l\'app per vedere quanto.</string>
 
     <string name="alert_suspicious_channel_name">Attività sospetta</string>
     <string name="alert_suspicious_public_title">Possibile problema con il tuo portafoglio</string>
     <string name="alert_suspicious_unknown_title">Un pagamento che non hai fatto</string>
     <string name="alert_suspicious_unknown_text">Il tuo portafoglio ha inviato un pagamento, ma non da questa app. Se non sei stato tu, qualcun altro potrebbe avere la tua frase di recupero.</string>
     <string name="alert_suspicious_money_title">Del denaro è uscito dal tuo portafoglio</string>
-    <string name="alert_suspicious_money_text">%1$s è uscito senza un pagamento da questa app.</string>
+    <string name="alert_suspicious_money_text">Sono usciti soldi senza un pagamento da questa app. Apri l\'app per controllare.</string>
     <string name="alert_suspicious_permission_title">Una nuova app può spendere il tuo denaro</string>
     <string name="alert_suspicious_permission_all">Un\'app ora può spendere TUTTO il tuo %1$s. Se non la conosci, rimuovila in Impostazioni → Autorizzazioni delle app.</string>
     <string name="alert_suspicious_permission_some">Un\'app ora può spendere una parte del tuo %1$s. Controllala in Impostazioni → Autorizzazioni delle app.</string>
     <string name="alert_suspicious_token_other">token</string>
     <string name="scheduled_channel_name">Pagamenti programmati</string>
     <string name="scheduled_alert_title">È ora di inviare un pagamento</string>
-    <string name="scheduled_alert_text">%1$s a %2$s. Tocca per controllare e confermare.</string>
+    <string name="scheduled_alert_text">È il momento di un pagamento programmato. Tocca per controllare e confermare.</string>
 
     <string name="widget_name">Saldo</string>
     <string name="widget_description">Il tuo saldo totale, con scorciatoie per inviare e ricevere.</string>

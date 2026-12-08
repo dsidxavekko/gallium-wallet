@@ -11,8 +11,23 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 
-/** Money that showed up in the wallet since the last look. */
-data class Received(val asset: Asset, val amount: TokenAmount)
+/**
+ * Money that showed up in the wallet since the last look. [exact] is false when the app itself sent something in the
+ * meantime: the amount is then only what the balance grew by overall (a payment out may hide part of it), so the
+ * notification says money came without naming a figure.
+ */
+data class Received(val asset: Asset, val amount: TokenAmount, val exact: Boolean = true)
+
+/**
+ * What one look found about incoming money. [received] is what to announce. [after] is the new baseline once the
+ * announcement reached the person; [undelivered] is the baseline to keep when it could not be shown (no permission,
+ * a muted channel): the announced assets keep their old value, so the next look still has them in its difference.
+ */
+data class IncomingLook(
+    val received: List<Received>,
+    val after: Map<Asset, TokenAmount>,
+    val undelivered: Map<Asset, TokenAmount>,
+)
 
 /**
  * Tells which assets grew between two looks at the wallet. Pure, so the rules are easy to test.
@@ -24,36 +39,83 @@ object IncomingMoney {
     /** One cent / one cent of a euro / 0.01 USYC. */
     const val MIN_AMOUNT = "0.01"
 
+    /** The assets the app's own swap trades: one goes down, the other goes up. */
+    private val SWAPPED = setOf(Asset.USDC, Asset.EURC)
+
     /** [previous] is null on the very first look: there is nothing to compare with, so nothing is reported. */
-    fun detect(previous: Map<Asset, TokenAmount>?, current: Map<Asset, TokenAmount>): List<Received> {
-        if (previous == null) return emptyList()
-        return Asset.entries.mapNotNull { asset ->
-            val now = current[asset] ?: return@mapNotNull null
+    fun detect(previous: Map<Asset, TokenAmount>?, current: Map<Asset, TokenAmount>): List<Received> =
+        look(previous, appSentSince = false, current).received
+
+    /**
+     * Compares [current] with what the person already knows about ([previous]: what Home showed them or what was
+     * announced last). [appSentSince] says the app sent a transaction after [previous] was taken: balances then also
+     * moved because of the person's own payment, swap or fee. An asset that grew while the other swapped asset fell
+     * is taken for the app's own swap and stays quiet; any other growth is still announced, as [Received.exact] false.
+     */
+    fun look(previous: Map<Asset, TokenAmount>?, appSentSince: Boolean, current: Map<Asset, TokenAmount>): IncomingLook {
+        if (previous == null) return IncomingLook(emptyList(), current, current)
+        val fell = Asset.entries.filter { asset ->
+            val before = previous[asset]?.units
+            val now = current[asset]?.units
+            before != null && now != null && now < before
+        }
+        val received = mutableListOf<Received>()
+        val undelivered = current.toMutableMap()
+        for (asset in Asset.entries) {
+            val now = current[asset] ?: continue
             val before = previous[asset]?.units ?: BigInteger.ZERO
             val grew = now.units - before
             val min = checkNotNull(asset.parse(MIN_AMOUNT)).units
-            if (grew < min) null else Received(asset, TokenAmount(grew, asset.decimals))
+            if (grew < min) continue
+            if (appSentSince && asset in SWAPPED && fell.any { it != asset && it in SWAPPED }) continue
+            received += Received(asset, TokenAmount(grew, asset.decimals), exact = !appSentSince)
+            val kept = previous[asset]
+            if (kept != null) undelivered[asset] = kept else undelivered.remove(asset)
         }
+        return IncomingLook(received, current, undelivered)
     }
 }
 
-/** What the watcher remembers between looks. [balances] is null until the first look on this network. */
+/**
+ * What the watcher remembers between looks, for one network and one wallet.
+ *
+ * Two baselines are kept on purpose. [balances] is the raw previous look, for [SuspiciousActivity]. [announced] is
+ * what the person has been told about or shown on Home, for [IncomingMoney]; a look that stays quiet on purpose never
+ * moves it past money that nobody was told about.
+ */
 data class IncomingSnapshot(
+    /** The balances at the previous look; null before the first one. */
     val balances: Map<Asset, TokenAmount>?,
-    val checkedAt: Long,
-    /** Last time the app was opened or closed by a person. */
-    val usedAt: Long,
+    /** What the person last saw on Home or was last told about; null before the first look. */
+    val announced: Map<Asset, TokenAmount>? = null,
+    /** How many payments this app had sent when [announced] was taken (see [WatchStore.ownSent]). */
+    val announcedOwnSent: Long = 0L,
+    /** How many times the person opened or left the app on this network. A count, not a time: clocks can go back. */
+    val uses: Long = 0L,
+    /** [uses] at the previous look; null if that look was made by an older version of the app. */
+    val usesAtLook: Long? = null,
 )
 
+/** Reads and writes go to the given wallet's store, never to whichever wallet happens to be open by then. */
 interface IncomingStore {
-    suspend fun read(): IncomingSnapshot
+    suspend fun read(profile: WalletProfile): IncomingSnapshot
 
-    suspend fun saveBalances(balances: Map<Asset, TokenAmount>, now: Long)
+    /** The raw look ([IncomingSnapshot.balances]) and the use count it was taken at. */
+    suspend fun saveLook(profile: WalletProfile, balances: Map<Asset, TokenAmount>, uses: Long)
 
-    suspend fun markUsed(now: Long)
+    /**
+     * The person was told about, or shown on Home, [balances] while the app had sent [ownSent] payments. When the app
+     * was used between two looks, money is compared with these: the look the app tries to start when it is closed may
+     * never run (closing from Recents kills the process within milliseconds), and money that came after the person
+     * last looked would otherwise never be announced.
+     */
+    suspend fun saveAnnounced(profile: WalletProfile, balances: Map<Asset, TokenAmount>, ownSent: Long)
+
+    /** The person opened or left the app. */
+    suspend fun markUsed(profile: WalletProfile)
 
     /** Forget everything (alerts turned off): the next look starts from scratch and reports nothing. */
-    suspend fun clear()
+    suspend fun clear(profile: WalletProfile)
 }
 
 /** One set of balances per network (testnet money must never be compared with mainnet money) and per wallet profile. */
@@ -63,31 +125,42 @@ class DataStoreIncomingStore @Inject constructor(
     network: ArcNetwork,
 ) : IncomingStore {
     private val balancesKey = stringPreferencesKey("balances_${network.chainId}")
-    private val checkedKey = longPreferencesKey("checked_${network.chainId}")
-    private val usedKey = longPreferencesKey("used")
+    private val announcedKey = stringPreferencesKey("announced_${network.chainId}")
+    private val announcedOwnSentKey = longPreferencesKey("announced_sent_${network.chainId}")
+    private val usesKey = longPreferencesKey("uses_${network.chainId}")
+    private val usesAtLookKey = longPreferencesKey("uses_at_look_${network.chainId}")
 
-    override suspend fun read(): IncomingSnapshot {
-        val prefs = stores.store(STORE).data.first()
+    override suspend fun read(profile: WalletProfile): IncomingSnapshot {
+        val prefs = stores.store(STORE, profile).data.first()
         return IncomingSnapshot(
             balances = prefs[balancesKey]?.let(::decode),
-            checkedAt = prefs[checkedKey] ?: 0L,
-            usedAt = prefs[usedKey] ?: 0L,
+            announced = prefs[announcedKey]?.let(::decode),
+            announcedOwnSent = prefs[announcedOwnSentKey] ?: 0L,
+            uses = prefs[usesKey] ?: 0L,
+            usesAtLook = prefs[usesAtLookKey],
         )
     }
 
-    override suspend fun saveBalances(balances: Map<Asset, TokenAmount>, now: Long) {
-        stores.edit(STORE) {
+    override suspend fun saveLook(profile: WalletProfile, balances: Map<Asset, TokenAmount>, uses: Long) {
+        stores.store(STORE, profile).edit {
             it[balancesKey] = encode(balances)
-            it[checkedKey] = now
+            it[usesAtLookKey] = uses
         }
     }
 
-    override suspend fun markUsed(now: Long) {
-        stores.edit(STORE) { it[usedKey] = now }
+    override suspend fun saveAnnounced(profile: WalletProfile, balances: Map<Asset, TokenAmount>, ownSent: Long) {
+        stores.store(STORE, profile).edit {
+            it[announcedKey] = encode(balances)
+            it[announcedOwnSentKey] = ownSent
+        }
     }
 
-    override suspend fun clear() {
-        stores.edit(STORE) { it.clear() }
+    override suspend fun markUsed(profile: WalletProfile) {
+        stores.store(STORE, profile).edit { it[usesKey] = (it[usesKey] ?: 0L) + 1 }
+    }
+
+    override suspend fun clear(profile: WalletProfile) {
+        stores.store(STORE, profile).edit { it.clear() }
     }
 
     companion object {

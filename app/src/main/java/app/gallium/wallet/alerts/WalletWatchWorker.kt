@@ -6,6 +6,7 @@ import androidx.work.WorkerParameters
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppSettings
+import app.gallium.wallet.core.data.Delivery
 import app.gallium.wallet.core.data.WalletWatcher
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -38,11 +39,18 @@ class WalletWatchWorker(context: Context, params: WorkerParameters) : CoroutineW
         // Both switches were turned off after this run was queued.
         if (!incoming && !suspicious) return Result.success()
         return try {
-            val report = deps.watcher().check(incoming, suspicious)
-            // The decoy was opened while the chain was being read: the report belongs to the other wallet.
-            if (deps.activeProfile().isDecoy) return Result.success()
-            deps.incomingNotifier().show(report.received)
-            deps.suspiciousNotifier().show(report.suspicious)
+            deps.watcher().check(incoming, suspicious) { report ->
+                // The decoy was opened while the chain was being read: the report belongs to the other wallet and
+                // must not show. It is not taken as told either, so the next look in the real wallet finds it again.
+                if (deps.activeProfile().isDecoy) {
+                    Delivery.NONE
+                } else {
+                    Delivery(
+                        received = deps.incomingNotifier().show(report.received),
+                        suspicious = deps.suspiciousNotifier().show(report.suspicious),
+                    )
+                }
+            }
             Result.success()
         } catch (_: ChainException) {
             // Offline or the node is busy: the memory stays as it was, so the next run still sees the change.

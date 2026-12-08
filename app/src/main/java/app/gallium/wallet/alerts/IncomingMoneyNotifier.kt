@@ -1,41 +1,38 @@
 package app.gallium.wallet.alerts
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import app.gallium.wallet.MainActivity
 import app.gallium.wallet.R
-import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.data.Received
 import app.gallium.wallet.core.ui.R as CoreUiR
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Shows "You received $12.50". The amount stays off the lock screen: a locked phone only says money came. */
+/**
+ * Says money arrived, never how much or from whom: Android shows the full notification on the lock screen when the
+ * person's setting is "show all content", so nothing in it may be private. The app shows the amount once opened.
+ */
 @Singleton
 class IncomingMoneyNotifier @Inject constructor(@ApplicationContext private val context: Context) {
 
     /** True if the app may post notifications now (Android 13+ asks; the person may also mute the channel). */
-    fun allowed(): Boolean {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-        return granted && NotificationManagerCompat.from(context).areNotificationsEnabled()
-    }
+    fun allowed(): Boolean = canNotify(context, CHANNEL)
 
+    /** True if the person was told (nothing to tell counts as told); false if notifications are off or muted. */
     @SuppressLint("MissingPermission") // checked in allowed()
-    fun show(received: List<Received>) {
-        if (received.isEmpty() || !allowed()) return
+    fun show(received: List<Received>): Boolean {
+        if (received.isEmpty()) return true
+        if (!allowed()) return false
         ensureChannel()
-        val amounts = received.joinToString(", ") { AssetFormat.amount(it.asset, it.amount) }
+        val text = context.getString(R.string.alert_incoming_text)
         val open = PendingIntent.getActivity(
             context,
             0,
@@ -45,11 +42,12 @@ class IncomingMoneyNotifier @Inject constructor(@ApplicationContext private val 
         val public = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(CoreUiR.drawable.ic_receive)
             .setContentTitle(context.getString(R.string.alert_incoming_title))
+            .setContentText(text)
             .build()
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(CoreUiR.drawable.ic_receive)
             .setContentTitle(context.getString(R.string.alert_incoming_title))
-            .setContentText(context.getString(R.string.alert_incoming_text, amounts))
+            .setContentText(text)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
@@ -58,6 +56,7 @@ class IncomingMoneyNotifier @Inject constructor(@ApplicationContext private val 
             .setOnlyAlertOnce(false)
             .build()
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        return true
     }
 
     private fun ensureChannel() {

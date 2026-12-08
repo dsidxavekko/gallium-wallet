@@ -3,21 +3,21 @@
     <string name="app_name">Gallium Wallet</string>
     <string name="alert_channel_name">Argent reçu</string>
     <string name="alert_incoming_title">Vous avez reçu de l\'argent</string>
-    <string name="alert_incoming_text">%1$s est arrivé dans votre portefeuille</string>
+    <string name="alert_incoming_text">De l\'argent est arrivé dans votre portefeuille. Ouvrez l\'application pour voir le montant.</string>
 
     <string name="alert_suspicious_channel_name">Activité suspecte</string>
     <string name="alert_suspicious_public_title">Problème possible avec votre portefeuille</string>
     <string name="alert_suspicious_unknown_title">Un paiement que vous n\'avez pas fait</string>
     <string name="alert_suspicious_unknown_text">Votre portefeuille a envoyé un paiement, mais pas depuis cette appli. Si ce n\'était pas vous, quelqu\'un d\'autre a peut-être votre phrase de récupération.</string>
     <string name="alert_suspicious_money_title">De l\'argent a quitté votre portefeuille</string>
-    <string name="alert_suspicious_money_text">%1$s est sorti sans paiement depuis cette appli.</string>
+    <string name="alert_suspicious_money_text">De l\'argent est sorti sans paiement depuis cette appli. Ouvrez l\'application pour vérifier.</string>
     <string name="alert_suspicious_permission_title">Une nouvelle appli peut dépenser votre argent</string>
     <string name="alert_suspicious_permission_all">Une appli peut maintenant dépenser TOUS vos %1$s. Retirez-la dans Réglages → Autorisations des applis si vous ne la connaissez pas.</string>
     <string name="alert_suspicious_permission_some">Une appli peut maintenant dépenser une partie de vos %1$s. Vérifiez-la dans Réglages → Autorisations des applis.</string>
     <string name="alert_suspicious_token_other">jetons</string>
     <string name="scheduled_channel_name">Paiements programmés</string>
     <string name="scheduled_alert_title">C\'est l\'heure d\'envoyer un paiement</string>
-    <string name="scheduled_alert_text">%1$s à %2$s. Touchez pour vérifier et confirmer.</string>
+    <string name="scheduled_alert_text">Un paiement programmé est arrivé à échéance. Touchez pour vérifier et confirmer.</string>
 
     <string name="widget_name">Solde</string>
     <string name="widget_description">Votre solde total, avec des raccourcis pour envoyer et recevoir.</string>

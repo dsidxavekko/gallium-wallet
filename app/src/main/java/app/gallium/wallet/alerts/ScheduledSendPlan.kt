@@ -24,4 +24,12 @@ internal object ScheduledSendPlan {
         val cancel = known?.minus(current.map { it.id }.toSet()).orEmpty()
         return Step(enqueue, cancel)
     }
+
+    /**
+     * Transfers of [chainId] whose time has come. Their reminder may be waiting out a back-off (it was due while the
+     * decoy wallet was open, or while the app was on the other network); once the real wallet on the right network is
+     * open again, those waiting ones are run at once.
+     */
+    fun due(current: List<ScheduledTransfer>, now: Long, chainId: Long): List<ScheduledTransfer> =
+        current.filter { it.at <= now && it.chainId == chainId }
 }

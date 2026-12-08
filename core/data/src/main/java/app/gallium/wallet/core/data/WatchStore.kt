@@ -5,9 +5,11 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.crypto.EvmAddress
+import java.io.IOException
 import java.math.BigInteger
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 /**
@@ -27,16 +29,20 @@ data class WatchMemory(
     val permissions: Set<PermissionKey>?,
 )
 
+/**
+ * Reads and writes name the wallet they belong to, so a look that straddles an unlock of the other wallet never
+ * writes one wallet's memory into the other's. Only [recordSent] goes to the open wallet: that is the one paying.
+ */
 interface WatchStore : OwnTransactions {
-    suspend fun read(): WatchMemory
+    suspend fun read(profile: WalletProfile): WatchMemory
 
-    /** How many payments this app has sent so far (on this network). */
-    suspend fun ownSent(): Long
+    /** How many payments this app has sent so far from [profile] (on this network). */
+    suspend fun ownSent(profile: WalletProfile): Long
 
-    suspend fun save(nonce: BigInteger, ownSent: Long, permissions: Set<PermissionKey>?)
+    suspend fun save(profile: WalletProfile, nonce: BigInteger, ownSent: Long, permissions: Set<PermissionKey>?)
 
     /** Forget everything (alerts turned off): the next look starts from scratch and reports nothing. */
-    suspend fun clear()
+    suspend fun clear(profile: WalletProfile)
 }
 
 /** One memory per network (testnet must never be compared with mainnet) and per wallet profile. */
@@ -50,8 +56,8 @@ class DataStoreWatchStore @Inject constructor(
     private val permissionsKey = stringPreferencesKey("permissions_${network.chainId}")
     private val ownSentKey = longPreferencesKey("own_sent_${network.chainId}")
 
-    override suspend fun read(): WatchMemory {
-        val prefs = stores.store(STORE).data.first()
+    override suspend fun read(profile: WalletProfile): WatchMemory {
+        val prefs = stores.store(STORE, profile).data.first()
         return WatchMemory(
             nonce = prefs[nonceKey]?.let(::decodeNonce),
             ownSent = prefs[ownAtLookKey] ?: 0L,
@@ -59,26 +65,43 @@ class DataStoreWatchStore @Inject constructor(
         )
     }
 
-    override suspend fun ownSent(): Long = stores.store(STORE).data.first()[ownSentKey] ?: 0L
+    override suspend fun ownSent(profile: WalletProfile): Long = stores.store(STORE, profile).data.first()[ownSentKey] ?: 0L
 
+    /**
+     * A missed count would make the next look call this very payment "not from this app", so a failed write is
+     * tried again a few times before giving up (the caller then only loses that one alert's accuracy).
+     */
     override suspend fun recordSent() {
-        stores.edit(STORE) { it[ownSentKey] = (it[ownSentKey] ?: 0L) + 1 }
+        val store = stores.store(STORE)
+        var attempt = 1
+        while (true) {
+            try {
+                store.edit { it[ownSentKey] = (it[ownSentKey] ?: 0L) + 1 }
+                return
+            } catch (e: IOException) {
+                if (attempt >= RECORD_ATTEMPTS) throw e
+                attempt++
+                delay(RECORD_RETRY_MILLIS)
+            }
+        }
     }
 
-    override suspend fun save(nonce: BigInteger, ownSent: Long, permissions: Set<PermissionKey>?) {
-        stores.edit(STORE) {
+    override suspend fun save(profile: WalletProfile, nonce: BigInteger, ownSent: Long, permissions: Set<PermissionKey>?) {
+        stores.store(STORE, profile).edit {
             it[nonceKey] = nonce.toString()
             it[ownAtLookKey] = ownSent
             if (permissions == null) it.remove(permissionsKey) else it[permissionsKey] = encodePermissions(permissions)
         }
     }
 
-    override suspend fun clear() {
-        stores.edit(STORE) { it.clear() }
+    override suspend fun clear(profile: WalletProfile) {
+        stores.store(STORE, profile).edit { it.clear() }
     }
 
     companion object {
         private const val STORE = "watch"
+        private const val RECORD_ATTEMPTS = 3
+        private const val RECORD_RETRY_MILLIS = 100L
 
         /** A transaction count is a uint64 on every EVM node. */
         private const val MAX_NONCE_BITS = 64

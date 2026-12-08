@@ -7,6 +7,8 @@ import app.gallium.wallet.core.chain.AssetBalances
 import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ExchangeRates
 import app.gallium.wallet.core.data.WalletProfile
+import app.gallium.wallet.core.data.SeenBalances
+import app.gallium.wallet.core.data.SeenMark
 import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.AppSettings
@@ -80,9 +82,10 @@ class HomeViewModelTest {
         noteRecipients: NoteRecipients? = null,
         noticeApi: NoticeApi? = null,
         appVersion: String? = "0.9.1",
+        seen: SeenBalances? = null,
     ) = HomeViewModel(
         Vault(vaultAddress), rpc, AssetBalances(rpc), null, rates, settings, dispatcher, explorer, visibility, appLock, profile, { clock },
-        noteRecipients, noticeApi, appVersion,
+        noteRecipients, noticeApi, appVersion, seen,
     )
 
     private var clock = 1_000_000_000_000L
@@ -490,6 +493,89 @@ class HomeViewModelTest {
         assertEquals(true, vm.state.value.showBackupCheck)
     }
 
+    /** Records what Home reports as shown; the mark says which refresh it belongs to. */
+    private class Seen(private val fails: Boolean = false) : SeenBalances {
+        val shown = mutableListOf<Map<Asset, TokenAmount>>()
+        var started = 0
+        override suspend fun start(): SeenMark {
+            started++
+            return SeenMark(0, 0, 0)
+        }
+        override suspend fun shown(mark: SeenMark, balances: Map<Asset, TokenAmount>) {
+            if (fails) throw IllegalStateException("the decoy's store is gone")
+            shown += balances
+        }
+    }
+
+    @Test
+    fun homeTellsTheBackgroundCheckWhatWasShownOnlyWhileMoneyAlertsAreOn() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD)
+        val profile = ActiveProfile()
+        val seen = Seen()
+        val vm = viewModel(Rpc { usdc("3") }, settings = settings, profile = profile, seen = seen)
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue("alerts are off", seen.shown.isEmpty())
+
+        settings.alerts.value = true
+        vm.refresh()
+        advanceUntilIdle()
+        // Every asset, the empty ones too: a missing one would count as zero and make its whole balance look new.
+        assertEquals(Asset.entries.toSet(), seen.shown.single().keys)
+        assertEquals(usdc("3"), seen.shown.single()[Asset.USDC])
+        assertTrue(Asset.entries.filter { it != Asset.USDC }.all { seen.shown.single().getValue(it).units.signum() == 0 })
+
+        profile.set(WalletProfile.DECOY)
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("the decoy wallet has no alerts", 1, seen.shown.size)
+    }
+
+    @Test
+    fun balancesUnderTheLockScreenAreNotTakenAsSeen() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD).apply { alerts.value = true }
+        val lock = AppLock(Vault(address)) // locked from the start
+        val seen = Seen()
+        val vm = viewModel(Rpc { usdc("3") }, settings = settings, appLock = lock, seen = seen)
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue(seen.shown.isEmpty())
+        lock.unlock()
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(1, seen.shown.size)
+    }
+
+    @Test
+    fun aFailedSeenNoteDoesNotCrashHome() = runTest(dispatcher) {
+        val settings = Settings(Fiat.USD).apply { alerts.value = true }
+        val vm = viewModel(Rpc { usdc("3") }, settings = settings, seen = Seen(fails = true))
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(false, vm.state.value.error)
+    }
+
+    @Test
+    fun aFailedOtherTokenLoadIsTriedAgainOnTheNextAutomaticRefresh() = runTest(dispatcher) {
+        val explorer = Explorer(emptyList()).apply { down = true }
+        var asked = 0
+        val counting = object : ExplorerApi by explorer {
+            override suspend fun tokenBalances(owner: EvmAddress) = also { asked++ }.let { explorer.tokenBalances(owner) }
+        }
+        val vm = viewModel(Rpc { usdc("3") }, explorer = counting)
+        vm.refresh()
+        advanceUntilIdle()
+        explorer.down = false
+        clock += 1_000 // well inside the one-minute pause
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(2, asked)
+        clock += 1_000
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals("a successful load does pause it", 2, asked)
+    }
+
     @Test
     fun theDecoyWalletDoesNotStartTheBackupClock() = runTest(dispatcher) {
         val settings = Settings(Fiat.USD)
@@ -737,7 +823,8 @@ class HomeViewModelTest {
         override suspend fun setTotalCurrency(currency: Fiat) { chosen.value = currency }
         override val tutorialDone: Flow<Boolean> = flowOf(true)
         override suspend fun setTutorialDone(done: Boolean) = Unit
-        override val incomingAlerts: Flow<Boolean> = flowOf(false)
+        val alerts = MutableStateFlow(false)
+        override val incomingAlerts: Flow<Boolean> = alerts
         override suspend fun setIncomingAlerts(enabled: Boolean) = Unit
         override val suspiciousAlerts: Flow<Boolean> = flowOf(false)
         override suspend fun setSuspiciousAlerts(enabled: Boolean) = Unit

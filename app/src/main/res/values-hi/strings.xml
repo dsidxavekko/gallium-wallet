@@ -3,21 +3,21 @@
     <string name="app_name">Gallium Wallet</string>
     <string name="alert_channel_name">आने वाला पैसा</string>
     <string name="alert_incoming_title">आपको पैसे मिले</string>
-    <string name="alert_incoming_text">आपके वॉलेट में %1$s आए</string>
+    <string name="alert_incoming_text">आपके वॉलेट में पैसे आए हैं। राशि देखने के लिए ऐप खोलें।</string>
 
     <string name="alert_suspicious_channel_name">संदिग्ध गतिविधि</string>
     <string name="alert_suspicious_public_title">आपके वॉलेट में कोई समस्या हो सकती है</string>
     <string name="alert_suspicious_unknown_title">एक भुगतान जो आपने नहीं किया</string>
     <string name="alert_suspicious_unknown_text">आपके वॉलेट से भुगतान हुआ, लेकिन इस ऐप से नहीं। अगर यह आपने नहीं किया, तो हो सकता है किसी और के पास आपका रिकवरी फ़्रेज़ हो।</string>
     <string name="alert_suspicious_money_title">आपके वॉलेट से पैसे निकले</string>
-    <string name="alert_suspicious_money_text">इस ऐप से भुगतान किए बिना %1$s निकल गए।</string>
+    <string name="alert_suspicious_money_text">इस ऐप से भुगतान किए बिना पैसे निकल गए। जाँचने के लिए ऐप खोलें।</string>
     <string name="alert_suspicious_permission_title">एक नया ऐप आपका पैसा खर्च कर सकता है</string>
     <string name="alert_suspicious_permission_all">कोई ऐप अब आपके सारे %1$s खर्च कर सकता है। अगर आप इसे नहीं जानते, तो सेटिंग → ऐप अनुमतियाँ में जाकर हटा दें।</string>
     <string name="alert_suspicious_permission_some">कोई ऐप अब आपके कुछ %1$s खर्च कर सकता है। सेटिंग → ऐप अनुमतियाँ में जाँच लें।</string>
     <string name="alert_suspicious_token_other">टोकन</string>
     <string name="scheduled_channel_name">तय किए गए भुगतान</string>
     <string name="scheduled_alert_title">भुगतान भेजने का समय हो गया</string>
-    <string name="scheduled_alert_text">%2$s को %1$s। देखने और पक्का करने के लिए टैप करें।</string>
+    <string name="scheduled_alert_text">निर्धारित भुगतान का समय हो गया है। देखने और पक्का करने के लिए टैप करें।</string>
 
     <string name="widget_name">बैलेंस</string>
     <string name="widget_description">आपका कुल बैलेंस, भेजने और पाने के शॉर्टकट के साथ।</string>

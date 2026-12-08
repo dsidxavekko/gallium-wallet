@@ -3,21 +3,21 @@
     <string name="app_name">Gallium Wallet</string>
     <string name="alert_channel_name">Incoming money</string>
     <string name="alert_incoming_title">You received money</string>
-    <string name="alert_incoming_text">%1$s arrived in your wallet</string>
+    <string name="alert_incoming_text">Money arrived in your wallet. Open the app to see how much.</string>
 
     <string name="alert_suspicious_channel_name">Suspicious activity</string>
     <string name="alert_suspicious_public_title">Possible problem with your wallet</string>
     <string name="alert_suspicious_unknown_title">A payment you didn\'t make</string>
     <string name="alert_suspicious_unknown_text">Your wallet sent a payment, but not from this app. If it wasn\'t you, someone else may have your recovery phrase.</string>
     <string name="alert_suspicious_money_title">Money left your wallet</string>
-    <string name="alert_suspicious_money_text">%1$s went out without a payment from this app.</string>
+    <string name="alert_suspicious_money_text">It went out without a payment from this app. Open the app to check.</string>
     <string name="alert_suspicious_permission_title">A new app can spend your money</string>
     <string name="alert_suspicious_permission_all">An app can now spend ALL of your %1$s. Remove it in Settings → App permissions if you don\'t know it.</string>
     <string name="alert_suspicious_permission_some">An app can now spend some of your %1$s. Check it in Settings → App permissions.</string>
     <string name="alert_suspicious_token_other">tokens</string>
     <string name="scheduled_channel_name">Scheduled payments</string>
     <string name="scheduled_alert_title">Time to send a payment</string>
-    <string name="scheduled_alert_text">%1$s to %2$s. Tap to review and confirm.</string>
+    <string name="scheduled_alert_text">A payment you scheduled is due. Tap to review and confirm.</string>
 
     <string name="widget_name">Balance</string>
     <string name="widget_description">Your total balance, with shortcuts to send and receive.</string>

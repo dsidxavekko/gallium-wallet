@@ -3,21 +3,21 @@
     <string name="app_name">Gallium Wallet</string>
     <string name="alert_channel_name">Uang masuk</string>
     <string name="alert_incoming_title">Anda menerima uang</string>
-    <string name="alert_incoming_text">%1$s masuk ke dompet Anda</string>
+    <string name="alert_incoming_text">Uang masuk ke dompet Anda. Buka aplikasi untuk melihat jumlahnya.</string>
 
     <string name="alert_suspicious_channel_name">Aktivitas mencurigakan</string>
     <string name="alert_suspicious_public_title">Kemungkinan ada masalah pada dompet Anda</string>
     <string name="alert_suspicious_unknown_title">Pembayaran yang bukan dari Anda</string>
     <string name="alert_suspicious_unknown_text">Dompet Anda mengirim pembayaran, tetapi bukan dari aplikasi ini. Jika itu bukan Anda, orang lain mungkin memiliki frasa pemulihan Anda.</string>
     <string name="alert_suspicious_money_title">Uang keluar dari dompet Anda</string>
-    <string name="alert_suspicious_money_text">%1$s keluar tanpa pembayaran dari aplikasi ini.</string>
+    <string name="alert_suspicious_money_text">Uang keluar tanpa pembayaran dari aplikasi ini. Buka aplikasi untuk memeriksanya.</string>
     <string name="alert_suspicious_permission_title">Aplikasi baru dapat membelanjakan uang Anda</string>
     <string name="alert_suspicious_permission_all">Sebuah aplikasi kini dapat membelanjakan SEMUA %1$s Anda. Hapus di Pengaturan → Izin aplikasi jika Anda tidak mengenalnya.</string>
     <string name="alert_suspicious_permission_some">Sebuah aplikasi kini dapat membelanjakan sebagian %1$s Anda. Periksa di Pengaturan → Izin aplikasi.</string>
     <string name="alert_suspicious_token_other">token</string>
     <string name="scheduled_channel_name">Pembayaran terjadwal</string>
     <string name="scheduled_alert_title">Saatnya mengirim pembayaran</string>
-    <string name="scheduled_alert_text">%1$s ke %2$s. Ketuk untuk memeriksa dan mengonfirmasi.</string>
+    <string name="scheduled_alert_text">Saatnya melakukan pembayaran terjadwal. Ketuk untuk memeriksa dan mengonfirmasi.</string>
 
     <string name="widget_name">Saldo</string>
     <string name="widget_description">Total saldo Anda, dengan pintasan untuk mengirim dan menerima.</string>

@@ -3,21 +3,21 @@
     <string name="app_name">Gallium Wallet</string>
     <string name="alert_channel_name">Вхідні кошти</string>
     <string name="alert_incoming_title">Ви отримали кошти</string>
-    <string name="alert_incoming_text">%1$s надійшло до вашого гаманця</string>
+    <string name="alert_incoming_text">До вашого гаманця надійшли гроші. Відкрийте застосунок, щоб побачити суму.</string>
 
     <string name="alert_suspicious_channel_name">Підозріла активність</string>
     <string name="alert_suspicious_public_title">Можлива проблема з вашим гаманцем</string>
     <string name="alert_suspicious_unknown_title">Платіж, якого ви не робили</string>
     <string name="alert_suspicious_unknown_text">Ваш гаманець надіслав платіж не з цього застосунку. Якщо це були не ви, хтось інший може мати вашу фразу відновлення.</string>
     <string name="alert_suspicious_money_title">Кошти залишили ваш гаманець</string>
-    <string name="alert_suspicious_money_text">%1$s пішло без платежу з цього застосунку.</string>
+    <string name="alert_suspicious_money_text">Їх списано без платежу з цього застосунку. Відкрийте застосунок, щоб перевірити.</string>
     <string name="alert_suspicious_permission_title">Новий застосунок може витрачати ваші кошти</string>
     <string name="alert_suspicious_permission_all">Застосунок тепер може витратити ВСІ ваші %1$s. Якщо ви його не знаєте, вилучіть дозвіл у Налаштування → Дозволи застосунків.</string>
     <string name="alert_suspicious_permission_some">Застосунок тепер може витратити частину ваших %1$s. Перевірте в Налаштування → Дозволи застосунків.</string>
     <string name="alert_suspicious_token_other">токенів</string>
     <string name="scheduled_channel_name">Заплановані платежі</string>
     <string name="scheduled_alert_title">Час надіслати платіж</string>
-    <string name="scheduled_alert_text">%1$s для %2$s. Торкніться, щоб перевірити й підтвердити.</string>
+    <string name="scheduled_alert_text">Настав час запланованого платежу. Торкніться, щоб перевірити й підтвердити.</string>
 
     <string name="widget_name">Баланс</string>
     <string name="widget_description">Ваш загальний баланс і кнопки надсилання та отримання.</string>

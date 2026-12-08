@@ -626,7 +626,10 @@ private fun ActionLabel(@DrawableRes icon: Int, text: String) {
             text = text,
             style = style,
             maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = style.fontSize),
+            // Smaller still at a large font size with a long translation, and an ellipsis rather than a cut-off word.
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
         )
     }
 }

@@ -3,21 +3,21 @@
     <string name="app_name">Gallium Wallet</string>
     <string name="alert_channel_name">Gelen para</string>
     <string name="alert_incoming_title">Para aldınız</string>
-    <string name="alert_incoming_text">Cüzdanınıza %1$s geldi</string>
+    <string name="alert_incoming_text">Cüzdanınıza para geldi. Ne kadar olduğunu görmek için uygulamayı açın.</string>
 
     <string name="alert_suspicious_channel_name">Şüpheli hareket</string>
     <string name="alert_suspicious_public_title">Cüzdanınızda olası bir sorun</string>
     <string name="alert_suspicious_unknown_title">Sizin yapmadığınız bir ödeme</string>
     <string name="alert_suspicious_unknown_text">Cüzdanınız bir ödeme gönderdi, ama bu uygulamadan değil. Siz yapmadıysanız, kurtarma ifadeniz başkasının elinde olabilir.</string>
     <string name="alert_suspicious_money_title">Cüzdanınızdan para çıktı</string>
-    <string name="alert_suspicious_money_text">Bu uygulamadan yapılmış bir ödeme olmadan %1$s çıktı.</string>
+    <string name="alert_suspicious_money_text">Bu uygulamadan yapılmış bir ödeme olmadan para çıktı. Kontrol etmek için uygulamayı açın.</string>
     <string name="alert_suspicious_permission_title">Yeni bir uygulama paranızı harcayabilir</string>
     <string name="alert_suspicious_permission_all">Bir uygulama artık tüm %1$s tutarınızı harcayabilir. Tanımıyorsanız Ayarlar → Uygulama izinleri bölümünden kaldırın.</string>
     <string name="alert_suspicious_permission_some">Bir uygulama artık %1$s tutarınızın bir kısmını harcayabilir. Ayarlar → Uygulama izinleri bölümünden kontrol edin.</string>
     <string name="alert_suspicious_token_other">token</string>
     <string name="scheduled_channel_name">Planlı ödemeler</string>
     <string name="scheduled_alert_title">Ödeme gönderme zamanı</string>
-    <string name="scheduled_alert_text">%2$s alıcısına %1$s. İncelemek ve onaylamak için dokunun.</string>
+    <string name="scheduled_alert_text">Planladığınız bir ödemenin zamanı geldi. İncelemek ve onaylamak için dokunun.</string>
 
     <string name="widget_name">Bakiye</string>
     <string name="widget_description">Toplam bakiyeniz; gönder ve al kısayollarıyla birlikte.</string>

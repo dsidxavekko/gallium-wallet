@@ -31,11 +31,15 @@ import app.gallium.wallet.core.data.ExchangeRates
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.TokenChoices
 import app.gallium.wallet.core.data.TokenVisibility
+import app.gallium.wallet.core.data.SeenBalances
+import app.gallium.wallet.core.data.SeenMark
+import app.gallium.wallet.core.data.WalletWatcher
 import android.content.Context
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.math.BigDecimal
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -126,6 +130,8 @@ class HomeViewModel internal constructor(
     private val noticeApi: NoticeApi? = null,
     /** The installed app's version name ("0.9.1"), null when unknown. */
     private val appVersion: String? = null,
+    /** Tells the background check what the person saw here, so money arriving later is still announced. */
+    private val seen: SeenBalances? = null,
 ) : ViewModel() {
 
     @Inject constructor(
@@ -141,12 +147,14 @@ class HomeViewModel internal constructor(
         profile: ActiveProfile,
         noteRecipients: NoteRecipients,
         noticeApi: NoticeApi,
+        watcher: WalletWatcher,
         @ApplicationContext context: Context,
     ) : this(
         seedVault, rpc, balances, history, rates, settings, Dispatchers.IO, explorer, visibility, appLock, profile,
         noteRecipients = noteRecipients,
         noticeApi = noticeApi,
         appVersion = installedVersion(context),
+        seen = SeenBalances.of(watcher),
     )
 
     /** Held tokens that aren't Circle's, null until the explorer first answers. */
@@ -226,6 +234,7 @@ class HomeViewModel internal constructor(
         if (loading?.isActive == true) return
         loading = viewModelScope.launch {
             try {
+                val mark = seenMark()
                 val all = try {
                     withContext(io) { seedVault.address() }?.let { balances.of(it) }
                 } catch (_: ChainException) {
@@ -238,12 +247,42 @@ class HomeViewModel internal constructor(
                 current = all
                 _state.update { it.copy(refreshing = false, error = false) }
                 show(all)
+                mark?.let { viewModelScope.launch { rememberSeen(it, all) } }
                 loadRate(all)
                 checkNotes(all)
             } finally {
                 // Also covers a pull that started while this refresh was already running.
                 _state.update { it.copy(refreshing = false) }
             }
+        }
+    }
+
+    /**
+     * Taken right before the balances are read, so the background check can tell whether they are still news when
+     * they reach the screen. Only while money alerts are on, and never for the decoy wallet (it has no alerts).
+     */
+    private suspend fun seenMark(): SeenMark? {
+        val recorder = seen ?: return null
+        if (profile?.isDecoy == true || settings?.incomingAlerts?.first() != true) return null
+        return try {
+            recorder.start()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** Not while the lock screen covers Home: nobody has seen the balance then. */
+    private suspend fun rememberSeen(mark: SeenMark, all: Map<Asset, TokenAmount>) {
+        val recorder = seen ?: return
+        if (appLock?.locked?.value == true) return
+        try {
+            recorder.shown(mark, all)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // The note couldn't be written (or the wallet changed meanwhile): the money is then announced later instead.
         }
     }
 
@@ -316,14 +355,15 @@ class HomeViewModel internal constructor(
         val api = explorer ?: return
         if (loadingOthers?.isActive == true) return
         if (!force && othersLoadedAt != 0L && now() - othersLoadedAt in 0 until OTHERS_INTERVAL_MS) return
-        othersLoadedAt = now()
         loadingOthers = viewModelScope.launch {
             val owner = withContext(io) { seedVault.address() } ?: return@launch
             val balances = try {
                 api.tokenBalances(owner)
             } catch (_: ChainException) {
+                // Not counted as loaded: the next time Home shows, it asks again.
                 return@launch
             }
+            othersLoadedAt = now()
             others.value = OtherTokens.from(balances, rpcNetwork)
         }
     }

@@ -3,21 +3,21 @@
     <string name="app_name">Gallium Wallet</string>
     <string name="alert_channel_name">Eingehendes Geld</string>
     <string name="alert_incoming_title">Du hast Geld erhalten</string>
-    <string name="alert_incoming_text">%1$s ist in deiner Wallet angekommen</string>
+    <string name="alert_incoming_text">Geld ist in deiner Wallet angekommen. Öffne die App, um den Betrag zu sehen.</string>
 
     <string name="alert_suspicious_channel_name">Verdächtige Aktivität</string>
     <string name="alert_suspicious_public_title">Mögliches Problem mit deiner Wallet</string>
     <string name="alert_suspicious_unknown_title">Eine Zahlung, die nicht von dir kam</string>
     <string name="alert_suspicious_unknown_text">Deine Wallet hat eine Zahlung gesendet, aber nicht aus dieser App. Wenn du das nicht warst, hat vielleicht jemand anderes deine Wiederherstellungsphrase.</string>
     <string name="alert_suspicious_money_title">Geld hat deine Wallet verlassen</string>
-    <string name="alert_suspicious_money_text">%1$s wurde ohne Zahlung aus dieser App abgebucht.</string>
+    <string name="alert_suspicious_money_text">Es wurde ohne Zahlung aus dieser App abgebucht. Öffne die App, um es zu prüfen.</string>
     <string name="alert_suspicious_permission_title">Eine neue App kann dein Geld ausgeben</string>
     <string name="alert_suspicious_permission_all">Eine App kann jetzt dein GESAMTES %1$s ausgeben. Entferne sie unter Einstellungen → App-Berechtigungen, wenn du sie nicht kennst.</string>
     <string name="alert_suspicious_permission_some">Eine App kann jetzt einen Teil deines %1$s ausgeben. Prüfe sie unter Einstellungen → App-Berechtigungen.</string>
     <string name="alert_suspicious_token_other">Token</string>
     <string name="scheduled_channel_name">Geplante Zahlungen</string>
     <string name="scheduled_alert_title">Zeit, eine Zahlung zu senden</string>
-    <string name="scheduled_alert_text">%1$s an %2$s. Tippe, um zu prüfen und zu bestätigen.</string>
+    <string name="scheduled_alert_text">Eine geplante Zahlung ist fällig. Tippe, um sie zu prüfen und zu bestätigen.</string>
 
     <string name="widget_name">Guthaben</string>
     <string name="widget_description">Dein Gesamtguthaben, mit Kurzbefehlen zum Senden und Empfangen.</string>

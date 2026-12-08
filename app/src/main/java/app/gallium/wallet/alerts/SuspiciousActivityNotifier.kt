@@ -1,20 +1,16 @@
 package app.gallium.wallet.alerts
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import app.gallium.wallet.MainActivity
 import app.gallium.wallet.R
 import app.gallium.wallet.core.chain.ArcNetwork
-import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.data.Suspicion
 import app.gallium.wallet.core.ui.R as CoreUiR
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -22,8 +18,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Warns about something the person may not have done. A locked phone only says "possible problem": what happened,
- * and how much, stays off the lock screen.
+ * Warns about something the person may not have done: what kind of thing, never an amount. Android shows the full
+ * notification on the lock screen when the person's setting is "show all content", so nothing in it may be private;
+ * a locked phone with "hide sensitive content" only says "possible problem".
  */
 @Singleton
 class SuspiciousActivityNotifier @Inject constructor(
@@ -32,15 +29,13 @@ class SuspiciousActivityNotifier @Inject constructor(
 ) {
 
     /** True if the app may post notifications now (Android 13+ asks; the person may also mute the channel). */
-    fun allowed(): Boolean {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-        return granted && NotificationManagerCompat.from(context).areNotificationsEnabled()
-    }
+    fun allowed(): Boolean = canNotify(context, CHANNEL)
 
+    /** True if the person was told (nothing to tell counts as told); false if notifications are off or muted. */
     @SuppressLint("MissingPermission") // checked in allowed()
-    fun show(found: List<Suspicion>) {
-        if (found.isEmpty() || !allowed()) return
+    fun show(found: List<Suspicion>): Boolean {
+        if (found.isEmpty()) return true
+        if (!allowed()) return false
         ensureChannel()
         val open = PendingIntent.getActivity(
             context,
@@ -66,6 +61,7 @@ class SuspiciousActivityNotifier @Inject constructor(
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        return true
     }
 
     /** The first one is the worst, so it names the notification. */
@@ -77,8 +73,7 @@ class SuspiciousActivityNotifier @Inject constructor(
 
     private fun line(suspicion: Suspicion): String = when (suspicion) {
         Suspicion.UnknownTransaction -> context.getString(R.string.alert_suspicious_unknown_text)
-        is Suspicion.MoneyLeft ->
-            context.getString(R.string.alert_suspicious_money_text, AssetFormat.amount(suspicion.asset, suspicion.amount))
+        is Suspicion.MoneyLeft -> context.getString(R.string.alert_suspicious_money_text)
         is Suspicion.NewPermission -> {
             val token = network.assetOf(suspicion.token)?.symbol ?: context.getString(R.string.alert_suspicious_token_other)
             context.getString(

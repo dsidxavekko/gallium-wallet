@@ -10,9 +10,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppSettings
-import app.gallium.wallet.core.data.IncomingStore
 import app.gallium.wallet.core.data.WalletWatcher
-import app.gallium.wallet.core.data.WatchStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -32,8 +30,6 @@ import kotlinx.coroutines.launch
 class IncomingAlertScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: AppSettings,
-    private val store: IncomingStore,
-    private val watchStore: WatchStore,
     private val watcher: WalletWatcher,
     private val profile: ActiveProfile,
 ) {
@@ -57,8 +53,7 @@ class IncomingAlertScheduler @Inject constructor(
                     } else {
                         work.cancelUniqueWork(WORK_NAME)
                         // What was remembered from before would announce old news if alerts are turned on again later.
-                        store.clear()
-                        watchStore.clear()
+                        watcher.forget()
                     }
                 }
         }
@@ -71,12 +66,13 @@ class IncomingAlertScheduler @Inject constructor(
     }
 
     /**
-     * The person left the app. The next regular look may be 15 minutes away and would treat everything since
-     * they left as their own, so money arriving right after would never be announced. A one-off look a few
-     * seconds from now takes the new baseline instead (it stays quiet because the app was just used).
+     * The person left the app. A one-off look a few seconds from now takes a fresh reading, so the next regular look
+     * (up to 15 minutes away) compares with what was there when they left, not with older money.
      */
     fun appLeft() {
         if (profile.isDecoy) return
+        // At once, not in the coroutine: balances Home is still loading must not be taken as seen.
+        watcher.noteLeft()
         scope.launch {
             watcher.markAppUsed()
             if (!settings.incomingAlerts.first() && !settings.suspiciousAlerts.first()) return@launch
