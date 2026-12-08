@@ -24,6 +24,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The page tells people to compare the APK's SHA-256 with the one it shows: make sure they really match before
+      # publishing (the APK link, the hash and the version are edited by hand on every release).
+      - name: The published hash matches the APK it links to
+        run: |
+          url=$(grep -oE 'https://github\.com/dsidxavekko/gallium-wallet/releases/download/v[0-9.]+/gallium-wallet-[0-9.]+\.apk' site/index.html | sort -u)
+          hash=$(grep -oE '<code>[0-9a-f]{64}</code>' site/index.html | sed -E 's#</?code>##g' | sort -u)
+          [ "$(echo "$url" | wc -l)" -eq 1 ] && [ -n "$url" ] || { echo "expected exactly one APK link, found: $url"; exit 1; }
+          [ "$(echo "$hash" | wc -l)" -eq 1 ] && [ -n "$hash" ] || { echo "expected exactly one SHA-256, found: $hash"; exit 1; }
+          actual=$(curl -fsSL --retry 3 "$url" | sha256sum | cut -d' ' -f1)
+          [ "$actual" = "$hash" ] || { echo "site shows $hash, $url is $actual"; exit 1; }
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

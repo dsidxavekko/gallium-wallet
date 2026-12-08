@@ -12,7 +12,14 @@ android {
         minSdk = 31
         // The user's own server (`gallium.server` in ~/.gradle/gradle.properties or the GALLIUM_SERVER env var). Not a secret.
         val galliumServer = providers.gradleProperty("gallium.server")
-            .orElse(providers.environmentVariable("GALLIUM_SERVER")).orElse("").get()
+            .orElse(providers.environmentVariable("GALLIUM_SERVER")).orElse("").get().trim().trimEnd('/')
+        // The release manifest forbids cleartext, so anything but https:// would silently switch the server features off.
+        // Plain http is accepted only for the emulator's host (debug builds allow it there); app's checkReleaseBuild
+        // refuses it for a release.
+        require(galliumServer.isEmpty() || galliumServer.startsWith("https://") || galliumServer.startsWith("http://10.0.2.2:")) {
+            "gallium.server must be empty or an https:// URL (http://10.0.2.2:<port> for the emulator), not '$galliumServer'"
+        }
+        require(galliumServer.none { it.isWhitespace() || it == '"' || it == '\\' }) { "gallium.server contains whitespace or quotes" }
         buildConfigField("String", "GALLIUM_SERVER_URL", "\"${galliumServer.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }
     buildFeatures { buildConfig = true }
@@ -20,8 +27,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    // OkHttp detects Android through android.jar stubs and calls android.util.Log in JVM tests.
-    testOptions { unitTests.isReturnDefaultValues = true }
+    // No isReturnDefaultValues: an unmocked android.jar call must fail a test loudly, not return 0 / null.
 }
 
 dependencies {

@@ -26,17 +26,45 @@ jobs:
       GPR_KEY: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing here pushes: keep the token out of .git/config while repository build scripts run.
+          persist-credentials: false
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2; v6 puts caching under Gradle terms of use (closed source); v5 stays open
-      # Lint, unit tests and screenshot checks only; APKs are built manually.
+        with:
+          # Only main writes the build cache, so a pull request cannot plant entries a later main build trusts.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       # verifyRoborazziDebug compares key screens with the reference images in src/test/screenshots.
       - name: Lint
         run: ./gradlew lintDebug --console=plain
       - name: Unit and screenshot tests
         run: ./gradlew testDebugUnitTest verifyRoborazziDebug --console=plain --continue
+      # The instrumented tests (BIP-39 and signing vectors, Keystore, duress-vault) need a device and run by hand;
+      # compiling them here keeps them from rotting.
+      - name: Compile instrumented tests
+        run: ./gradlew compileDebugAndroidTestKotlin --console=plain
+      # The release path (R8, resource shrinking, keep rules, lintVitalRelease) without the signing key, which never
+      # leaves the maintainer's machine. The APK it makes is unsigned and is not published.
+      - name: Release build (unsigned)
+        run: ./gradlew :app:assembleRelease -Pgallium.unsignedRelease=true --console=plain
+      - name: R8 kept the classes native code looks up by name
+        run: |
+          mapping=$(find app/build -name mapping.txt -path '*release*' | head -n 1)
+          [ -n "$mapping" ] || { echo "no R8 mapping.txt"; exit 1; }
+          mkdir -p app/build/ci && cp "$mapping" app/build/ci/mapping.txt
+          for class in wallet.core.jni.HDWallet wallet.core.jni.PrivateKey com.sun.jna.Native; do
+            grep -q "^$class -> $class:" "$mapping" || { echo "R8 renamed or removed $class"; exit 1; }
+          done
+          grep -q "^uniffi\.duress_ffi\.[A-Za-z_]* -> uniffi\.duress_ffi\." "$mapping" || { echo "R8 renamed the duress-vault bindings"; exit 1; }
+      - name: R8 mapping
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-mapping
+          path: app/build/ci/mapping.txt
+          if-no-files-found: ignore
       - name: Screenshot diffs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

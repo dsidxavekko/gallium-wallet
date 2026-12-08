@@ -1,0 +1,24 @@
+# Weekly update pull requests for Gradle dependencies and the pinned GitHub Actions.
+# A Gradle update also needs gradle/verification-metadata.xml regenerated (see README), so its CI fails until then:
+# that is the review step, not a bug. Wallet Core (keys and signing) is never bumped without a talk first.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      androidx:
+        patterns: ["androidx.*"]
+      build-tools:
+        patterns: ["com.android.*", "org.jetbrains.kotlin*", "com.google.devtools.ksp*"]
+    ignore:
+      - dependency-name: "com.trustwallet:wallet-core"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

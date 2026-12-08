@@ -15,7 +15,12 @@ class Repo(val root: File) {
     }
 
     // ".claude" may hold whole copies of the repository (worktrees of a coding tool): they are not this app's sources.
-    private val skipped = setOf("build", ".git", ".gradle", ".idea", ".claude", "docs", ".kotlin", "node_modules")
+    // "docs" and ".audit" are local, untracked notes; ".dsh-project-memory" is a local index of a coding tool.
+    private val skipped = setOf("build", ".git", ".gradle", ".idea", ".claude", "docs", ".audit", ".kotlin", "node_modules", ".dsh-project-memory")
+
+    /** Files that are never text, or never committed (local.properties holds the developer's SDK path). */
+    private val notText = setOf("png", "webp", "jpg", "jpeg", "gif", "ico", "aar", "jar", "so", "zip", "apk", "aab")
+    private val notCommitted = setOf("local.properties", ".DS_Store")
 
     private val all: List<File> by lazy {
         root.walkTopDown().onEnter { it.name !in skipped }.filter { it.isFile }.toList()
@@ -42,7 +47,25 @@ class Repo(val root: File) {
 
     fun manifests(): List<SourceFile> = all.filter { it.name == "AndroidManifest.xml" && "/src/main/" in "/" + relative(it) }.map(::read)
 
+    /** Every text file of the repository: sources, tests, scripts, the site, documentation and configuration. */
+    fun everything(): List<SourceFile> = all.filter { it.extension.lowercase() !in notText && it.name !in notCommitted }.map(::read)
+
+    /** Every file of the repository, by path, including binary ones. */
+    fun allPaths(): List<String> = all.filter { it.name !in notCommitted }.map(::relative)
+
     fun file(path: String): SourceFile = read(File(root, path))
+
+    /** A file the build produced for the self-check (see SelfCheckInputs in app/build.gradle.kts). */
+    fun built(property: String): SourceFile {
+        val path = checkNotNull(System.getProperty(property)) { "$property is not set: run the self-check through Gradle (:app:testDebugUnitTest)" }
+        return SourceFile(path, File(path).readText())
+    }
+
+    /** The release manifest after merging every library's manifest: what really ships. */
+    fun mergedManifest(): SourceFile = built("gallium.mergedManifest")
+
+    /** group:name:version of every module in the release runtime classpath, transitive ones included. */
+    fun runtimeDependencies(): List<String> = built("gallium.runtimeDependencies").lines.map { it.trim() }.filter { it.isNotEmpty() }
 
     companion object {
         /** The directory with `settings.gradle.kts`: given by Gradle, or found by walking up from the working directory. */
@@ -62,13 +85,13 @@ object Rules {
     val LOGGING = Regex("""android\.util\.Log\b|\bLog\.[a-z]\(|\bprintln\(|\bprint\(|printStackTrace|\bTimber\b|System\.(out|err)\b|HttpLoggingInterceptor""")
 
     /** Binary floating point: never for money. */
-    val FLOATING_POINT = Regex("""\b(Float|Double)\b|\.toDouble\(|\.toFloat\(|\b\d+\.\d+f\b""")
+    val FLOATING_POINT = Regex("""\b(Float|Double)(Array|Buffer|Range)?\b|\.toDouble\(|\.toFloat\(|\b\d+\.\d+f\b""")
 
     /** `BigInteger.TWO` is API 33; the app supports API 31. */
     val BIG_INTEGER_TWO = Regex("""BigInteger\.TWO\b""")
 
     /** Plain `http://` or `ws://` (the XML namespaces are not connections). */
-    val CLEARTEXT_URL = Regex("""\b(http|ws)://(?!schemas\.android\.com|www\.w3\.org|localhost)""")
+    val CLEARTEXT_URL = Regex("""\b(http|ws)://(?!schemas\.android\.com|www\.w3\.org|localhost|10\.0\.2\.2)""")
 
     /** Things that look like credentials. */
     val SECRETS = listOf(
@@ -76,15 +99,24 @@ object Rules {
         "a GitHub token" to Regex("""\bgh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}"""),
         "an AWS access key" to Regex("""\bAKIA[0-9A-Z]{16}\b"""),
         "an API secret key" to Regex("""\bsk-[A-Za-z0-9]{32,}"""),
-        "a hard-coded credential" to Regex("""(?i)\b(api[_-]?key|secret|passw(or)?d|token)\s*[=:]\s*["'][^"'$\s]{12,}["']"""),
+        "a hard-coded credential" to Regex("""(?i)\b(api[_-]?key|secret|passw(or)?d|token)\s*[=:]\s*["'](?!0x[0-9a-fA-F]{40}["'])[^"'$\s]{12,}["']"""),
         "a hard-coded private key or seed" to Regex("""(?i)\b(private|secret|seed|mnemonic)\w*\s*[=:]\s*["'](0x)?[0-9a-f]{64}["']"""),
-        "a recovery phrase" to Regex("""["'](\w+ ){11,23}\w+["']"""),
+        "a recovery phrase" to Regex("""["']([a-z]+ +){11,23}[a-z]+["']"""),
     )
+
+    /** Rules that published test vectors (BIP-39 phrases, signing keys) trip on purpose: not applied to test sources. */
+    val VECTOR_RULES = setOf("a hard-coded private key or seed", "a recovery phrase")
+
+    /** Writing to the clipboard, through the platform or Compose. */
+    val CLIPBOARD_WRITE = Regex("""setPrimaryClip|ClipData\.new\w*\(|\bsetClipEntry\(|LocalClipboard(Manager)?\.current\.setText|\bclipboard\w*\.setText\(""")
 
     /** Analytics, ads and crash services that would send data about people off the device. None are used. */
     val TRACKERS = listOf(
         "sentry", "firebase", "crashlytics", "appsflyer", "adjust.sdk", "amplitude", "mixpanel", "segment", "flurry",
         "play-services-ads", "com.facebook", "branch.io", "onesignal", "bugsnag", "datadog", "newrelic",
+        "play-services-measurement", "play-services-analytics", "google-analytics", "posthog", "aptabase", "instabug",
+        "appcenter", "embrace", "heapanalytics", "matomo", "countly", "acra", "privacysandbox", "play-services-ads-identifier",
+        "com.google.ads", "androidx.ads",
     )
 
     /** Published test phrases (BIP-39 vectors, Hardhat/Foundry): public, hold no money, fine in previews and tests. */
