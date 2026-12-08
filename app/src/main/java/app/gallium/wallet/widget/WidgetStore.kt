@@ -1,10 +1,13 @@
 package app.gallium.wallet.widget
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.gallium.wallet.core.data.ProfileDataStores
+import app.gallium.wallet.core.data.WalletProfile
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -17,12 +20,20 @@ import kotlinx.coroutines.flow.map
  */
 data class WidgetState(val balance: String? = null, val updatedAt: Long = 0, val hidden: Boolean = false)
 
-/** The widget's small memory, so it can draw at once without asking the network. Holds no keys and no address. Separate for each wallet profile. */
+/**
+ * The widget's small memory, so it can draw at once without asking the network. Holds no keys and no address.
+ *
+ * Always the real wallet's: the widget never shows the decoy (it is not updated while the decoy is open). Reading and
+ * writing the real wallet's store even then keeps the eye button working while the decoy is open (it hides the
+ * number on the home screen, instead of swapping it for the "not loaded yet" placeholder of an empty decoy store).
+ */
 @Singleton
-class WidgetStore @Inject constructor(private val stores: ProfileDataStores) {
+class WidgetStore internal constructor(private val store: () -> DataStore<Preferences>) {
+
+    @Inject constructor(stores: ProfileDataStores) : this({ stores.store(STORE, WalletProfile.REAL) })
 
     /** For [chainId]: a balance remembered on the other network is never shown as this one's. */
-    fun state(chainId: Long): Flow<WidgetState> = stores.data(STORE).map { prefs ->
+    fun state(chainId: Long): Flow<WidgetState> = store().data.map { prefs ->
         val current = prefs[CHAIN] == chainId
         WidgetState(
             balance = prefs[BALANCE].takeIf { current },
@@ -32,7 +43,7 @@ class WidgetStore @Inject constructor(private val stores: ProfileDataStores) {
     }.distinctUntilChanged()
 
     suspend fun save(chainId: Long, balance: String, now: Long) {
-        stores.edit(STORE) {
+        store().edit {
             it[CHAIN] = chainId
             it[BALANCE] = balance
             it[UPDATED_AT] = now
@@ -40,12 +51,12 @@ class WidgetStore @Inject constructor(private val stores: ProfileDataStores) {
     }
 
     suspend fun toggleHidden() {
-        stores.edit(STORE) { it[HIDDEN] = !(it[HIDDEN] ?: false) }
+        store().edit { it[HIDDEN] = !(it[HIDDEN] ?: false) }
     }
 
     /** The last widget was removed: nothing about the balance stays behind. The hide switch is kept. */
     suspend fun forgetBalance() {
-        stores.edit(STORE) {
+        store().edit {
             it.remove(CHAIN)
             it.remove(BALANCE)
             it.remove(UPDATED_AT)
@@ -53,7 +64,7 @@ class WidgetStore @Inject constructor(private val stores: ProfileDataStores) {
     }
 
     private companion object {
-        const val STORE = "widget"
+        private const val STORE = "widget"
         val CHAIN = longPreferencesKey("chain")
         val BALANCE = stringPreferencesKey("balance")
         val UPDATED_AT = longPreferencesKey("updated_at")

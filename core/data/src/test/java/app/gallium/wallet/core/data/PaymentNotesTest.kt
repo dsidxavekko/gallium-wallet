@@ -63,6 +63,15 @@ class PaymentNotesTest {
     }
 
     @Test
+    fun aFileWithMoreNotesThanAreWrittenKeepsOnlyTheNewest() {
+        val text = (1..PaymentNotes.MAX_NOTES + 20).joinToString("\n") { "${hash(it)} SGk" }
+        val decoded = PaymentNoteCodec.decode(text.encodeToByteArray())
+        assertEquals(PaymentNotes.MAX_NOTES, decoded.size)
+        assertEquals(hash(21), decoded.keys.first())
+        assertEquals(hash(PaymentNotes.MAX_NOTES + 20), decoded.keys.last())
+    }
+
+    @Test
     fun aDamagedLineIsSkippedNotTheWholeFile() {
         val good = hash(5)
         val text = "garbage\n$good SGk\n0xnothash SGk\n${hash(6)} !!!!"

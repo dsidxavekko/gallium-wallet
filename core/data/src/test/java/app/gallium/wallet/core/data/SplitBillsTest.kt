@@ -187,6 +187,40 @@ class SplitBillsTest {
     }
 
     @Test
+    fun pastTheCapTheOldestSettledBillGoesFirst() = runTest {
+        val store = store()
+        val settledOld = bill("old-paid", createdAt = 1).let { b -> b.copy(shares = b.shares.map { it.copy(paid = SharePaid.ByHand) }) }
+        store.add(bill("old-open", createdAt = 0))
+        store.add(settledOld)
+        repeat(SplitBillCodec.MAX_BILLS - 2) { store.add(bill("b$it", createdAt = 10L + it)) }
+        store.add(bill("newest", createdAt = 1_000))
+        assertEquals(SplitBillCodec.MAX_BILLS, store.bills.value.size)
+        val reopened = store()
+        reopened.awaitLoaded()
+        val ids = reopened.bills.value.map { it.id }
+        assertEquals(SplitBillCodec.MAX_BILLS, ids.size)
+        assertTrue("newest" in ids && "old-open" in ids)
+        assertFalse("old-paid" in ids)
+    }
+
+    @Test
+    fun whenNoBillIsSettledANewOneIsRefusedNotLostLater() = runTest {
+        val store = store()
+        repeat(SplitBillCodec.MAX_BILLS) { store.add(bill("b$it", createdAt = it.toLong())) }
+        assertTrue(runCatching { store.add(bill("one-more", createdAt = 1_000)) }.isFailure)
+        val reopened = store()
+        reopened.awaitLoaded()
+        assertEquals(SplitBillCodec.MAX_BILLS, reopened.bills.value.size)
+        assertFalse(reopened.bills.value.any { it.id == "one-more" })
+    }
+
+    @Test
+    fun tooManyPeopleOnOneBillIsRefused() {
+        val many = bill().copy(shares = List(SplitBillCodec.MAX_SHARES + 1) { BillShare(EvmAddress.fromAnyCase("0x" + (it + 1).toString(16).padStart(40, '0')), "P$it", usd("1")) })
+        assertTrue(runCatching { SplitBillCodec.fit(listOf(many)) }.isFailure)
+    }
+
+    @Test
     fun nothingIsStoredAsPlainText() = runTest {
         store().add(bill())
         advanceUntilIdle()

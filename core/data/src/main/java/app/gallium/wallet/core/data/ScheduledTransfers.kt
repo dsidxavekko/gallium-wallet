@@ -153,7 +153,11 @@ class FileScheduledTransfers(
         awaitLoaded()
         mutex.withLock {
             ensureReadable()
-            write(_transfers.value.filter { it.id != transfer.id } + transfer)
+            val others = _transfers.value.filter { it.id != transfer.id }
+            // The file is read back with at most this many: one more would silently drop a reminder on the next
+            // start. Refused instead, so the person sees it was not saved.
+            if (others.size >= ScheduledCodec.MAX_LINES) throw IOException("Too many scheduled transfers")
+            write(others + transfer)
         }
     }
 
@@ -170,7 +174,7 @@ class FileScheduledTransfers(
     private suspend fun read(): List<ScheduledTransfer>? = withContext(io) {
         val file = AtomicFile(fileOf())
         if (!file.baseFile.exists()) return@withContext emptyList()
-        runCatching { ScheduledCodec.decode(sealer.open(file.readFully())) }.getOrNull()
+        runCatching { ScheduledCodec.decode(sealer.open(file.readBounded())) }.getOrNull()
     }
 
     private suspend fun write(list: List<ScheduledTransfer>) {

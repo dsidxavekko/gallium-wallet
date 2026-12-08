@@ -53,6 +53,8 @@ internal object PaymentNoteCodec {
                 notes[parts[0]] = text
             }
         }
+        // Never more than are written: the newest notes are last, so the oldest go first (as in save()).
+        while (notes.size > PaymentNotes.MAX_NOTES) notes.remove(notes.keys.first())
         return notes
     }
 }
@@ -124,7 +126,7 @@ class FilePaymentNotes(
     private suspend fun read(): Map<String, String>? = withContext(io) {
         val file = AtomicFile(fileOf())
         if (!file.baseFile.exists()) return@withContext emptyMap()
-        runCatching { PaymentNoteCodec.decode(sealer.open(file.readFully())) }.getOrNull()
+        runCatching { PaymentNoteCodec.decode(sealer.open(file.readBounded())) }.getOrNull()
     }
 
     private suspend fun write(notes: Map<String, String>) {

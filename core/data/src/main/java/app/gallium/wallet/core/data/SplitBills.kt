@@ -150,6 +150,20 @@ internal object SplitBillCodec {
         }
     }.encodeToByteArray()
 
+    /**
+     * What [bills] (newest first) can be written as so that [decode] reads all of it back: beyond [MAX_BILLS], the
+     * oldest bills everyone has paid go first. Throws [IOException] (nothing is written) when that is not enough, or a
+     * bill has more than [MAX_SHARES] shares, instead of letting the next start drop bills or shares without a word.
+     */
+    fun fit(bills: List<SplitBill>): List<SplitBill> {
+        if (bills.any { it.shares.size > MAX_SHARES }) throw IOException("Too many people on one bill")
+        if (bills.size <= MAX_BILLS) return bills
+        val drop = bills.asReversed().filter { it.settled }.take(bills.size - MAX_BILLS).mapTo(HashSet()) { it.id }
+        val kept = bills.filter { it.id !in drop }
+        if (kept.size > MAX_BILLS) throw IOException("Too many bills")
+        return kept
+    }
+
     /** Skips what it can't read rather than losing every bill. A bill left without shares is dropped. */
     fun decode(bytes: ByteArray): List<SplitBill> {
         val bills = ArrayList<SplitBill>()
@@ -278,7 +292,7 @@ class FileSplitBills(
         mutex.withLock {
             ensureReadable()
             val before = _bills.value
-            val after = sorted(change(before))
+            val after = SplitBillCodec.fit(sorted(change(before)))
             if (after != before) write(after)
         }
     }
@@ -287,7 +301,7 @@ class FileSplitBills(
     private suspend fun read(): List<SplitBill>? = withContext(io) {
         val file = AtomicFile(fileOf())
         if (!file.baseFile.exists()) return@withContext emptyList()
-        runCatching { SplitBillCodec.decode(sealer.open(file.readFully())) }.getOrNull()
+        runCatching { SplitBillCodec.decode(sealer.open(file.readBounded())) }.getOrNull()
     }
 
     private suspend fun write(list: List<SplitBill>) {

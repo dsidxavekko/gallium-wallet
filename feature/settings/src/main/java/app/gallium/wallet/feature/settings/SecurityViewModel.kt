@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.DecoyWallet
+import app.gallium.wallet.core.data.NewPinCheck
 import app.gallium.wallet.core.data.PinBuffer
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.PinRules
@@ -53,13 +54,15 @@ sealed interface SecurityStep {
 
     /**
      * [weak]: the last try was too easy to guess; [mismatch]: the confirmation didn't match; [taken]: the PIN is not
-     * allowed for a reason the screen doesn't explain (it already opens the other wallet).
+     * allowed for a reason the screen doesn't explain (it already opens the other wallet); [paused]: after too many
+     * wrong tries nothing can be checked for a while.
      */
     data class NewPin(
         val entered: Int = 0,
         val weak: Boolean = false,
         val mismatch: Boolean = false,
         val taken: Boolean = false,
+        val paused: Boolean = false,
     ) : SecurityStep
 
     data class ConfirmNewPin(val entered: Int = 0) : SecurityStep
@@ -226,24 +229,30 @@ class SecurityViewModel internal constructor(
     private fun checkNotTaken(typed: CharArray) {
         checking = true
         viewModelScope.launch {
-            val taken = try {
-                withContext(io) { decoy.pinUsedByOtherWallet(typed) }
+            val check = try {
+                withContext(io) { decoy.checkNewPin(typed) }
             } catch (e: CancellationException) {
                 typed.fill('0')
                 throw e
             } catch (_: Exception) {
-                true
+                NewPinCheck.Taken
             } finally {
                 checking = false
             }
-            if (_step.value !is SecurityStep.NewPin) {
-                typed.fill('0')
-            } else if (taken) {
-                typed.fill('0')
-                _step.value = SecurityStep.NewPin(taken = true)
-            } else {
-                newPin = typed
-                _step.value = SecurityStep.ConfirmNewPin()
+            when {
+                _step.value !is SecurityStep.NewPin -> typed.fill('0')
+                check == NewPinCheck.Free -> {
+                    newPin = typed
+                    _step.value = SecurityStep.ConfirmNewPin()
+                }
+                check is NewPinCheck.Paused -> {
+                    typed.fill('0')
+                    _step.value = SecurityStep.NewPin(paused = true)
+                }
+                else -> {
+                    typed.fill('0')
+                    _step.value = SecurityStep.NewPin(taken = true)
+                }
             }
         }
     }

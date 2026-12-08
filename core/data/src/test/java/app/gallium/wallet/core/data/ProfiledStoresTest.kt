@@ -129,17 +129,36 @@ class ProfiledStoresTest {
         val watch = DataStoreWatchStore(stores, ArcNetwork.TESTNET)
         val incoming = DataStoreIncomingStore(stores, ArcNetwork.TESTNET)
         watch.recordSent()
-        incoming.markUsed(42L)
+        incoming.markUsed(WalletProfile.REAL)
 
         active.set(WalletProfile.DECOY)
-        assertEquals(0L, watch.ownSent())
-        assertEquals(0L, incoming.read().usedAt)
+        assertEquals(0L, watch.ownSent(WalletProfile.DECOY))
         watch.recordSent()
         watch.recordSent()
 
         active.set(WalletProfile.REAL)
-        assertEquals(1L, watch.ownSent())
-        assertEquals(42L, incoming.read().usedAt)
+        assertEquals(1L, watch.ownSent(WalletProfile.REAL))
+        assertEquals(2L, watch.ownSent(WalletProfile.DECOY))
+        assertEquals(1L, incoming.read(WalletProfile.REAL).uses)
+        assertEquals(0L, incoming.read(WalletProfile.DECOY).uses)
+    }
+
+    @Test
+    fun incomingMemoryRoundTripsAndClears() = runBlocking {
+        val incoming = DataStoreIncomingStore(stores, ArcNetwork.TESTNET)
+        val usdc = checkNotNull(app.gallium.wallet.core.chain.Asset.USDC.parse("12.5"))
+        val eurc = checkNotNull(app.gallium.wallet.core.chain.Asset.EURC.parse("0"))
+        val shown = mapOf(app.gallium.wallet.core.chain.Asset.USDC to usdc, app.gallium.wallet.core.chain.Asset.EURC to eurc)
+        assertEquals(null, incoming.read(WalletProfile.REAL).usesAtLook)
+        incoming.saveAnnounced(WalletProfile.REAL, shown, 3)
+        incoming.saveLook(WalletProfile.REAL, shown, 7)
+        val read = incoming.read(WalletProfile.REAL)
+        assertEquals(shown, read.announced)
+        assertEquals(3L, read.announcedOwnSent)
+        assertEquals(shown, read.balances)
+        assertEquals(7L, read.usesAtLook)
+        incoming.clear(WalletProfile.REAL)
+        assertEquals(IncomingSnapshot(null), incoming.read(WalletProfile.REAL))
     }
 
     @Test
@@ -256,6 +275,30 @@ class ProfiledStoresTest {
         settings.setTutorialDone(true)
         assertTrue(settings.tutorialDone.first())
         active.set(WalletProfile.REAL)
+    }
+
+    @Test
+    fun aDamagedSettingsFileOpensWithDefaultsInsteadOfFailing() = runBlocking {
+        context.preferencesDataStoreFile("settings").apply { parentFile?.mkdirs() }.writeBytes(ByteArray(16) { -1 })
+        assertEquals(ThemeMode.SYSTEM, settings.themeMode.first())
+        assertFalse(settings.tutorialDone.first())
+        settings.setThemeMode(ThemeMode.DARK)
+        assertEquals(ThemeMode.DARK, settings.themeMode.first())
+    }
+
+    @Test
+    fun aDamagedStoreOfOtherDataStartsEmpty() = runBlocking {
+        context.preferencesDataStoreFile("tokens").apply { parentFile?.mkdirs() }.writeBytes(ByteArray(16) { -1 })
+        assertTrue(DataStoreTokenVisibility(stores).choices.first().hidden.isEmpty())
+    }
+
+    @Test
+    fun aDamagedRateCacheIsOnlyAMissingRate() = runBlocking {
+        context.preferencesDataStoreFile("fx").apply { parentFile?.mkdirs() }.writeBytes(ByteArray(16) { -1 })
+        val cache = DataStoreRateCache(context)
+        assertEquals(null, cache.read())
+        cache.write(CachedRate(java.math.BigDecimal("1.08"), 5L))
+        assertEquals(CachedRate(java.math.BigDecimal("1.08"), 5L), cache.read())
     }
 
     @Test

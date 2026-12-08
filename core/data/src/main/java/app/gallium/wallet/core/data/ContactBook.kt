@@ -45,6 +45,13 @@ interface ContactBook {
     /** Adds [address], or renames it if it is already saved. */
     suspend fun save(name: String, address: EvmAddress): SaveContact
 
+    /**
+     * Renames a saved contact. Null, and nothing saved, when [address] is no longer saved (deleted meanwhile): a
+     * rename must never bring back a contact the person removed.
+     */
+    suspend fun rename(name: String, address: EvmAddress): SaveContact? =
+        if (nameOf(address) == null) null else save(name, address)
+
     suspend fun remove(address: EvmAddress)
 
     /** Called after a successful send, so frequent recipients float to the top. No-op for unknown addresses. */
@@ -78,6 +85,9 @@ interface Sealer {
 
 /** One contact per line: base64(name) address lastUsedAt. Base64 keeps any name (spaces, emoji) on one line. */
 internal object ContactCodec {
+    /** More lines than this are a damaged file, not a person's address book; [FileContactBook] never writes more. */
+    const val MAX_LINES = 5_000
+
     fun encode(contacts: List<Contact>): ByteArray =
         contacts.joinToString("\n") { c ->
             Base64.getUrlEncoder().withoutPadding().encodeToString(c.name.encodeToByteArray()) + " " + c.address.checksummed + " " + c.lastUsedAt
@@ -85,7 +95,7 @@ internal object ContactCodec {
 
     /** Skips lines it can't read rather than losing the whole book. */
     fun decode(bytes: ByteArray): List<Contact> =
-        bytes.decodeToString().lineSequence().mapNotNull { line ->
+        bytes.decodeToString().lineSequence().take(MAX_LINES).mapNotNull { line ->
             val parts = line.split(' ')
             if (parts.size != 3) return@mapNotNull null
             runCatching {
@@ -163,15 +173,26 @@ class FileContactBook(
 
     override suspend fun save(name: String, address: EvmAddress): SaveContact {
         val clean = ContactRules.clean(name) ?: return SaveContact.BadName
-        return mutex.withLock {
-            ensureReadable()
-            val list = _contacts.value
-            list.firstOrNull { it.address != address && ContactRules.lookKey(it.name) == ContactRules.lookKey(clean) }?.let { return@withLock SaveContact.NameTaken(it.address) }
-            val existing = list.firstOrNull { it.address == address }
-            val updated = list.filter { it.address != address } + Contact(clean, address, existing?.lastUsedAt ?: 0)
-            write(updated)
-            SaveContact.Saved
-        }
+        return mutex.withLock { saveLocked(clean, address, onlyExisting = false)!! }
+    }
+
+    override suspend fun rename(name: String, address: EvmAddress): SaveContact? {
+        val clean = ContactRules.clean(name) ?: return SaveContact.BadName
+        // Under the same lock as remove(): a delete that went first is seen here, and nothing is brought back.
+        return mutex.withLock { saveLocked(clean, address, onlyExisting = true) }
+    }
+
+    /** Under [mutex]. Null when [onlyExisting] and [address] isn't saved. */
+    private suspend fun saveLocked(clean: String, address: EvmAddress, onlyExisting: Boolean): SaveContact? {
+        ensureReadable()
+        val list = _contacts.value
+        val existing = list.firstOrNull { it.address == address }
+        if (existing == null && onlyExisting) return null
+        list.firstOrNull { it.address != address && ContactRules.lookKey(it.name) == ContactRules.lookKey(clean) }?.let { return SaveContact.NameTaken(it.address) }
+        // A file with more could not be read back in full: refuse rather than lose a contact on the next start.
+        if (existing == null && list.size >= ContactCodec.MAX_LINES) throw IOException("The address book is full")
+        write(list.filter { it.address != address } + Contact(clean, address, existing?.lastUsedAt ?: 0))
+        return SaveContact.Saved
     }
 
     override suspend fun remove(address: EvmAddress) = mutex.withLock {
@@ -190,7 +211,7 @@ class FileContactBook(
     private suspend fun read(): List<Contact>? = withContext(io) {
         val file = AtomicFile(fileOf())
         if (!file.baseFile.exists()) return@withContext emptyList()
-        runCatching { ContactCodec.decode(sealer.open(file.readFully())) }.getOrNull()
+        runCatching { ContactCodec.decode(sealer.open(file.readBounded())) }.getOrNull()
     }
 
     private suspend fun write(list: List<Contact>) {
@@ -258,10 +279,15 @@ class KeystoreSealer(private val aliasOf: () -> String) : Sealer {
         return cipher.doFinal(sealed, 1 + IV_BYTES, sealed.size - 1 - IV_BYTES)
     }
 
-    private fun key(): SecretKey {
+    /**
+     * The alias's key, created on first use. One lock for the whole process: several sealers share an alias (the
+     * history of both networks), and two that both found no key would each create one, the second replacing the
+     * first, so a file sealed with the first could never be opened again.
+     */
+    private fun key(): SecretKey = synchronized(KEY_LOCK) {
         val alias = aliasOf()
         val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
-        (store.getKey(alias, null) as? SecretKey)?.let { return it }
+        (store.getKey(alias, null) as? SecretKey)?.let { return@synchronized it }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
         generator.init(
             KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
@@ -270,10 +296,11 @@ class KeystoreSealer(private val aliasOf: () -> String) : Sealer {
                 .setKeySize(KEY_BITS)
                 .build(),
         )
-        return generator.generateKey()
+        generator.generateKey()
     }
 
     private companion object {
+        val KEY_LOCK = Any()
         const val KEYSTORE = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val VERSION: Byte = 1

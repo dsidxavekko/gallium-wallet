@@ -19,6 +19,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
@@ -45,6 +47,10 @@ interface ProfileSettings {
  *
  * One instance per decoy: when the same decoy is unlocked again, the new session is put underneath ([rebind]) so the
  * stores already handed out keep working. Everything else in the slot's settings (its kind and address) is kept.
+ *
+ * The slot is small (its phrase and these settings share 3,948 bytes). When a write does not fit, the stores in
+ * [DISPOSABLE] (baselines and caches that rebuild themselves) are dropped and the write is tried again; if it still
+ * fails, the change is kept for this session only and [unsaved] says so.
  */
 class SlotSettings(io: ProfileSettings) {
     @Volatile
@@ -52,6 +58,13 @@ class SlotSettings(io: ProfileSettings) {
     private val mutex = Mutex()
     private var root: JSONObject? = null
     private val stores = MutableStateFlow<Map<String, Preferences>>(emptyMap())
+    private val _unsaved = MutableStateFlow(false)
+
+    /**
+     * True while some change lives only in memory because the slot refused it (closed session, or it no longer fits):
+     * it is lost when the app closes. False again after the next write that succeeds (every write stores everything).
+     */
+    val unsaved: StateFlow<Boolean> = _unsaved.asStateFlow()
 
     /** Reads and writes go through [io] from now on: a new session of the same slot. */
     fun rebind(io: ProfileSettings) {
@@ -74,14 +87,56 @@ class SlotSettings(io: ProfileSettings) {
         withContext(Dispatchers.IO) { io.write(next.toString().encodeToByteArray()) }
         root = next
         stores.value = all
+        _unsaved.value = false
     }
 
+    /** False when the slot refused the write (nothing changed then). */
+    private suspend fun tryPersist(all: Map<String, Preferences>): Boolean = try {
+        persist(all)
+        true
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
+    }
+
+    /**
+     * Under [mutex]: stores [all], the new contents of [base]. When the slot refuses, tries once more without the
+     * disposable stores (never [base] itself); when that fails too, keeps [all] in memory for this session only.
+     */
+    private suspend fun save(base: String, all: Map<String, Preferences>) {
+        if (tryPersist(all)) return
+        val trimmed = all.filterKeys { it == base || it !in DISPOSABLE }
+        if (trimmed.size < all.size && tryPersist(trimmed)) return
+        // The slot refused the write (the decoy was closed meanwhile, or the settings no longer fit its 3,948 bytes):
+        // keep the change for this session rather than crash the wallet.
+        stores.value = all
+        _unsaved.value = true
+    }
+
+    /**
+     * Moves a 0.9.0 decoy file into the slot. Never fails the store: if the slot can't be read or refuses the write,
+     * the old values are shown for this session and the file stays, so the move is tried again next time.
+     */
     private suspend fun moveIn(base: String, legacy: File) = mutex.withLock {
         if (!legacy.exists()) return@withLock
-        load()
+        try {
+            load()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return@withLock // the slot can't be read now; reading the store reports that itself
+        }
         if (stores.value[base] == null) {
             val old = readLegacy(legacy) ?: return@withLock // unreadable now: try again next time, keep the file
-            if (old.asMap().isNotEmpty()) persist(stores.value + (base to old))
+            if (old.asMap().isNotEmpty()) {
+                val all = stores.value + (base to old)
+                if (!tryPersist(all)) {
+                    stores.value = all
+                    _unsaved.value = true
+                    return@withLock
+                }
+            }
         }
         legacy.delete()
     }
@@ -99,18 +154,7 @@ class SlotSettings(io: ProfileSettings) {
                 load()
                 val current = stores.value[base] ?: emptyPreferences()
                 val next = transform(current)
-                if (next != current) {
-                    val all = stores.value + (base to next)
-                    try {
-                        persist(all)
-                    } catch (e: kotlinx.coroutines.CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        // The slot refused the write (the decoy was closed meanwhile, or the settings no longer fit
-                        // its 3,948 bytes): keep the change for this session rather than crash the wallet.
-                        stores.value = all
-                    }
-                }
+                if (next != current) save(base, stores.value + (base to next))
                 next
             }
         }
@@ -119,6 +163,12 @@ class SlotSettings(io: ProfileSettings) {
     companion object {
         /** Key of the preferences in the slot's settings JSON. */
         const val PREFS = "p"
+
+        /**
+         * Stores that only hold baselines and caches, rebuilt by the next look: dropped first when the slot is full.
+         * (The widget's last number, and the baselines of the money and suspicious-activity alerts.)
+         */
+        val DISPOSABLE = setOf("widget", "incoming", "watch")
 
         private suspend fun readLegacy(file: File): Preferences? {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -137,9 +187,12 @@ class SlotSettings(io: ProfileSettings) {
             all.toSortedMap().forEach { (base, prefs) -> if (prefs.asMap().isNotEmpty()) put(base, encode(prefs)) }
         }
 
+        /** A store that can't be read (damaged, or written in a way this version doesn't know) starts empty. */
         internal fun decodeAll(json: JSONObject?): Map<String, Preferences> {
             json ?: return emptyMap()
-            return json.keys().asSequence().associateWith { decode(json.getJSONObject(it)) }
+            return json.keys().asSequence().mapNotNull { base ->
+                runCatching { base to decode(json.getJSONObject(base)) }.getOrNull()
+            }.toMap()
         }
 
         /** One preference per entry, its type in a one-letter prefix of the name ("b:tutorial_done"). */

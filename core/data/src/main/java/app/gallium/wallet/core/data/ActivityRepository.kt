@@ -155,14 +155,21 @@ class ActivityRepository(
         items to names
     }
 
+    /**
+     * Shows the cached list until the explorer answers. Marked as read only when the file is missing or was read: a
+     * file that failed to open (a Keystore hiccup, say) is tried again on the next refresh instead of being given up
+     * on until the app restarts.
+     */
     private suspend fun readCache() {
-        cacheRead = true
         val cached = withContext(io) {
             val file = AtomicFile(cacheFileOf())
-            if (!file.baseFile.exists()) return@withContext null
-            runCatching { ActivityCodec.decode(sealer.open(file.readFully()).decodeToString(), network) }.getOrNull()
-        } ?: return
-        _state.update { if (it.items == null) it.copy(items = cached.first, names = cached.second) else it }
+            if (!file.baseFile.exists()) return@withContext Result.success(null)
+            runCatching { ActivityCodec.decode(sealer.open(file.readBounded()).decodeToString(), network) }
+        }
+        if (cached.isFailure) return
+        cacheRead = true
+        val (items, names) = cached.getOrNull() ?: return
+        _state.update { if (it.items == null) it.copy(items = items.take(CACHE_SIZE), names = names) else it }
     }
 
     private suspend fun writeCache(items: List<Activity>, names: Map<EvmAddress, String>) = withContext(io) {

@@ -132,19 +132,22 @@ class ProfilePaths @Inject constructor(
     /**
      * Deletes everything that belongs to the decoy wallet: its files next to the vault and its DataStore files (all
      * named by the vault, so: every 32-hex name), and what a decoy made by Gallium 0.8.x left. Stores that were open for
-     * the decoy in this process must not be used afterwards.
+     * the decoy in this process must not be used afterwards. Best effort: each step runs even if an earlier one failed,
+     * so one stuck file doesn't keep the rest on disk.
      */
     fun wipeDecoy() {
         // First let go of DataStores that were open for the decoy: they cache their contents, and would show the old
         // values (or write them back) after the files are gone.
-        wipeListeners.forEach { it() }
+        wipeListeners.forEach { runCatching(it) }
         decoy?.forget()
         decoy = null
-        vaultDir().listFiles { file -> BLOB_NAME.matches(file.name) }?.forEach { it.delete() }
-        File(context.filesDir, "datastore").listFiles { file ->
-            BLOB_NAME.matches(file.name.removeSuffix(DATASTORE_EXTENSION)) || file.name.endsWith("$LEGACY_DECOY_SUFFIX$DATASTORE_EXTENSION")
-        }?.forEach { it.delete() }
-        wipeLegacyDecoy()
+        runCatching { vaultDir().listFiles { file -> BLOB_NAME.matches(file.name) }?.forEach { it.delete() } }
+        runCatching {
+            File(context.filesDir, "datastore").listFiles { file ->
+                BLOB_NAME.matches(file.name.removeSuffix(DATASTORE_EXTENSION)) || file.name.endsWith("$LEGACY_DECOY_SUFFIX$DATASTORE_EXTENSION")
+            }?.forEach { it.delete() }
+        }
+        runCatching { wipeLegacyDecoy() }
     }
 
     /** Files and Keystore keys of a decoy wallet made by Gallium 0.8.x (a "w2" folder and "_2" names). */

@@ -110,6 +110,44 @@ class ContactBookTest {
     }
 
     @Test
+    fun renamingADeletedContactDoesNotBringItBack() = runTest {
+        val book = book()
+        book.save("Anna", anna)
+        assertEquals(SaveContact.Saved, book.rename("Anna K", anna))
+        assertEquals("Anna K", book.nameOf(anna))
+        book.remove(anna)
+        assertNull(book.rename("Anna", anna))
+        assertNull(book.nameOf(anna))
+        assertNull(book().nameOf(anna))
+    }
+
+    @Test
+    fun aRenameStillChecksTheName() = runTest {
+        val book = book()
+        book.save("Anna", anna)
+        book.save("Mom", mom)
+        assertEquals(SaveContact.NameTaken(anna), book.rename("anna", mom))
+        assertEquals(SaveContact.BadName, book.rename(" ", mom))
+    }
+
+    @Test
+    fun anOversizedFileIsNotReadNorOverwritten() = runTest {
+        book().save("Anna", anna)
+        file.writeBytes(ByteArray(MAX_STORE_FILE_BYTES + 1))
+        val book = book()
+        assertEquals(emptyList<Contact>(), book.contacts.value)
+        assertTrue(runCatching { book.save("Mom", mom) }.isFailure)
+        assertEquals(MAX_STORE_FILE_BYTES + 1L, file.length())
+    }
+
+    @Test
+    fun codecReadsAtMostItsLineCap() {
+        val line = ContactCodec.encode(listOf(Contact("Anna", anna, 7))).decodeToString()
+        val bytes = List(ContactCodec.MAX_LINES + 10) { line }.joinToString("\n").encodeToByteArray()
+        assertEquals(ContactCodec.MAX_LINES, ContactCodec.decode(bytes).size)
+    }
+
+    @Test
     fun codecSkipsBrokenLines() {
         val good = ContactCodec.encode(listOf(Contact("Anna", anna, 7)))
         val bytes = good + "\nbroken line\n".encodeToByteArray()

@@ -132,6 +132,20 @@ class ScheduledTransfersTest {
     }
 
     @Test
+    fun oneMoreThanTheFileHoldsIsRefusedNotLostLater() = runTest {
+        val store = store()
+        repeat(ScheduledCodec.MAX_LINES) { store.add(transfer("t$it", at = it.toLong())) }
+        // Moving an existing one to another time still works.
+        store.add(transfer("t0", at = 5_000))
+        assertEquals(true, runCatching { store.add(transfer("new", at = 1)) }.isFailure)
+        val reopened = store()
+        reopened.awaitLoaded()
+        assertEquals(ScheduledCodec.MAX_LINES, reopened.transfers.value.size)
+        assertEquals(5_000L, reopened.get("t0")?.at)
+        assertNull(reopened.get("new"))
+    }
+
+    @Test
     fun codecRoundTrips() {
         val all = listOf(transfer("a", 1), transfer("b", 2, mom, usdc("1")), transfer("c", 3, anna, TokenAmount(BigInteger.TEN, 6), Asset.USYC))
         assertEquals(all, ScheduledCodec.decode(ScheduledCodec.encode(all)))

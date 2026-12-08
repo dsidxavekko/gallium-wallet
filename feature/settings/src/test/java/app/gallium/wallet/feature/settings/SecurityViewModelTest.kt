@@ -181,4 +181,23 @@ class SecurityViewModelTest {
         vm.onBiometricsSwitch(true)
         assertTrue(vm.step.value is SecurityStep.Overview)
     }
+
+    @Test
+    fun aPauseAfterWrongTriesIsNotReportedAsATakenPin() = runTest {
+        val vault = FakeVault()
+        val decoy = FakeDecoy(vault).apply { exists = true; decoyPin = "730264" }
+        val vm = viewModel(vault, decoy = decoy)
+        vm.onChangePin()
+        vm.type("482915")
+        advanceUntilIdle()
+        decoy.pausedFor = 30_000
+        vm.type("613947")
+        advanceUntilIdle()
+        assertEquals(SecurityStep.NewPin(paused = true), vm.step.value)
+        // Once the pause is over the same free PIN goes through.
+        decoy.pausedFor = null
+        vm.type("613947")
+        advanceUntilIdle()
+        assertEquals(SecurityStep.ConfirmNewPin(), vm.step.value)
+    }
 }

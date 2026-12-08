@@ -5,6 +5,7 @@ import app.gallium.wallet.core.crypto.HdWalletFactory
 import app.gallium.wallet.core.crypto.SeedPhrase
 import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.DecoyWallet
+import app.gallium.wallet.core.data.NewPinCheck
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.SeedVault
 import javax.crypto.Cipher
@@ -31,7 +32,8 @@ internal class FakeVault(var pin: String = "482915", var bio: Boolean = false) :
     override fun hasWallet() = true
     override fun address(): EvmAddress? = null
     override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) = error("unused")
-    override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = error("unused")
+    override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> =
+        if (String(pin) == this.pin) PinCheck.Ok(SeedPhrase.parse(TEST_PHRASE)!!) else PinCheck.Wrong(freeAttemptsLeft = 4)
     override fun pinLockoutRemaining() = 0L
     override fun biometricCipherForUnlock(): Cipher? = null
     override fun unlockWithBiometrics(cipher: Cipher) = false
@@ -55,8 +57,14 @@ internal class FakeDecoy(private val vault: FakeVault, private val active: Activ
     override fun decoyAddress() = if (hasDecoy()) address else null
 
     /** Like the real wallet: with no decoy there is nothing to collide with while the real wallet is open. */
-    override fun pinUsedByOtherWallet(pin: CharArray): Boolean =
-        if (active.isDecoy) String(pin) == vault.pin else exists && String(pin) == decoyPin
+    /** Set to answer every check with a pause. */
+    var pausedFor: Long? = null
+
+    override fun checkNewPin(pin: CharArray): NewPinCheck {
+        pausedFor?.let { return NewPinCheck.Paused(it) }
+        val taken = if (active.isDecoy) String(pin) == vault.pin else exists && String(pin) == decoyPin
+        return if (taken) NewPinCheck.Taken else NewPinCheck.Free
+    }
 
     override fun createDecoy(phrase: SeedPhrase, address: EvmAddress, realPin: CharArray, decoyPin: CharArray): PinCheck<Unit> {
         failWith?.let { throw it }

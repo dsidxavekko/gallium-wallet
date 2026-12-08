@@ -134,6 +134,7 @@ internal fun SecurityScreen(
                             step.weak -> stringResource(R.string.security_pin_weak)
                             step.mismatch -> stringResource(R.string.security_pin_mismatch)
                             step.taken -> stringResource(R.string.security_pin_taken)
+                            step.paused -> stringResource(R.string.security_pin_paused)
                             else -> null
                         },
                         entered = step.entered,

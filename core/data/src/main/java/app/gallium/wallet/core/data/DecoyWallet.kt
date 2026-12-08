@@ -24,10 +24,12 @@ interface DecoyWallet {
     fun decoyNeedsSetupAgain(): Boolean = false
 
     /**
-     * True if [pin] already opens the other wallet (the decoy while the real one is open, the real one while the decoy
-     * is). Does not count as a wrong try. Both PINs have to differ, so a new PIN is checked with this first.
+     * Whether [pin] may become a new PIN: [NewPinCheck.Taken] if it already opens the other wallet (the decoy while the
+     * real one is open, the real one while the decoy is). Both PINs have to differ, so a new PIN is checked with this
+     * first. A candidate that opens nothing counts like a wrong PIN (so this can't be used to guess the other wallet's
+     * PIN); during a pause after wrong tries the answer is [NewPinCheck.Paused], not "taken".
      */
-    fun pinUsedByOtherWallet(pin: CharArray): Boolean
+    fun checkNewPin(pin: CharArray): NewPinCheck
 
     /**
      * Stores a new decoy wallet. [realPin] is checked (and counted) like any PIN entry; [decoyPin] must differ from it.
@@ -40,4 +42,16 @@ interface DecoyWallet {
 
     /** Deletes the decoy wallet with all its data. [realPin] is checked (and counted). */
     fun removeDecoy(realPin: CharArray): PinCheck<Unit>
+}
+
+/** The answer of [DecoyWallet.checkNewPin]. */
+sealed interface NewPinCheck {
+    /** The PIN opens nothing else: it can be used. */
+    data object Free : NewPinCheck
+
+    /** The PIN already opens the other wallet. */
+    data object Taken : NewPinCheck
+
+    /** Too many wrong tries: nothing can be checked for [retryInMillis]. */
+    data class Paused(val retryInMillis: Long) : NewPinCheck
 }

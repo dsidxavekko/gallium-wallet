@@ -112,6 +112,28 @@ class ActivityRepositoryTest {
         assertEquals(friend, (repo.find("0x01")!!.kind as Activity.Kind.Received).from)
     }
 
+    /** A sealer whose Keystore key is unavailable for the first [failures] opens. */
+    private class FlakySealer(var failures: Int) : Sealer {
+        override fun seal(plain: ByteArray) = plain
+        override fun open(sealed: ByteArray): ByteArray {
+            if (failures > 0) {
+                failures--
+                throw java.security.GeneralSecurityException("Keystore busy")
+            }
+            return sealed
+        }
+    }
+
+    @Test
+    fun aCacheThatFailedToOpenOnceIsTriedAgain() = runTest {
+        repository(Explorer().apply { transfers += incoming("0x01", 150) }).refresh()
+        val repo = ActivityRepository(Vault(owner), Explorer().apply { busy = true }, ArcNetwork.TESTNET, file, FlakySealer(1), { clock }, StandardTestDispatcher(testScheduler))
+        repo.refresh()
+        assertNull(repo.state.value.items)
+        repo.refresh(force = true)
+        assertEquals("0x01", repo.state.value.items!!.single().hash)
+    }
+
     internal class Vault(private val address: EvmAddress) : SeedVault {
         override fun hasWallet() = true
         override fun address() = address
