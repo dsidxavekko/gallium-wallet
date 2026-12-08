@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">Wpisano 1 $. Opłata jest pobierana z tych samych dolarów, więc nie potrzebujesz żadnej innej monety. Dotknij Dalej.</string>
     <string name="send_tutorial_review">Ostatnie sprawdzenie przed wysłaniem: kwota, adres i opłata. Nic nie opuści portfela, dopóki nie potwierdzisz odciskiem palca lub PIN-em.</string>
     <string name="send_tutorial_done">Wysłano w mniej niż sekundę: w Arc nie ma czekania. Dotknij Gotowe, aby zakończyć samouczek.</string>
+    <string name="send_to_zero">To jest adres zerowy. Nikt nie może użyć wysłanych na niego pieniędzy, więc przepadłyby na zawsze. Wysyłanie jest zablokowane.</string>
+    <string name="send_reminder_left">Twoje przypomnienie o wysłaniu %1$s jest nadal zapisane, bo ta płatność była inna.</string>
+    <string name="send_reminder_remove">Usuń przypomnienie</string>
+    <string name="send_from_link">Wypełniono z linku płatności. Każdy może utworzyć link, więc przed zapłatą sprawdź adres i kwotę.</string>
 </resources>

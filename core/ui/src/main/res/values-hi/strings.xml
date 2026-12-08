@@ -89,4 +89,5 @@
     <string name="amount_label_usdc">डॉलर में राशि</string>
     <string name="amount_label_eurc">यूरो में राशि</string>
     <string name="amount_label_usyc">USYC में राशि</string>
+    <string name="fee_at_most">%1$s (अधिकतम %2$s)</string>
 </resources>

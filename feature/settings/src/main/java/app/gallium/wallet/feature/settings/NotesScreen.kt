@@ -28,7 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.gallium.wallet.core.chain.DollarFormat
+import app.gallium.wallet.core.ui.feeText
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SendFailure
@@ -162,7 +162,7 @@ internal fun NotesContent(
                 state.quote != null -> {
                     Text(stringResource(R.string.notes_confirm_body), style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        stringResource(R.string.notes_confirm_fee, DollarFormat.fee(state.quote.expectedFee)),
+                        stringResource(R.string.notes_confirm_fee, feeText(state.quote.expectedFee, state.quote.maxFee)),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }

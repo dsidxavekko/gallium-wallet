@@ -73,6 +73,11 @@ class TransactionSender @Inject constructor(
         if (failure != null && failure.rejectedByNode && !mayAlreadyBeKnown(failure)) {
             return@withContext SendResult.Failed(SendFailure.NotSent, explorerUrl = null)
         }
+        // "Nonce too low": that nonce is spent. If it was spent by this very transaction the node knows its hash; if it
+        // doesn't, another transaction took the nonce, and this one can never go out.
+        if (failure != null && failure.rejectedByNode && nonceTaken(failure) && knows(signed.hash) == false) {
+            return@withContext SendResult.Failed(SendFailure.NotSent, explorerUrl = null)
+        }
         // The hash is known before sending, so the receipt tells the truth even when the reply was lost, or a
         // retried request found the transaction already there ("already known", "nonce too low").
         val status = waitForReceipt(signed.hash)
@@ -97,6 +102,17 @@ class TransactionSender @Inject constructor(
         return ALREADY_KNOWN.any { it in message }
     }
 
+    private fun nonceTaken(e: ChainException): Boolean = NONCE_TOO_LOW in e.message.orEmpty().lowercase()
+
+    /** Whether the node has [hash]; null if it can't tell or can't be asked (then nothing is concluded). */
+    private suspend fun knows(hash: String): Boolean? = try {
+        rpc.knowsTransaction(hash)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
     /** At most [RECEIPT_WAIT_MILLIS] in all, however slow each request is. */
     private suspend fun waitForReceipt(hash: String): ReceiptStatus? = withTimeoutOrNull(RECEIPT_WAIT_MILLIS) {
         var status: ReceiptStatus? = null
@@ -116,6 +132,7 @@ class TransactionSender @Inject constructor(
     private companion object {
         const val RECEIPT_WAIT_MILLIS = 5_000L
         const val RECEIPT_POLL_MILLIS = 500L
-        val ALREADY_KNOWN = listOf("already known", "known transaction", "nonce too low", "already imported")
+        const val NONCE_TOO_LOW = "nonce too low"
+        val ALREADY_KNOWN = listOf("already known", "known transaction", NONCE_TOO_LOW, "already imported")
     }
 }

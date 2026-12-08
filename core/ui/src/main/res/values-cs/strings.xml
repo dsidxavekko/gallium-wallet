@@ -91,4 +91,5 @@
     <string name="amount_label_usdc">Částka v dolarech</string>
     <string name="amount_label_eurc">Částka v eurech</string>
     <string name="amount_label_usyc">Částka v USYC</string>
+    <string name="fee_at_most">%1$s (nejvýše %2$s)</string>
 </resources>

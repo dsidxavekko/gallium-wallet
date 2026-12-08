@@ -40,7 +40,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.chain.DollarFormat
+import app.gallium.wallet.core.chain.TokenAmount
+import app.gallium.wallet.core.chain.Usdc
 import app.gallium.wallet.core.chain.swap.RateCheck
+import app.gallium.wallet.core.chain.swap.SwapPlan
+import app.gallium.wallet.core.chain.swap.SwapStep as PlanStep
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.PinRules
 import app.gallium.wallet.core.data.SendFailure
@@ -72,7 +76,8 @@ fun SwapScreen(onClose: () -> Unit, viewModel: SwapViewModel = hiltViewModel()) 
     val step by viewModel.step.collectAsStateWithLifecycle()
     val approvalState by viewModel.approval.state.collectAsStateWithLifecycle()
     val back = { if (!viewModel.onBack()) onClose() }
-    // Always on: while swapping Back must do nothing (the view model ignores it), not fall through and close Swap.
+    // Always on: Back first closes the PIN pad or returns to the amount; while swapping it closes the screen and the
+    // swap carries on.
     BackHandler { back() }
 
     val authenticator = rememberBiometricAuthenticator(
@@ -96,7 +101,7 @@ fun SwapScreen(onClose: () -> Unit, viewModel: SwapViewModel = hiltViewModel()) 
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    if (step !is SwapStep.Swapping && step !is SwapStep.Done) {
+                    if (step !is SwapStep.Done) {
                         IconButton(onClick = back) {
                             Icon(
                                 painter = painterResource(CoreUiR.drawable.ic_arrow_back),
@@ -330,6 +335,7 @@ internal fun ReviewStep(
                 DetailRow(label = stringResource(R.string.swap_network), value = { Text(networkName) })
             }
         }
+        SwapStepList(step.plan)
         val steps = step.plan.steps.size
         if (steps > 1) {
             Text(
@@ -343,6 +349,29 @@ internal fun ReviewStep(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** Each transaction the one approval signs, in plain words: what it allows, how much, and for how long. */
+@Composable
+private fun SwapStepList(plan: SwapPlan) {
+    val quote = plan.quote
+    // Approvals are in the pool's 6-decimal units of the asset being sold.
+    fun poolAmount(units: java.math.BigInteger) = AssetFormat.amount(quote.pay, TokenAmount(units, Usdc.ERC20_DECIMALS))
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.swap_steps_title), style = MaterialTheme.typography.titleSmall)
+        plan.steps.forEachIndexed { index, step ->
+            val text = when (step) {
+                is PlanStep.ApprovePermit2 -> stringResource(R.string.swap_step_approve_permit2, poolAmount(step.amount))
+                is PlanStep.ApproveRouter -> stringResource(R.string.swap_step_approve_router, poolAmount(step.amount))
+                PlanStep.Swap -> stringResource(
+                    R.string.swap_step_swap,
+                    AssetFormat.amount(quote.pay, quote.amountIn),
+                    AssetFormat.balance(quote.get, quote.minOut),
+                )
+            }
+            Text("${index + 1}. $text", style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 

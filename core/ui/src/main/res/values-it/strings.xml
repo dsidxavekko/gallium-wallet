@@ -90,4 +90,5 @@
     <string name="amount_label_usdc">Importo in dollari</string>
     <string name="amount_label_eurc">Importo in euro</string>
     <string name="amount_label_usyc">Importo in USYC</string>
+    <string name="fee_at_most">%1$s (al massimo %2$s)</string>
 </resources>

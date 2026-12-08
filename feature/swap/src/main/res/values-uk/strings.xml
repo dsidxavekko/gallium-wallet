@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">З’єднання обірвалося, тож ми не впевнені, що сталося. Перевірте баланс, перш ніж пробувати знову, щоб не обміняти двічі.</string>
     <string name="swap_failed_approvals">Один попередній крок пройшов. Він лише дозволяє сервісу обміну використати цю суму й сам скінчиться за 30 хвилин. Нічого не обміняно.</string>
     <string name="swap_try_again">Назад до гаманця</string>
+    <string name="swap_steps_title">Що станеться</string>
+    <string name="swap_step_approve_permit2">Дозволити Permit2 (помічнику Uniswap) переміщувати до %1$s</string>
+    <string name="swap_step_approve_router">Дозволити Uniswap використати %1$s, лише на наступні 30 хвилин</string>
+    <string name="swap_step_swap">Обміняти %1$s щонайменше на %2$s. Якщо це не станеться протягом хвилини, обмін скасується.</string>
 </resources>

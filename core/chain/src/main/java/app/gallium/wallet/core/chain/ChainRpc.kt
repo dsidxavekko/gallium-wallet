@@ -14,7 +14,10 @@ interface ChainRpc {
     /** USDC balance as the gas token sees it, 18 decimals. */
     suspend fun nativeBalance(address: EvmAddress): TokenAmount
 
-    /** Current price of one unit of gas, in native USDC units (18 decimals). */
+    /**
+     * Current legacy price of one unit of gas, in native USDC units (18 decimals). Information only: transactions are
+     * EIP-1559 and are priced from [feeSuggestion]; this is never a `maxFeePerGas`.
+     */
     suspend fun gasPrice(): BigInteger
 
     /** Gas a call would use. [value] is native USDC. */
@@ -43,6 +46,12 @@ interface ChainRpc {
 
     /** Outcome of a sent transaction, or null while it isn't in a block yet. */
     suspend fun receiptStatus(hash: String): ReceiptStatus?
+
+    /**
+     * Whether the node has the transaction [hash] at all (waiting in its pool or mined). Null when the source can't
+     * tell; then nothing may be concluded from it.
+     */
+    suspend fun knowsTransaction(hash: String): Boolean? = null
 
     /**
      * A mined transaction with its signature, or null if the node doesn't know it (or it isn't a shape whose signer can be

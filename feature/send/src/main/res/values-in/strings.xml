@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">$1 sudah terisi. Biayanya diambil dari dolar yang sama, jadi Anda tidak perlu koin lain. Ketuk Lanjut.</string>
     <string name="send_tutorial_review">Pemeriksaan terakhir sebelum mengirim: jumlah, alamat, dan biaya. Tidak ada yang keluar dari dompet Anda sampai Anda mengonfirmasi dengan sidik jari atau PIN.</string>
     <string name="send_tutorial_done">Terkirim dalam waktu kurang dari satu detik: di Arc tidak perlu menunggu. Ketuk Selesai untuk mengakhiri tutorial.</string>
+    <string name="send_to_zero">Ini adalah alamat nol. Uang yang dikirim ke sana tidak bisa dipakai siapa pun, jadi akan hilang selamanya. Pengiriman diblokir.</string>
+    <string name="send_reminder_left">Pengingat Anda untuk mengirim %1$s masih tersimpan, karena pembayaran ini berbeda.</string>
+    <string name="send_reminder_remove">Hapus pengingat</string>
+    <string name="send_from_link">Diisi dari tautan pembayaran. Siapa pun bisa membuat tautan, jadi periksa alamat dan jumlahnya sebelum membayar.</string>
 </resources>

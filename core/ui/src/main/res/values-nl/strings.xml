@@ -89,4 +89,5 @@
     <string name="amount_label_usdc">Bedrag in dollars</string>
     <string name="amount_label_eurc">Bedrag in euro\'s</string>
     <string name="amount_label_usyc">Bedrag in USYC</string>
+    <string name="fee_at_most">%1$s (hoogstens %2$s)</string>
 </resources>

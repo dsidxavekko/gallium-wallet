@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">$1 já está preenchido. A taxa sai dos mesmos dólares, então você não precisa de nenhuma outra moeda. Toque em Continuar.</string>
     <string name="send_tutorial_review">Última conferência antes de enviar: o valor, o endereço e a taxa. Nada sai da sua carteira até você confirmar com a impressão digital ou o PIN.</string>
     <string name="send_tutorial_done">Enviado em menos de um segundo: não há espera na Arc. Toque em Concluir para terminar o tutorial.</string>
+    <string name="send_to_zero">Este é o endereço zero. Ninguém pode usar o dinheiro enviado para lá, então ele seria perdido para sempre. O envio está bloqueado.</string>
+    <string name="send_reminder_left">Seu lembrete para enviar %1$s ainda está salvo, porque este pagamento foi diferente.</string>
+    <string name="send_reminder_remove">Remover lembrete</string>
+    <string name="send_from_link">Preenchido a partir de um link de pagamento. Qualquer pessoa pode criar um link, então confira o endereço e o valor antes de pagar.</string>
 </resources>

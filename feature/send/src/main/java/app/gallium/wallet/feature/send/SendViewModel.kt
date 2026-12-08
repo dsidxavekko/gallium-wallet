@@ -20,6 +20,7 @@ import app.gallium.wallet.core.chain.TransactionPlanner
 import app.gallium.wallet.core.chain.TransactionPreview
 import app.gallium.wallet.core.chain.TransactionPreviewer
 import app.gallium.wallet.core.chain.TransactionQuote
+import app.gallium.wallet.core.chain.TransferCheck
 import app.gallium.wallet.core.crypto.Eip55
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.NoteCipher
@@ -70,6 +71,9 @@ enum class RecipientCheck {
 
     /** The user's own address. Allowed, with a note. */
     Own,
+
+    /** 0x000…000: nobody holds its key, so money sent there is gone for good. Sending is blocked. */
+    ZeroAddress,
 
     Ok,
 }
@@ -156,6 +160,8 @@ sealed interface SendStep {
         /** What the person wrote to go with the payment (USDC only); the recipient alone can read it. */
         val note: String = "",
         val noteAvailability: NoteAvailability = NoteAvailability.Unavailable,
+        /** A warning from the scanned code (another network or token), kept until the payment is signed. */
+        val scanNote: ScanNote? = null,
     ) : SendStep {
         /** The note can be written (any asset: it rides in the transfer's data). */
         val canNote: Boolean get() = noteAvailability == NoteAvailability.Ready
@@ -187,6 +193,8 @@ sealed interface SendStep {
         val problem: Boolean = false,
         /** The note that travels with this transfer, encrypted for the recipient; shown here in plain text. */
         val note: String? = null,
+        /** The scanned code's warning, shown again: the last look before signing. */
+        val scanNote: ScanNote? = null,
     ) : SendStep
 
     /**
@@ -212,6 +220,11 @@ sealed interface SendStep {
         /** Preparing the rest (a network round trip). */
         val quotingRest: Boolean = false,
         val restError: AmountError? = null,
+        /**
+         * The reminder this Send was opened for, still saved because what was sent differs from it (another amount,
+         * recipient or token). Shown so the person can remove it and not pay twice by mistake.
+         */
+        val reminderLeft: ScheduledTransfer? = null,
     ) : SendStep
 
     data class Failed(val result: SendResult.Failed) : SendStep
@@ -236,7 +249,7 @@ sealed interface SendStep {
  */
 @HiltViewModel
 class SendViewModel @Inject constructor(
-    savedState: SavedStateHandle,
+    private val savedState: SavedStateHandle,
     private val seedVault: SeedVault,
     private val rpc: ChainRpc,
     private val balances: AssetBalances,
@@ -265,6 +278,9 @@ class SendViewModel @Inject constructor(
     val step: StateFlow<SendStep> = _step.asStateFlow()
 
     val networkName: String get() = rpc.network.name
+
+    /** Opened from an `ethereum:` link in another app (not scanned by the person): the screens say so. */
+    val fromLink: Boolean = savedState.get<String>(REQUEST_ARG) != null
 
     /** Whether this build has a server to ask; without one the recipient step doesn't offer the check. */
     val serverCheckAvailable: Boolean get() = addressRiskApi.isAvailable
@@ -321,6 +337,8 @@ class SendViewModel @Inject constructor(
     fun onApprove(): Boolean {
         val review = _step.value as? SendStep.Review ?: return false
         if (review.quoting || review.preview == null) return false
+        // What is signed must be exactly what the screen says: read back from the transaction's own bytes.
+        if (!TransferCheck.matches(review.quote, rpc.network, review.asset, review.recipient, review.amount)) return false
         approving = review
         return true
     }
@@ -333,12 +351,20 @@ class SendViewModel @Inject constructor(
                 quietly { history.invalidate() }
                 // The note on the chain is sealed for the recipient, so the sender keeps the text to read it later.
                 review.note?.let { note -> quietly { paymentNotes.save(result.hash, note) } }
-                // The reminder this Send was opened for is done. Only for the same payment: if the person changed
-                // the recipient, the token or the amount on the way, the reminder is still waiting.
-                scheduled?.takeIf { !review.isTest && it.to == review.recipient && it.asset == review.asset && it.amount == review.amount }?.let {
-                    quietly { scheduledTransfers.remove(it.id) }
-                    scheduled = null
+                // The reminder this Send was opened for is done. Only for the same payment (or the rest of it after a
+                // test transfer): if the person changed the recipient, the token or the amount on the way, the reminder is
+                // kept, and the Done screen says so and offers to remove it.
+                val whole = restOf ?: review.amount
+                var reminderLeft: ScheduledTransfer? = null
+                scheduled?.takeIf { !review.isTest }?.let {
+                    if (it.to == review.recipient && it.asset == review.asset && it.amount == whole) {
+                        quietly { scheduledTransfers.remove(it.id) }
+                        scheduled = null
+                    } else {
+                        reminderLeft = it
+                    }
                 }
+                if (!review.isTest) restOf = null
                 val pending = pendingTest.takeIf { review.isTest }
                 if (!review.isTest) pendingTest = null
                 SendStep.Done(
@@ -346,6 +372,7 @@ class SendViewModel @Inject constructor(
                     testSent = pending != null,
                     // "Max" in USDC spent a real fee since, so the rest is measured when it is sent.
                     rest = pending?.takeIf { !(it.wasMax && review.asset == Asset.USDC) }?.let { TestTransfer.rest(it.full, review.amount) },
+                    reminderLeft = reminderLeft,
                 )
             }
             is SendResult.Failed -> {
@@ -367,6 +394,20 @@ class SendViewModel @Inject constructor(
 
     /** The scheduled transfer this Send was opened for (from its reminder or "Send now"), until it is sent. */
     private var scheduled: ScheduledTransfer? = null
+
+    /** While "the rest" after a test transfer is under review: the whole sum it completes. */
+    private var restOf: TokenAmount? = null
+
+    /** "Remove reminder" on Done: the payment went out differently from the reminder, and the person doesn't need it. */
+    fun onRemoveReminder() {
+        val done = _step.value as? SendStep.Done ?: return
+        val reminder = done.reminderLeft ?: return
+        viewModelScope.launch {
+            savingOrNull { scheduledTransfers.remove(reminder.id) } ?: return@launch
+            if (scheduled?.id == reminder.id) scheduled = null
+            _step.update { if (it is SendStep.Done && it.reminderLeft?.id == reminder.id) it.copy(reminderLeft = null) else it }
+        }
+    }
 
     /**
      * "Send later": saves the reviewed transfer as a reminder for [at]. Nothing is signed now; at that time the person
@@ -405,8 +446,26 @@ class SendViewModel @Inject constructor(
 
     private var pendingTest: PendingTest? = null
 
-    /** Exact amount chosen with "Max" (may have more than 6 decimals); cleared when the user edits the text. */
-    private var maxAmount: TokenAmount? = null
+    /**
+     * The exact amount in the field when it came from "Max" or a payment code rather than from typing (it may have more
+     * than 6 decimals, which a typed amount can't); cleared when the user edits the text.
+     */
+    private var exactAmount: TokenAmount? = null
+
+    /** "Max" was chosen: for USDC the fee is measured again (with the note as it is then) when the person continues. */
+    private var maxChosen: Boolean = false
+
+    /** The scanned code's warning and the address it is about; it stays with that address only. */
+    private var scanWarning: Pair<EvmAddress, ScanNote>? = null
+
+    private fun scanNoteFor(address: EvmAddress?): ScanNote? = scanWarning?.takeIf { address != null && it.first == address }?.second
+
+    private fun scanNoteFor(text: String): ScanNote? = scanNoteFor((Eip55.check(text.trim()) as? Eip55.Result.Valid)?.address)
+
+    /** A Send interrupted by the system closing the app (see [saveDraft]): filled in again when the person continues. */
+    private data class Draft(val to: EvmAddress, val text: String, val asset: Asset, val note: String)
+
+    private var restored: Draft? = null
 
     /** Amount from a scanned payment code or the tutorial (in [asset] units), filled in on the amount step. */
     private var scannedAmount: TokenAmount? = null
@@ -416,7 +475,8 @@ class SendViewModel @Inject constructor(
     fun onRecipientChanged(text: String) {
         scannedAmount = null
         resetServerCheck()
-        _step.update { if (it is SendStep.Recipient) recipientStep(text) else it }
+        // A warning from a scanned code stays while the field still holds that code's address.
+        _step.update { if (it is SendStep.Recipient) recipientStep(text, scanNoteFor(text)) else it }
     }
 
     /**
@@ -464,6 +524,7 @@ class SendViewModel @Inject constructor(
             scannedAsset == null -> ScanNote.OtherToken
             else -> null
         }
+        scanWarning = note?.let { warning -> (Eip55.check(payment.address) as? Eip55.Result.Valid)?.address?.let { it to warning } }
         _step.update { if (it is SendStep.Recipient) recipientStep(payment.address, note) else it }
         if (note == null && scannedAsset != null) asset = scannedAsset
         val amount = when {
@@ -494,8 +555,15 @@ class SendViewModel @Inject constructor(
             _step.value = current.copy(lookAlike = lookAlike)
             return
         }
-        maxAmount = null
-        _step.update { SendStep.Amount(to = to, text = scannedAmount?.let(asset::plainText).orEmpty(), asset = asset) }
+        maxChosen = false
+        val draft = restored?.takeIf { it.to == to }
+        restored = null
+        if (draft != null) asset = draft.asset
+        // An amount from a code (or an interrupted Send) is kept exactly, even when it is finer than a person can type.
+        val preset = draft?.let { TokenAmount.parse(it.text, it.asset.decimals) } ?: scannedAmount
+        exactAmount = preset?.takeIf { Asset.isFinerThanInput(it) }
+        val text = draft?.text ?: preset?.let { if (exactAmount != null) Asset.exactText(it) else asset.plainText(it) }.orEmpty()
+        _step.update { SendStep.Amount(to = to, text = text, asset = asset, note = draft?.note.orEmpty(), scanNote = scanNoteFor(to)) }
         loadBalances()
         loadNoteKey(to)
     }
@@ -526,6 +594,7 @@ class SendViewModel @Inject constructor(
             Eip55.Result.BadFormat -> RecipientCheck.BadFormat
             Eip55.Result.BadChecksum -> RecipientCheck.BadChecksum
             is Eip55.Result.Valid -> when {
+                result.address.checksummed == ZERO_ADDRESS -> RecipientCheck.ZeroAddress
                 result.address == owner -> RecipientCheck.Own
                 !result.checksumVerified -> RecipientCheck.Unverified
                 else -> RecipientCheck.Ok
@@ -587,7 +656,8 @@ class SendViewModel @Inject constructor(
     // --- Amount ---
 
     fun onAmountChanged(text: String) {
-        maxAmount = null
+        exactAmount = null
+        maxChosen = false
         updateAmount { it.copy(text = text, error = null) }
     }
 
@@ -595,7 +665,8 @@ class SendViewModel @Inject constructor(
         val current = _step.value as? SendStep.Amount ?: return
         if (current.quoting || choice == current.asset) return
         asset = choice
-        maxAmount = null
+        exactAmount = null
+        maxChosen = false
         scannedAmount = null
         updateAmount { it.copy(asset = choice, text = "", error = null) }
     }
@@ -605,7 +676,8 @@ class SendViewModel @Inject constructor(
         val balance = current.balance ?: return
         if (current.asset != Asset.USDC) {
             // The fee is paid in USDC, so the whole EURC / USYC balance can go.
-            maxAmount = balance
+            exactAmount = balance
+            maxChosen = true
             updateAmount { it.copy(text = current.asset.plainText(balance), error = null) }
             return
         }
@@ -613,8 +685,10 @@ class SendViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val max = planner.maxSendable(owner, current.to, balance, noteData(current.to, current.note.takeIf { current.canNote }) ?: ByteArray(0))
-                maxAmount = max
-                updateAmount { it.copy(text = Asset.USDC.plainText(max), quoting = false, error = if (max.isZero) AmountError.NotEnoughForFee else null) }
+                exactAmount = max
+                maxChosen = true
+                // Every digit that will move, dust included: the field shows exactly what is sent.
+                updateAmount { it.copy(text = Asset.exactText(max), quoting = false, error = if (max.isZero) AmountError.NotEnoughForFee else null) }
             } catch (_: ChainException) {
                 updateAmount { it.copy(quoting = false, error = AmountError.Network) }
             }
@@ -625,25 +699,45 @@ class SendViewModel @Inject constructor(
         val current = _step.value as? SendStep.Amount ?: return
         if (current.quoting) return
         val balance = current.balance ?: return
-        val usdc = current.balances?.get(Asset.USDC) ?: return
-        val amount = maxAmount ?: parseAmount(current.asset, current.text)
+        if (current.balances?.get(Asset.USDC) == null) return
+        val typed = exactAmount ?: parseAmount(current.asset, current.text)
         val error = when {
-            amount == null -> AmountError.NotANumber
-            amount.isZero -> AmountError.Zero
-            amount > balance -> AmountError.MoreThanBalance
+            typed == null -> AmountError.NotANumber
+            typed.isZero -> AmountError.Zero
+            typed > balance -> AmountError.MoreThanBalance
             else -> null
         }
-        if (error != null || amount == null) {
+        if (error != null || typed == null) {
             updateAmount { it.copy(error = error) }
             return
         }
         updateAmount { it.copy(quoting = true, error = null) }
+        val wholeUsdc = maxChosen && current.asset == Asset.USDC
         viewModelScope.launch {
             try {
+                // The balance may have changed since the step opened (another payment, a fee): judge against the node's now.
+                val fresh = balances.of(owner)
+                updateAmount { it.copy(balances = fresh) }
+                val usdc = fresh[Asset.USDC] ?: Asset.USDC.zero()
                 // A note rides in the transfer's data; it makes the transaction a little bigger, so it is sealed before the
                 // fee is measured.
                 val note = current.note.trim().takeIf { current.canNote && it.isNotEmpty() }
                 val sealed = noteData(current.to, note)
+                // "Max" in USDC: everything but the fee, measured now, with the note as it is now.
+                val amount = if (wholeUsdc) planner.maxSendable(owner, current.to, usdc, sealed ?: ByteArray(0)) else typed
+                val problem = when {
+                    wholeUsdc && amount.isZero -> AmountError.NotEnoughForFee
+                    amount > (fresh[current.asset] ?: current.asset.zero()) -> AmountError.MoreThanBalance
+                    else -> null
+                }
+                if (problem != null) {
+                    updateAmount { it.copy(quoting = false, error = problem) }
+                    return@launch
+                }
+                if (wholeUsdc) {
+                    exactAmount = amount
+                    updateAmount { it.copy(text = Asset.exactText(amount)) }
+                }
                 val quote = planner.quoteTransfer(owner, current.to, current.asset, amount, sealed)
                 // For USDC the balance covers amount + fee; for EURC / USYC the USDC balance covers the fee.
                 if (!quote.isAffordable(usdc)) {
@@ -656,6 +750,7 @@ class SendViewModel @Inject constructor(
                             quote, current.asset, amount, current.to, contactBook.nameOf(current.to),
                             lookAlike = findLookAlike(current.to), testOffer = testOffer,
                             note = note.takeIf { sealed != null },
+                            scanNote = current.scanNote,
                         ),
                     ) { it is SendStep.Amount && it.to == current.to && it.quoting }
                 }
@@ -682,8 +777,13 @@ class SendViewModel @Inject constructor(
                     _step.update { if (it is SendStep.Review && !it.isTest) it.copy(quoting = false, problem = true) else it }
                     return@launch
                 }
-                pendingTest = PendingTest(review.amount, wasMax = maxAmount != null, note = review.note)
-                val shown = showReview(SendStep.Review(quote, review.asset, test, review.recipient, review.recipientName, lookAlike = review.lookAlike, isTest = true)) {
+                pendingTest = PendingTest(review.amount, wasMax = maxChosen, note = review.note)
+                val shown = showReview(
+                    SendStep.Review(
+                        quote, review.asset, test, review.recipient, review.recipientName,
+                        lookAlike = review.lookAlike, isTest = true, scanNote = review.scanNote,
+                    ),
+                ) {
                     it is SendStep.Review && it.quote === review.quote && it.quoting
                 }
                 // The person left meanwhile: no test is under way, so nothing is waiting for "the rest".
@@ -728,10 +828,16 @@ class SendViewModel @Inject constructor(
                     return@launch
                 }
                 pendingTest = null
-                maxAmount = if (pending.wasMax) rest else null
-                showReview(
-                    SendStep.Review(quote, done.asset, rest, done.to, contactBook.nameOf(done.to), lookAlike = findLookAlike(done.to), note = pending.note.takeIf { sealed != null }),
+                exactAmount = rest
+                maxChosen = pending.wasMax
+                restOf = pending.full
+                val shown = showReview(
+                    SendStep.Review(
+                        quote, done.asset, rest, done.to, contactBook.nameOf(done.to), lookAlike = findLookAlike(done.to),
+                        note = pending.note.takeIf { sealed != null }, scanNote = scanNoteFor(done.to),
+                    ),
                 ) { it is SendStep.Done && it.quotingRest }
+                if (!shown) restOf = null
             } catch (_: ChainException) {
                 _step.update { if (it is SendStep.Done) it.copy(quotingRest = false, restError = AmountError.Network) else it }
             }
@@ -794,14 +900,17 @@ class SendViewModel @Inject constructor(
             is SendStep.Recipient -> return false
             is SendStep.Amount -> {
                 // A fee is being measured for this very step: leaving now would let its answer pull the screen back.
-                if (!current.quoting) _step.update { recipientStep(current.to.checksummed) }
+                if (!current.quoting) _step.update { recipientStep(current.to.checksummed, current.scanNote) }
             }
             is SendStep.Review -> {
-                maxAmount = null
                 // Backing out of the test goes back to the whole sum.
                 val amount = pendingTest?.full?.takeIf { current.isTest } ?: current.amount
                 pendingTest = null
-                _step.update { SendStep.Amount(current.recipient, current.asset.plainText(amount), current.asset, note = current.note.orEmpty()) }
+                restOf = null
+                // The amount comes back exactly as it was (a "Max" with dust stays "Max").
+                exactAmount = amount.takeIf { Asset.isFinerThanInput(it) }
+                val text = if (exactAmount != null) Asset.exactText(amount) else current.asset.plainText(amount)
+                _step.update { SendStep.Amount(current.recipient, text, current.asset, note = current.note.orEmpty(), scanNote = current.scanNote) }
                 loadBalances()
                 loadNoteKey(current.recipient)
             }
@@ -831,6 +940,10 @@ class SendViewModel @Inject constructor(
                 scannedAmount = transfer.amount.takeIf { !it.isZero }
             }
         }
+        // The system closed the app while this Send was open: the address comes back on the first step (checked again),
+        // and the amount, token and note are filled in when the person continues. Never anything signed.
+        restoreDraft()
+        viewModelScope.launch { _step.collect(::saveDraft) }
         // History is the main source of look-alikes; contacts load a few ms after start. Re-check as they arrive,
         // keeping the tick only if the warning is about the same known address.
         viewModelScope.launch { history.refresh() }
@@ -843,6 +956,32 @@ class SendViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /** Keeps what the person entered, so it survives the app being closed in the background. Plain text only. */
+    private fun saveDraft(step: SendStep) {
+        when (step) {
+            is SendStep.Amount -> writeDraft(step.to, step.text, step.asset, step.note)
+            // The test transfer's review doesn't replace the whole sum kept from the amount step.
+            is SendStep.Review -> if (!step.isTest) writeDraft(step.recipient, Asset.exactText(step.amount), step.asset, step.note.orEmpty())
+            is SendStep.Done, is SendStep.Failed, is SendStep.Scheduled -> DRAFT_KEYS.forEach { savedState.remove<String>(it) }
+            is SendStep.Recipient, is SendStep.Countdown, SendStep.Sending -> Unit
+        }
+    }
+
+    private fun writeDraft(to: EvmAddress, text: String, asset: Asset, note: String) {
+        savedState[DRAFT_TO] = to.checksummed
+        savedState[DRAFT_TEXT] = text
+        savedState[DRAFT_ASSET] = asset.name
+        savedState[DRAFT_NOTE] = note
+    }
+
+    private fun restoreDraft() {
+        val to = savedState.get<String>(DRAFT_TO)?.let { (Eip55.check(it) as? Eip55.Result.Valid)?.address } ?: return
+        val draftAsset = savedState.get<String>(DRAFT_ASSET)?.let { name -> Asset.entries.firstOrNull { it.name == name } } ?: return
+        val text = savedState.get<String>(DRAFT_TEXT).orEmpty()
+        restored = Draft(to, text, draftAsset, savedState.get<String>(DRAFT_NOTE).orEmpty())
+        onRecipientChanged(to.checksummed)
     }
 
     override fun onCleared() = approval.clear()
@@ -865,5 +1004,14 @@ class SendViewModel @Inject constructor(
 
         /** Navigation argument: the id of a scheduled transfer to send now. */
         const val SCHEDULED_ARG = "scheduled"
+
+        // Saved-state keys for an interrupted Send (see saveDraft). Text the person typed, never anything signed.
+        private const val DRAFT_TO = "draft_to"
+        private const val DRAFT_TEXT = "draft_text"
+        private const val DRAFT_ASSET = "draft_asset"
+        private const val DRAFT_NOTE = "draft_note"
+        private val DRAFT_KEYS = listOf(DRAFT_TO, DRAFT_TEXT, DRAFT_ASSET, DRAFT_NOTE)
+
+        private const val ZERO_ADDRESS = "0x0000000000000000000000000000000000000000"
     }
 }

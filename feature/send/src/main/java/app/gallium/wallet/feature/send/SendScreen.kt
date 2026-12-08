@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -85,7 +86,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.RiskLevel
 import app.gallium.wallet.core.chain.AssetFormat
-import app.gallium.wallet.core.chain.DollarFormat
 import app.gallium.wallet.core.chain.DryRun
 import app.gallium.wallet.core.chain.TestTransfer
 import app.gallium.wallet.core.crypto.Eip55
@@ -117,6 +117,7 @@ import app.gallium.wallet.core.ui.groupTileColor
 import app.gallium.wallet.core.ui.groupedAddress
 import app.gallium.wallet.core.ui.amount.AmountDisplay
 import app.gallium.wallet.core.ui.amount.AmountKeys
+import app.gallium.wallet.core.ui.feeText
 import app.gallium.wallet.core.ui.amount.AssetChoice
 import app.gallium.wallet.core.ui.motion.LocalEntranceAnimations
 import app.gallium.wallet.core.ui.motion.Motion
@@ -271,6 +272,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         onLookAlikeChecked = viewModel::onLookAlikeChecked,
                         serverCheck = if (viewModel.serverCheckAvailable) serverCheck else null,
                         onCheckAddress = viewModel::onCheckAddress,
+                        fromLink = viewModel.fromLink,
                     )
                     is SendStep.Amount -> AmountStep(
                         step = s,
@@ -291,6 +293,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         biometrics = approval.biometricsEnabled,
                         onSend = approve,
                         onUsePin = { if (viewModel.onApprove()) approval.startPin() },
+                        fromLink = viewModel.fromLink,
                         onTestFirst = viewModel::onSendTestFirst,
                         // Not for the small test transfer, and not in the tutorial (its steps are fixed).
                         // A note is sealed for one payment now; a reminder carries no note, so it isn't offered then.
@@ -314,6 +317,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         onClose = onClose,
                         onSaveContact = viewModel::onSaveContact,
                         onSendRest = viewModel::onSendRest,
+                        onRemoveReminder = viewModel::onRemoveReminder,
                         hint = if (tutorial) stringResource(R.string.send_tutorial_done) else null,
                     )
                     is SendStep.Failed -> FailedStep(step = s, onClose = onClose)
@@ -355,7 +359,7 @@ private fun Centered(content: @Composable ColumnScope.() -> Unit) {
 /** A tonal button with a leading icon (Paste, Scan QR). */
 @Composable
 private fun IconTonalButton(@DrawableRes icon: Int, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    FilledTonalButton(onClick = onClick, modifier = modifier.height(48.dp)) {
+    FilledTonalButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         Text(text)
@@ -377,21 +381,25 @@ internal fun RecipientStep(
     /** The server's opinion, or null when this build has no server (the check is then not offered at all). */
     serverCheck: ServerCheck? = null,
     onCheckAddress: () -> Unit = {},
+    /** Opened from a payment link in another app: said plainly, since a link can come from anyone. */
+    fromLink: Boolean = false,
 ) {
     val typed = (Eip55.check(step.text.trim()) as? Eip55.Result.Valid)?.address
     val savedAs = typed?.let { address -> contacts.firstOrNull { it.address == address }?.name }
     val context = LocalContext.current
     StepLayout(bottom = { BigButton(stringResource(R.string.send_continue), onContinue, enabled = step.canContinue) }) {
         hint?.let { TutorialHint(it) }
+        if (fromLink) FromLinkNote()
         Text(stringResource(R.string.send_to_title), style = MaterialTheme.typography.headlineSmall)
         val note = when (step.check) {
             RecipientCheck.BadFormat -> R.string.send_to_bad_format
             RecipientCheck.BadChecksum -> R.string.send_to_bad_checksum
             RecipientCheck.Unverified -> R.string.send_to_unverified
             RecipientCheck.Own -> R.string.send_to_own
+            RecipientCheck.ZeroAddress -> R.string.send_to_zero
             RecipientCheck.Empty, RecipientCheck.Ok -> null
         }
-        val isError = step.check == RecipientCheck.BadChecksum ||
+        val isError = step.check == RecipientCheck.BadChecksum || step.check == RecipientCheck.ZeroAddress ||
             (step.check == RecipientCheck.BadFormat && step.text.length >= ADDRESS_LENGTH)
         OutlinedTextField(
             value = step.text,
@@ -422,17 +430,7 @@ internal fun RecipientStep(
         if (serverCheck != null && typed != null && step.check in setOf(RecipientCheck.Ok, RecipientCheck.Unverified)) {
             ServerCheckSection(serverCheck, typed, onCheckAddress)
         }
-        step.scanNote?.let { note ->
-            Text(
-                when (note) {
-                    is ScanNote.OtherNetwork -> stringResource(R.string.send_scan_other_network, note.chainId)
-                    ScanNote.OtherToken -> stringResource(R.string.send_scan_other_token)
-                    ScanNote.NotAnAddress -> stringResource(R.string.send_scan_not_address)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
+        step.scanNote?.let { ScanNoteText(it) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             IconTonalButton(
                 CoreUiR.drawable.ic_content_paste,
@@ -459,6 +457,32 @@ internal fun RecipientStep(
             }
         }
     }
+}
+
+/** "Filled in from a payment link": a link can be sent by anyone, so the address deserves a second look. */
+@Composable
+private fun FromLinkNote() {
+    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
+        Text(
+            stringResource(R.string.send_from_link),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+    }
+}
+
+/** A warning about the scanned code, in the error colour; shown on every step up to signing. */
+@Composable
+private fun ScanNoteText(note: ScanNote) {
+    Text(
+        when (note) {
+            is ScanNote.OtherNetwork -> stringResource(R.string.send_scan_other_network, note.chainId)
+            ScanNote.OtherToken -> stringResource(R.string.send_scan_other_token)
+            ScanNote.NotAnAddress -> stringResource(R.string.send_scan_not_address)
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+    )
 }
 
 /** "Check this address": a button, then a coloured card with the server's one-line opinion. Advice only. */
@@ -573,6 +597,7 @@ internal fun AmountStep(
     ) {
         hint?.let { TutorialHint(it) }
         RecipientChip(step.to, recipientName, onRecipient)
+        step.scanNote?.let { ScanNoteText(it) }
         Text(stringResource(R.string.send_amount_title), style = MaterialTheme.typography.headlineSmall)
         // Only when there's something to choose: most people hold just dollars.
         if (step.choices.size > 1) AssetChoice(step.choices, step.asset, enabled = !step.quoting, onAsset)
@@ -714,8 +739,10 @@ internal fun ReviewStep(
     hint: String? = null,
     onTestFirst: () -> Unit = {},
     onSendLater: (() -> Unit)? = null,
+    fromLink: Boolean = false,
 ) {
-    val amount = AssetFormat.amount(step.asset, step.amount)
+    // Every digit that will move: a "Max" with dust or a tiny requested amount is not rounded off here.
+    val amount = AssetFormat.exact(step.asset, step.amount)
     val failing = step.preview?.simulation?.dryRun is DryRun.Fails
     // Nothing to sign until the person has seen what the transaction will do, nor while the test transfer is prepared.
     val ready = step.preview != null && !failing && !step.quoting
@@ -747,6 +774,8 @@ internal fun ReviewStep(
             )
         }
         step.lookAlike?.let { LookAlikeCard(it) }
+        if (fromLink) FromLinkNote()
+        step.scanNote?.let { ScanNoteText(it) }
         // The amount and the person first: the two things to get right.
         Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
             Column(
@@ -782,7 +811,8 @@ internal fun ReviewStep(
             DetailRows {
                 DetailRow(
                     label = stringResource(R.string.send_review_fee),
-                    value = { Text(DollarFormat.fee(step.quote.expectedFee)) },
+                    // The likely fee, and the most the signed transaction allows when that can be more.
+                    value = { Text(feeText(step.quote.expectedFee, step.quote.maxFee)) },
                     note = stringResource(R.string.send_review_fee_paid),
                     explain = TermIds.NETWORK_FEE,
                 )
@@ -819,7 +849,7 @@ private fun TestOfferCard(step: SendStep.Review, onTestFirst: () -> Unit) {
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            OutlinedButton(onClick = onTestFirst, enabled = !step.quoting, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            OutlinedButton(onClick = onTestFirst, enabled = !step.quoting, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 if (step.quoting) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 } else {
@@ -839,6 +869,7 @@ internal fun DoneStep(
     onSaveContact: (String) -> Unit = {},
     hint: String? = null,
     onSendRest: () -> Unit = {},
+    onRemoveReminder: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var naming by rememberSaveable { mutableStateOf(false) }
@@ -864,7 +895,7 @@ internal fun DoneStep(
                     onClick = onSendRest,
                     busy = step.quotingRest,
                 )
-                OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.send_close))
                 }
             } else {
@@ -872,7 +903,7 @@ internal fun DoneStep(
             }
             // In the tutorial the money went to the user's own address: nothing to save.
             if (step.recipientName == null && hint == null) {
-                OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.send_save_contact))
                 }
             }
@@ -885,7 +916,7 @@ internal fun DoneStep(
             content = GalliumTheme.colors.onSuccessContainer,
             title = stringResource(
                 if (step.testSent) R.string.send_test_done_title else R.string.send_done_title,
-                AssetFormat.amount(step.asset, step.amount),
+                AssetFormat.exact(step.asset, step.amount),
             ),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -911,6 +942,20 @@ internal fun DoneStep(
                     color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center,
                 )
+            }
+        }
+        step.reminderLeft?.let { reminder ->
+            // Sent differently from the reminder: it is still saved, and could be paid again by mistake.
+            Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.secondaryContainer) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(R.string.send_reminder_left, AssetFormat.exact(reminder.asset, reminder.amount)),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    OutlinedButton(onClick = onRemoveReminder, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.send_reminder_remove))
+                    }
+                }
             }
         }
         if (!step.result.confirmed) {
@@ -952,7 +997,7 @@ internal fun CountdownStep(step: SendStep.Countdown, onCancel: () -> Unit) {
             )
         }
         Text(
-            stringResource(R.string.send_countdown_title, AssetFormat.amount(review.asset, review.amount)),
+            stringResource(R.string.send_countdown_title, AssetFormat.exact(review.asset, review.amount)),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
         )

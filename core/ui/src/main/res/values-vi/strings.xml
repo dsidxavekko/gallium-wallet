@@ -88,4 +88,5 @@
     <string name="amount_label_usdc">Số tiền bằng đô la</string>
     <string name="amount_label_eurc">Số tiền bằng euro</string>
     <string name="amount_label_usyc">Số tiền bằng USYC</string>
+    <string name="fee_at_most">%1$s (tối đa %2$s)</string>
 </resources>

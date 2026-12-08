@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">$1 is filled in. The fee comes out of the same dollars, so you don\'t need any other coin. Tap Continue.</string>
     <string name="send_tutorial_review">Last check before sending: the amount, the address and the fee. Nothing leaves your wallet until you confirm with your fingerprint or PIN.</string>
     <string name="send_tutorial_done">Sent in under a second: there\'s no waiting on Arc. Tap Done to finish the tutorial.</string>
+    <string name="send_to_zero">This is the zero address. Nobody can use money sent there, so it would be lost forever. Sending is blocked.</string>
+    <string name="send_reminder_left">Your reminder to send %1$s is still saved, because this payment was different.</string>
+    <string name="send_reminder_remove">Remove reminder</string>
+    <string name="send_from_link">Filled in from a payment link. Anyone can make a link, so check the address and amount before you pay.</string>
 </resources>

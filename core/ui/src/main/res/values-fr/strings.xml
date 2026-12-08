@@ -90,4 +90,5 @@
     <string name="amount_label_usdc">Montant en dollars</string>
     <string name="amount_label_eurc">Montant en euros</string>
     <string name="amount_label_usyc">Montant en USYC</string>
+    <string name="fee_at_most">%1$s (au plus %2$s)</string>
 </resources>

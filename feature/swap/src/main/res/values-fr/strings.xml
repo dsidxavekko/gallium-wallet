@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">La connexion a été coupée, nous ne savons donc pas ce qui s\'est passé. Vérifiez votre solde avant de réessayer, pour ne pas échanger deux fois.</string>
     <string name="swap_failed_approvals">Une étape précédente est passée. Elle permet seulement au service d\'échange d\'utiliser ce montant, et elle prend fin toute seule en 30 minutes. Rien n\'a été échangé.</string>
     <string name="swap_try_again">Retour au portefeuille</string>
+    <string name="swap_steps_title">Ce qui va se passer</string>
+    <string name="swap_step_approve_permit2">Autoriser Permit2 (l\'assistant d\'Uniswap) à déplacer jusqu\'à %1$s</string>
+    <string name="swap_step_approve_router">Laisser Uniswap utiliser %1$s, pendant les 30 prochaines minutes seulement</string>
+    <string name="swap_step_swap">Échanger %1$s contre au moins %2$s. Si ce n\'est pas fait en une minute, c\'est annulé.</string>
 </resources>

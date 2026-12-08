@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">1 $ dolduruldu. Ücret aynı dolarlardan çıkar, yani başka bir paraya ihtiyacınız yok. Devam\'a dokunun.</string>
     <string name="send_tutorial_review">Göndermeden önceki son kontrol: tutar, adres ve ücret. Parmak izinizle veya PIN\'inizle onaylamadıkça cüzdanınızdan hiçbir şey çıkmaz.</string>
     <string name="send_tutorial_done">Bir saniyeden kısa sürede gönderildi: Arc\'ta bekleme yok. Eğitimi bitirmek için Bitti\'ye dokunun.</string>
+    <string name="send_to_zero">Bu sıfır adresidir. Buraya gönderilen parayı kimse kullanamaz, sonsuza dek kaybolur. Gönderim engellendi.</string>
+    <string name="send_reminder_left">%1$s gönderme hatırlatıcınız hâlâ kayıtlı, çünkü bu ödeme farklıydı.</string>
+    <string name="send_reminder_remove">Hatırlatıcıyı kaldır</string>
+    <string name="send_from_link">Bir ödeme bağlantısından dolduruldu. Bağlantıyı herkes oluşturabilir; ödemeden önce adresi ve tutarı kontrol edin.</string>
 </resources>

@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">A conexão caiu, então não temos certeza do que aconteceu. Confira o seu saldo antes de tentar de novo, para não trocar duas vezes.</string>
     <string name="swap_failed_approvals">Um passo anterior foi concluído. Ele só permite que o serviço de troca use este valor e termina sozinho em 30 minutos. Nada foi trocado.</string>
     <string name="swap_try_again">Voltar à carteira</string>
+    <string name="swap_steps_title">O que vai acontecer</string>
+    <string name="swap_step_approve_permit2">Permitir que o Permit2 (assistente da Uniswap) movimente até %1$s</string>
+    <string name="swap_step_approve_router">Deixar a Uniswap usar %1$s, só pelos próximos 30 minutos</string>
+    <string name="swap_step_swap">Trocar %1$s por pelo menos %2$s. Se não acontecer em um minuto, é cancelado.</string>
 </resources>

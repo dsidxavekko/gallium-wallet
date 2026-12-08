@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">1 $ est déjà rempli. Les frais sont prélevés sur les mêmes dollars, vous n\'avez donc besoin d\'aucune autre monnaie. Touchez Continuer.</string>
     <string name="send_tutorial_review">Dernière vérification avant l\'envoi : le montant, l\'adresse et les frais. Rien ne quitte votre portefeuille tant que vous ne confirmez pas avec votre empreinte ou votre PIN.</string>
     <string name="send_tutorial_done">Envoyé en moins d\'une seconde : il n\'y a pas d\'attente sur Arc. Touchez Terminé pour finir le tutoriel.</string>
+    <string name="send_to_zero">C\'est l\'adresse zéro. Personne ne peut utiliser l\'argent envoyé là-bas : il serait perdu pour toujours. L\'envoi est bloqué.</string>
+    <string name="send_reminder_left">Votre rappel d\'envoyer %1$s est toujours enregistré, car ce paiement était différent.</string>
+    <string name="send_reminder_remove">Supprimer le rappel</string>
+    <string name="send_from_link">Rempli à partir d\'un lien de paiement. N\'importe qui peut créer un lien : vérifiez l\'adresse et le montant avant de payer.</string>
 </resources>

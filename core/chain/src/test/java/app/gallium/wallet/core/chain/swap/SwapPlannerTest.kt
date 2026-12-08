@@ -3,6 +3,7 @@ package app.gallium.wallet.core.chain.swap
 import app.gallium.wallet.core.chain.Abi
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.FeeSuggestion
 import app.gallium.wallet.core.chain.Hex
@@ -26,11 +27,13 @@ class SwapPlannerTest {
         val tokenAllowance: BigInteger,
         val permitAmount: BigInteger,
         val permitExpiration: Long,
+        /** What Permit2's `allowance` answers instead of the usual triple, if set. */
+        val permitReply: ByteArray? = null,
     ) : ChainRpc {
         override val network = ArcNetwork.MAINNET
         override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray = when (Abi.selector(data)) {
             "0xdd62ed3e" -> Abi.word(tokenAllowance)
-            "0x927da105" -> Abi.word(permitAmount) + Abi.word(BigInteger.valueOf(permitExpiration)) + Abi.word(BigInteger.ZERO)
+            "0x927da105" -> permitReply ?: Abi.word(permitAmount) + Abi.word(BigInteger.valueOf(permitExpiration)) + Abi.word(BigInteger.ZERO)
             else -> error("Unexpected call ${Hex.encode(data)}")
         }
         override suspend fun feeSuggestion() = FeeSuggestion(BigInteger.TEN.pow(10), BigInteger.TEN.pow(9))
@@ -74,6 +77,25 @@ class SwapPlannerTest {
         val gwei21 = BigInteger.valueOf(21).multiply(BigInteger.TEN.pow(9))
         assertEquals(SwapPlanner.SWAP_GAS.multiply(gwei21), swapOnly.feeCeiling.units)
         assertEquals((SwapPlanner.SWAP_GAS + SwapPlanner.APPROVE_GAS * BigInteger.TWO).multiply(gwei21), full.feeCeiling.units)
+    }
+
+    @Test fun `an allowance another app left on Permit2 is kept on top of the swap`() = runTest {
+        val left = BigInteger.valueOf(1_000_000)
+        val plan = SwapPlanner(FakeRpc(left, BigInteger.ZERO, 0)).plan(owner, quote, now)
+        val usdc = ArcNetwork.MAINNET.tokenOf(Asset.USDC)
+        // Never below what this swap needs, and the other app's 1 USDC is still there after the swap takes its 5.
+        assertEquals(SwapStep.ApprovePermit2(usdc, left + units), plan.steps.first())
+    }
+
+    @Test fun `a short Permit2 answer is a network error, not a crash`() = runTest {
+        for (reply in listOf(ByteArray(0), ByteArray(32), ByteArray(63))) {
+            val planner = SwapPlanner(FakeRpc(units, units, now + 3_600, permitReply = reply))
+            val error = runCatching { planner.plan(owner, quote, now) }.exceptionOrNull()
+            assertTrue("${reply.size} bytes", error is ChainException)
+        }
+        // Two words are enough: the third (the nonce) isn't read.
+        val twoWords = Abi.word(units) + Abi.word(BigInteger.valueOf(now + 3_600))
+        assertEquals(listOf<SwapStep>(SwapStep.Swap), SwapPlanner(FakeRpc(units, units, now + 3_600, permitReply = twoWords)).plan(owner, quote, now).steps)
     }
 
     @Test fun `approvals are exact and short-lived, never unlimited`() = runTest {

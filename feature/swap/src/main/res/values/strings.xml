@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">The connection dropped, so we\'re not sure what happened. Check your balance before trying again, so you don\'t swap twice.</string>
     <string name="swap_failed_approvals">One earlier step went through. It only lets the exchange service use this amount, and it ends by itself in 30 minutes. Nothing was swapped.</string>
     <string name="swap_try_again">Back to wallet</string>
+    <string name="swap_steps_title">What will happen</string>
+    <string name="swap_step_approve_permit2">Allow Permit2 (Uniswap\'s helper) to move up to %1$s</string>
+    <string name="swap_step_approve_router">Let Uniswap use %1$s, for the next 30 minutes only</string>
+    <string name="swap_step_swap">Swap %1$s for at least %2$s. If it isn\'t done within a minute, it is cancelled.</string>
 </resources>

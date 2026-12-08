@@ -7,6 +7,7 @@ import javax.inject.Inject
  * A [Simulation] plus what's needed to say it in words: token symbols/decimals, contract names, and which
  * tokens are Circle's own [assets] (shown as "€25.00" rather than "25 EURC"; look-alike tokens never match).
  * [risks] holds a [TokenReport] for every other token the transaction sends or lets someone spend.
+ * [fee] is what the network will most likely charge; [maxFee] is the most the signed transaction allows it to charge.
  */
 data class TransactionPreview(
     val simulation: Simulation,
@@ -15,6 +16,7 @@ data class TransactionPreview(
     val names: Map<EvmAddress, String>,
     val assets: Map<EvmAddress, Asset> = emptyMap(),
     val risks: Map<EvmAddress, TokenReport> = emptyMap(),
+    val maxFee: TokenAmount = fee,
 )
 
 class TransactionPreviewer @Inject constructor(
@@ -61,6 +63,6 @@ class TransactionPreviewer @Inject constructor(
         val risks = risky.mapNotNull { token ->
             runCatching { inspector.inspect(token, holder = quote.from) }.getOrNull()?.let { token to it }
         }.toMap()
-        return TransactionPreview(simulation, quote.expectedFee, tokens, names, assets, risks)
+        return TransactionPreview(simulation, quote.expectedFee, tokens, names, assets, risks, maxFee = quote.maxFee)
     }
 }

@@ -31,8 +31,25 @@ class AmountKeysTest {
     fun `other characters are ignored`() = assertEquals("12", typed("1a,-2"))
 
     @Test
-    fun `text from Max with more decimals is not extended`() =
-        assertEquals("0.123456789", AmountKeys.type("0.123456789", '1'))
+    fun `a digit typed on text from Max with more decimals starts a new amount`() {
+        // Before, the key was silently ignored and the pad looked broken.
+        assertEquals("1", AmountKeys.type("0.123456789", '1'))
+        assertEquals("7", AmountKeys.type("1.234567890123", '7'))
+        assertEquals("0.", AmountKeys.type("1.000000000001", '.'))
+        assertEquals("0.123456789", AmountKeys.type("0.123456789", 'x'))
+    }
+
+    @Test
+    fun `backspace on text from Max cuts it to six decimals`() {
+        assertEquals("1.234567", AmountKeys.backspace("1.234567890123"))
+        assertEquals("1.23456", AmountKeys.backspace("1.234567"))
+    }
+
+    @Test
+    fun `six decimals is the limit, not above it`() {
+        assertEquals("1.123456", AmountKeys.type("1.123456", '9'))
+        assertEquals("1.12345", AmountKeys.backspace("1.123456"))
+    }
 
     @Test
     fun `backspace removes the last character`() {

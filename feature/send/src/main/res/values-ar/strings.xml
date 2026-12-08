@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">وُضع دولار واحد. تُخصم الرسوم من الدولارات نفسها، فلا تحتاج إلى أي عملة أخرى. اضغط «متابعة».</string>
     <string name="send_tutorial_review">آخر فحص قبل الإرسال: المبلغ والعنوان والرسوم. لا يخرج شيء من محفظتك حتى تؤكد ببصمتك أو رمز PIN.</string>
     <string name="send_tutorial_done">أُرسل في أقل من ثانية: لا انتظار على Arc. اضغط «تم» لإنهاء الدرس.</string>
+    <string name="send_to_zero">هذا هو العنوان الصفري. لا يستطيع أحد استخدام الأموال المرسلة إليه، لذا ستضيع إلى الأبد. تم حظر الإرسال.</string>
+    <string name="send_reminder_left">لا يزال تذكيرك بإرسال %1$s محفوظًا، لأن هذه الدفعة كانت مختلفة.</string>
+    <string name="send_reminder_remove">إزالة التذكير</string>
+    <string name="send_from_link">تمت التعبئة من رابط دفع. يمكن لأي شخص إنشاء رابط، لذا تحقق من العنوان والمبلغ قبل الدفع.</string>
 </resources>

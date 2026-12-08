@@ -90,4 +90,5 @@
     <string name="amount_label_usdc">Suma în dolari</string>
     <string name="amount_label_eurc">Suma în euro</string>
     <string name="amount_label_usyc">Suma în USYC</string>
+    <string name="fee_at_most">%1$s (cel mult %2$s)</string>
 </resources>

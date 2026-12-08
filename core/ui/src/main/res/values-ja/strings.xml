@@ -88,4 +88,5 @@
     <string name="amount_label_usdc">ドルでの金額</string>
     <string name="amount_label_eurc">ユーロでの金額</string>
     <string name="amount_label_usyc">USYCでの金額</string>
+    <string name="fee_at_most">%1$s(最大 %2$s)</string>
 </resources>

@@ -103,12 +103,12 @@ class SwapViewModel @Inject constructor(
         val total = review.plan.steps.size
         _step.value = SwapStep.Swapping(0, total)
         val quote = review.plan.quote
-        // Once the first approval is signed the steps belong together: leaving the screen must not stop after the
-        // approvals and drop the swap (or its result).
+        // Once the first approval is signed the steps belong together: leaving the screen (Back works while swapping)
+        // must not stop after the approvals and drop the swap, nor skip refreshing the history after it.
         val outcome = withContext(NonCancellable) {
             executor.execute(phrase, owner, review.plan, onStep = { _step.value = SwapStep.Swapping(it, total) })
+                .also { history.invalidate() }
         }
-        history.invalidate()
         _step.value = when (outcome) {
             is SwapOutcome.Done -> SwapStep.Done(quote.pay, quote.amountIn, quote.get, quote.amountOut, outcome.explorerUrl, outcome.confirmed)
             is SwapOutcome.Failed -> SwapStep.Failed(outcome.reason, outcome.explorerUrl, outcome.approvalsDone)
@@ -153,7 +153,7 @@ class SwapViewModel @Inject constructor(
         val current = _step.value as? SwapStep.Amount ?: return
         if (current.working) return
         val balance = current.balance ?: return
-        val usdc = current.balances?.get(Asset.USDC) ?: return
+        if (current.balances?.get(Asset.USDC) == null) return
         val amount = current.pay.parse(current.text)
         val error = when {
             amount == null -> SwapError.NotANumber
@@ -168,6 +168,15 @@ class SwapViewModel @Inject constructor(
         update { it.copy(working = true, error = null) }
         viewModelScope.launch {
             try {
+                // The balance may have changed since the step opened: judge against the node's now.
+                val fresh = balances.of(owner)
+                lastBalances = fresh
+                update { it.copy(balances = fresh) }
+                val usdc = fresh[Asset.USDC] ?: Asset.USDC.zero()
+                if (amount > (fresh[current.pay] ?: current.pay.zero())) {
+                    update { it.copy(working = false, error = SwapError.MoreThanBalance) }
+                    return@launch
+                }
                 val quote = quoter.quote(current.pay, amount)
                 val dollarsPerEuro = runCatching { rates.eurUsd() }.getOrNull()
                 val plan = planner.plan(owner, quote, rpc.nowSeconds())
@@ -215,8 +224,9 @@ class SwapViewModel @Inject constructor(
                 _step.value = SwapStep.Amount(quote.pay, quote.pay.plainText(quote.amountIn), balancesOrNull())
                 loadBalances()
             }
-            is SwapStep.Swapping -> Unit
-            is SwapStep.Done, is SwapStep.Failed -> return false
+            // Leaving is allowed: the swap carries on without the screen (see the approval above), and its result
+            // shows up in the history. A stalled network must not trap the person on a spinner.
+            is SwapStep.Swapping, is SwapStep.Done, is SwapStep.Failed -> return false
         }
         return true
     }

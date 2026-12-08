@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">Die Verbindung ist abgebrochen, daher wissen wir nicht genau, was passiert ist. Prüfe dein Guthaben, bevor du es erneut versuchst, damit du nicht doppelt tauschst.</string>
     <string name="swap_failed_approvals">Ein früherer Schritt ist durchgegangen. Er erlaubt dem Tauschdienst nur, diesen Betrag zu nutzen, und endet nach 30 Minuten von selbst. Es wurde nichts getauscht.</string>
     <string name="swap_try_again">Zurück zur Wallet</string>
+    <string name="swap_steps_title">Was passiert</string>
+    <string name="swap_step_approve_permit2">Permit2 (Helfer von Uniswap) erlauben, bis zu %1$s zu bewegen</string>
+    <string name="swap_step_approve_router">Uniswap %1$s nutzen lassen, nur für die nächsten 30 Minuten</string>
+    <string name="swap_step_swap">%1$s gegen mindestens %2$s tauschen. Passiert das nicht innerhalb einer Minute, wird es abgebrochen.</string>
 </resources>

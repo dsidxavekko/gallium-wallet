@@ -23,7 +23,7 @@ class TransactionQuote(
         require(value.decimals == Usdc.NATIVE_DECIMALS) { "Transaction value must be native USDC" }
     }
 
-    /** What the fee will most likely be — shown to the user. */
+    /** What the fee will most likely be. Shown together with [maxFee], which is what the signature allows. */
     val expectedFee: TokenAmount get() = Fees.of(gasLimit, fees.expectedFeePerGas)
 
     /** The most the fee can be; the balance must cover it on top of [value]. */

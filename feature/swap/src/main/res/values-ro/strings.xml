@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">Conexiunea s-a întrerupt, așa că nu știm sigur ce s-a întâmplat. Verifică soldul înainte să încerci din nou, ca să nu schimbi de două ori.</string>
     <string name="swap_failed_approvals">Un pas anterior a trecut. El doar lasă serviciul de schimb să folosească această sumă și expiră singur în 30 de minute. Nu s-a schimbat nimic.</string>
     <string name="swap_try_again">Înapoi la portofel</string>
+    <string name="swap_steps_title">Ce se va întâmpla</string>
+    <string name="swap_step_approve_permit2">Permite lui Permit2 (asistentul Uniswap) să mute până la %1$s</string>
+    <string name="swap_step_approve_router">Lasă Uniswap să folosească %1$s, doar în următoarele 30 de minute</string>
+    <string name="swap_step_swap">Schimbă %1$s pe cel puțin %2$s. Dacă nu se întâmplă într-un minut, se anulează.</string>
 </resources>

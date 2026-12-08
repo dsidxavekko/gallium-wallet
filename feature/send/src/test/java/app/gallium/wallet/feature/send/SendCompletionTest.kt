@@ -174,6 +174,23 @@ class SendCompletionTest {
         assertEquals(1, f.node.broadcasts)
         // $4 went out, not the planned $5: that payment is still waiting.
         assertEquals(1, f.schedule.transfers.value.size)
+        // ...and Done says so, with a way to remove it, so it isn't paid twice by mistake.
+        val done = f.vm.step.value as SendStep.Done
+        assertEquals(planned(), done.reminderLeft)
+        f.vm.onRemoveReminder()
+        runCurrent()
+        assertEquals(0, f.schedule.transfers.value.size)
+        assertEquals(null, (f.vm.step.value as SendStep.Done).reminderLeft)
+    }
+
+    @Test
+    fun theSamePaymentLeavesNoReminderNotice() = test {
+        val f = flow()
+        approve(f)
+        await("the countdown") { f.vm.step.value is SendStep.Countdown }
+        advanceTimeBy(5_000)
+        runCurrent()
+        assertEquals(null, (f.vm.step.value as SendStep.Done).reminderLeft)
     }
 
     @Test

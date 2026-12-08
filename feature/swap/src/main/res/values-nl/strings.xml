@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">De verbinding viel weg, dus we weten niet zeker wat er gebeurde. Controleer je saldo voordat je het opnieuw probeert, zodat je niet twee keer omwisselt.</string>
     <string name="swap_failed_approvals">Een eerdere stap is gelukt. Die geeft de wisseldienst alleen toegang tot dit bedrag en loopt na 30 minuten vanzelf af. Er is niets omgewisseld.</string>
     <string name="swap_try_again">Terug naar wallet</string>
+    <string name="swap_steps_title">Wat er gebeurt</string>
+    <string name="swap_step_approve_permit2">Permit2 (hulp van Uniswap) toestaan tot %1$s te verplaatsen</string>
+    <string name="swap_step_approve_router">Uniswap %1$s laten gebruiken, alleen de komende 30 minuten</string>
+    <string name="swap_step_swap">%1$s ruilen voor minstens %2$s. Gebeurt dat niet binnen een minuut, dan wordt het geannuleerd.</string>
 </resources>

@@ -88,4 +88,5 @@
     <string name="amount_label_usdc">Jumlah dalam dolar</string>
     <string name="amount_label_eurc">Jumlah dalam euro</string>
     <string name="amount_label_usyc">Jumlah dalam USYC</string>
+    <string name="fee_at_most">%1$s (paling banyak %2$s)</string>
 </resources>

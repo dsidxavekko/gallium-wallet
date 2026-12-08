@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">1 $ ist schon eingetragen. Die Gebühr kommt aus denselben Dollar, du brauchst also keine andere Münze. Tippe auf Weiter.</string>
     <string name="send_tutorial_review">Letzte Prüfung vor dem Senden: Betrag, Adresse und Gebühr. Nichts verlässt deine Wallet, bis du mit Fingerabdruck oder PIN bestätigst.</string>
     <string name="send_tutorial_done">In unter einer Sekunde gesendet: Auf Arc gibt es kein Warten. Tippe auf Fertig, um die Anleitung zu beenden.</string>
+    <string name="send_to_zero">Das ist die Null-Adresse. Geld, das dorthin geht, kann niemand nutzen – es wäre für immer verloren. Senden ist gesperrt.</string>
+    <string name="send_reminder_left">Deine Erinnerung, %1$s zu senden, ist noch gespeichert, weil diese Zahlung anders war.</string>
+    <string name="send_reminder_remove">Erinnerung entfernen</string>
+    <string name="send_from_link">Aus einem Zahlungslink ausgefüllt. Jeder kann einen Link erstellen – prüfe Adresse und Betrag, bevor du zahlst.</string>
 </resources>

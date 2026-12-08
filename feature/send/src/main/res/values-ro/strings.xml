@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">$1 este completat. Taxa se scade din aceiași dolari, deci nu ai nevoie de altă monedă. Atinge Continuă.</string>
     <string name="send_tutorial_review">Ultima verificare înainte de trimitere: suma, adresa și taxa. Nimic nu părăsește portofelul până nu confirmi cu amprenta sau PIN-ul.</string>
     <string name="send_tutorial_done">Trimis în mai puțin de o secundă: pe Arc nu se așteaptă. Atinge Gata pentru a încheia lecția.</string>
+    <string name="send_to_zero">Aceasta este adresa zero. Nimeni nu poate folosi banii trimiși acolo, așa că s-ar pierde pentru totdeauna. Trimiterea este blocată.</string>
+    <string name="send_reminder_left">Mementoul tău de a trimite %1$s este încă salvat, pentru că această plată a fost diferită.</string>
+    <string name="send_reminder_remove">Șterge mementoul</string>
+    <string name="send_from_link">Completat dintr-un link de plată. Oricine poate crea un link, așa că verifică adresa și suma înainte să plătești.</string>
 </resources>

@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">Połączenie się zerwało, więc nie mamy pewności, co się stało. Zanim spróbujesz ponownie, sprawdź saldo, żeby nie wymienić dwa razy.</string>
     <string name="swap_failed_approvals">Jeden wcześniejszy krok się udał. Pozwala tylko usłudze wymiany użyć tej kwoty i sam wygaśnie za 30 minut. Nic nie zostało wymienione.</string>
     <string name="swap_try_again">Wróć do portfela</string>
+    <string name="swap_steps_title">Co się stanie</string>
+    <string name="swap_step_approve_permit2">Zezwól Permit2 (pomocnikowi Uniswap) na przeniesienie do %1$s</string>
+    <string name="swap_step_approve_router">Pozwól Uniswap użyć %1$s, tylko przez następne 30 minut</string>
+    <string name="swap_step_swap">Wymień %1$s na co najmniej %2$s. Jeśli nie stanie się to w ciągu minuty, wymiana zostanie anulowana.</string>
 </resources>

@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">Соединение прервалось, и мы не уверены, что произошло. Проверьте баланс, прежде чем повторять, чтобы не обменять дважды.</string>
     <string name="swap_failed_approvals">Один из предыдущих шагов прошёл. Он лишь позволяет сервису обмена использовать эту сумму и сам закончится через 30 минут. Ничего не обменяно.</string>
     <string name="swap_try_again">Назад в кошелёк</string>
+    <string name="swap_steps_title">Что произойдёт</string>
+    <string name="swap_step_approve_permit2">Разрешить Permit2 (помощнику Uniswap) перемещать до %1$s</string>
+    <string name="swap_step_approve_router">Разрешить Uniswap использовать %1$s, только на ближайшие 30 минут</string>
+    <string name="swap_step_swap">Обменять %1$s минимум на %2$s. Если это не произойдёт в течение минуты, обмен отменится.</string>
 </resources>

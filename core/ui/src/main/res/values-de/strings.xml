@@ -89,4 +89,5 @@
     <string name="amount_label_usdc">Betrag in Dollar</string>
     <string name="amount_label_eurc">Betrag in Euro</string>
     <string name="amount_label_usyc">Betrag in USYC</string>
+    <string name="fee_at_most">%1$s (höchstens %2$s)</string>
 </resources>

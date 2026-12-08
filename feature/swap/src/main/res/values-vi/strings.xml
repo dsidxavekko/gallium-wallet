@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">Kết nối bị gián đoạn nên chúng tôi không chắc điều gì đã xảy ra. Hãy kiểm tra số dư trước khi thử lại, để không hoán đổi hai lần.</string>
     <string name="swap_failed_approvals">Một bước trước đó đã thành công. Nó chỉ cho phép dịch vụ trao đổi dùng số tiền này và tự hết hạn sau 30 phút. Chưa có gì được hoán đổi.</string>
     <string name="swap_try_again">Về ví</string>
+    <string name="swap_steps_title">Điều sẽ xảy ra</string>
+    <string name="swap_step_approve_permit2">Cho phép Permit2 (công cụ hỗ trợ của Uniswap) chuyển tối đa %1$s</string>
+    <string name="swap_step_approve_router">Cho Uniswap dùng %1$s, chỉ trong 30 phút tới</string>
+    <string name="swap_step_swap">Đổi %1$s lấy ít nhất %2$s. Nếu không xong trong một phút, giao dịch sẽ bị hủy.</string>
 </resources>

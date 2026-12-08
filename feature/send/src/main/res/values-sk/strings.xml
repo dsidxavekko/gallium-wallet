@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">Vyplnili sme 1 $. Poplatok sa strhne z rovnakých dolárov, takže nepotrebujete žiadnu inú menu. Ťuknite na Pokračovať.</string>
     <string name="send_tutorial_review">Posledná kontrola pred odoslaním: suma, adresa a poplatok. Z peňaženky nič neodíde, kým to nepotvrdíte odtlačkom prsta alebo PIN-om.</string>
     <string name="send_tutorial_done">Odoslané za menej než sekundu: v sieti Arc sa nečaká. Ťuknutím na Hotovo ukončíte návod.</string>
+    <string name="send_to_zero">Toto je nulová adresa. Peniaze na ňu poslané nikto nemôže použiť, takže by boli navždy stratené. Odoslanie je zablokované.</string>
+    <string name="send_reminder_left">Vaša pripomienka poslať %1$s je stále uložená, pretože táto platba bola iná.</string>
+    <string name="send_reminder_remove">Odstrániť pripomienku</string>
+    <string name="send_from_link">Vyplnené z platobného odkazu. Odkaz môže vytvoriť ktokoľvek, preto pred platbou skontrolujte adresu aj sumu.</string>
 </resources>

@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">انقطع الاتصال، فلسنا متأكدين مما حدث. تحقق من رصيدك قبل المحاولة مرة أخرى، حتى لا تبادل مرتين.</string>
     <string name="swap_failed_approvals">نجحت خطوة سابقة. هي تتيح لخدمة التبادل استخدام هذا المبلغ فقط، وتنتهي من تلقاء نفسها خلال 30 دقيقة. لم تتم أي مبادلة.</string>
     <string name="swap_try_again">العودة إلى المحفظة</string>
+    <string name="swap_steps_title">ما الذي سيحدث</string>
+    <string name="swap_step_approve_permit2">السماح لـ Permit2 (مساعد Uniswap) بنقل ما يصل إلى %1$s</string>
+    <string name="swap_step_approve_router">السماح لـ Uniswap باستخدام %1$s، لمدة 30 دقيقة القادمة فقط</string>
+    <string name="swap_step_swap">مبادلة %1$s مقابل %2$s على الأقل. إذا لم تتم خلال دقيقة، تُلغى.</string>
 </resources>

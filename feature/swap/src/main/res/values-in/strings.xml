@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">Koneksi terputus, jadi kami tidak yakin apa yang terjadi. Periksa saldo Anda sebelum mencoba lagi agar tidak menukar dua kali.</string>
     <string name="swap_failed_approvals">Satu langkah sebelumnya sudah berhasil. Langkah itu hanya mengizinkan layanan penukaran memakai jumlah ini, dan berakhir sendiri dalam 30 menit. Belum ada yang ditukar.</string>
     <string name="swap_try_again">Kembali ke dompet</string>
+    <string name="swap_steps_title">Yang akan terjadi</string>
+    <string name="swap_step_approve_permit2">Izinkan Permit2 (pembantu Uniswap) memindahkan hingga %1$s</string>
+    <string name="swap_step_approve_router">Izinkan Uniswap memakai %1$s, hanya untuk 30 menit ke depan</string>
+    <string name="swap_step_swap">Tukar %1$s dengan setidaknya %2$s. Jika tidak selesai dalam satu menit, dibatalkan.</string>
 </resources>

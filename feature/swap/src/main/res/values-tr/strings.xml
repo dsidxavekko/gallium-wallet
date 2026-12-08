@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">Bağlantı koptu, bu yüzden ne olduğundan emin değiliz. İki kez takas etmemek için tekrar denemeden önce bakiyenizi kontrol edin.</string>
     <string name="swap_failed_approvals">Önceki adımlardan biri tamamlandı. Yalnızca takas hizmetinin bu tutarı kullanmasına izin verir ve 30 dakika içinde kendiliğinden sona erer. Hiçbir şey takas edilmedi.</string>
     <string name="swap_try_again">Cüzdana dön</string>
+    <string name="swap_steps_title">Ne olacak</string>
+    <string name="swap_step_approve_permit2">Permit2\'nin (Uniswap yardımcısı) en fazla %1$s taşımasına izin ver</string>
+    <string name="swap_step_approve_router">Uniswap\'in %1$s kullanmasına yalnızca sonraki 30 dakika için izin ver</string>
+    <string name="swap_step_swap">%1$s tutarını en az %2$s ile takas et. Bir dakika içinde olmazsa iptal edilir.</string>
 </resources>

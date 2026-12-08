@@ -91,4 +91,5 @@
     <string name="amount_label_usdc">Suma v dolároch</string>
     <string name="amount_label_eurc">Suma v eurách</string>
     <string name="amount_label_usyc">Suma v USYC</string>
+    <string name="fee_at_most">%1$s (najviac %2$s)</string>
 </resources>

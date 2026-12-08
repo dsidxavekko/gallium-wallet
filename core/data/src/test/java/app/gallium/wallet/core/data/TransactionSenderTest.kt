@@ -125,8 +125,38 @@ class TransactionSenderTest {
     }
 
     @Test
-    fun nonceTooLowWithoutAReceiptIsUnknownNotNotSent() = runTest {
+    fun nonceTooLowWithoutAReceiptIsUnknownWhenTheNodeCannotTell() = runTest {
         val rpc = Rpc(send = { throw ChainException("RPC error in eth_sendRawTransaction: nonce too low", rejectedByNode = true) }, receipts = mutableListOf(null))
+        assertEquals(SendResult.Failed(SendFailure.Unknown, explorer), TransactionSender(Signer(), rpc).send(phrase, quote))
+    }
+
+    @Test
+    fun nonceTooLowForATransactionTheNodeDoesNotKnowIsNotSent() = runTest {
+        // Another transaction took the nonce while this one waited (PIN, countdown): this one can never go out.
+        val base = Rpc(send = { throw ChainException("RPC error in eth_sendRawTransaction: nonce too low", rejectedByNode = true) }, receipts = mutableListOf(null))
+        val rpc = object : ChainRpc by base {
+            override suspend fun knowsTransaction(hash: String): Boolean = false
+        }
+        assertEquals(SendResult.Failed(SendFailure.NotSent, null), TransactionSender(Signer(), rpc).send(phrase, quote))
+        assertEquals(0, own.count)
+    }
+
+    @Test
+    fun nonceTooLowForATransactionTheNodeKnowsWaitsForItsReceipt() = runTest {
+        // The nonce was taken by this very transaction (an earlier attempt got through).
+        val base = Rpc(send = { throw ChainException("RPC error in eth_sendRawTransaction: nonce too low", rejectedByNode = true) })
+        val rpc = object : ChainRpc by base {
+            override suspend fun knowsTransaction(hash: String): Boolean = true
+        }
+        assertEquals(SendResult.Done(hash, explorer, confirmed = true), TransactionSender(Signer(), rpc).send(phrase, quote))
+    }
+
+    @Test
+    fun nonceTooLowWhenTheLookupFailsStaysUnknown() = runTest {
+        val base = Rpc(send = { throw ChainException("RPC error in eth_sendRawTransaction: nonce too low", rejectedByNode = true) }, receipts = mutableListOf(null))
+        val rpc = object : ChainRpc by base {
+            override suspend fun knowsTransaction(hash: String): Boolean = throw ChainException("Network error")
+        }
         assertEquals(SendResult.Failed(SendFailure.Unknown, explorer), TransactionSender(Signer(), rpc).send(phrase, quote))
     }
 

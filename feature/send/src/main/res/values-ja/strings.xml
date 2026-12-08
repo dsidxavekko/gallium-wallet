@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">$1が入力されています。手数料は同じドルから引かれるので、他のコインは要りません。「次へ」をタップします。</string>
     <string name="send_tutorial_review">送る前の最後の確認です。金額、アドレス、手数料を見てください。指紋またはPINで承認するまで、ウォレットからは何も出ていきません。</string>
     <string name="send_tutorial_done">1秒かからずに送れました。Arcでは待つ必要がありません。「完了」をタップしてチュートリアルを終えます。</string>
+    <string name="send_to_zero">これはゼロアドレスです。ここに送ったお金は誰も使えず、永久に失われます。送金はブロックされています。</string>
+    <string name="send_reminder_left">この支払いは内容が異なるため、%1$s を送るリマインダーはまだ保存されています。</string>
+    <string name="send_reminder_remove">リマインダーを削除</string>
+    <string name="send_from_link">支払いリンクから入力されました。リンクは誰でも作れるので、支払う前に宛先と金額を確認してください。</string>
 </resources>

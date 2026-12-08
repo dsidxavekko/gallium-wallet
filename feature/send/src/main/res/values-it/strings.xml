@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">$1 è già inserito. La commissione esce dagli stessi dollari, quindi non ti serve nessun\'altra moneta. Tocca Continua.</string>
     <string name="send_tutorial_review">Ultimo controllo prima di inviare: l\'importo, l\'indirizzo e la commissione. Dal portafoglio non esce nulla finché non confermi con l\'impronta o il PIN.</string>
     <string name="send_tutorial_done">Inviato in meno di un secondo: su Arc non c\'è attesa. Tocca Fatto per finire il tutorial.</string>
+    <string name="send_to_zero">Questo è l\'indirizzo zero. Nessuno può usare il denaro inviato lì, quindi andrebbe perso per sempre. L\'invio è bloccato.</string>
+    <string name="send_reminder_left">Il promemoria per inviare %1$s è ancora salvato, perché questo pagamento era diverso.</string>
+    <string name="send_reminder_remove">Rimuovi promemoria</string>
+    <string name="send_from_link">Compilato da un link di pagamento. Chiunque può creare un link, quindi controlla indirizzo e importo prima di pagare.</string>
 </resources>

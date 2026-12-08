@@ -112,6 +112,12 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
         return if (quantity(status) == BigInteger.ONE) ReceiptStatus.Success else ReceiptStatus.Failed
     }
 
+    override suspend fun knowsTransaction(hash: String): Boolean {
+        require(HASH.matches(hash)) { "Not a transaction hash" }
+        verifyChain()
+        return rpc.call("eth_getTransactionByHash", buildJsonArray { add(hash) }) !is JsonNull
+    }
+
     override suspend fun signedTransaction(hash: String): SignedTransactionFields? {
         require(HASH.matches(hash)) { "Not a transaction hash" }
         verifyChain()

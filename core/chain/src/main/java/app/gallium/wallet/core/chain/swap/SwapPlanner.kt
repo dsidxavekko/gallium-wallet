@@ -1,6 +1,7 @@
 package app.gallium.wallet.core.chain.swap
 
 import app.gallium.wallet.core.chain.Abi
+import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.Erc20
 import app.gallium.wallet.core.chain.Fees
@@ -38,7 +39,9 @@ class SwapPlanner @Inject constructor(private val rpc: ChainRpc) {
         val steps = ArrayList<SwapStep>()
 
         val tokenAllowance = Abi.uint(rpc.call(token, Erc20.allowance(owner, contracts.permit2)).word(0))
-        if (tokenAllowance < units) steps += SwapStep.ApprovePermit2(token, units)
+        // Permit2's ERC-20 allowance is shared with every other app that uses Permit2. `approve` sets it outright, so
+        // what is already there is kept on top of this swap's amount: the swap takes its part, the rest stays as it was.
+        if (tokenAllowance < units) steps += SwapStep.ApprovePermit2(token, tokenAllowance + units)
 
         val permit = rpc.call(contracts.permit2, SwapCalls.permit2Allowance(owner, token, contracts.router))
         val amount = Abi.uint(permit.word(0))
@@ -78,7 +81,11 @@ class SwapPlanner @Inject constructor(private val rpc: ChainRpc) {
         }
     }
 
-    private fun ByteArray.word(index: Int): ByteArray = copyOfRange(index * Abi.WORD, (index + 1) * Abi.WORD)
+    /** One 32-byte word of a call's answer; a short answer is a broken (or hostile) node, not a crash. */
+    private fun ByteArray.word(index: Int): ByteArray {
+        if (size < (index + 1) * Abi.WORD) throw ChainException("Unexpected answer from the network")
+        return copyOfRange(index * Abi.WORD, (index + 1) * Abi.WORD)
+    }
 
     companion object {
         /** The router's permission to pull the token lasts this long, then it expires on its own. */

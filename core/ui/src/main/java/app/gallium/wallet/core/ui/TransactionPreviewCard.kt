@@ -86,7 +86,7 @@ fun TransactionPreviewCard(preview: TransactionPreview, owner: EvmAddress, modif
             }
             if (showFee) {
                 Text(
-                    stringResource(R.string.preview_fee, DollarFormat.fee(preview.fee)),
+                    stringResource(R.string.preview_fee, feeText(preview.fee, preview.maxFee)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (failing) Color.Unspecified else scheme.onSecondaryContainer.copy(alpha = 0.8f),
                 )

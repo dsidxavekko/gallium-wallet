@@ -271,16 +271,15 @@ class TokenInspector @Inject constructor(
     private val rpc: ChainRpc,
     private val explorer: ExplorerApi,
 ) {
-    private val cache = ConcurrentHashMap<EvmAddress, Pair<Long, TokenReport>>()
+    /** Keyed by token and asking wallet: the transfer test depends on who holds the token. */
+    private val cache = ConcurrentHashMap<Pair<EvmAddress, EvmAddress?>, Pair<Long, TokenReport>>()
 
     /** [holder] is the wallet asking: if it holds the token, the transfer test uses it. Throws [ChainException] if the node can't be reached. */
     suspend fun inspect(token: EvmAddress, holder: EvmAddress? = null, nowMillis: Long = System.currentTimeMillis()): TokenReport {
-        cache[token]?.let { (at, report) -> if (nowMillis - at < CACHE_MILLIS) return report }
-        return TokenRisk.assess(facts(token, holder)).also { cache[token] = nowMillis to it }
+        val key = token to holder
+        cache[key]?.let { (at, report) -> if (nowMillis - at < CACHE_MILLIS) return report }
+        return TokenRisk.assess(facts(token, holder)).also { cache[key] = nowMillis to it }
     }
-
-    /** Last report for [token], if checked recently. */
-    fun cached(token: EvmAddress): TokenReport? = cache[token]?.second
 
     private suspend fun facts(token: EvmAddress, holder: EvmAddress?): TokenFacts {
         val official = network.assetOf(token)

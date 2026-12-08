@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">Pripojenie sa prerušilo, takže si nie sme istí, čo sa stalo. Skontrolujte zostatok skôr, než to skúsite znova, aby ste nevymenili dvakrát.</string>
     <string name="swap_failed_approvals">Jeden predchádzajúci krok prebehol. Iba dovoľuje výmennej službe použiť túto sumu a o 30 minút sám skončí. Nič sa nevymenilo.</string>
     <string name="swap_try_again">Späť do peňaženky</string>
+    <string name="swap_steps_title">Čo sa stane</string>
+    <string name="swap_step_approve_permit2">Povoliť Permit2 (pomocníkovi Uniswapu) presunúť až %1$s</string>
+    <string name="swap_step_approve_router">Nechať Uniswap použiť %1$s, len na najbližších 30 minút</string>
+    <string name="swap_step_swap">Vymeniť %1$s aspoň za %2$s. Ak sa to nestane do minúty, výmena sa zruší.</string>
 </resources>

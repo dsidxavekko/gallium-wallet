@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">$1 ya está rellenado. La comisión sale de esos mismos dólares, así que no necesitas ninguna otra moneda. Toca Continuar.</string>
     <string name="send_tutorial_review">Última revisión antes de enviar: el importe, la dirección y la comisión. No sale nada de tu billetera hasta que confirmes con tu huella o tu PIN.</string>
     <string name="send_tutorial_done">Enviado en menos de un segundo: en Arc no hay que esperar. Toca Listo para terminar el tutorial.</string>
+    <string name="send_to_zero">Esta es la dirección cero. Nadie puede usar el dinero enviado allí, así que se perdería para siempre. El envío está bloqueado.</string>
+    <string name="send_reminder_left">Tu recordatorio para enviar %1$s sigue guardado, porque este pago fue diferente.</string>
+    <string name="send_reminder_remove">Eliminar recordatorio</string>
+    <string name="send_from_link">Rellenado desde un enlace de pago. Cualquiera puede crear un enlace, así que revisa la dirección y el importe antes de pagar.</string>
 </resources>

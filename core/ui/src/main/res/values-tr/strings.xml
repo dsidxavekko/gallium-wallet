@@ -89,4 +89,5 @@
     <string name="amount_label_usdc">Dolar cinsinden tutar</string>
     <string name="amount_label_eurc">Euro cinsinden tutar</string>
     <string name="amount_label_usyc">USYC cinsinden tutar</string>
+    <string name="fee_at_most">%1$s (en fazla %2$s)</string>
 </resources>

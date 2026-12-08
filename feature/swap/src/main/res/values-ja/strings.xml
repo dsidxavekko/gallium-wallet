@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">接続が切れたため、何が起きたか分かりません。二重にスワップしないよう、もう一度行う前に残高を確認してください。</string>
     <string name="swap_failed_approvals">先の手順が1つ完了しています。これは、交換サービスがこの金額を使えるようにするだけで、30分で自動的に終わります。スワップは行われていません。</string>
     <string name="swap_try_again">ウォレットに戻る</string>
+    <string name="swap_steps_title">これから行われること</string>
+    <string name="swap_step_approve_permit2">Permit2(Uniswap の補助機能)に最大 %1$s の移動を許可</string>
+    <string name="swap_step_approve_router">Uniswap に %1$s の使用を許可(今から30分間のみ)</string>
+    <string name="swap_step_swap">%1$s を %2$s 以上と交換。1分以内に完了しなければキャンセルされます。</string>
 </resources>

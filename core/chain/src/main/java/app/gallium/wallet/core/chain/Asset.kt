@@ -21,10 +21,14 @@ enum class Asset(val symbol: String, val decimals: Int) {
 
     fun zero() = TokenAmount.zero(decimals)
 
-    /** A typed amount ("12.5") in this asset's units; null if it isn't a number or has more than 6 decimals. */
+    /**
+     * A typed amount ("12.5") in this asset's units; null if it isn't a number, has more than 6 decimals, or is too big
+     * for a transaction (USDC is checked after scaling to its 18 native decimals, which needs 12 more digits of room).
+     */
     fun parse(text: String): TokenAmount? {
         val typed = TokenAmount.parse(text, INPUT_DECIMALS) ?: return null
-        return if (this == USDC) Usdc.erc20ToNative(typed) else TokenAmount(typed.units, decimals)
+        if (this != USDC) return TokenAmount(typed.units, decimals)
+        return if (Usdc.fitsNative(typed)) Usdc.erc20ToNative(typed) else null
     }
 
     /** For an amount field: up to 6 decimals, rounded down, no trailing zeros ("12.5"). */
@@ -33,6 +37,12 @@ enum class Asset(val symbol: String, val decimals: Int) {
 
     companion object {
         const val INPUT_DECIMALS = 6
+
+        /** For an amount field, every digit, no trailing zeros ("12.5", "0.000000000001"): text that names [amount] exactly. */
+        fun exactText(amount: TokenAmount): String = amount.toBigDecimal().stripTrailingZeros().toPlainString()
+
+        /** True when [plainText] would lose digits of [amount]: it is finer than a millionth. */
+        fun isFinerThanInput(amount: TokenAmount): Boolean = amount.toBigDecimal().stripTrailingZeros().scale() > INPUT_DECIMALS
     }
 }
 
@@ -45,6 +55,21 @@ object AssetFormat {
     fun balance(asset: Asset, amount: TokenAmount): String = when (asset) {
         Asset.USDC -> DollarFormat.balance(amount)
         else -> money(asset, amount.toBigDecimal().setScale(2, RoundingMode.DOWN), maxDecimals = 2)
+    }
+
+    /**
+     * A transfer amount exactly as it will be signed: like [amount], but nothing is cut off, so an amount finer than
+     * a millionth (a "Max" with dust, a payment code asking for a tiny sum) shows every digit that moves.
+     */
+    fun exact(asset: Asset, amount: TokenAmount): String {
+        val value = MoneyText.exact(amount.toBigDecimal(), asset.decimals)
+        val decimals = maxOf(Asset.INPUT_DECIMALS, value.scale())
+        val prefix = prefix(asset)
+        return if (prefix != null) {
+            MoneyText.format(value, prefix = prefix, maxDecimals = decimals)
+        } else {
+            MoneyText.format(value, suffix = " ${asset.symbol}", maxDecimals = decimals)
+        }
     }
 
     /** A transfer amount as chosen: 2 to 6 decimals, finer digits cut off. */

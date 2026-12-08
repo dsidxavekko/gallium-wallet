@@ -91,4 +91,5 @@
     <string name="amount_label_usdc">Сума в доларах</string>
     <string name="amount_label_eurc">Сума в євро</string>
     <string name="amount_label_usyc">Сума в USYC</string>
+    <string name="fee_at_most">%1$s (щонайбільше %2$s)</string>
 </resources>

@@ -32,8 +32,9 @@ sealed interface SwapOutcome {
  * Runs a [SwapPlan]: approvals first, then the swap, each as its own transaction signed with the one
  * phrase the person just approved. A step is priced only after the one before it is in a block, because the
  * swap can't even be estimated until its approvals exist. The swap's price is asked again right before it is signed:
- * the approvals take a few seconds, and the minimum the swap accepts should come from the price of that moment,
- * never from one that is several seconds old (that window is what a bot has to work with).
+ * if the pool now pays less than the minimum the person was shown, nothing is signed; if it pays more, the minimum
+ * rises with it. The minimum never drops below the one shown, so the "at least" on the review always holds. What a bot
+ * can take is therefore bounded by that shown minimum (the 0.2 % tolerance at review time), not by a fresh 0.2 %.
  */
 class SwapExecutor @Inject constructor(
     private val planner: TransactionPlanner,

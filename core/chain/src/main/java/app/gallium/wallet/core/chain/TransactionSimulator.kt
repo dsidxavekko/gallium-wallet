@@ -48,11 +48,15 @@ data class Simulation(val effects: List<TxEffect>, val dryRun: DryRun)
 /** Reads call data into [TxEffect]s. Pure: no network. */
 object CallDecoder {
 
-    fun decode(to: EvmAddress, value: TokenAmount, data: ByteArray): List<TxEffect> {
+    /**
+     * [toIsWallet]: [to] is known to have no code. Only then can note-shaped data be a payment note: sent to a contract
+     * the same bytes are a call, and its selector is decoded (or shown as unknown) like any other.
+     */
+    fun decode(to: EvmAddress, value: TokenAmount, data: ByteArray, toIsWallet: Boolean = true): List<TxEffect> {
         val effects = ArrayList<TxEffect>()
         if (!value.isZero) effects += TxEffect.SendsUsdc(value, to)
-        // A payment note rides in the data of a plain transfer; it is not a call to anything.
-        if (NoteCipher.looksLikeNote(data)) return effects
+        // A payment note rides in the data of a plain transfer to a wallet; it is not a call to anything.
+        if (toIsWallet && NoteCipher.looksLikeNote(data)) return effects
         val selector = Abi.selector(data) ?: return effects
         val effect = runCatching { decodeCall(to, selector, data) }.getOrNull()
         effects += effect ?: TxEffect.CallsUnknownFunction(to, selector)
@@ -90,7 +94,13 @@ object CallDecoder {
 class TransactionSimulator @Inject constructor(private val rpc: ChainRpc) {
 
     suspend fun simulate(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): Simulation {
-        val effects = CallDecoder.decode(to, value, data)
+        // Note-shaped data is a note only when it goes to a wallet; if that can't be checked, it is read as a call.
+        val toIsWallet = NoteCipher.looksLikeNote(data) && try {
+            rpc.code(to).isEmpty()
+        } catch (_: ChainException) {
+            false
+        }
+        val effects = CallDecoder.decode(to, value, data, toIsWallet)
         val dryRun = try {
             rpc.call(to, data, from = from, value = value)
             DryRun.Succeeds

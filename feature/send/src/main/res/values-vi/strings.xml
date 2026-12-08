@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">$1 đã được điền sẵn. Phí được trừ từ chính số đô la đó, nên bạn không cần đồng coin nào khác. Chạm Tiếp tục.</string>
     <string name="send_tutorial_review">Kiểm tra lần cuối trước khi gửi: số tiền, địa chỉ và phí. Không có gì rời khỏi ví của bạn cho đến khi bạn xác nhận bằng vân tay hoặc PIN.</string>
     <string name="send_tutorial_done">Đã gửi trong chưa đầy một giây: trên Arc không phải chờ đợi. Chạm Xong để kết thúc hướng dẫn.</string>
+    <string name="send_to_zero">Đây là địa chỉ số không. Không ai dùng được tiền gửi đến đó, nên tiền sẽ mất vĩnh viễn. Đã chặn việc gửi.</string>
+    <string name="send_reminder_left">Lời nhắc gửi %1$s của bạn vẫn được lưu, vì khoản thanh toán này khác.</string>
+    <string name="send_reminder_remove">Xóa lời nhắc</string>
+    <string name="send_from_link">Được điền từ một liên kết thanh toán. Ai cũng có thể tạo liên kết, nên hãy kiểm tra địa chỉ và số tiền trước khi trả.</string>
 </resources>

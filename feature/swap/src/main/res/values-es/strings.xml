@@ -54,4 +54,8 @@
     <string name="swap_failed_unknown">Se cortó la conexión y no sabemos con seguridad qué pasó. Revisa tu saldo antes de volver a intentarlo, para no cambiar dos veces.</string>
     <string name="swap_failed_approvals">Un paso anterior sí se completó. Solo permite al servicio de cambio usar este importe y termina solo en 30 minutos. No se cambió nada.</string>
     <string name="swap_try_again">Volver a la billetera</string>
+    <string name="swap_steps_title">Qué va a pasar</string>
+    <string name="swap_step_approve_permit2">Permitir que Permit2 (el asistente de Uniswap) mueva hasta %1$s</string>
+    <string name="swap_step_approve_router">Dejar que Uniswap use %1$s, solo durante los próximos 30 minutos</string>
+    <string name="swap_step_swap">Cambiar %1$s por al menos %2$s. Si no ocurre en un minuto, se cancela.</string>
 </resources>

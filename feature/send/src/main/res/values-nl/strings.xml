@@ -114,4 +114,8 @@
     <string name="send_tutorial_amount">$1 is al ingevuld. De kosten gaan van dezelfde dollars af, dus je hebt geen andere munt nodig. Tik op Doorgaan.</string>
     <string name="send_tutorial_review">Laatste controle voor het versturen: het bedrag, het adres en de kosten. Er verlaat niets je wallet tot je bevestigt met je vingerafdruk of pincode.</string>
     <string name="send_tutorial_done">In minder dan een seconde verstuurd: op Arc hoef je nergens op te wachten. Tik op Klaar om de uitleg af te sluiten.</string>
+    <string name="send_to_zero">Dit is het nuladres. Niemand kan geld gebruiken dat daarheen gaat, dus het zou voorgoed verloren zijn. Versturen is geblokkeerd.</string>
+    <string name="send_reminder_left">Je herinnering om %1$s te sturen is nog bewaard, omdat deze betaling anders was.</string>
+    <string name="send_reminder_remove">Herinnering verwijderen</string>
+    <string name="send_from_link">Ingevuld vanuit een betaallink. Iedereen kan een link maken, dus controleer adres en bedrag voordat je betaalt.</string>
 </resources>

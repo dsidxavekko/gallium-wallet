@@ -27,7 +27,13 @@ object Usdc {
         return TokenAmount(native.units / SCALE, ERC20_DECIMALS)
     }
 
-    /** ERC-20 (6) → native (18). Always exact. */
+    /** Whether [erc20] still fits in uint256 once scaled to native units (a typed amount can be too big for that). */
+    fun fitsNative(erc20: TokenAmount): Boolean {
+        require(erc20.decimals == ERC20_DECIMALS) { "Expected ERC-20 USDC (6 decimals), got ${erc20.decimals}" }
+        return (erc20.units * SCALE).bitLength() <= 256
+    }
+
+    /** ERC-20 (6) → native (18). Always exact; throws for an amount that doesn't fit uint256 then (see [fitsNative]). */
     fun erc20ToNative(erc20: TokenAmount): TokenAmount {
         require(erc20.decimals == ERC20_DECIMALS) { "Expected ERC-20 USDC (6 decimals), got ${erc20.decimals}" }
         return TokenAmount(erc20.units * SCALE, NATIVE_DECIMALS)

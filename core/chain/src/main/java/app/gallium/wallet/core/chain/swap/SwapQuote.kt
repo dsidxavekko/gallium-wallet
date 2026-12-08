@@ -1,6 +1,7 @@
 package app.gallium.wallet.core.chain.swap
 
 import app.gallium.wallet.core.chain.Asset
+import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.Usdc
@@ -37,8 +38,16 @@ class SwapQuoter @Inject constructor(private val rpc: ChainRpc) {
         val sold = poolUnits(pay, amountIn)
         require(sold.signum() > 0) { "Amount is below one millionth" }
         val result = rpc.call(contracts.quoter, SwapCalls.quote(pool, pool.zeroForOne(rpc.network.tokenOf(pay)), sold))
-        require(result.size >= 32) { "Unexpected quoter answer" }
+        // The quoter answers (amountOut, gasEstimate): two words. Anything shorter isn't that answer.
+        if (result.size < 2 * 32) throw ChainException("Unexpected quoter answer")
         val out = BigInteger(1, result.copyOfRange(0, 32))
+        // Two stablecoins: a dollar buys well under ten euros and the other way round. A reply far beyond that is a
+        // broken or hostile quoter, never a price to show.
+        if (out > sold.multiply(BigInteger.valueOf(MAX_OUT_PER_IN))) throw ChainException("Unexpected quoter answer")
+        // Dollars bought come back with 12 more digits; an amount that can't hold them can't be swapped either.
+        if (get == Asset.USDC && !Usdc.fitsNative(TokenAmount(out, Usdc.ERC20_DECIMALS))) {
+            throw ChainException("Unexpected quoter answer")
+        }
         return of(pay, amountIn, out)
     }
 
@@ -48,6 +57,9 @@ class SwapQuoter @Inject constructor(private val rpc: ChainRpc) {
          * a bot very little to take, and the quote is refreshed right before the swap (see `SwapExecutor`).
          */
         const val SLIPPAGE_BASIS_POINTS = 20
+
+        /** The most pool units out per unit in that a quote may claim (see [quote]). */
+        const val MAX_OUT_PER_IN = 10L
 
         /** The pool's 6-decimal units for [amount] of [asset] (USDC's extra 12 digits are cut off). */
         fun poolUnits(asset: Asset, amount: TokenAmount): BigInteger =
