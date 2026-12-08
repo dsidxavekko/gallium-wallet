@@ -80,7 +80,7 @@ class SendCompletionTest {
         override suspend fun receiptStatus(hash: String) = ReceiptStatus.Success
     }
 
-    private class Flow(val vm: SendViewModel, val node: Node, val schedule: FakeScheduled)
+    private class Flow(val vm: SendViewModel, val node: Node, val schedule: FakeScheduled, val signed: MutableList<Eip1559Transaction>)
 
     private fun flow(node: Node = Node(network), schedule: FakeScheduled = FakeScheduled(listOf(planned()))): Flow {
         val vault = object : SeedVault by FakeVault(owner) {
@@ -93,8 +93,12 @@ class SendCompletionTest {
             override fun seal(plain: ByteArray) = plain
             override fun open(sealed: ByteArray) = sealed
         }
+        val signed = mutableListOf<Eip1559Transaction>()
         val signer = object : TransactionSigner {
-            override fun sign(phrase: SeedPhrase, expectedFrom: EvmAddress, tx: Eip1559Transaction) = SignedTransaction(byteArrayOf(1, 2, 3), HASH)
+            override fun sign(phrase: SeedPhrase, expectedFrom: EvmAddress, tx: Eip1559Transaction): SignedTransaction {
+                signed += tx
+                return SignedTransaction(byteArrayOf(1, 2, 3), HASH)
+            }
         }
         val cache = File.createTempFile("history", ".enc").also(tempFiles::add)
         val vm = SendViewModel(
@@ -114,7 +118,7 @@ class SendCompletionTest {
             profile = ActiveProfile(),
         )
         dispatcher.scheduler.runCurrent()
-        return Flow(vm, node, schedule)
+        return Flow(vm, node, schedule, signed)
     }
 
     private fun planned() = ScheduledTransfer("plan-1", network.chainId, Asset.USDC, alice, five, 5_000L)
@@ -160,6 +164,29 @@ class SendCompletionTest {
         assertEquals(HASH, done.result.hash)
         assertEquals(1, f.node.broadcasts)
         assertEquals(0, f.schedule.transfers.value.size)
+    }
+
+    @Test
+    fun whatIsSignedIsWhatTheReviewShowed() = test {
+        val f = flow()
+        runCurrent()
+        f.vm.onRecipientContinue()
+        runCurrent()
+        f.vm.onAmountChanged("4")
+        f.vm.onAmountContinue()
+        runCurrent()
+        val review = f.vm.step.value as SendStep.Review
+        assertTrue(f.vm.onApprove())
+        f.vm.approval.startPin()
+        pin.forEach { f.vm.approval.onDigit(it) }
+        await("the countdown") { f.vm.step.value is SendStep.Countdown }
+        // USDC goes natively: the signed recipient and value are exactly the review's recipient and amount (18 digits).
+        val tx = f.signed.single()
+        assertEquals(review.recipient, tx.to)
+        assertEquals(alice, tx.to)
+        assertEquals(review.amount.units, tx.value)
+        assertEquals(Asset.USDC.parse("4")!!.units, tx.value)
+        assertEquals(network.chainId, tx.chainId)
     }
 
     @Test

@@ -58,6 +58,10 @@ android {
                 storePassword = providers.gradleProperty("gallium.keystore.password").get()
                 keyAlias = providers.gradleProperty("gallium.key.alias").get()
                 keyPassword = providers.gradleProperty("gallium.key.password").get()
+                // v3 on top of v2: the same certificate, but a signed record that lets the key be rotated later without
+                // a new package name (v2 alone only ever trusts the first key).
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }

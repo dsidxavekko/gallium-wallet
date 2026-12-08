@@ -239,7 +239,8 @@ class KeystoreSeedVaultTest {
         try {
             vault().verifyPin(pin.toCharArray())
             fail("Expected the slot to be refused")
-        } catch (_: IllegalArgumentException) {
+        } catch (_: WalletUnreadableException) {
+            // A damaged slot is reported as unreadable storage, never as a wrong PIN, and without running the rounds.
         }
         assertTrue((System.nanoTime() - started) < 5_000_000_000L)
     }
