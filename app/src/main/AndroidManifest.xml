@@ -19,11 +19,16 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Gallium">
 
+        <!--
+            taskAffinity="": no other app can place its own activity into the wallet's task (task hijacking) by
+            claiming the package name as its affinity.
+        -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:configChanges="uiMode"
             android:launchMode="singleTask"
+            android:taskAffinity=""
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

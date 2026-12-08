@@ -80,7 +80,7 @@ class ServerInboxApi(http: OkHttpClient, private val baseUrl: String) : InboxApi
         val request = Request.Builder().url("${baseUrl.trimEnd('/')}$path").post(json.toRequestBody(JSON)).build()
         http.newCall(request).awaitAndRead { response ->
             if (!response.isSuccessful) throw ChainException("$path HTTP ${response.code}")
-            response.boundedString()
+            response.boundedString(MAX_SUMMARY_REPLY_BYTES)
         }
     }
 

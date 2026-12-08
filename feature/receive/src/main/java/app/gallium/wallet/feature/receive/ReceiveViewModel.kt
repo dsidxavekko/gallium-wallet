@@ -9,6 +9,7 @@ import app.gallium.wallet.core.chain.PaymentRequest
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.ui.qr.QrMatrix
+import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.ui.amount.AmountKeys
@@ -65,6 +66,7 @@ class ReceiveViewModel @Inject constructor(
     seedVault: SeedVault,
     private val network: ArcNetwork,
     settings: AppSettings,
+    appLock: AppLock,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ReceiveUiState(network.name))
@@ -72,6 +74,8 @@ class ReceiveViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { settings.simpleMode.collect { simple -> _state.update { it.copy(simple = simple) } } }
+        // The wallet's own lock ends the tap step too, like leaving the app: no reader gets the link behind the lock.
+        viewModelScope.launch { appLock.locked.collect { locked -> if (locked) stopTap() } }
         viewModelScope.launch {
             val loaded = withContext(Dispatchers.Default) {
                 val address = seedVault.address()

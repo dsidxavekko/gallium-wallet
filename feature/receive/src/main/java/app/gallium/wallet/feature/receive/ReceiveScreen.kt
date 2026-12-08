@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -268,17 +268,17 @@ internal fun ReceiveContent(
             ExplainLink(TermIds.ADDRESS)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (request != null) {
-                    Button(onClick = { onCopyLink(request) }, modifier = Modifier.weight(1f).height(56.dp)) {
+                    Button(onClick = { onCopyLink(request) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
                         ButtonLabel(CoreUiR.drawable.ic_content_copy, stringResource(R.string.receive_copy_link))
                     }
-                    OutlinedButton(onClick = { onShareLink(request) }, modifier = Modifier.weight(1f).height(56.dp)) {
+                    OutlinedButton(onClick = { onShareLink(request) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
                         ButtonLabel(CoreUiR.drawable.ic_share, stringResource(R.string.receive_share))
                     }
                 } else {
-                    Button(onClick = { onCopy(address) }, modifier = Modifier.weight(1f).height(56.dp)) {
+                    Button(onClick = { onCopy(address) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
                         ButtonLabel(CoreUiR.drawable.ic_content_copy, stringResource(R.string.receive_copy))
                     }
-                    OutlinedButton(onClick = { onShare(address) }, modifier = Modifier.weight(1f).height(56.dp)) {
+                    OutlinedButton(onClick = { onShare(address) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
                         ButtonLabel(CoreUiR.drawable.ic_share, stringResource(R.string.receive_share))
                     }
                 }
@@ -293,14 +293,14 @@ internal fun ReceiveContent(
                     }
                 }
             } else {
-                FilledTonalButton(onClick = onStartRequest, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                FilledTonalButton(onClick = onStartRequest, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.receive_request), style = MaterialTheme.typography.titleMedium)
                 }
-                if (nfc != NfcState.UNSUPPORTED) OutlinedButton(onClick = onStartTap, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                if (nfc != NfcState.UNSUPPORTED) OutlinedButton(onClick = onStartTap, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     ButtonLabel(CoreUiR.drawable.ic_nfc, stringResource(R.string.receive_tap))
                 }
                 // A bill shared with friends is several requests at once: it has its own screen.
-                if (!state.simple) OutlinedButton(onClick = onSplit, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                if (!state.simple) OutlinedButton(onClick = onSplit, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.receive_split), style = MaterialTheme.typography.titleMedium)
                 }
             }
@@ -355,7 +355,7 @@ private fun TapStep(
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(onClick = onOpenNfcSettings, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            Button(onClick = onOpenNfcSettings, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.receive_tap_off_button), style = MaterialTheme.typography.titleMedium)
             }
         } else {
@@ -373,7 +373,7 @@ private fun TapStep(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        FilledTonalButton(onClick = onDone, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        FilledTonalButton(onClick = onDone, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text(stringResource(R.string.receive_tap_done), style = MaterialTheme.typography.titleMedium)
         }
     }

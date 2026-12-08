@@ -30,6 +30,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.ActiveProfile
+import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.ThemeMode
@@ -41,7 +42,10 @@ import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.feature.lock.LockOverlay
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 /** A FragmentActivity because BiometricPrompt needs one. */
 @AndroidEntryPoint
@@ -63,6 +67,9 @@ class MainActivity : FragmentActivity() {
     /** A widget shortcut ([OPEN_SEND] / [OPEN_RECEIVE]) waiting for the app to be unlocked. */
     private val shortcut = MutableStateFlow<String?>(null)
 
+    /** Set when the saved theme took too long to read: the app is drawn with the default theme instead. */
+    private val themeFallback = MutableStateFlow(false)
+
     /** Set once the saved theme is known; until then the system splash screen stays up. */
     @Volatile private var themeReady = false
 
@@ -73,17 +80,26 @@ class MainActivity : FragmentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         // No other app's overlay can sit over the wallet and trick a tap (tapjacking).
         window.setHideOverlayWindows(true)
-        // Not again after the system recreates the activity: the link was handled the first time.
+        // Not again after the system recreates the activity: the link was handled the first time. What was still
+        // waiting for the PIN (a rotation on the lock screen, say) comes back from the saved state instead.
         if (savedInstanceState == null) {
             readPaymentLink(intent)
             readScheduledId(intent)
             readShortcut(intent)
+        } else {
+            restorePending(savedInstanceState)
+        }
+        // The splash must never stay forever: if the saved theme cannot be read, the defaults are used.
+        lifecycleScope.launch {
+            delay(SPLASH_TIMEOUT_MILLIS)
+            themeFallback.value = true
         }
         setContent {
             val themeMode by settings.themeMode.collectAsStateWithLifecycle(initialValue = null)
             val accentColor by settings.accentColor.collectAsStateWithLifecycle(initialValue = null)
-            val mode = themeMode ?: return@setContent
-            val accent = accentColor ?: return@setContent
+            val fallback by themeFallback.collectAsStateWithLifecycle()
+            val mode = themeMode ?: ThemeMode.SYSTEM.takeIf { fallback } ?: return@setContent
+            val accent = accentColor ?: AccentColor.WALLPAPER.takeIf { fallback } ?: return@setContent
             SideEffect { themeReady = true }
 
             val dark = when (mode) {
@@ -182,6 +198,23 @@ class MainActivity : FragmentActivity() {
 
     private var securedForRecents = false
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // Only what is still waiting for the PIN; each value was already checked when it arrived.
+        paymentLink.value?.let { outState.putString(STATE_PAYMENT_LINK, it) }
+        scheduledId.value?.let { outState.putString(STATE_SCHEDULED_ID, it) }
+        shortcut.value?.let { outState.putString(STATE_SHORTCUT, it) }
+    }
+
+    /** Re-checked on the way back in, the same way as when it first arrived. */
+    private fun restorePending(state: Bundle) {
+        if (!seedVault.hasWallet()) return
+        state.getString(STATE_PAYMENT_LINK)?.let(PaymentLink::accept)?.let { paymentLink.value = it }
+        if (activeProfile.isDecoy) return
+        state.getString(STATE_SCHEDULED_ID)?.takeIf { SCHEDULED_ID.matches(it) }?.let { scheduledId.value = it }
+        state.getString(STATE_SHORTCUT)?.takeIf { it == OPEN_SEND || it == OPEN_RECEIVE }?.let { shortcut.value = it }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -193,7 +226,7 @@ class MainActivity : FragmentActivity() {
     /** A tapped Send / Receive button of the home-screen widget. Only the two known screens, and only when there is a wallet. */
     private fun readShortcut(intent: Intent?) {
         if (!seedVault.hasWallet() || activeProfile.isDecoy) return
-        when (intent?.action) {
+        when (IntentReading.action(intent)) {
             ACTION_OPEN_SEND -> shortcut.value = OPEN_SEND
             ACTION_OPEN_RECEIVE -> shortcut.value = OPEN_RECEIVE
         }
@@ -202,20 +235,21 @@ class MainActivity : FragmentActivity() {
     /** A tapped "time to send" reminder. Only a well-formed id, and only when there is a wallet; Send looks it up. */
     private fun readScheduledId(intent: Intent?) {
         if (!seedVault.hasWallet() || activeProfile.isDecoy) return
-        // Guarded: reading extras unparcels them, and a malformed parcel from another app must not crash the wallet.
-        val id = try {
-            intent?.getStringExtra(EXTRA_SCHEDULED_ID)
-        } catch (_: RuntimeException) {
-            null
-        }
-        id?.takeIf { SCHEDULED_ID.matches(it) }?.let { scheduledId.value = it }
+        IntentReading.stringExtra(intent, EXTRA_SCHEDULED_ID)
+            ?.takeIf { SCHEDULED_ID.matches(it) }
+            ?.let { scheduledId.value = it }
     }
 
-    /** Only a readable `ethereum:` link, and only when there is a wallet to pay from. */
+    /**
+     * Only a readable `ethereum:` link, and only when there is a wallet to pay from. Unlike widget buttons and
+     * reminders (which belong to the real wallet), a link is not tied to a wallet: it opens in whichever wallet the
+     * PIN unlocks, the decoy included, so the decoy behaves like a real wallet. Send still asks for that wallet's PIN.
+     */
     private fun readPaymentLink(intent: Intent?) {
-        val opensLink = intent?.action == Intent.ACTION_VIEW || intent?.action == NfcAdapter.ACTION_NDEF_DISCOVERED
+        val action = IntentReading.action(intent)
+        val opensLink = action == Intent.ACTION_VIEW || action == NfcAdapter.ACTION_NDEF_DISCOVERED
         if (!opensLink || !seedVault.hasWallet()) return
-        PaymentLink.accept(intent.dataString)?.let { paymentLink.value = it }
+        PaymentLink.accept(IntentReading.data(intent))?.let { paymentLink.value = it }
     }
 
     companion object {
@@ -233,6 +267,13 @@ class MainActivity : FragmentActivity() {
         const val OPEN_RECEIVE = "receive"
 
         private val SCHEDULED_ID = Regex("^[A-Za-z0-9-]{1,64}$")
+
+        private const val STATE_PAYMENT_LINK = "pending_payment_link"
+        private const val STATE_SCHEDULED_ID = "pending_scheduled_id"
+        private const val STATE_SHORTCUT = "pending_shortcut"
+
+        /** After this long without the saved theme the app draws with the defaults rather than keep the splash. */
+        private const val SPLASH_TIMEOUT_MILLIS = 3_000L
     }
 
     private fun rememberNightMode(mode: ThemeMode) {

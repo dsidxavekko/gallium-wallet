@@ -39,6 +39,7 @@ import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -76,6 +77,7 @@ import app.gallium.wallet.feature.send.SendScreen
 import app.gallium.wallet.core.scan.PaymentLink
 import app.gallium.wallet.feature.send.SendViewModel
 import app.gallium.wallet.feature.settings.SecurityRoute
+import app.gallium.wallet.feature.settings.RecoveryPhraseRoute
 import app.gallium.wallet.feature.settings.FeedbackScreen
 import app.gallium.wallet.feature.settings.NotesScreen
 import app.gallium.wallet.feature.settings.SettingsRoute
@@ -153,6 +155,7 @@ private object Routes {
     const val CONTACTS = "contacts"
     const val SCHEDULED = "scheduled"
     const val BACKUP = "backup"
+    const val PHRASE = "phrase"
     const val CLOUD_BACKUP = "cloud-backup"
     const val SPLIT = "split"
     const val SPLIT_NEW = "split/new"
@@ -318,6 +321,7 @@ private fun GalliumNavGraph(
                 onPermissions = { navController.navigate(Routes.PERMISSIONS) { launchSingleTop = true } },
                 onContacts = { navController.navigate(Routes.CONTACTS) { launchSingleTop = true } },
                 onBackupCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
+                onShowPhrase = { navController.navigate(Routes.PHRASE) { launchSingleTop = true } },
                 onCloudBackup = { navController.navigate(Routes.CLOUD_BACKUP) { launchSingleTop = true } },
                 onSecurity = { navController.navigate(Routes.SECURITY) { launchSingleTop = true } },
                 onAccess = { navController.navigate(Routes.ACCESS) { launchSingleTop = true } },
@@ -355,6 +359,9 @@ private fun GalliumNavGraph(
         screen(Routes.BACKUP) {
             BackupCheckRoute(onClose = { navController.popBackStack() })
         }
+        screen(Routes.PHRASE) {
+            RecoveryPhraseRoute(onClose = { navController.popBackStack() })
+        }
         screen(Routes.CLOUD_BACKUP) {
             CloudBackupRoute(onClose = { navController.popBackStack() })
         }
@@ -380,9 +387,18 @@ private fun GalliumNavGraph(
                 onActivity = { hash -> navController.navigate(Routes.activity(hash)) { launchSingleTop = true } },
             )
         }
-        screen(Routes.ACTIVITY, arguments = listOf(navArgument(ActivityDetailsViewModel.HASH_ARG) { type = NavType.StringType })) {
+        screen(Routes.ACTIVITY, arguments = listOf(navArgument(ActivityDetailsViewModel.HASH_ARG) { type = NavType.StringType })) { entry ->
             ActivityDetailsRoute(
                 onBack = { navController.popBackStack() },
+                // The same details again, now that the history is back in memory (after the process was ended).
+                onReopen = {
+                    val hash = entry.arguments?.getString(ActivityDetailsViewModel.HASH_ARG)
+                    if (hash == null) {
+                        navController.popBackStack()
+                    } else {
+                        navController.navigate(Routes.activity(hash)) { popUpTo(Routes.ACTIVITY) { inclusive = true } }
+                    }
+                },
                 onSendAgain = { asset, to -> navController.navigate(Routes.send(asset, to)) { launchSingleTop = true } },
                 onCheckToken = { token -> navController.navigate(Routes.tokenCheck(token)) { launchSingleTop = true } },
             )
@@ -460,26 +476,33 @@ private fun GalliumNavGraph(
     // A payment link opens Send only once the lock is gone, so the wallet never shows before the PIN.
     LaunchedEffect(paymentLink, locked) {
         if (paymentLink == null || locked) return@LaunchedEffect
-        navController.navigate(Routes.send(asset = null, request = paymentLink))
+        navController.navigate(Routes.send(asset = null, request = paymentLink)) { replaceOpenScreens() }
         onPaymentLinkOpened()
     }
     // A reminder opens Send the same way, with the scheduled transfer filled in.
     LaunchedEffect(scheduledId, locked) {
         if (scheduledId == null || locked) return@LaunchedEffect
-        navController.navigate(Routes.send(asset = null, scheduled = scheduledId))
+        navController.navigate(Routes.send(asset = null, scheduled = scheduledId)) { replaceOpenScreens() }
         onScheduledOpened()
     }
     // A widget button opens its screen the same way: never before the PIN.
     LaunchedEffect(shortcut, locked) {
         if (shortcut == null || locked) return@LaunchedEffect
         val route = if (shortcut == MainActivity.OPEN_RECEIVE) Routes.RECEIVE else Routes.send(asset = null)
-        navController.navigate(route) {
-            // Tapping Send, then Receive, then Send again must not pile the screens up: Back always leads home.
-            popUpTo(Routes.HOME)
-            launchSingleTop = true
-        }
+        // Tapping Send, then Receive, then Send again must not pile the screens up: Back always leads home.
+        navController.navigate(route) { replaceOpenScreens() }
         onShortcutOpened()
     }
+}
+
+/**
+ * Something from outside the app (a payment link, a reminder, a widget button) opens on top of Home and replaces
+ * whatever was open there. Two Send screens never exist at once: a half-finished review underneath could otherwise
+ * still hold a PIN pad and a stale quote for the same wallet and nonce.
+ */
+private fun NavOptionsBuilder.replaceOpenScreens() {
+    popUpTo(Routes.HOME)
+    launchSingleTop = true
 }
 
 /** [composable] that also hands the destination's enter / exit animation to shared elements inside it. */

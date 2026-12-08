@@ -67,7 +67,7 @@ class ServerAddressRiskApi(http: OkHttpClient, private val baseUrl: String) : Ad
         val request = Request.Builder().url("${baseUrl.trimEnd('/')}/v1/address-risk").post(body).build()
         val text = http.newCall(request).awaitAndRead { response ->
             if (!response.isSuccessful) throw ChainException("Address check HTTP ${response.code}")
-            response.boundedString()
+            response.boundedString(MAX_SUMMARY_REPLY_BYTES)
         }
         return parse(text)
     }

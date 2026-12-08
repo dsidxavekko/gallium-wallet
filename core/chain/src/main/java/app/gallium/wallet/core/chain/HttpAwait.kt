@@ -22,10 +22,16 @@ internal suspend fun Call.await(): Response = suspendCancellableCoroutine { cont
 /** Largest reply any server may send us: a hostile or broken one can't fill the phone's memory. */
 internal const val MAX_REPLY_BYTES = 8L * 1024 * 1024
 
-/** The body as text, refusing anything longer than [MAX_REPLY_BYTES] before it is all in memory. */
-internal fun Response.boundedString(): String {
+/**
+ * Largest reply of the server's small endpoints (address check, notice, explanation, reports): a short summary, never
+ * a list, so a broken or hostile reply is refused long before it can take much memory.
+ */
+internal const val MAX_SUMMARY_REPLY_BYTES = 256L * 1024
+
+/** The body as text, refusing anything longer than [maxBytes] before it is all in memory. */
+internal fun Response.boundedString(maxBytes: Long = MAX_REPLY_BYTES): String {
     val source = body.source()
-    if (!source.request(MAX_REPLY_BYTES + 1)) return source.readUtf8()
+    if (!source.request(maxBytes + 1)) return source.readUtf8()
     throw ChainException("Reply is too large")
 }
 

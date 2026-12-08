@@ -161,6 +161,9 @@ sealed interface ReportUi {
     data class Failed(val reason: ReportReason) : ReportUi
 }
 
+/** Whether the details' activity is known: see [ActivityDetailsViewModel.lookup]. */
+enum class DetailsLookup { Loading, Found, Gone }
+
 /** One activity in detail, with "Save as contact" for the people (not contracts) involved. */
 @HiltViewModel
 class ActivityDetailsViewModel @Inject constructor(
@@ -176,7 +179,34 @@ class ActivityDetailsViewModel @Inject constructor(
     private val inbox: InboxApi,
 ) : ViewModel() {
 
-    val activity: Activity? = savedState.get<String>(HASH_ARG)?.let(repository::find)
+    private val hash: String? = savedState.get<String>(HASH_ARG)
+
+    val activity: Activity? = hash?.let(repository::find)
+
+    /**
+     * When [activity] was not in memory (the app's process was ended while the details were open, and the screen came
+     * back without the history): the history is read again (its saved copy first), then the screen is opened afresh
+     * ([DetailsLookup.Found]) or closed ([DetailsLookup.Gone]) instead of staying blank.
+     */
+    private val _lookup = MutableStateFlow(if (activity != null) DetailsLookup.Found else DetailsLookup.Loading)
+    val lookup: StateFlow<DetailsLookup> = _lookup.asStateFlow()
+
+    init {
+        if (activity == null) {
+            viewModelScope.launch {
+                if (hash != null) {
+                    try {
+                        repository.refresh()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        // Nothing to show then; the screen closes.
+                    }
+                }
+                _lookup.value = if (hash != null && repository.find(hash) != null) DetailsLookup.Found else DetailsLookup.Gone
+            }
+        }
+    }
 
     /** The text just opened (shown even if keeping it on the device failed) and whether opening failed. */
     private val opened = MutableStateFlow<String?>(null)

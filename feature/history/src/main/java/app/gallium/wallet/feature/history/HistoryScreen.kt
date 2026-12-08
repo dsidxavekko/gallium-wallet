@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -248,6 +248,7 @@ fun ActivityDetailsRoute(
     onBack: () -> Unit,
     onSendAgain: (Asset, EvmAddress) -> Unit,
     onCheckToken: (EvmAddress) -> Unit = {},
+    onReopen: () -> Unit = onBack,
     viewModel: ActivityDetailsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -255,8 +256,16 @@ fun ActivityDetailsRoute(
     val saved by viewModel.saved.collectAsStateWithLifecycle()
     val activity = viewModel.activity
     if (activity == null) {
-        // The cache was cleared under us; nothing to show.
-        LaunchedEffect(Unit) { onBack() }
+        // Not in memory (the process was ended while this screen was open): the history is read again, then the
+        // screen opens afresh with it, or closes when the activity is gone.
+        val lookup by viewModel.lookup.collectAsStateWithLifecycle()
+        LaunchedEffect(lookup) {
+            when (lookup) {
+                DetailsLookup.Loading -> Unit
+                DetailsLookup.Found -> onReopen()
+                DetailsLookup.Gone -> onBack()
+            }
+        }
         return
     }
     val note by viewModel.note.collectAsStateWithLifecycle()
@@ -363,7 +372,7 @@ internal fun ActivityDetailsScreen(
                     BigButton(stringResource(R.string.history_send_again), onClick = { onSendAgain(asset, kind.to) })
                 }
                 if (person && lookAlike == null && activity.counterparty !in state.contacts) {
-                    OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                         Text(stringResource(CoreUiR.string.contact_save_title))
                     }
                 }
@@ -513,7 +522,7 @@ private fun NoteTile(note: NoteUi, onRead: () -> Unit, onReveal: () -> Unit) {
 private fun ExplainBlock(explanation: ExplainUi, onExplain: () -> Unit) {
     when (explanation) {
         ExplainUi.None -> Unit
-        ExplainUi.Offered -> OutlinedButton(onClick = onExplain, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+        ExplainUi.Offered -> OutlinedButton(onClick = onExplain, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Icon(painterResource(CoreUiR.drawable.ic_lightbulb), contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.history_explain), modifier = Modifier.padding(start = 8.dp))
         }
