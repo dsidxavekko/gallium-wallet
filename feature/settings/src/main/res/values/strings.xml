@@ -162,4 +162,15 @@
     <string name="feedback_done">Done</string>
     <string name="feedback_failed">Couldn\'t send it. Check your connection and try again.</string>
     <string name="feedback_counter" translatable="false">%1$d / %2$d</string>
+    <string name="security_pin_paused">Too many tries. Wait a moment, then try again.</string>
+    <string name="settings_phrase">Show recovery phrase</string>
+    <string name="settings_phrase_hint">See your secret words again to write them down</string>
+    <string name="phrase_title">Recovery phrase</string>
+    <string name="phrase_warning_title">Make sure nobody can see your screen</string>
+    <string name="phrase_warning_body">Anyone who sees these words can take all your money. Gallium and its support will never ask for them. Write them on paper; don\'t photograph them or keep them in another app.</string>
+    <string name="phrase_show">Show my words</string>
+    <string name="phrase_pin_title">Enter your PIN</string>
+    <string name="phrase_biometrics_cancel">Use PIN</string>
+    <string name="phrase_words_body">Write these words down in this order and keep the paper somewhere safe.</string>
+    <string name="phrase_done">Done</string>
 </resources>

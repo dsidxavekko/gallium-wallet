@@ -92,6 +92,7 @@ fun SettingsRoute(
     onPermissions: () -> Unit,
     onContacts: () -> Unit,
     onBackupCheck: () -> Unit = {},
+    onShowPhrase: () -> Unit = {},
     onCloudBackup: (() -> Unit)? = null,
     onSecurity: () -> Unit = {},
     onAccess: () -> Unit = {},
@@ -163,6 +164,7 @@ fun SettingsRoute(
         onPermissions = onPermissions,
         onContacts = onContacts,
         onBackupCheck = onBackupCheck.takeUnless { viewModel.isDecoy },
+        onShowPhrase = onShowPhrase.takeUnless { viewModel.isDecoy },
         onCloudBackup = onCloudBackup.takeUnless { viewModel.isDecoy },
         onSecurity = onSecurity,
         onAccess = onAccess,
@@ -189,6 +191,8 @@ fun SettingsScreen(
     onTotalCurrency: (Fiat) -> Unit = {},
     onBackupCheck: (() -> Unit)? = {},
     onCloudBackup: (() -> Unit)? = null,
+    /** The "Show recovery phrase" link; null hides it (previews, screenshots, the decoy wallet). */
+    onShowPhrase: (() -> Unit)? = null,
     accentColor: AccentColor? = AccentColor.WALLPAPER,
     onAccentColor: (AccentColor) -> Unit = {},
     network: ArcNetwork = ArcNetwork.TESTNET,
@@ -259,6 +263,7 @@ fun SettingsScreen(
                 SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts, Modifier.cascade(cascade, 0))
                 if (simpleMode != true) SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
                 onBackupCheck?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, it, Modifier.cascade(cascade, 3)) }
+                onShowPhrase?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_phrase, R.string.settings_phrase_hint, it, Modifier.cascade(cascade, 3)) }
                 onCloudBackup?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_cloud_backup, R.string.settings_cloud_backup_hint, it, Modifier.cascade(cascade, 3)) }
                 onSecurity?.let { SettingsLink(CoreUiR.drawable.ic_lock, R.string.settings_security, R.string.settings_security_hint, it, Modifier.cascade(cascade, 3)) }
                 onNotes?.let { SettingsLink(CoreUiR.drawable.ic_note, R.string.settings_notes, R.string.settings_notes_hint, it, Modifier.cascade(cascade, 3)) }

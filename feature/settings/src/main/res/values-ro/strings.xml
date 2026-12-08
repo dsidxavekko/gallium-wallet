@@ -161,4 +161,15 @@
     <string name="feedback_sent_title">Mulțumim! Mesajul tău a fost trimis.</string>
     <string name="feedback_done">Gata</string>
     <string name="feedback_failed">Nu s-a putut trimite. Verifică conexiunea și încearcă din nou.</string>
+    <string name="security_pin_paused">Prea multe încercări. Așteaptă puțin, apoi încearcă din nou.</string>
+    <string name="settings_phrase">Afișează fraza de recuperare</string>
+    <string name="settings_phrase_hint">Vezi din nou cuvintele secrete pentru a le nota</string>
+    <string name="phrase_title">Frază de recuperare</string>
+    <string name="phrase_warning_title">Asigură-te că nimeni nu îți vede ecranul</string>
+    <string name="phrase_warning_body">Oricine vede aceste cuvinte îți poate lua toți banii. Gallium și echipa de asistență nu ți le vor cere niciodată. Scrie-le pe hârtie; nu le fotografia și nu le păstra în altă aplicație.</string>
+    <string name="phrase_show">Afișează cuvintele mele</string>
+    <string name="phrase_pin_title">Introdu PIN-ul</string>
+    <string name="phrase_biometrics_cancel">Folosește PIN-ul</string>
+    <string name="phrase_words_body">Notează aceste cuvinte în această ordine și păstrează hârtia într-un loc sigur.</string>
+    <string name="phrase_done">Gata</string>
 </resources>

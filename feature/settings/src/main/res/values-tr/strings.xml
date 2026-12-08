@@ -161,4 +161,15 @@
     <string name="feedback_sent_title">Teşekkürler! Mesajınız gönderildi.</string>
     <string name="feedback_done">Tamam</string>
     <string name="feedback_failed">Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="security_pin_paused">Çok fazla deneme. Biraz bekleyip tekrar deneyin.</string>
+    <string name="settings_phrase">Kurtarma ifadesini göster</string>
+    <string name="settings_phrase_hint">Gizli kelimelerinizi not etmek için yeniden görün</string>
+    <string name="phrase_title">Kurtarma ifadesi</string>
+    <string name="phrase_warning_title">Ekranınızı kimsenin görmediğinden emin olun</string>
+    <string name="phrase_warning_body">Bu kelimeleri gören herkes tüm paranızı alabilir. Gallium ve destek ekibi bunları asla istemez. Kâğıda yazın; fotoğrafını çekmeyin veya başka bir uygulamada saklamayın.</string>
+    <string name="phrase_show">Kelimelerimi göster</string>
+    <string name="phrase_pin_title">PIN\'inizi girin</string>
+    <string name="phrase_biometrics_cancel">PIN kullan</string>
+    <string name="phrase_words_body">Bu kelimeleri bu sırayla yazın ve kâğıdı güvenli bir yerde saklayın.</string>
+    <string name="phrase_done">Bitti</string>
 </resources>

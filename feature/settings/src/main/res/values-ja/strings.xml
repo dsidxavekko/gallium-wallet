@@ -161,4 +161,15 @@
     <string name="feedback_sent_title">ありがとうございます！メッセージを送信しました。</string>
     <string name="feedback_done">完了</string>
     <string name="feedback_failed">送信できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="security_pin_paused">試行回数が多すぎます。しばらく待ってからもう一度お試しください。</string>
+    <string name="settings_phrase">リカバリーフレーズを表示</string>
+    <string name="settings_phrase_hint">秘密の単語をもう一度表示して書き留めます</string>
+    <string name="phrase_title">リカバリーフレーズ</string>
+    <string name="phrase_warning_title">誰にも画面を見られていないことを確認してください</string>
+    <string name="phrase_warning_body">この単語を見た人は誰でも、あなたのお金をすべて持ち出せます。Gallium やサポートがこれを尋ねることは決してありません。紙に書き留め、写真を撮ったり他のアプリに保存したりしないでください。</string>
+    <string name="phrase_show">単語を表示</string>
+    <string name="phrase_pin_title">PIN を入力</string>
+    <string name="phrase_biometrics_cancel">PIN を使用</string>
+    <string name="phrase_words_body">この順番で単語を書き留め、紙を安全な場所に保管してください。</string>
+    <string name="phrase_done">完了</string>
 </resources>

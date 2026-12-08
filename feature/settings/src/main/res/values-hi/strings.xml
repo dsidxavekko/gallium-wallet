@@ -161,4 +161,15 @@
     <string name="feedback_sent_title">धन्यवाद! आपका संदेश भेज दिया गया।</string>
     <string name="feedback_done">हो गया</string>
     <string name="feedback_failed">भेजा नहीं जा सका। अपना कनेक्शन जांचें और फिर से कोशिश करें।</string>
+    <string name="security_pin_paused">बहुत ज़्यादा कोशिशें। थोड़ा रुकें, फिर दोबारा कोशिश करें।</string>
+    <string name="settings_phrase">रिकवरी फ़्रेज़ दिखाएँ</string>
+    <string name="settings_phrase_hint">अपने गुप्त शब्द फिर से देखें ताकि उन्हें लिख सकें</string>
+    <string name="phrase_title">रिकवरी फ़्रेज़</string>
+    <string name="phrase_warning_title">पक्का करें कि कोई आपकी स्क्रीन नहीं देख रहा है</string>
+    <string name="phrase_warning_body">जो भी ये शब्द देखेगा, वह आपका सारा पैसा ले सकता है। Gallium और उसकी सपोर्ट टीम इन्हें कभी नहीं माँगेंगे। इन्हें कागज़ पर लिखें; इनकी फ़ोटो न लें और न ही किसी दूसरे ऐप में रखें।</string>
+    <string name="phrase_show">मेरे शब्द दिखाएँ</string>
+    <string name="phrase_pin_title">अपना PIN डालें</string>
+    <string name="phrase_biometrics_cancel">PIN इस्तेमाल करें</string>
+    <string name="phrase_words_body">इन शब्दों को इसी क्रम में लिखें और कागज़ को किसी सुरक्षित जगह रखें।</string>
+    <string name="phrase_done">हो गया</string>
 </resources>

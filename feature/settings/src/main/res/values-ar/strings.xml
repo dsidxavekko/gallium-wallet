@@ -161,4 +161,15 @@
     <string name="feedback_sent_title">شكرًا! تم إرسال رسالتك.</string>
     <string name="feedback_done">تم</string>
     <string name="feedback_failed">تعذّر الإرسال. تحقّق من اتصالك وحاول مرة أخرى.</string>
+    <string name="security_pin_paused">محاولات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.</string>
+    <string name="settings_phrase">إظهار عبارة الاسترداد</string>
+    <string name="settings_phrase_hint">شاهد كلماتك السرية مجددًا لتدوينها</string>
+    <string name="phrase_title">عبارة الاسترداد</string>
+    <string name="phrase_warning_title">تأكد من أن لا أحد يستطيع رؤية شاشتك</string>
+    <string name="phrase_warning_body">أي شخص يرى هذه الكلمات يمكنه أخذ كل أموالك. لن يطلبها منك Gallium أو فريق الدعم أبدًا. اكتبها على ورق؛ ولا تصوّرها أو تحفظها في تطبيق آخر.</string>
+    <string name="phrase_show">أظهر كلماتي</string>
+    <string name="phrase_pin_title">أدخل رمز PIN</string>
+    <string name="phrase_biometrics_cancel">استخدم رمز PIN</string>
+    <string name="phrase_words_body">اكتب هذه الكلمات بهذا الترتيب واحتفظ بالورقة في مكان آمن.</string>
+    <string name="phrase_done">تم</string>
 </resources>

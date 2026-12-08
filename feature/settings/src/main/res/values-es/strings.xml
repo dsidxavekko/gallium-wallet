@@ -161,4 +161,15 @@
     <string name="feedback_sent_title">¡Gracias! Tu mensaje se ha enviado.</string>
     <string name="feedback_done">Listo</string>
     <string name="feedback_failed">No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="security_pin_paused">Demasiados intentos. Espera un momento y vuelve a intentarlo.</string>
+    <string name="settings_phrase">Mostrar frase de recuperación</string>
+    <string name="settings_phrase_hint">Vuelve a ver tus palabras secretas para anotarlas</string>
+    <string name="phrase_title">Frase de recuperación</string>
+    <string name="phrase_warning_title">Asegúrate de que nadie vea tu pantalla</string>
+    <string name="phrase_warning_body">Cualquiera que vea estas palabras puede llevarse todo tu dinero. Gallium y su soporte nunca te las pedirán. Escríbelas en papel; no les hagas fotos ni las guardes en otra app.</string>
+    <string name="phrase_show">Mostrar mis palabras</string>
+    <string name="phrase_pin_title">Introduce tu PIN</string>
+    <string name="phrase_biometrics_cancel">Usar PIN</string>
+    <string name="phrase_words_body">Escribe estas palabras en este orden y guarda el papel en un lugar seguro.</string>
+    <string name="phrase_done">Listo</string>
 </resources>

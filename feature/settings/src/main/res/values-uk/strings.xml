@@ -161,4 +161,15 @@
     <string name="feedback_sent_title">Дякуємо! Повідомлення надіслано.</string>
     <string name="feedback_done">Готово</string>
     <string name="feedback_failed">Не вдалося надіслати. Перевірте з\'єднання і спробуйте ще раз.</string>
+    <string name="security_pin_paused">Забагато спроб. Зачекайте трохи й спробуйте ще раз.</string>
+    <string name="settings_phrase">Показати фразу відновлення</string>
+    <string name="settings_phrase_hint">Ще раз побачити секретні слова, щоб записати їх</string>
+    <string name="phrase_title">Фраза відновлення</string>
+    <string name="phrase_warning_title">Переконайтеся, що ніхто не бачить ваш екран</string>
+    <string name="phrase_warning_body">Будь-хто, хто побачить ці слова, може забрати всі ваші гроші. Gallium і його підтримка ніколи їх не попросять. Запишіть їх на папері; не фотографуйте й не зберігайте в інших застосунках.</string>
+    <string name="phrase_show">Показати мої слова</string>
+    <string name="phrase_pin_title">Введіть PIN</string>
+    <string name="phrase_biometrics_cancel">Ввести PIN</string>
+    <string name="phrase_words_body">Запишіть ці слова саме в такому порядку й зберігайте папір у надійному місці.</string>
+    <string name="phrase_done">Готово</string>
 </resources>

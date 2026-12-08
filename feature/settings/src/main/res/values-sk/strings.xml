@@ -161,4 +161,15 @@
     <string name="feedback_sent_title">Ďakujeme! Správa bola odoslaná.</string>
     <string name="feedback_done">Hotovo</string>
     <string name="feedback_failed">Odoslanie zlyhalo. Skontrolujte pripojenie a skúste to znova.</string>
+    <string name="security_pin_paused">Príliš veľa pokusov. Chvíľu počkajte a skúste to znova.</string>
+    <string name="settings_phrase">Zobraziť frázu na obnovenie</string>
+    <string name="settings_phrase_hint">Znova zobraziť tajné slová, aby ste si ich zapísali</string>
+    <string name="phrase_title">Fráza na obnovenie</string>
+    <string name="phrase_warning_title">Uistite sa, že vám nikto nevidí na obrazovku</string>
+    <string name="phrase_warning_body">Ktokoľvek tieto slová uvidí, môže vám vziať všetky peniaze. Gallium ani jeho podpora o ne nikdy nepožiada. Zapíšte si ich na papier; nefoťte ich a neukladajte do inej aplikácie.</string>
+    <string name="phrase_show">Zobraziť moje slová</string>
+    <string name="phrase_pin_title">Zadajte PIN</string>
+    <string name="phrase_biometrics_cancel">Použiť PIN</string>
+    <string name="phrase_words_body">Zapíšte si tieto slová v tomto poradí a papier uschovajte na bezpečnom mieste.</string>
+    <string name="phrase_done">Hotovo</string>
 </resources>

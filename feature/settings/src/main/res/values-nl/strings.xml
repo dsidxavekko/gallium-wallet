@@ -161,4 +161,15 @@
     <string name="feedback_sent_title">Bedankt! Je bericht is verstuurd.</string>
     <string name="feedback_done">Klaar</string>
     <string name="feedback_failed">Versturen mislukt. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="security_pin_paused">Te veel pogingen. Wacht even en probeer het dan opnieuw.</string>
+    <string name="settings_phrase">Herstelzin tonen</string>
+    <string name="settings_phrase_hint">Bekijk je geheime woorden opnieuw om ze op te schrijven</string>
+    <string name="phrase_title">Herstelzin</string>
+    <string name="phrase_warning_title">Zorg dat niemand je scherm kan zien</string>
+    <string name="phrase_warning_body">Iedereen die deze woorden ziet, kan al je geld meenemen. Gallium en de support vragen er nooit om. Schrijf ze op papier; maak er geen foto van en bewaar ze niet in een andere app.</string>
+    <string name="phrase_show">Mijn woorden tonen</string>
+    <string name="phrase_pin_title">Voer je pincode in</string>
+    <string name="phrase_biometrics_cancel">Pincode gebruiken</string>
+    <string name="phrase_words_body">Schrijf deze woorden in deze volgorde op en bewaar het papier op een veilige plek.</string>
+    <string name="phrase_done">Klaar</string>
 </resources>

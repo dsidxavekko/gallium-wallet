@@ -161,4 +161,15 @@
     <string name="feedback_sent_title">Cảm ơn! Tin nhắn của bạn đã được gửi.</string>
     <string name="feedback_done">Xong</string>
     <string name="feedback_failed">Không gửi được. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="security_pin_paused">Thử quá nhiều lần. Hãy chờ một lát rồi thử lại.</string>
+    <string name="settings_phrase">Hiện cụm từ khôi phục</string>
+    <string name="settings_phrase_hint">Xem lại các từ bí mật để ghi lại</string>
+    <string name="phrase_title">Cụm từ khôi phục</string>
+    <string name="phrase_warning_title">Hãy chắc chắn không ai nhìn thấy màn hình của bạn</string>
+    <string name="phrase_warning_body">Bất kỳ ai nhìn thấy các từ này đều có thể lấy hết tiền của bạn. Gallium và bộ phận hỗ trợ sẽ không bao giờ hỏi chúng. Hãy viết ra giấy; đừng chụp ảnh hay lưu trong ứng dụng khác.</string>
+    <string name="phrase_show">Hiện các từ của tôi</string>
+    <string name="phrase_pin_title">Nhập mã PIN</string>
+    <string name="phrase_biometrics_cancel">Dùng mã PIN</string>
+    <string name="phrase_words_body">Hãy viết các từ này theo đúng thứ tự và cất tờ giấy ở nơi an toàn.</string>
+    <string name="phrase_done">Xong</string>
 </resources>

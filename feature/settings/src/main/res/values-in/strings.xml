@@ -161,4 +161,15 @@
     <string name="feedback_sent_title">Terima kasih! Pesan Anda sudah terkirim.</string>
     <string name="feedback_done">Selesai</string>
     <string name="feedback_failed">Gagal mengirim. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="security_pin_paused">Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.</string>
+    <string name="settings_phrase">Tampilkan frasa pemulihan</string>
+    <string name="settings_phrase_hint">Lihat lagi kata-kata rahasia Anda untuk dicatat</string>
+    <string name="phrase_title">Frasa pemulihan</string>
+    <string name="phrase_warning_title">Pastikan tidak ada yang bisa melihat layar Anda</string>
+    <string name="phrase_warning_body">Siapa pun yang melihat kata-kata ini bisa mengambil semua uang Anda. Gallium dan dukungannya tidak akan pernah memintanya. Tulis di kertas; jangan difoto atau disimpan di aplikasi lain.</string>
+    <string name="phrase_show">Tampilkan kata-kata saya</string>
+    <string name="phrase_pin_title">Masukkan PIN Anda</string>
+    <string name="phrase_biometrics_cancel">Gunakan PIN</string>
+    <string name="phrase_words_body">Tulis kata-kata ini sesuai urutannya dan simpan kertasnya di tempat aman.</string>
+    <string name="phrase_done">Selesai</string>
 </resources>
