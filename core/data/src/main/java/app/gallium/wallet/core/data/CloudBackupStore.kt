@@ -12,7 +12,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 /** The cloud failed or refused. The message never contains the access token. */
-class CloudBackupException(message: String, val unauthorized: Boolean = false) : Exception(message)
+class CloudBackupException(message: String, val unauthorized: Boolean = false, val code: Int? = null) : Exception(message)
 
 /** Where the encrypted backup file lives. It holds one file per Google account. */
 interface CloudBackupStore {
@@ -36,18 +36,26 @@ class DriveBackupStore(
 
     override suspend fun put(accessToken: String, file: ByteArray) = withContext(io) {
         val id = findId(accessToken)
-        val media = file.toRequestBody(OCTET)
-        val request = if (id == null) {
-            val metadata = """{"name":"$FILE_NAME","parents":["appDataFolder"]}""".toRequestBody(JSON)
-            val body = MultipartBody.Builder().setType(RELATED)
-                .addPart(metadata)
-                .addPart(media)
-                .build()
-            Request.Builder().url("$base/upload/drive/v3/files?uploadType=multipart".toHttpUrl()).post(body)
-        } else {
-            Request.Builder().url("$base/upload/drive/v3/files/$id?uploadType=media".toHttpUrl()).patch(media)
+        if (id != null) {
+            val replace = Request.Builder().url("$base/upload/drive/v3/files/$id?uploadType=media".toHttpUrl())
+                .patch(file.toRequestBody(OCTET))
+                .header("Authorization", "Bearer $accessToken").build()
+            try {
+                call(replace) { }
+                return@withContext
+            } catch (e: CloudBackupException) {
+                // The file went away between the listing and the upload (deleted elsewhere): make a new one.
+                if (e.code != 404) throw e
+            }
         }
-        call(request.header("Authorization", "Bearer $accessToken").build()) { }
+        val metadata = """{"name":"$FILE_NAME","parents":["appDataFolder"]}""".toRequestBody(JSON)
+        val body = MultipartBody.Builder().setType(RELATED)
+            .addPart(metadata)
+            .addPart(file.toRequestBody(OCTET))
+            .build()
+        val create = Request.Builder().url("$base/upload/drive/v3/files?uploadType=multipart".toHttpUrl()).post(body)
+            .header("Authorization", "Bearer $accessToken").build()
+        call(create) { }
     }
 
     override suspend fun get(accessToken: String): ByteArray? = withContext(io) {
@@ -57,10 +65,15 @@ class DriveBackupStore(
         call(request) { it }
     }
 
+    /**
+     * The backup file's id. Should there ever be two files with its name (a create whose listing came back empty),
+     * the newest one is used for both saving and restoring, so a restore never reads an older backup than the last save.
+     */
     private fun findId(accessToken: String): String? {
         val url = "$base/drive/v3/files".toHttpUrl().newBuilder()
             .addQueryParameter("spaces", "appDataFolder")
             .addQueryParameter("q", "name = '$FILE_NAME' and trashed = false")
+            .addQueryParameter("orderBy", "modifiedTime desc")
             .addQueryParameter("fields", "files(id)")
             .addQueryParameter("pageSize", "1")
             .build()
@@ -76,7 +89,7 @@ class DriveBackupStore(
         try {
             http.newCall(request).execute().use { response ->
                 if (response.code == 401 || response.code == 403) throw CloudBackupException("Drive refused access", unauthorized = true)
-                if (!response.isSuccessful) throw CloudBackupException("Drive error ${response.code}")
+                if (!response.isSuccessful) throw CloudBackupException("Drive error ${response.code}", code = response.code)
                 val source = response.body.source()
                 source.request(MAX_BYTES + 1)
                 if (source.buffer.size > MAX_BYTES) throw CloudBackupException("Unexpected reply from Drive")

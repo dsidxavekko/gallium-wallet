@@ -107,7 +107,10 @@ class DataStoreAppSettings @Inject constructor(private val stores: ProfileDataSt
 
     private val shared = stores.store(STORE, WalletProfile.REAL)
 
-    override val themeMode: Flow<ThemeMode> = shared.data
+    /** The shared settings; the defaults when the file can't be read, so the app still opens and draws its theme. */
+    private val sharedData = shared.data.emptyOnReadError()
+
+    override val themeMode: Flow<ThemeMode> = sharedData
         .map { prefs -> prefs[THEME]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } } ?: ThemeMode.SYSTEM }
         .distinctUntilChanged()
 
@@ -115,7 +118,7 @@ class DataStoreAppSettings @Inject constructor(private val stores: ProfileDataSt
         shared.edit { it[THEME] = mode.name }
     }
 
-    override val accentColor: Flow<AccentColor> = shared.data
+    override val accentColor: Flow<AccentColor> = sharedData
         .map { prefs -> prefs[ACCENT]?.let { name -> AccentColor.entries.firstOrNull { it.name == name } } ?: AccentColor.WALLPAPER }
         .distinctUntilChanged()
 
@@ -123,7 +126,7 @@ class DataStoreAppSettings @Inject constructor(private val stores: ProfileDataSt
         shared.edit { it[ACCENT] = accent.name }
     }
 
-    override val totalCurrency: Flow<Fiat> = shared.data
+    override val totalCurrency: Flow<Fiat> = sharedData
         .map { prefs -> prefs[CURRENCY]?.let { name -> Fiat.entries.firstOrNull { it.name == name } } ?: Fiat.USD }
         .distinctUntilChanged()
 
@@ -149,7 +152,7 @@ class DataStoreAppSettings @Inject constructor(private val stores: ProfileDataSt
         stores.edit(STORE) { it[SUSPICIOUS_ALERTS] = enabled }
     }
 
-    override val simpleMode: Flow<Boolean> = shared.data.map { it[SIMPLE_MODE] ?: false }.distinctUntilChanged()
+    override val simpleMode: Flow<Boolean> = sharedData.map { it[SIMPLE_MODE] ?: false }.distinctUntilChanged()
 
     override suspend fun setSimpleMode(enabled: Boolean) {
         shared.edit { it[SIMPLE_MODE] = enabled }

@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">Die Backup-Datei ist beschädigt und nicht nutzbar. Nutze stattdessen deine Papierkopie der Wiederherstellungswörter.</string>
     <string name="onboarding_restore_failed_network">Wir konnten Google Drive nicht erreichen. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="onboarding_restore_back">Zurück</string>
+    <string name="onboarding_phrase_lost_title">Ihre neue Phrase wurde nicht behalten</string>
+    <string name="onboarding_phrase_lost_body">Gallium wurde geschlossen, während Ihre neue Wiederherstellungsphrase angezeigt wurde, und zu Ihrer Sicherheit wurde sie nirgends gespeichert. Falls Sie einige dieser Wörter aufgeschrieben haben, streichen Sie sie durch. Beim Erstellen der Wallet erhalten Sie eine neue Phrase.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

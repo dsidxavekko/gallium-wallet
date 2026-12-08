@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -65,6 +67,17 @@ fun OnboardingScreen(
     viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
     val step by viewModel.step.collectAsStateWithLifecycle()
+    val phraseLost by viewModel.phraseLost.collectAsStateWithLifecycle()
+    if (phraseLost) {
+        AlertDialog(
+            onDismissRequest = viewModel::onPhraseLostSeen,
+            title = { Text(stringResource(R.string.onboarding_phrase_lost_title)) },
+            text = { Text(stringResource(R.string.onboarding_phrase_lost_body)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::onPhraseLostSeen) { Text(stringResource(R.string.onboarding_phrase_lost_ok)) }
+            },
+        )
+    }
     val google = rememberGoogleDriveAccess(onToken = viewModel::onGoogleToken, onFailed = viewModel::onGoogleFailed)
     LaunchedEffect(step) {
         if (step == OnboardingStep.RestoreConnecting) google.request()
@@ -114,11 +127,13 @@ fun OnboardingScreen(
                         ),
                     )
                 }
-                is OnboardingStep.ConfirmImport -> ConfirmImportStep(
-                    address = s.address,
-                    onImport = viewModel::onImportConfirmed,
-                    onEdit = { viewModel.onBack() },
-                )
+                is OnboardingStep.ConfirmImport -> SecureWindow {
+                    ConfirmImportStep(
+                        address = s.address,
+                        onImport = viewModel::onImportConfirmed,
+                        onEdit = { viewModel.onBack() },
+                    )
+                }
                 is OnboardingStep.CreatePin -> SecureWindow {
                     PinStep(
                         title = stringResource(R.string.onboarding_pin_create_title),
@@ -238,7 +253,7 @@ internal fun WelcomeStep(onCreate: () -> Unit, onImport: () -> Unit, onRestore: 
     },
     bottom = {
         PrimaryButton(stringResource(R.string.onboarding_create_wallet), onCreate)
-        OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text(stringResource(R.string.onboarding_import_wallet), style = MaterialTheme.typography.titleMedium)
         }
         TextButton(onClick = onRestore, modifier = Modifier.fillMaxWidth()) {
@@ -343,7 +358,7 @@ private fun VerifyStep(step: OnboardingStep.Verify, onAnswer: (String) -> Unit) 
         style = MaterialTheme.typography.titleLarge,
     )
     step.question.options.forEach { option ->
-        FilledTonalButton(onClick = { onAnswer(option) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        FilledTonalButton(onClick = { onAnswer(option) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text(option, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
         }
     }
@@ -389,10 +404,10 @@ private fun BiometricsStep(busy: Boolean, onEnable: () -> Unit, onSkip: () -> Un
     title = stringResource(R.string.onboarding_biometrics_title),
     body = stringResource(R.string.onboarding_biometrics_body),
     bottom = {
-        Button(onClick = onEnable, enabled = !busy, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        Button(onClick = onEnable, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text(stringResource(R.string.onboarding_biometrics_enable), style = MaterialTheme.typography.titleMedium)
         }
-        TextButton(onClick = onSkip, enabled = !busy, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        TextButton(onClick = onSkip, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text(stringResource(R.string.onboarding_biometrics_skip), style = MaterialTheme.typography.titleMedium)
         }
     },

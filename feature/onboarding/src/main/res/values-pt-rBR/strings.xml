@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">O arquivo de backup está danificado e não pode ser usado. Use a sua cópia em papel das palavras de recuperação.</string>
     <string name="onboarding_restore_failed_network">Não foi possível acessar o Google Drive. Verifique a conexão e tente de novo.</string>
     <string name="onboarding_restore_back">Voltar</string>
+    <string name="onboarding_phrase_lost_title">Sua nova frase não foi guardada</string>
+    <string name="onboarding_phrase_lost_body">O Gallium foi fechado enquanto sua nova frase de recuperação estava na tela e, por segurança, ela não foi salva em lugar nenhum. Se você anotou alguma dessas palavras, risque-as. Você vai receber uma nova frase ao criar a carteira.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

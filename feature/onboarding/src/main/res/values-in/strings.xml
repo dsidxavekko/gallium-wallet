@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">File cadangan rusak dan tidak dapat dipakai. Gunakan salinan kertas kata-kata pemulihan Anda.</string>
     <string name="onboarding_restore_failed_network">Kami tidak dapat terhubung ke Google Drive. Periksa koneksi Anda dan coba lagi.</string>
     <string name="onboarding_restore_back">Kembali</string>
+    <string name="onboarding_phrase_lost_title">Frasa baru Anda tidak disimpan</string>
+    <string name="onboarding_phrase_lost_body">Gallium tertutup saat frasa pemulihan baru Anda tampil di layar, dan demi keamanan frasa itu tidak disimpan di mana pun. Jika Anda sudah mencatat sebagian kata tersebut, coretlah. Anda akan mendapat frasa baru saat membuat dompet.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

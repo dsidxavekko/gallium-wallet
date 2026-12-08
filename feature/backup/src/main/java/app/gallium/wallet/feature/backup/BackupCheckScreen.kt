@@ -4,7 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -148,7 +148,7 @@ private fun QuestionStep(step: BackupStep.Question, onAnswer: (String) -> Unit) 
     Text(stringResource(R.string.backup_progress, step.number, step.total), style = MaterialTheme.typography.labelLarge)
     Text(stringResource(R.string.backup_question, step.question.position + 1), style = MaterialTheme.typography.headlineMedium)
     step.question.options.forEach { option ->
-        FilledTonalButton(onClick = { onAnswer(option) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        FilledTonalButton(onClick = { onAnswer(option) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text(option, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
         }
     }

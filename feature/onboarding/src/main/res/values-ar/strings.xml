@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">ملف النسخة الاحتياطية تالف ولا يمكن استخدامه. استخدم نسختك الورقية من كلمات الاسترداد بدلًا منه.</string>
     <string name="onboarding_restore_failed_network">تعذّر الوصول إلى Google Drive. تحقق من اتصالك وحاول مرة أخرى.</string>
     <string name="onboarding_restore_back">رجوع</string>
+    <string name="onboarding_phrase_lost_title">لم يتم الاحتفاظ بعبارتك الجديدة</string>
+    <string name="onboarding_phrase_lost_body">أُغلق Gallium بينما كانت عبارة الاسترداد الجديدة على الشاشة، ولأجل أمانك لم تُحفظ في أي مكان. إذا كتبت أيًا من تلك الكلمات، فاشطبها. ستحصل على عبارة جديدة عند إنشاء المحفظة.</string>
+    <string name="onboarding_phrase_lost_ok">حسنًا</string>
 </resources>

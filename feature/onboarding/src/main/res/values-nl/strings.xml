@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">Het back-upbestand is beschadigd en onbruikbaar. Gebruik in plaats daarvan je papieren kopie van de herstelwoorden.</string>
     <string name="onboarding_restore_failed_network">We konden Google Drive niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="onboarding_restore_back">Terug</string>
+    <string name="onboarding_phrase_lost_title">Je nieuwe zin is niet bewaard</string>
+    <string name="onboarding_phrase_lost_body">Gallium werd gesloten terwijl je nieuwe herstelzin op het scherm stond, en voor je veiligheid is die nergens opgeslagen. Heb je een paar van die woorden opgeschreven, streep ze dan door. Je krijgt een nieuwe zin wanneer je de wallet aanmaakt.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

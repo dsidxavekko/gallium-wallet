@@ -100,9 +100,12 @@ class ContactsViewModel @Inject constructor(private val book: ContactBook) : Vie
     fun rename(name: String) {
         val edit = _editing.value ?: return
         viewModelScope.launch {
-            when (val result = savingOrNull { book.save(name, edit.contact.address) }) {
-                null -> Unit
-                SaveContact.Saved -> _editing.value = null
+            // rename() (not save()) so a contact deleted meanwhile is not brought back under the new name.
+            var stored = false
+            val result = savingOrNull { book.rename(name, edit.contact.address).also { stored = true } }
+            if (!stored) return@launch // not saved; the dialog stays open to try again
+            when (result) {
+                null, SaveContact.Saved -> _editing.value = null // renamed, or the contact is gone: nothing to edit
                 else -> _editing.update { it?.copy(problem = result) }
             }
         }

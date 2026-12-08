@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">Soubor zálohy je poškozený a nelze ho použít. Použijte místo něj papírovou kopii obnovovacích slov.</string>
     <string name="onboarding_restore_failed_network">Nepodařilo se spojit s Google Diskem. Zkontrolujte připojení a zkuste to znovu.</string>
     <string name="onboarding_restore_back">Zpět</string>
+    <string name="onboarding_phrase_lost_title">Nová fráze nebyla uložena</string>
+    <string name="onboarding_phrase_lost_body">Gallium se zavřel, zatímco byla nová fráze pro obnovení na obrazovce, a z bezpečnostních důvodů nebyla nikde uložena. Pokud jste si některá z těch slov zapsali, přeškrtněte je. Při vytvoření peněženky dostanete novou frázi.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

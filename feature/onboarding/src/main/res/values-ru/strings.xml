@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">Файл копии повреждён и непригоден. Используйте бумажную запись слов восстановления.</string>
     <string name="onboarding_restore_failed_network">Не удалось связаться с Google Drive. Проверьте соединение и повторите.</string>
     <string name="onboarding_restore_back">Назад</string>
+    <string name="onboarding_phrase_lost_title">Новая фраза не сохранена</string>
+    <string name="onboarding_phrase_lost_body">Gallium закрылся, пока новая фраза восстановления была на экране, и ради безопасности она нигде не сохранена. Если вы уже записали какие-то из тех слов, зачеркните их. При создании кошелька вы получите новую фразу.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

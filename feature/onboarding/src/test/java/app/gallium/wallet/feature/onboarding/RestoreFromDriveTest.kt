@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.onboarding
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.HdWalletFactory
@@ -20,6 +21,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,7 +40,8 @@ class RestoreFromDriveTest {
     private val password = "correct horse battery staple"
 
     private class Wallets(var valid: Boolean = true, private val address: EvmAddress) : HdWalletFactory {
-        override fun generate(wordCount: Int): SeedPhrase = error("unused")
+        override fun generate(wordCount: Int): SeedPhrase =
+            SeedPhrase.parse("legal winner thank year wave sausage worth useful legal winner thank yellow")!!
         override fun isValid(phrase: SeedPhrase) = valid
         override fun isValidWord(word: String) = true
         override fun suggest(prefix: String, limit: Int): List<String> = emptyList()
@@ -208,5 +211,29 @@ class RestoreFromDriveTest {
         advanceUntilIdle()
         vm.onImportConfirmed()
         assertTrue(vm.step.value is OnboardingStep.CreatePin)
+    }
+
+    @Test
+    fun aNewPhraseLostWithTheProcessIsReportedNotSilentlyReplaced() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val backup = CloudBackup(cloud, dispatcher, iterations = 1000)
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val saved = SavedStateHandle()
+        val first = OnboardingViewModel(wallets, Vault(), context, backup, saved)
+        assertFalse(first.phraseLost.value)
+        first.onCreateWallet()
+        first.onWarningAccepted()
+        // Only a flag is kept for after the process died, never the words.
+        assertEquals(setOf("phrase_shown"), saved.keys())
+        assertEquals(true, saved.get<Boolean>("phrase_shown"))
+
+        val restored = SavedStateHandle(mapOf("phrase_shown" to saved.get<Boolean>("phrase_shown")))
+        val afterRestart = OnboardingViewModel(wallets, Vault(), context, backup, restored)
+        assertEquals(OnboardingStep.Welcome, afterRestart.step.value)
+        assertTrue(afterRestart.phraseLost.value)
+        afterRestart.onPhraseLostSeen()
+        assertFalse(afterRestart.phraseLost.value)
+        assertFalse(OnboardingViewModel(wallets, Vault(), context, backup, restored).phraseLost.value)
     }
 }

@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">バックアップファイルが壊れていて使えません。代わりに、紙に書いたリカバリーフレーズを使ってください。</string>
     <string name="onboarding_restore_failed_network">Google Driveに接続できませんでした。接続を確認してもう一度お試しください。</string>
     <string name="onboarding_restore_back">戻る</string>
+    <string name="onboarding_phrase_lost_title">新しいフレーズは保存されませんでした</string>
+    <string name="onboarding_phrase_lost_body">新しいリカバリーフレーズの表示中に Gallium が終了したため、安全のためフレーズはどこにも保存されていません。その単語を書き留めていた場合は線を引いて消してください。ウォレットを作成するときに新しいフレーズが表示されます。</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

@@ -156,6 +156,35 @@ class DriveBackupStoreTest {
     }
 
     @Test
+    fun theNewestFileIsAskedFor() = runTest {
+        reply("""{"files":[{"id":"f1"}]}""")
+        reply("hello")
+        store.get("tok")
+        assertEquals("modifiedTime desc", server.takeRequest().url.queryParameter("orderBy"))
+    }
+
+    @Test
+    fun aFileDeletedSinceTheListingIsCreatedAgain() = runTest {
+        reply("""{"files":[{"id":"gone"}]}""")
+        reply(code = 404)
+        reply("""{"id":"new"}""")
+        store.put("tok", byteArrayOf(7))
+        server.takeRequest()
+        assertEquals("PATCH", server.takeRequest().method)
+        val create = server.takeRequest()
+        assertEquals("POST", create.method)
+        assertTrue(create.url.toString().contains("uploadType=multipart"))
+    }
+
+    @Test
+    fun otherUploadErrorsAreNotRetriedAsANewFile() = runTest {
+        reply("""{"files":[{"id":"f1"}]}""")
+        reply(code = 500)
+        assertThrows(CloudBackupException::class.java) { kotlinx.coroutines.runBlocking { store.put("tok", byteArrayOf(7)) } }
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
     fun downloadReturnsTheBytes() = runTest {
         reply("""{"files":[{"id":"f1"}]}""")
         reply("hello")

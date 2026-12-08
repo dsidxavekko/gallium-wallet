@@ -134,6 +134,13 @@ class NoteCipherTest {
     }
 
     private fun hex(text: String) = ByteArray(text.length / 2) { text.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+    @Test
+    fun aMalformedPrivateKeyReadsNothingInsteadOfThrowing() {
+        val payload = NoteCipher.encrypt("hello", Secp256k1.publicKey(bob))
+        assertNull(NoteCipher.decrypt(payload, bob.copyOf(31)))
+        assertNull(NoteCipher.decrypt(payload, ByteArray(32)))
+        assertNull(NoteCipher.decrypt(payload, ByteArray(32) { 0xff.toByte() }))
+    }
 }
 
 /** Signed transactions produced by ethers.js for the key 0x11…11 (address 0x19E7…Ff2A). */

@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">Le fichier de sauvegarde est endommagé et inutilisable. Utilisez plutôt votre copie papier des mots de récupération.</string>
     <string name="onboarding_restore_failed_network">Impossible de joindre Google Drive. Vérifiez votre connexion et réessayez.</string>
     <string name="onboarding_restore_back">Retour</string>
+    <string name="onboarding_phrase_lost_title">Votre nouvelle phrase n\'a pas été conservée</string>
+    <string name="onboarding_phrase_lost_body">Gallium a été fermé pendant que votre nouvelle phrase de récupération était affichée et, pour votre sécurité, elle n\'a été enregistrée nulle part. Si vous avez noté certains de ces mots, barrez-les. Vous recevrez une nouvelle phrase en créant le portefeuille.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

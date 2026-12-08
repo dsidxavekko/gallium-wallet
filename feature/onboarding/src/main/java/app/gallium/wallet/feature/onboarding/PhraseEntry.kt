@@ -45,9 +45,11 @@ data class PhraseEntry(val words: List<String>, val current: Int) {
      * Anything that is not a–z is dropped from each word, so it shows up as an invalid word to fix.
      */
     fun paste(text: String, isValidPhrase: (List<String>) -> Boolean = { false }): PhraseEntry {
-        val all = text.lowercase().split(Regex("\\s+"))
+        // Only the start of a huge clipboard is looked at: every window of words below is a checksum check.
+        val all = text.take(MAX_PASTE_CHARS).lowercase().split(Regex("\\s+"))
             .map { word -> word.filter { it in 'a'..'z' }.take(MAX_WORD_LENGTH) }
             .filter { it.isNotEmpty() }
+            .take(MAX_PASTE_WORDS)
         if (all.isEmpty()) return this
         // A phrase inside other text ("my seed: …", a note around it): the one run of 24 or 12 words that is a real
         // phrase (its checksum fits) is taken, rather than the first words, which would shift every slot.
@@ -76,6 +78,10 @@ data class PhraseEntry(val words: List<String>, val current: Int) {
     companion object {
         val WORD_COUNTS = setOf(12, 24)
         const val MAX_WORD_LENGTH = 8
+
+        /** A phrase inside pasted text is looked for only in the first words: at most ~2 × 100 checksum checks. */
+        const val MAX_PASTE_WORDS = 100
+        const val MAX_PASTE_CHARS = 4_000
 
         fun empty(count: Int = 12) = PhraseEntry(List(count) { "" }, 0)
 

@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.chain.AssetFormat
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.SharePaid
+import app.gallium.wallet.core.data.SplitBill
 import app.gallium.wallet.core.ui.AssetIcon
 import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.ContactAvatar
@@ -257,7 +258,7 @@ private fun BillContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             LinearProgressIndicator(
-                progress = { bill.paidCount.toFloat() / bill.shares.size },
+                progress = { paidProgress(bill) },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 color = GalliumTheme.colors.success,
                 drawStopIndicator = {},
@@ -345,7 +346,7 @@ private fun PersonDialog(
                         val qr = remember(person.link) { QrMatrix.encode(person.link) }
                         QrCode(qr, stringResource(R.string.split_person_qr_description), Modifier.widthIn(max = 220.dp).fillMaxWidth())
                         Text(stringResource(R.string.split_person_qr_hint, person.name), textAlign = TextAlign.Center)
-                        FilledTonalButton(onClick = onSend, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                        FilledTonalButton(onClick = onSend, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.split_person_send))
                         }
                     }
@@ -394,6 +395,10 @@ internal fun messageForAll(resources: Resources, state: SplitBillUiState): Strin
         append(resources.getString(R.string.split_message_all_footer, me.checksummed))
     }
 }
+
+/** Share of the friends who paid, 0 to 1. A bill without shares (only from a damaged file) counts as done, not NaN. */
+internal fun paidProgress(bill: SplitBill): Float =
+    if (bill.shares.isEmpty()) 1f else bill.paidCount.toFloat() / bill.shares.size
 
 private fun shareText(context: Context, text: String) {
     val send = Intent(Intent.ACTION_SEND)

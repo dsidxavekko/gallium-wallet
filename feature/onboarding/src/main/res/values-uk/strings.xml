@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">Файл копії пошкоджено, його не можна використати. Скористайтеся паперовою копією слів відновлення.</string>
     <string name="onboarding_restore_failed_network">Не вдалося з’єднатися з Google Drive. Перевірте з’єднання й спробуйте ще раз.</string>
     <string name="onboarding_restore_back">Назад</string>
+    <string name="onboarding_phrase_lost_title">Нову фразу не збережено</string>
+    <string name="onboarding_phrase_lost_body">Gallium закрився, поки нова фраза відновлення була на екрані, і з міркувань безпеки її ніде не збережено. Якщо ви вже записали якісь із тих слів, закресліть їх. Під час створення гаманця ви отримаєте нову фразу.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

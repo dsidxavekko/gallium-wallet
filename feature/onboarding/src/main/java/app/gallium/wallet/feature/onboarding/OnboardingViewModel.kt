@@ -1,6 +1,7 @@
 package app.gallium.wallet.feature.onboarding
 
 import android.content.Context
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.crypto.EvmAddress
@@ -93,10 +94,25 @@ class OnboardingViewModel @Inject constructor(
     private val seedVault: SeedVault,
     @ApplicationContext private val context: Context,
     private val cloudBackup: CloudBackup,
+    /** Holds one flag only ("a new phrase was shown"), never the phrase: these bundles can be written to disk. */
+    private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
     private val _step = MutableStateFlow<OnboardingStep>(OnboardingStep.Welcome)
     val step: StateFlow<OnboardingStep> = _step.asStateFlow()
+
+    /**
+     * True when the app was closed (the process ended) while a new phrase was on screen and before the wallet was
+     * saved. That phrase lived only in memory and is gone; the next one will be different, so the person is told to
+     * cross out any words they wrote down instead of the app starting over without a word.
+     */
+    private val _phraseLost = MutableStateFlow(savedState.get<Boolean>(PHRASE_SHOWN) == true)
+    val phraseLost: StateFlow<Boolean> = _phraseLost.asStateFlow()
+
+    fun onPhraseLostSeen() {
+        _phraseLost.value = false
+        savedState[PHRASE_SHOWN] = false
+    }
 
     private var phrase: SeedPhrase? = null
     private var quiz: SeedQuiz? = null
@@ -120,6 +136,7 @@ class OnboardingViewModel @Inject constructor(
 
     fun onWarningAccepted() {
         val newPhrase = phrase ?: walletFactory.generate(12).also { phrase = it }
+        savedState[PHRASE_SHOWN] = true
         _step.update { OnboardingStep.ShowPhrase(newPhrase.words) }
     }
 
@@ -401,6 +418,7 @@ class OnboardingViewModel @Inject constructor(
                 runCatching { seedVault.save(toSave, walletFactory.address(toSave), pin) }.isSuccess
             }
             if (ok) {
+                savedState[PHRASE_SHOWN] = false
                 phrase = null
                 quiz = null
                 entry = PhraseEntry.empty()
@@ -414,6 +432,10 @@ class OnboardingViewModel @Inject constructor(
                 _step.update { OnboardingStep.Error }
             }
         }
+    }
+
+    private companion object {
+        const val PHRASE_SHOWN = "phrase_shown"
     }
 
     override fun onCleared() {

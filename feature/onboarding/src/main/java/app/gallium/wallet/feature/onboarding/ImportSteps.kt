@@ -263,12 +263,12 @@ internal fun ConfirmImportStep(address: EvmAddress, onImport: () -> Unit, onEdit
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onImport, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            Button(onClick = onImport, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.onboarding_confirm_import), style = MaterialTheme.typography.titleMedium)
             }
             OutlinedButton(
                 onClick = onEdit,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 contentPadding = PaddingValues(),
             ) { Text(stringResource(R.string.onboarding_confirm_edit)) }
         }

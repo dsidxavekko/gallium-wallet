@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">El archivo de la copia está dañado y no se puede usar. Usa tu copia en papel de las palabras de recuperación.</string>
     <string name="onboarding_restore_failed_network">No pudimos conectar con Google Drive. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="onboarding_restore_back">Atrás</string>
+    <string name="onboarding_phrase_lost_title">Tu nueva frase no se guardó</string>
+    <string name="onboarding_phrase_lost_body">Gallium se cerró mientras tu nueva frase de recuperación estaba en pantalla y, por seguridad, no se guardó en ningún sitio. Si anotaste alguna de esas palabras, táchala. Recibirás una frase nueva al crear el monedero.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">Plik kopii jest uszkodzony i nie można go użyć. Użyj zamiast tego kartki ze słowami odzyskiwania.</string>
     <string name="onboarding_restore_failed_network">Nie udało się połączyć z Google Drive. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="onboarding_restore_back">Wstecz</string>
+    <string name="onboarding_phrase_lost_title">Nowa fraza nie została zachowana</string>
+    <string name="onboarding_phrase_lost_body">Gallium został zamknięty, gdy nowa fraza odzyskiwania była na ekranie, i ze względów bezpieczeństwa nigdzie jej nie zapisano. Jeśli zapisałeś któreś z tych słów, skreśl je. Przy tworzeniu portfela otrzymasz nową frazę.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

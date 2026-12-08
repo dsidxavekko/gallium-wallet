@@ -107,8 +107,9 @@ class TokenCheckViewModel @Inject constructor(
 
     /** Back inside the screen: from a report to the address field. False when the screen itself should close. */
     fun back(): Boolean {
-        if (openedForToken || _state.value is TokenCheckState.Entry) return false
+        // The running check stops either way: when the screen closes too.
         job?.cancel()
+        if (openedForToken || _state.value is TokenCheckState.Entry) return false
         val token = when (val s = _state.value) {
             is TokenCheckState.Done -> s.report.token
             is TokenCheckState.Checking -> s.token

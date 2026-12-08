@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">Yedek dosyası hasarlı ve kullanılamıyor. Bunun yerine kurtarma kelimelerinizin kâğıt kopyasını kullanın.</string>
     <string name="onboarding_restore_failed_network">Google Drive\'a ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="onboarding_restore_back">Geri</string>
+    <string name="onboarding_phrase_lost_title">Yeni ifadeniz saklanmadı</string>
+    <string name="onboarding_phrase_lost_body">Yeni kurtarma ifadeniz ekrandayken Gallium kapandı ve güvenliğiniz için ifade hiçbir yere kaydedilmedi. O kelimelerden bazılarını yazdıysanız üstlerini çizin. Cüzdanı oluştururken yeni bir ifade alacaksınız.</string>
+    <string name="onboarding_phrase_lost_ok">Tamam</string>
 </resources>

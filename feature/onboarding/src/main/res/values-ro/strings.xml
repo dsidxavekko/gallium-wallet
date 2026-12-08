@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">Fișierul copiei este deteriorat și nu poate fi folosit. Folosește în schimb copia de pe hârtie a cuvintelor de recuperare.</string>
     <string name="onboarding_restore_failed_network">Nu am putut contacta Google Drive. Verifică conexiunea și încearcă din nou.</string>
     <string name="onboarding_restore_back">Înapoi</string>
+    <string name="onboarding_phrase_lost_title">Fraza nouă nu a fost păstrată</string>
+    <string name="onboarding_phrase_lost_body">Gallium s-a închis cât timp noua frază de recuperare era pe ecran și, pentru siguranța ta, nu a fost salvată nicăieri. Dacă ai notat vreunul dintre acele cuvinte, taie-l. Vei primi o frază nouă când creezi portofelul.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

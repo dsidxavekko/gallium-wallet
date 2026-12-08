@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
@@ -192,7 +192,7 @@ private fun ReportStep(
     StepLayout(
         bottom = {
             hidden?.let { now ->
-                OutlinedButton(onClick = onToggleHidden, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                OutlinedButton(onClick = onToggleHidden, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Icon(
                         painterResource(if (now) CoreUiR.drawable.ic_visibility else CoreUiR.drawable.ic_visibility_off),
                         contentDescription = null,
@@ -254,7 +254,7 @@ private fun ReportStep(
 
 @Composable
 private fun IconTonalButton(@DrawableRes icon: Int, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    FilledTonalButton(onClick = onClick, modifier = modifier.height(48.dp)) {
+    FilledTonalButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         Text(text)

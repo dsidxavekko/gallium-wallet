@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">The backup file is damaged and can\'t be used. Use your paper copy of the recovery words instead.</string>
     <string name="onboarding_restore_failed_network">We couldn\'t reach Google Drive. Check your connection and try again.</string>
     <string name="onboarding_restore_back">Back</string>
+    <string name="onboarding_phrase_lost_title">Your new phrase wasn\'t kept</string>
+    <string name="onboarding_phrase_lost_body">Gallium was closed while your new recovery phrase was on screen, and for your safety it was never saved anywhere. If you wrote any of those words down, cross them out. You\'ll get a new phrase when you create the wallet.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

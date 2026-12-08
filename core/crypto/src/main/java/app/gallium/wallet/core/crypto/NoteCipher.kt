@@ -39,11 +39,17 @@ object NoteCipher {
         val ephemeralPublic = Secp256k1.publicKey(ephemeralPrivate)
         val secret = requireNotNull(Secp256k1.sharedSecret(ephemeralPrivate, recipient)) { "Not a valid public key" }
         val key = aesKey(secret, ephemeralPublic, recipient)
-        val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
-        val sealed = cipher(Cipher.ENCRYPT_MODE, key, nonce).doFinal(pad(text.toByteArray(Charsets.UTF_8)))
-        ephemeralPrivate.fill(0)
-        secret.fill(0)
-        return HEADER + ephemeralPublic + nonce + sealed
+        val plain = pad(text.toByteArray(Charsets.UTF_8))
+        try {
+            val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
+            val sealed = cipher(Cipher.ENCRYPT_MODE, key, nonce).doFinal(plain)
+            return HEADER + ephemeralPublic + nonce + sealed
+        } finally {
+            key.fill(0)
+            plain.fill(0)
+            ephemeralPrivate.fill(0)
+            secret.fill(0)
+        }
     }
 
     /**
@@ -55,31 +61,50 @@ object NoteCipher {
         val ephemeralPublic = payload.copyOfRange(HEADER.size, HEADER.size + Secp256k1.COMPRESSED_KEY_BYTES)
         val nonce = payload.copyOfRange(HEADER.size + Secp256k1.COMPRESSED_KEY_BYTES, FIXED_PART)
         val sealed = payload.copyOfRange(FIXED_PART, payload.size)
-        val own = Secp256k1.publicKey(privateKey)
-        val secret = Secp256k1.sharedSecret(privateKey, ephemeralPublic) ?: return null
+        // A malformed key (wrong length, out of range) is "not for this key", not an exception.
+        val own = try {
+            Secp256k1.publicKey(privateKey)
+        } catch (_: IllegalArgumentException) {
+            return null
+        }
+        val secret = try {
+            Secp256k1.sharedSecret(privateKey, ephemeralPublic)
+        } catch (_: IllegalArgumentException) {
+            null
+        } ?: return null
+        val key = aesKey(secret, ephemeralPublic, own)
+        var padded: ByteArray? = null
         return try {
-            val padded = cipher(Cipher.DECRYPT_MODE, aesKey(secret, ephemeralPublic, own), nonce).doFinal(sealed)
-            utf8(unpad(padded) ?: return null)
+            padded = cipher(Cipher.DECRYPT_MODE, key, nonce).doFinal(sealed)
+            val text = unpad(padded) ?: return null
+            try {
+                utf8(text)
+            } finally {
+                text.fill(0)
+            }
         } catch (_: GeneralSecurityException) {
             null
         } finally {
+            padded?.fill(0)
+            key.fill(0)
             secret.fill(0)
         }
     }
 
-    private fun aesKey(secret: ByteArray, ephemeralPublic: ByteArray, recipientPublic: ByteArray): SecretKeySpec {
+    /** The 32-byte AES key; the caller wipes it. */
+    private fun aesKey(secret: ByteArray, ephemeralPublic: ByteArray, recipientPublic: ByteArray): ByteArray {
         // HKDF-SHA256 with one output block: the key is 32 bytes.
         val extract = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(SALT, "HmacSHA256")) }
         val prk = extract.doFinal(secret)
         val expand = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(prk, "HmacSHA256")) }
         val okm = expand.doFinal(ephemeralPublic + recipientPublic + byteArrayOf(1))
         prk.fill(0)
-        return SecretKeySpec(okm, "AES")
+        return okm
     }
 
-    private fun cipher(mode: Int, key: SecretKeySpec, nonce: ByteArray): Cipher =
+    private fun cipher(mode: Int, key: ByteArray, nonce: ByteArray): Cipher =
         Cipher.getInstance("AES/GCM/NoPadding").apply {
-            init(mode, key, GCMParameterSpec(TAG_BYTES * 8, nonce))
+            init(mode, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BYTES * 8, nonce))
             updateAAD(HEADER)
         }
 

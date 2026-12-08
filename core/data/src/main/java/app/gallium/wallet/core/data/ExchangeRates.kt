@@ -2,6 +2,7 @@ package app.gallium.wallet.core.data
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -11,6 +12,7 @@ import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.chain.FxApi
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
 import java.math.BigDecimal
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -89,39 +91,48 @@ class CachedExchangeRates(
     }
 }
 
-private val Context.fxStore: DataStore<Preferences> by preferencesDataStore(name = "fx")
+private val Context.fxStore: DataStore<Preferences> by preferencesDataStore(name = "fx", corruptionHandler = resetWhenDamaged())
 
-/** Public market data only, so plain preferences are fine. */
+/**
+ * Public market data only, so plain preferences are fine. Only a cache: a file that can't be read or written means
+ * "no stored rate", never a failed screen.
+ */
 @Singleton
 class DataStoreRateCache @Inject constructor(@ApplicationContext context: Context) : RateCache, LocalRateCache {
     private val store = context.fxStore
 
+    private suspend fun prefs(): Preferences = store.data.emptyOnReadError().first()
+
+    private suspend fun edit(change: (MutablePreferences) -> Unit) {
+        try {
+            store.edit(change)
+        } catch (_: IOException) {
+            // Only a cache: the rate is fetched again next time.
+        }
+    }
+
     override suspend fun read(): CachedRate? {
-        val prefs = store.data.first()
+        val prefs = prefs()
         val rate = prefs[RATE]?.toBigDecimalOrNull() ?: return null
         val at = prefs[FETCHED_AT] ?: return null
         return CachedRate(rate, at)
     }
 
-    override suspend fun write(rate: CachedRate) {
-        store.edit {
-            it[RATE] = rate.rate.toPlainString()
-            it[FETCHED_AT] = rate.fetchedAt
-        }
+    override suspend fun write(rate: CachedRate) = edit {
+        it[RATE] = rate.rate.toPlainString()
+        it[FETCHED_AT] = rate.fetchedAt
     }
 
     override suspend fun read(currency: Fiat): CachedRate? {
-        val prefs = store.data.first()
+        val prefs = prefs()
         val rate = prefs[stringPreferencesKey("usd_per_${currency.name.lowercase()}")]?.toBigDecimalOrNull() ?: return null
         val at = prefs[longPreferencesKey("usd_per_${currency.name.lowercase()}_at")] ?: return null
         return CachedRate(rate, at)
     }
 
-    override suspend fun write(currency: Fiat, rate: CachedRate) {
-        store.edit {
-            it[stringPreferencesKey("usd_per_${currency.name.lowercase()}")] = rate.rate.toPlainString()
-            it[longPreferencesKey("usd_per_${currency.name.lowercase()}_at")] = rate.fetchedAt
-        }
+    override suspend fun write(currency: Fiat, rate: CachedRate) = edit {
+        it[stringPreferencesKey("usd_per_${currency.name.lowercase()}")] = rate.rate.toPlainString()
+        it[longPreferencesKey("usd_per_${currency.name.lowercase()}_at")] = rate.fetchedAt
     }
 
     private companion object {

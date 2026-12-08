@@ -59,6 +59,27 @@ class ContactsViewModelTest {
     }
 
     @Test
+    fun renamingAContactDeletedMeanwhileDoesNotBringItBack() {
+        val book = Book(Contact("Anna", anna))
+        val vm = ContactsViewModel(book)
+        vm.startEdit(Contact("Anna", anna))
+        // Deleted from elsewhere (an earlier delete that finished first) while the rename dialog was open.
+        kotlinx.coroutines.runBlocking { book.remove(anna) }
+        vm.rename("Anna K")
+        assertEquals(emptyList<Contact>(), vm.contacts.value)
+        assertNull(vm.editing.value)
+    }
+
+    @Test
+    fun renamesAContact() {
+        val vm = ContactsViewModel(Book(Contact("Anna", anna)))
+        vm.startEdit(Contact("Anna", anna))
+        vm.rename("Anna K")
+        assertEquals(listOf(Contact("Anna K", anna)), vm.contacts.value)
+        assertNull(vm.editing.value)
+    }
+
+    @Test
     fun addsAContact() {
         val vm = ContactsViewModel(Book())
         vm.startAdd()

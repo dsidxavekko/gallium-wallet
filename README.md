@@ -65,7 +65,7 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
   the wrong-PIN counter is shared, and the decoy has no widget, alerts or cloud backup. It is meant to buy time, not
   to defeat a forensic examination of the phone (see [SECURITY.md](SECURITY.md)).
 - **Optional alerts** (off by default): incoming money, and suspicious activity (a transaction the app did not send,
-  money gone without one, a new or unlimited permission). Lock-screen versions hide the details.
+  money gone without one, a new or unlimited permission). Notifications never show amounts, names or addresses.
 - **Backup**: a reminder to check that the recovery phrase is still safely written down (a quiz, the phrase is not
   shown), and an optional end-to-end encrypted backup to the user's own Google Drive, protected by a passphrase.
 - **What this app can access**: a screen that lists every permission and why it is needed.

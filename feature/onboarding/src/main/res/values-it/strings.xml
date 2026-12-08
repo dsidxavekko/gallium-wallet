@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">Il file del backup è danneggiato e non si può usare. Usa invece la copia su carta delle parole di recupero.</string>
     <string name="onboarding_restore_failed_network">Non siamo riusciti a raggiungere Google Drive. Controlla la connessione e riprova.</string>
     <string name="onboarding_restore_back">Indietro</string>
+    <string name="onboarding_phrase_lost_title">La nuova frase non è stata conservata</string>
+    <string name="onboarding_phrase_lost_body">Gallium è stato chiuso mentre la nuova frase di recupero era sullo schermo e, per sicurezza, non è stata salvata da nessuna parte. Se hai scritto alcune di quelle parole, cancellale. Riceverai una nuova frase quando crei il wallet.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>

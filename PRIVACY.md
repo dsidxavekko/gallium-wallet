@@ -112,8 +112,9 @@ can see everything it ever did. Do not post your address publicly if you want yo
 
 Incoming-money and suspicious-activity alerts are **off** until you turn them on in Settings. When on, the app checks
 the chain about every 15 minutes in the background (asking the node and, where needed, the explorer or server as
-described above). The result is compared and shown on the phone only. Lock-screen versions of the notifications hide
-the amounts. Scheduled transfers are only reminders on your phone: nothing is signed ahead of time.
+described above). The result is compared and shown on the phone only. Notifications never contain amounts, contact names or
+addresses, not even when the phone shows full notification content on the lock screen: they only say what kind of thing
+happened, and the app shows the details once opened. Scheduled transfers are only reminders on your phone: nothing is signed ahead of time.
 
 ## Clipboard
 

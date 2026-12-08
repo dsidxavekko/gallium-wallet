@@ -92,4 +92,20 @@ class PhraseEntryTest {
         val e = PhraseEntry.empty().paste("my seed is $twelve thanks") { it.joinToString(" ") == twelve }
         assertEquals(twelve.split(" "), e.words)
     }
+
+    @Test
+    fun `a huge paste checks only the start of the text`() {
+        var checks = 0
+        val text = List(50_000) { "word" }.joinToString(" ")
+        PhraseEntry.empty().paste(text) { checks++; false }
+        assertTrue(checks <= 2 * PhraseEntry.MAX_PASTE_WORDS)
+    }
+
+    @Test
+    fun `a phrase near the start of a long paste is still found`() {
+        val phrase = List(12) { "abandon" }
+        val text = "my words: " + phrase.joinToString(" ") + " " + List(5_000) { "noise" }.joinToString(" ")
+        val e = PhraseEntry.empty().paste(text) { it == phrase }
+        assertEquals(phrase, e.words)
+    }
 }

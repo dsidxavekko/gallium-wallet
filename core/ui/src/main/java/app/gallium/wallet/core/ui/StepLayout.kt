@@ -6,11 +6,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -70,14 +71,31 @@ fun StepLayout(
     }
 }
 
-/** The main action of a step: full width, tall, with a spinner while [busy]. */
+/**
+ * A column centred in the space it is given that scrolls once its content no longer fits (a large font size, a long
+ * translation): the top of the lock screen and of a PIN approval, above a pad of fixed height.
+ */
+@Composable
+fun CenteredScrollColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    BoxWithConstraints(modifier) {
+        Column(
+            // At least as tall as the space, so short content stays centred; taller content scrolls.
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            content = content,
+        )
+    }
+}
+
+/** The main action of a step: full width, at least 56 dp tall (taller when the label wraps), with a spinner while [busy]. */
 @Composable
 fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, busy: Boolean = false) {
     val interaction = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
         enabled = enabled && !busy,
-        modifier = modifier.fillMaxWidth().height(56.dp).pressScale(interaction, pressedScale = 0.97f),
+        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp).pressScale(interaction, pressedScale = 0.97f),
         interactionSource = interaction,
     ) {
         Crossfade(busy, animationSpec = tween(Motion.SHORT), label = "busy") { spinning ->
@@ -85,7 +103,8 @@ fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 if (spinning) {
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
                 } else {
-                    Text(text, style = MaterialTheme.typography.titleMedium)
+                    // Grows instead of clipping at a large font size or with a long translation.
+                    Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 }
             }
         }

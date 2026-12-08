@@ -1,6 +1,5 @@
 package app.gallium.wallet.core.ui.pin
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +13,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.gallium.wallet.core.ui.CenteredScrollColumn
 import app.gallium.wallet.core.ui.R
 import app.gallium.wallet.core.ui.SecureWindow
 
@@ -32,11 +32,8 @@ fun PinApproval(
     onBackspace: () -> Unit,
 ) = SecureWindow {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(
-            Modifier.weight(1f).fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        ) {
+        // Scrolls at a large font size, so the title and the wrong-PIN message are never cut off above the pad.
+        CenteredScrollColumn(Modifier.weight(1f).fillMaxWidth()) {
             Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             val message = when {
                 lockedOut -> stringResource(R.string.approve_pin_locked)

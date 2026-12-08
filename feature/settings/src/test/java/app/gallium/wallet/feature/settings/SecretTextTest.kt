@@ -28,7 +28,19 @@ class SecretTextTest {
         assertTrue(secret(numbered))
     }
 
-    @Test fun elevenPhraseWordsAreAllowed() = assertFalse(secret(phrase.split(' ').take(11).joinToString(" ")))
+    @Test fun aPhraseCutToTenWordsIsStillBlocked() = assertTrue(secret(phrase.split(' ').take(10).joinToString(" ")))
+
+    @Test fun nineWordsInARowAreAllowed() = assertFalse(secret(phrase.split(' ').take(9).joinToString(" ")))
+
+    @Test fun aPhraseWithTwoWordsChangedIsStillBlocked() {
+        val words = phrase.split(' ').toMutableList()
+        words[3] = "yaer"
+        words[8] = "legall"
+        assertTrue(secret(words.joinToString(" ")))
+    }
+
+    @Test fun phraseWordsScatteredThroughProseAreAllowed() =
+        assertFalse(secret("legal is the winner and thank you this year, the wave of sausage was worth it, useful to me"))
 
     @Test fun anOrdinarySentenceIsAllowed() =
         assertFalse(secret("Please add a dark mode to the app. The send button is very hard to find, and the screen is slow when I work."))

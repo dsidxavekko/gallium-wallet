@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -221,7 +221,7 @@ private fun SendStep(step: TutorialStep.Send, onSend: (EvmAddress) -> Unit, onMo
                 busy = step.enough && !step.ready,
             )
             if (!step.enough) {
-                OutlinedButton(onClick = onMoreDollars, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                OutlinedButton(onClick = onMoreDollars, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.tutorial_more_dollars))
                 }
             }

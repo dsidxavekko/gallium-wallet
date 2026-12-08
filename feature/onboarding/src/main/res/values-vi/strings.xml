@@ -72,4 +72,7 @@
     <string name="onboarding_restore_failed_damaged">Tệp sao lưu bị hỏng và không dùng được. Hãy dùng bản chép tay các từ khôi phục của bạn.</string>
     <string name="onboarding_restore_failed_network">Chúng tôi không kết nối được Google Drive. Hãy kiểm tra kết nối và thử lại.</string>
     <string name="onboarding_restore_back">Quay lại</string>
+    <string name="onboarding_phrase_lost_title">Cụm từ mới chưa được lưu</string>
+    <string name="onboarding_phrase_lost_body">Gallium đã bị đóng khi cụm từ khôi phục mới đang hiển thị, và vì an toàn, nó không được lưu ở bất kỳ đâu. Nếu bạn đã ghi lại từ nào trong số đó, hãy gạch bỏ. Bạn sẽ nhận cụm từ mới khi tạo ví.</string>
+    <string name="onboarding_phrase_lost_ok">OK</string>
 </resources>
