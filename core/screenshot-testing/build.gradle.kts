@@ -6,7 +6,9 @@ plugins {
 // Shared setup for Roborazzi screenshot tests: feature modules add it as testImplementation.
 android {
     namespace = "app.gallium.wallet.core.screenshot"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig { minSdk = 31 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

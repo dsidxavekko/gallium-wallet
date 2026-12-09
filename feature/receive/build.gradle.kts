@@ -8,7 +8,9 @@ plugins {
 
 android {
     namespace = "app.gallium.wallet.feature.receive"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig { minSdk = 31 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

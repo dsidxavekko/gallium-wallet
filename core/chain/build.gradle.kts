@@ -7,7 +7,9 @@ plugins {
 
 android {
     namespace = "app.gallium.wallet.core.chain"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
         minSdk = 31
         // The user's own server (`gallium.server` in ~/.gradle/gradle.properties or the GALLIUM_SERVER env var). Not a secret.
