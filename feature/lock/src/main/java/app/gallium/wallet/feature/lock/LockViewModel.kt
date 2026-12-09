@@ -49,10 +49,14 @@ data class LockUiState(
 }
 
 @HiltViewModel
-class LockViewModel @Inject constructor(
+class LockViewModel internal constructor(
     private val seedVault: SeedVault,
     private val appLock: AppLock,
+    /** See [SETTLE_MILLIS]; 0 in tests that run on real time. */
+    private val settleMillis: Long,
 ) : ViewModel() {
+
+    @Inject constructor(seedVault: SeedVault, appLock: AppLock) : this(seedVault, appLock, SETTLE_MILLIS)
 
     private val pin = PinBuffer(PinRules.LENGTH)
     private val _state = MutableStateFlow(LockUiState())
@@ -119,6 +123,10 @@ class LockViewModel @Inject constructor(
                     typed.fill('0')
                 }
             }
+            // The same pause after every PIN, whatever it opened. A PIN that opens the other wallet than last time
+            // builds a new UI generation (MainActivity), a few frames of work; it happens here, still under the lock,
+            // so the time until the screen changes doesn't tell which wallet opened (or that the wallet changed).
+            delay(settleMillis)
             when (result) {
                 null -> _state.update { it.copy(entered = 0, checking = false, message = failure) }
                 is PinCheck.Ok -> unlocked()
@@ -157,6 +165,12 @@ class LockViewModel @Inject constructor(
 
     override fun onCleared() = pin.clear()
 }
+
+/**
+ * How long the lock screen stays after a PIN was checked, before it shows the result: longer than building the other
+ * wallet's UI takes (about 50 ms on an emulator, up to 100 ms at the slow end), so that work is hidden under the lock.
+ */
+internal const val SETTLE_MILLIS = 150L
 
 internal fun secondsCeil(millis: Long): Long = (millis + 999) / 1000
 
