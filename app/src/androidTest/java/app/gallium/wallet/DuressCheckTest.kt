@@ -143,10 +143,14 @@ class DuressCheckTest {
         }
     }
 
-    /** The app's device secret (core:data's internal DeviceSecret), so the test opens the same vault as the app. */
+    /**
+     * The app's device secret (core:data's internal DeviceSecret), so the test opens the same vault as the app. The
+     * vault already exists here (setUp saved the wallets), so the secret must be the one it was made with.
+     */
     private fun deviceSecret(): ByteArray {
         val type = Class.forName("app.gallium.wallet.core.data.DeviceSecret")
-        return type.getMethod("get", Context::class.java).invoke(type.getField("INSTANCE").get(null), context) as ByteArray
+        val get = type.getMethod("get", Context::class.java, Boolean::class.javaPrimitiveType)
+        return get.invoke(type.getField("INSTANCE").get(null), context, true) as ByteArray
     }
 
     private fun vaultFile(): File = hooks.profilePaths().vaultFile()
