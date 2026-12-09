@@ -47,7 +47,8 @@ data class ActivityState(
 
 /**
  * Loads history from the explorer (two requests: transactions and token transfers) and keeps the last
- * [CACHE_SIZE] items in an encrypted file, so the list shows instantly and offline. Automatic refreshes run
+ * [CACHE_SIZE] items in an encrypted file, so the list shows instantly and offline (the real wallet only: the decoy's
+ * list stays in memory). Automatic refreshes run
  * at most every [MIN_INTERVAL_MS]; the explorer allows only a few requests per minute per phone.
  */
 class ActivityRepository(
@@ -161,6 +162,11 @@ class ActivityRepository(
      * on until the app restarts.
      */
     private suspend fun readCache() {
+        if (loadedFor == WalletProfile.DECOY) {
+            // The decoy's history is kept in memory only (see writeCache): there is no file to read.
+            cacheRead = true
+            return
+        }
         val cached = withContext(io) {
             val file = AtomicFile(cacheFileOf())
             if (!file.baseFile.exists()) return@withContext Result.success(null)
@@ -174,6 +180,9 @@ class ActivityRepository(
 
     private suspend fun writeCache(items: List<Activity>, names: Map<EvmAddress, String>) = withContext(io) {
         if (loadedFor != profile.value) return@withContext // the wallet changed meanwhile: only a cache
+        // Never a file for the decoy: one next to the PIN vault would show that a second wallet exists, and it would
+        // stay behind after a panic PIN. Its history comes from the explorer again on the next start.
+        if (loadedFor == WalletProfile.DECOY) return@withContext
         val file = AtomicFile(cacheFileOf())
         val out = try {
             file.startWrite()
