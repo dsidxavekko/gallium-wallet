@@ -6,7 +6,9 @@ plugins {
 // QR scanning (CameraX + ZXing) and reading payment codes, shared by Send and Contacts.
 android {
     namespace = "app.gallium.wallet.core.scan"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig { minSdk = 31 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

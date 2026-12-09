@@ -5,7 +5,9 @@ plugins {
 // Tap to receive: the phone acts as an NFC tag holding one payment link (see Type4Tag).
 android {
     namespace = "app.gallium.wallet.core.nfc"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig { minSdk = 31 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

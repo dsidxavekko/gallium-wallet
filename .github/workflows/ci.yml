@@ -37,9 +37,9 @@ jobs:
         with:
           # Only main writes the build cache, so a pull request cannot plant entries a later main build trusts.
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-      # The platform the app compiles against (compileSdk 37), installed explicitly instead of trusting the runner image.
+      # The platform the app compiles against (compileSdk 37.1), installed explicitly instead of trusting the runner image.
       - name: Android SDK platform
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" > /dev/null
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" > /dev/null
       # verifyRoborazziDebug compares key screens with the reference images in src/test/screenshots.
       - name: Lint
         run: ./gradlew lintDebug --console=plain

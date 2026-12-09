@@ -51,7 +51,7 @@ def main():
             f"&& unzip -q tools.zip && mv cmdline-tools {SDK_ROOT}/cmdline-tools/latest && rm tools.zip",
             f"yes | {SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true",
             f"{SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager "
-            "'platforms;android-37.0' 'build-tools;36.1.0' 'platform-tools'",
+            "'platforms;android-37.1' 'build-tools;36.1.0' 'platform-tools'",
         )
     )
     try:
