@@ -15,11 +15,14 @@ import java.math.BigInteger
 import java.nio.file.Files
 import javax.crypto.Cipher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -110,6 +113,24 @@ class ActivityRepositoryTest {
         repo.refresh()
         assertEquals("0x01", repo.state.value.items!!.single().hash)
         assertEquals(friend, (repo.find("0x01")!!.kind as Activity.Kind.Received).from)
+    }
+
+    @Test
+    fun theDecoyKeepsItsHistoryInMemoryOnly() = runTest {
+        val explorer = Explorer().apply { transfers += incoming("0x01", 150) }
+        val profile = MutableStateFlow(WalletProfile.DECOY)
+        val repo = ActivityRepository(
+            Vault(owner), explorer, ArcNetwork.TESTNET, { file }, PlainSealer, { clock }, StandardTestDispatcher(testScheduler), profile,
+        )
+        repo.refresh()
+        assertEquals("0x01", repo.state.value.items!!.single().hash)
+        // A file next to the PIN vault would show that a second wallet exists.
+        assertFalse(file.exists())
+
+        profile.value = WalletProfile.REAL
+        testScheduler.advanceUntilIdle()
+        repo.refresh()
+        assertTrue(file.exists())
     }
 
     /** A sealer whose Keystore key is unavailable for the first [failures] opens. */
