@@ -1,7 +1,7 @@
 # Android PIN vault preview
 
 This draft uses the experimental v2 changes from
-[duress-vault ef658a6](https://github.com/dsidxavekko/duress-vault/commit/ef658a629556ad31e750aaf0b8f5bb126cb3ac9a)
+[duress-vault 5c26c5e](https://github.com/dsidxavekko/duress-vault/commit/5c26c5eb438699a30ecfd95ff6301135934a6834)
 on top of the 0.1.0-alpha.8 implementation. The published alpha.8 AAR only supports v1.
 The preview was built locally, has no release attestation and has not been independently audited.
 Replace it with a verified release before distribution. The v2 upgrade is one-way.
