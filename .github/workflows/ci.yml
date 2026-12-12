@@ -37,6 +37,8 @@ jobs:
         with:
           # Only main writes the build cache, so a pull request cannot plant entries a later main build trusts.
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - name: Verify publisher signatures against pinned dependency hashes
+        run: ./gradlew -p gradle/signatures verifySignatures --console=plain
       # The platform the app compiles against (compileSdk 37.1), installed explicitly instead of trusting the runner image.
       - name: Android SDK platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" > /dev/null
