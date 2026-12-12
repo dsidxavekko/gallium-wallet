@@ -1,0 +1,68 @@
+import groovy.xml.XmlSlurper
+import java.security.MessageDigest
+import org.gradle.api.artifacts.verification.DependencyVerificationMode
+
+// Resolve only binaries, without loading the Android plugins or evaluating the app build.
+repositories {
+    google {
+        content {
+            includeGroup 'com.android.tools.build'
+            includeGroup 'androidx.biometric'
+            includeGroup 'androidx.compose'
+            includeGroup 'androidx.compose.ui'
+        }
+        metadataSources { artifact() }
+    }
+    mavenCentral { metadataSources { artifact() } }
+}
+
+if (gradle.startParameter.dependencyVerificationMode != DependencyVerificationMode.STRICT) {
+    throw new GradleException('Publisher verification requires strict dependency verification')
+}
+
+// Select Compose UI from the same signed BOM as the app. No transitive resolution.
+def bom = dependencies.create("androidx.compose:compose-bom:${libs.versions.composeBom.get()}@pom")
+def bomConfig = configurations.detachedConfiguration(bom)
+def uiVersion = new XmlSlurper().parse(bomConfig.singleFile).dependencyManagement.dependencies.dependency.find {
+    it.groupId == 'androidx.compose.ui' && it.artifactId == 'ui-android'
+}.version.text()
+if (!(uiVersion ==~ /[0-9]+\.[0-9]+\.[0-9]+/)) throw new GradleException('Expected a stable Compose UI version')
+
+def binaries = [
+    "androidx.compose.ui:ui-android:${uiVersion}@aar",
+    "org.jetbrains.kotlin:kotlin-gradle-plugin:${libs.versions.kotlin.get()}:gradle96@jar",
+    "org.bouncycastle:bcprov-jdk18on:${libs.versions.bouncyCastle.get()}@jar",
+    "net.java.dev.jna:jna:${libs.versions.jna.get()}@aar",
+    "com.squareup.okhttp3:okhttp-android:${libs.versions.okhttp.get()}@aar",
+    "org.jetbrains.kotlin:kotlin-stdlib:${libs.versions.kotlin.get()}@jar",
+    "com.android.tools.build:gradle:${libs.versions.agp.get()}@jar",
+    "androidx.biometric:biometric:${libs.versions.biometric.get()}@aar",
+]
+def targets = binaries.collect { dependencies.create(it) }
+def binariesConfig = configurations.detachedConfiguration(*targets)
+binariesConfig.transitive = false
+def signedArtifacts = binariesConfig.incoming.artifacts.resolvedArtifacts
+
+def pins = file('../verification-metadata.xml')
+tasks.register('verifySignatures') {
+    inputs.files(binariesConfig, bomConfig)
+    inputs.file(pins)
+    doLast {
+        def components = new XmlSlurper().parse(pins).components.component
+        def resolved = signedArtifacts.get() + bomConfig.incoming.artifacts.artifacts
+        if (resolved.size() != targets.size() + 1) throw new GradleException('Missing signed binaries')
+        resolved.each { artifact ->
+            def id = artifact.id.componentIdentifier
+            def entry = components.findAll {
+                it.@group == id.group && it.@name == id.module && it.@version == id.version
+            }
+            def extension = artifact.file.name.tokenize('.').last()
+            def binary = entry.artifact.findAll { it.@name.text().endsWith("." + extension) }
+            def hash = MessageDigest.getInstance('SHA-256').digest(artifact.file.bytes).encodeHex().toString()
+            if (entry.size() != 1 || binary.size() != 1 || binary.sha256.size() != 1 || binary.sha256.@value.text() != hash) {
+                throw new GradleException("Missing, ambiguous or mismatched SHA-256 pin for $id")
+            }
+            logger.lifecycle("Verified PGP and SHA-256 for $id")
+        }
+    }
+}

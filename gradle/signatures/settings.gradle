@@ -1,0 +1,6 @@
+rootProject.name = 'publisher-signatures'
+dependencyResolutionManagement {
+    versionCatalogs {
+        libs { from(files('../libs.versions.toml')) }
+    }
+}

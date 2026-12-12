@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.4.xsd">
+   <configuration>
+      <verify-metadata>true</verify-metadata>
+      <verify-signatures>true</verify-signatures>
+      <key-servers enabled="false"/>
+      <trusted-keys>
+         <trusted-key id="5DD80B0DDCCBE005F0A47FD66751E1A6E2001B8D" group="com.squareup.okhttp3"/>
+         <trusted-key id="6F538074CCEBF35F28AF9B066A0975F8B1127B83" group="org.jetbrains.kotlin"/>
+         <trusted-key id="7B121B76A7ED6CE6E60AD51784E913A8E3A748C0" group="org.bouncycastle"/>
+         <trusted-key id="FA7929F83AD44C4590F6CC6815C71C0A4E0B8EDD" group="net.java.dev.jna"/>
+         <trusted-key id="0E225917414670F4442C250DFD533C07C264648F" group="com.android.tools.build"/>
+         <trusted-key id="0E225917414670F4442C250DFD533C07C264648F" group="androidx.biometric"/>
+         <trusted-key id="0E225917414670F4442C250DFD533C07C264648F" group="androidx.compose"/>
+         <trusted-key id="0E225917414670F4442C250DFD533C07C264648F" group="androidx.compose.ui"/>
+      </trusted-keys>
+   </configuration>
+   <components/>
+</verification-metadata>

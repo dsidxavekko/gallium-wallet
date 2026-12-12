@@ -155,6 +155,9 @@ gpr.key=<token>
 ./gradlew verifyRoborazziDebug      # screenshot tests
 ```
 
+Before building a release, run `./gradlew -p gradle/signatures verifySignatures`.
+CI runs this [publisher signature check](gradle/signatures/README.md) before the Android build.
+
 Release signing reads `gallium.keystore`, `gallium.keystore.password`, `gallium.key.alias` and
 `gallium.key.password` from `~/.gradle/gradle.properties`.
 
