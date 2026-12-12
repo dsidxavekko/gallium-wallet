@@ -322,7 +322,7 @@ class ProfiledSeedVaultTest {
         stores.edit("settings") { it[tutorial] = true }
         // Written into the decoy's slot through its session: no DataStore file, the vault keeps its size.
         assertTrue(File(context.filesDir, "datastore").list().orEmpty().none { Regex("[0-9a-f]{32}\\.preferences_pb").matches(it) })
-        assertEquals(16637L, paths.vaultFile().length())
+        assertEquals(16925L, paths.vaultFile().length())
 
         // The same decoy unlocked again in this process, then after a restart: the preference is still there.
         assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault.unlock(decoyPin.toCharArray()))
@@ -338,15 +338,24 @@ class ProfiledSeedVaultTest {
     }
 
     @Test
-    fun theDecoyCannotChangeItsOwnPin() {
+    fun decoyChangesOnlyItsOwnPinAndKeepsSettings() = runBlocking {
         val vault = both()
         assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault.unlock(decoyPin.toCharArray()))
-        try {
-            vault.changePin(decoyPin.toCharArray(), "111222".toCharArray())
-            fail("Only the real PIN can change a slot's PIN")
-        } catch (_: UnsupportedOperationException) {
-        }
-        assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault().unlock(decoyPin.toCharArray()))
+        assertTrue(vault.canChangePin())
+        val next = "684291"
+        assertTrue(vault.changePin(realPin.toCharArray(), next.toCharArray()) is PinCheck.Wrong)
+        assertEquals(PinCheck.Ok(Unit), vault.changePin(decoyPin.toCharArray(), next.toCharArray()))
+        val key = booleanPreferencesKey("tutorial_done")
+        ProfileDataStores(context, paths, active).edit("settings") { it[key] = true }
+        val reopened = vault()
+        assertTrue(reopened.unlock(decoyPin.toCharArray()) is PinCheck.Wrong)
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), reopened.unlock(next.toCharArray()))
+        assertEquals(PinCheck.Ok(decoyPhrase), reopened.readPhrase(next.toCharArray()))
+        assertEquals(decoyAddress, reopened.address())
+        assertEquals(true, ProfileDataStores(context, paths, active).store("settings").data.first()[key])
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), reopened.unlock(realPin.toCharArray()))
+        assertEquals(PinCheck.Ok(realPhrase), reopened.readPhrase(realPin.toCharArray()))
+        assertEquals(PinCheck.Ok(Unit), reopened.changeDecoyPin(realPin.toCharArray(), next.toCharArray(), decoyPin.toCharArray()))
     }
 
     @Test
