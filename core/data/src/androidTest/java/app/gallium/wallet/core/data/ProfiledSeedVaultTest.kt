@@ -17,6 +17,11 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import uniffi.duress_ffi.CreateConfig
+import uniffi.duress_ffi.KdfConfig
+import uniffi.duress_ffi.Profile
+import uniffi.duress_ffi.Vault
+import uniffi.duress_ffi.VaultConfig
 
 @RunWith(AndroidJUnit4::class)
 class ProfiledSeedVaultTest {
@@ -335,6 +340,43 @@ class ProfiledSeedVaultTest {
         // The real wallet does not see it.
         assertEquals(PinCheck.Ok(WalletProfile.REAL), afterRestart.unlock(realPin.toCharArray()))
         assertEquals(null, ProfileDataStores(context, paths, active).store("settings").data.first()[tutorial])
+    }
+
+    @Test
+    fun existingV1WalletUpgradesOnlyOnPrimaryUnlock() {
+        realOnly()
+        val file = paths.vaultFile()
+        val primary = Vault.withFile(file.path, VaultConfig(deviceSecret = DeviceSecret.get(context, true))).use { source ->
+            source.unlock(realPin.encodeToByteArray()).use { it.profile() }
+        }
+        // Recreate the test fixture using the library's default v1 writer and the original wallet key.
+        check(file.delete())
+        val secret = decoyPhrase.reveal().encodeToByteArray()
+        try {
+            Vault.withFile(file.path, VaultConfig(deviceSecret = DeviceSecret.get(context, true))).use { legacy ->
+                legacy.create(CreateConfig(KdfConfig()), realPin.encodeToByteArray(), primary).use { admin ->
+                    val settings = """{"k":"d","a":"${decoyAddress.checksummed}"}"""
+                    val id = admin.addDecoy(decoyPin.encodeToByteArray(), Profile(secret, settings.encodeToByteArray()))
+                    val directory = """{"k":"r","d":{"i":$id,"a":"${decoyAddress.checksummed}"}}"""
+                    admin.save(Profile(primary.secret, directory.encodeToByteArray()))
+                }
+            }
+        } finally {
+            primary.secret.fill(0)
+            secret.fill(0)
+        }
+        val wallet = vault()
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), wallet.unlock(decoyPin.toCharArray()))
+        assertFalse(wallet.canChangePin())
+        assertEquals(16637L, file.length())
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), wallet.unlock(realPin.toCharArray()))
+        assertEquals(16925L, file.length())
+        assertEquals(decoyAddress, wallet.decoyAddress())
+        assertEquals(PinCheck.Ok(realPhrase), wallet.readPhrase(realPin.toCharArray()))
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), wallet.unlock(decoyPin.toCharArray()))
+        assertTrue(wallet.canChangePin())
+        assertEquals(PinCheck.Ok(Unit), wallet.changePin(decoyPin.toCharArray(), "684291".toCharArray()))
+        assertEquals(PinCheck.Ok(decoyPhrase), wallet.readPhrase("684291".toCharArray()))
     }
 
     @Test

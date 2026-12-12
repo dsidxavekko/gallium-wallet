@@ -90,7 +90,7 @@ Two kinds of automatic checks run on every change (they are part of `testDebugUn
 - **The decoy wallet is a deterrent, not a vault.** It helps against someone who forces the user to unlock the app and
   does not know it exists. It is not built to survive an examination of the phone with root or forensic tools: the
   vault file does not show whether a decoy exists, but once the decoy has been used its encrypted files (with random
-  names) are on the phone. Inside the decoy, "Change PIN" always fails, because only the real PIN can change PINs.
+  names) are on the phone. For an existing v1 vault, the decoy lacks "Change PIN" until a primary PIN unlock upgrades the file.
   A decoy made by 0.8.x cannot be moved into the vault (that would need both PINs): it is deleted on the first unlock
   after the update and has to be set up again; its money stays on its address. Once a decoy exists the fingerprint prompt no longer appears on the lock screen, which someone who knows the user's
   habits may notice. A decoy is only believable with a small real balance on its own address. Money on it is
