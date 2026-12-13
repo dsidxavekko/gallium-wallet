@@ -54,9 +54,10 @@ class LockViewModel internal constructor(
     private val appLock: AppLock,
     /** See [SETTLE_MILLIS]; 0 in tests that run on real time. */
     private val settleMillis: Long,
+    private val minimumMillis: Long = 0,
 ) : ViewModel() {
 
-    @Inject constructor(seedVault: SeedVault, appLock: AppLock) : this(seedVault, appLock, SETTLE_MILLIS)
+    @Inject constructor(seedVault: SeedVault, appLock: AppLock) : this(seedVault, appLock, SETTLE_MILLIS, MINIMUM_PIN_MILLIS)
 
     private val pin = PinBuffer(PinRules.LENGTH)
     private val _state = MutableStateFlow(LockUiState())
@@ -102,6 +103,7 @@ class LockViewModel internal constructor(
     }
 
     private fun check() {
+        val started = SystemClock.elapsedRealtime()
         val typed = pin.copy()
         pin.clear()
         _state.update { it.copy(checking = true) }
@@ -123,10 +125,10 @@ class LockViewModel internal constructor(
                     typed.fill('0')
                 }
             }
-            // The same pause after every PIN, whatever it opened. A PIN that opens the other wallet than last time
-            // builds a new UI generation (MainActivity), a few frames of work; it happens here, still under the lock,
-            // so the time until the screen changes doesn't tell which wallet opened (or that the wallet changed).
-            delay(settleMillis)
+            // Count storage, profile switching and UI work against one deadline from the last digit.
+            // Even on slow devices keep the new wallet under the lock while its UI settles.
+            val elapsed = SystemClock.elapsedRealtime() - started
+            delay(pinPresentationDelay(elapsed, minimumMillis, settleMillis))
             when (result) {
                 null -> _state.update { it.copy(entered = 0, checking = false, message = failure) }
                 is PinCheck.Ok -> unlocked()
@@ -171,6 +173,10 @@ class LockViewModel internal constructor(
  * wallet's UI takes (about 50 ms on an emulator, up to 100 ms at the slow end), so that work is hidden under the lock.
  */
 internal const val SETTLE_MILLIS = 150L
+private const val MINIMUM_PIN_MILLIS = 1_000L
+
+internal fun pinPresentationDelay(elapsed: Long, minimum: Long, settle: Long): Long =
+    maxOf(settle, minimum - elapsed)
 
 internal fun secondsCeil(millis: Long): Long = (millis + 999) / 1000
 

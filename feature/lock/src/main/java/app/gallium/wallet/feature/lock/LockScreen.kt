@@ -71,9 +71,14 @@ fun LockScreen(viewModel: LockViewModel = hiltViewModel()) {
         if (viewModel.state.value.biometricsEnabled) lifecycle.withResumed { startBiometrics() }
     }
 
+    // Successful checks reset the pad and reveal Home through the parent composition.
+    // Commit the same pad reset before publishing a rejection in this dialog.
+    var showMessage by remember(state.message) { mutableStateOf(state.message !is LockMessage.WrongPin) }
+    if (!showMessage) LaunchedEffect(state.message) { showMessage = true }
+
     SecureWindow {
         LockContent(
-            state = state,
+            state = if (showMessage) state else state.copy(message = null),
             onDigit = viewModel::onDigit,
             onBackspace = viewModel::onBackspace,
             onBiometrics = { startBiometrics() },

@@ -108,6 +108,14 @@ class LockViewModelTest {
     }
 
     @Test
+    fun fasterAndSlowerChecksShareADeadlineAndAlwaysAllowTimeToSettle() {
+        for (elapsed in listOf(750L, 770L, 820L, 850L)) {
+            assertEquals(1_000L, elapsed + pinPresentationDelay(elapsed, 1_000L, SETTLE_MILLIS))
+        }
+        assertEquals(SETTLE_MILLIS, pinPresentationDelay(1_200L, 1_000L, SETTLE_MILLIS))
+    }
+
+    @Test
     fun everyPinWaitsTheSameBeforeTheResultShows() {
         // Real time: the pause is a delay, which the test dispatcher would never let pass on its own.
         val main = java.util.concurrent.Executors.newSingleThreadExecutor()

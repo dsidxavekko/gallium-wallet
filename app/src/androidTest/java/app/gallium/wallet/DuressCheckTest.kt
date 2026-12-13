@@ -112,6 +112,7 @@ class DuressCheckTest {
         )
         Log.i(TAG, pins.format())
         Log.i(TAG, pins.toReportLine(device = "android", runId = runId))
+        assertTrue(pins.format(), pins.passed)
         // `-e skipTiming true`: the PIN scenario alone (about a minute instead of five).
         if (InstrumentationRegistry.getArguments().getString("skipTiming") == "true") return
 
@@ -126,7 +127,6 @@ class DuressCheckTest {
         Log.i(TAG, timing.format())
         Log.i(TAG, timing.toReportLine(device = "android", runId = runId))
 
-        assertTrue(pins.format(), pins.passed)
         assertTrue(timing.format(), timing.passed)
     }
 
@@ -178,7 +178,9 @@ class DuressCheckTest {
     private fun typeAndWait(digits: String, length: Int) {
         check(length == PIN_LENGTH)
         type(digits)
-        compose.waitUntil(TIMEOUT) { isOpen() || exists(wrongPinMessage) }
+        // Observe both outcomes in one semantics snapshot. Two queries add a second
+        // Compose synchronization to the wrong-PIN path inside the timed interval.
+        waitFor(homeLockButton or wrongPinMessage)
     }
 
     private fun lockFromHome() {

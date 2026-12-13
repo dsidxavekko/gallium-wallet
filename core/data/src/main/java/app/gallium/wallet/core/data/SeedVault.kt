@@ -67,6 +67,9 @@ interface SeedVault {
     /** Turns biometric unlock off; the PIN keeps working. */
     fun disableBiometrics()
 
+    /** Whether the current profile can rotate its PIN in this vault format. */
+    fun canChangePin(): Boolean = true
+
     /** Replaces the PIN. [oldPin] is checked (and counted) like any PIN entry; the wallet key itself is unchanged. */
     fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit>
 
