@@ -178,7 +178,9 @@ class DuressCheckTest {
     private fun typeAndWait(digits: String, length: Int) {
         check(length == PIN_LENGTH)
         type(digits)
-        compose.waitUntil(TIMEOUT) { isOpen() || exists(wrongPinMessage) }
+        // Observe both outcomes in one semantics snapshot. Two queries add a second
+        // Compose synchronization to the wrong-PIN path inside the timed interval.
+        waitFor(homeLockButton or wrongPinMessage)
     }
 
     private fun lockFromHome() {
