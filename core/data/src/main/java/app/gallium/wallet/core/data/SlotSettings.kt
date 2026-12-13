@@ -16,7 +16,8 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -137,6 +138,10 @@ class SlotSettings(io: ProfileSettings) {
                     return@withLock
                 }
             }
+        } else if (_unsaved.value && !tryPersist(stores.value)) {
+            // Another collector may have loaded these values into memory after a failed write.
+            // Keep the only durable copy until the slot accepts them.
+            return@withLock
         }
         legacy.delete()
     }
@@ -179,7 +184,7 @@ class SlotSettings(io: ProfileSettings) {
             } catch (_: Exception) {
                 null
             } finally {
-                scope.cancel()
+                scope.coroutineContext.job.cancelAndJoin()
             }
         }
 

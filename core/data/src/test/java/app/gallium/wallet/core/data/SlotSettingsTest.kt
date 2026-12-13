@@ -10,7 +10,8 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -90,11 +91,19 @@ class SlotSettingsTest {
         val legacy = File(context.filesDir, "datastore/legacy-settings.preferences_pb")
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         PreferenceDataStoreFactory.create(scope = scope, produceFile = { legacy }).edit { it[balance] = "y".repeat(500) }
-        scope.cancel()
+        scope.coroutineContext.job.cancelAndJoin()
 
         val slot = SmallSlot(limit = 200)
         val store = SlotSettings(slot).store("settings", legacy)
         assertEquals("y".repeat(500), store.data.first()[balance])
         assertTrue(legacy.exists())
+        // A second collector must not mistake the in-memory fallback for a successful migration.
+        assertEquals("y".repeat(500), store.data.first()[balance])
+        assertTrue(legacy.exists())
+
+        slot.limit = 4_000
+        assertEquals("y".repeat(500), store.data.first()[balance])
+        assertFalse(legacy.exists())
+        assertEquals("y".repeat(500), SlotSettings(slot).store("settings").data.first()[balance])
     }
 }

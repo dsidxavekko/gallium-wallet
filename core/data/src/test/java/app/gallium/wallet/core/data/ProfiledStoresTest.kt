@@ -5,7 +5,8 @@ import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Fiat
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStoreFile
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -253,7 +254,7 @@ class ProfiledStoresTest {
         val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
         androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(scope = scope, produceFile = { old })
             .edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("tutorial_done")] = true }
-        scope.cancel()
+        scope.coroutineContext.job.cancelAndJoin()
         assertTrue(old.exists())
 
         active.set(WalletProfile.DECOY)
