@@ -31,7 +31,7 @@ dependencies {
     // duress-vault (MIT OR Apache-2.0): the PIN vault for the real and decoy wallets. The release AAR from
     // github.com/dsidxavekko/duress-vault, checked with SHA256SUMS and `gh attestation verify` before it was added.
     // Dependency verification does not cover file dependencies: verifyLocalLibraries (below) pins its SHA-256.
-    implementation(files("libs/duress-android-0.1.0-alpha.4.aar"))
+    implementation(files("libs/duress-android-0.1.0-alpha.9.aar"))
     implementation(libs.jna) { artifact { type = "aar" } }
     api(libs.kotlinx.coroutines.core)
     implementation(libs.hilt.android)

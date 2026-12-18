@@ -242,7 +242,7 @@ dependencies {
 
     // The duress-vault integration check (DuressCheckTest): drives the lock screen like a person would.
     // io.duress.check and the vault bindings come from the same AAR core:data uses.
-    androidTestImplementation(files("../core/data/libs/duress-android-0.1.0-alpha.4.aar"))
+    androidTestImplementation(files("../core/data/libs/duress-android-0.1.0-alpha.9.aar"))
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.runner)
