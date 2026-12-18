@@ -208,15 +208,13 @@ private fun Overview(
                     if (!step.decoyExists && (step.biometricsOn || step.biometricsAvailable)) onBiometricsSwitch(!step.biometricsOn)
                 },
             )
-            if (step.canChangePin) {
-                GroupedItem(
-                    leading = { SecurityIcon(CoreUiR.drawable.ic_key) },
-                    headline = { Text(stringResource(R.string.security_change_pin)) },
-                    supporting = { Text(stringResource(R.string.security_change_pin_hint)) },
-                    trailing = { Icon(painterResource(CoreUiR.drawable.ic_chevron_right), contentDescription = null) },
-                    onClick = onChangePin,
-                )
-            }
+            GroupedItem(
+                leading = { SecurityIcon(CoreUiR.drawable.ic_key) },
+                headline = { Text(stringResource(R.string.security_change_pin)) },
+                supporting = { Text(stringResource(R.string.security_change_pin_hint)) },
+                trailing = { Icon(painterResource(CoreUiR.drawable.ic_chevron_right), contentDescription = null) },
+                onClick = onChangePin,
+            )
             if (step.decoyEntry) {
                 GroupedItem(
                     leading = { SecurityIcon(CoreUiR.drawable.ic_shield) },

@@ -19,7 +19,6 @@ import uniffi.duress_ffi.Profile
 import uniffi.duress_ffi.Session
 import uniffi.duress_ffi.Vault
 import uniffi.duress_ffi.VaultConfig
-import uniffi.duress_ffi.vaultV2FileLen
 
 /**
  * The app's [SeedVault] and [DecoyWallet], on top of the duress vault (duress-vault; the file `s/c7` under
@@ -99,11 +98,7 @@ class ProfiledSeedVault @Inject constructor(
         try {
             walletKey = real.saveWithoutPin(phrase, address)
             val state = RealState()
-            pin.asBytes { bytes ->
-                vault.create(CreateConfig(KdfConfig()), bytes, Profile(walletKey.copyOf(), state.encode())).use {
-                    it.upgradeToV2()
-                }
-            }
+            pin.asBytes { bytes -> vault.create(CreateConfig(KdfConfig()), bytes, Profile(walletKey.copyOf(), state.encode())).close() }
             realState = state
         } catch (e: Exception) {
             real.erase()
@@ -126,24 +121,13 @@ class ProfiledSeedVault @Inject constructor(
 
     override fun pinLockoutRemaining(): Long = tracker.remainingLockout()
 
-    // A v1 decoy can still unlock before the first primary PIN unlock after the update.
-    override fun canChangePin(): Boolean = !active.isDecoy || paths.vaultFile().length() == vaultV2FileLen().toLong()
-
-    @Synchronized
+    /**
+     * Replaces the PIN of the real wallet. Inside the decoy this always fails: the vault changes a slot's PIN only with
+     * the real PIN, which the decoy must never ask for.
+     */
     override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> {
         require(PinRules.isWellFormed(newPin)) { "PIN must be ${PinRules.LENGTH} digits" }
-        if (active.isDecoy) {
-            val current = checkNotNull(decoySession)
-            return tracker.attempt(
-                open = {
-                    openAny(oldPin)?.use { opened ->
-                        if (opened is Opened.Decoy && opened.address == decoyAddress) current else null
-                    }
-                },
-                // Rotate on the live handle so subsequent settings writes use the new binding.
-                use = { session -> newPin.asBytes(session::changePin) },
-            )
-        }
+        if (active.isDecoy) throw UnsupportedOperationException("A decoy's PIN is changed from the real wallet")
         return tracker.attempt(open = { openAdmin(oldPin) }, use = { admin ->
             admin.use { newPin.asBytes(it::changePrimaryPin) }
         })
@@ -190,7 +174,7 @@ class ProfiledSeedVault @Inject constructor(
 
     /** Opens whichever wallet [pin] belongs to and makes it the active one: one vault unlock, whatever the PIN. */
     override fun unlock(pin: CharArray): PinCheck<WalletProfile> =
-        tracker.attempt(open = { openAny(pin, upgrade = true) }, use = { opened -> enter(opened) })
+        tracker.attempt(open = { openAny(pin) }, use = { opened -> enter(opened) })
 
     // --- DecoyWallet ---
 
@@ -221,7 +205,6 @@ class ProfiledSeedVault @Inject constructor(
         require(!realPin.contentEquals(decoyPin)) { "The decoy PIN must differ from the real PIN" }
         return tracker.attempt(open = { openAdmin(realPin) }, use = { admin ->
             admin.use {
-                admin.upgradeToV2()
                 // A fingerprint can be forced on someone: with a decoy, only PINs unlock the app. Turned off before the
                 // decoy exists, so no failure below can leave a decoy next to a working fingerprint.
                 real.disableBiometrics()
@@ -320,7 +303,7 @@ class ProfiledSeedVault @Inject constructor(
      * The wallet [pin] opens, or null for a wrong PIN. Moves a wallet of the old format into the vault first.
      * Throws [WalletUnreadableException] when the vault (or the slot the PIN opened) is damaged.
      */
-    private fun openAny(pin: CharArray, upgrade: Boolean = false): Opened? {
+    private fun openAny(pin: CharArray): Opened? {
         if (!PinRules.isWellFormed(pin)) return null
         if (!paths.vaultFile().exists()) return migrate(pin)
         val session = try {
@@ -337,14 +320,6 @@ class ProfiledSeedVault @Inject constructor(
                 Opened.Decoy(session, profile.secret, EvmAddress(settings.getString(ADDRESS)))
             } else {
                 val state = RealState.decode(settings)
-                if (upgrade && paths.vaultFile().length() != vaultV2FileLen().toLong()) {
-                    try {
-                        session.upgradeToV2()
-                    } catch (_: DuressException) {
-                        // Never deny access to an authenticated wallet on migration failure.
-                        // The atomic upgrade can be retried on the next primary unlock.
-                    }
-                }
                 session.close()
                 Opened.Real(profile.secret, state)
             }
@@ -385,11 +360,7 @@ class ProfiledSeedVault @Inject constructor(
         val legacyDecoy = File(context.noBackupFilesDir, ProfilePaths.LEGACY_DECOY_DIR).exists()
         val state = RealState(redoDecoy = legacyDecoy)
         try {
-            pin.asBytes { bytes ->
-                vault.create(CreateConfig(KdfConfig()), bytes, Profile(walletKey.copyOf(), state.encode())).use {
-                    it.upgradeToV2()
-                }
-            }
+            pin.asBytes { bytes -> vault.create(CreateConfig(KdfConfig()), bytes, Profile(walletKey.copyOf(), state.encode())).close() }
         } catch (e: Exception) {
             walletKey.fill(0)
             paths.vaultFile().delete() // the old slot still works: the move is tried again at the next unlock

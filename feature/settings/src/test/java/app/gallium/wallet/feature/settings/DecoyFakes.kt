@@ -12,8 +12,6 @@ import javax.crypto.Cipher
 
 /** A vault whose PIN is [pin]; records what the screen asked of it. */
 internal class FakeVault(var pin: String = "482915", var bio: Boolean = false) : SeedVault {
-    var pinChangeAvailable = true
-    override fun canChangePin() = pinChangeAvailable
     val changes = mutableListOf<Pair<String, String>>()
     var enabledWith: String? = null
     override fun verifyPin(pin: CharArray) = if (String(pin) == this.pin) PinCheck.Ok(Unit) else PinCheck.Wrong(freeAttemptsLeft = 4)

@@ -42,7 +42,6 @@ sealed interface SecurityStep {
         val notice: SecurityNotice? = null,
         val decoyEntry: Boolean = false,
         val decoyExists: Boolean = false,
-        val canChangePin: Boolean = true,
     ) : SecurityStep
 
     /** The current PIN, first: nothing here changes without it. */
@@ -114,7 +113,6 @@ class SecurityViewModel internal constructor(
             notice = notice,
             decoyEntry = !active.isDecoy,
             decoyExists = decoy.hasDecoy(),
-            canChangePin = vault.canChangePin(),
         )
 
     /** Reads the overview again, after the decoy screen may have changed something. */
@@ -122,9 +120,7 @@ class SecurityViewModel internal constructor(
         if (_step.value is SecurityStep.Overview) _step.value = overview()
     }
 
-    fun onChangePin() {
-        if ((_step.value as? SecurityStep.Overview)?.canChangePin == true) ask(PinPurpose.ChangePin)
-    }
+    fun onChangePin() = ask(PinPurpose.ChangePin)
 
     /** The biometrics switch. Turning it on needs the PIN; turning it off doesn't (the PIN keeps working). */
     fun onBiometricsSwitch(on: Boolean) {
