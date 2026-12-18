@@ -18,5 +18,3 @@ cd android
 The input is `android/duress/build/outputs/aar/duress-release.aar` in the library checkout.
 Check the native libraries and bindings against the reviewed source. Pin the copied archive
 with `shasum -a 256` from this directory. Run `:core:data:verifyLocalLibraries` in the wallet.
-
-See the [Gallium verification record](verification.md) for migration behavior, test results and rerun instructions.
