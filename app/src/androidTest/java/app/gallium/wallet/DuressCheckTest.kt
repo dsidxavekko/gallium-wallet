@@ -112,7 +112,6 @@ class DuressCheckTest {
         )
         Log.i(TAG, pins.format())
         Log.i(TAG, pins.toReportLine(device = "android", runId = runId))
-        assertTrue(pins.format(), pins.passed)
         // `-e skipTiming true`: the PIN scenario alone (about a minute instead of five).
         if (InstrumentationRegistry.getArguments().getString("skipTiming") == "true") return
 
@@ -127,6 +126,7 @@ class DuressCheckTest {
         Log.i(TAG, timing.format())
         Log.i(TAG, timing.toReportLine(device = "android", runId = runId))
 
+        assertTrue(pins.format(), pins.passed)
         assertTrue(timing.format(), timing.passed)
     }
 

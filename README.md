@@ -64,8 +64,6 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
   stays hidden and the two share no data. While a decoy exists fingerprint unlock is off (a fingerprint can be forced),
   the wrong-PIN counter is shared, and the decoy has no widget, alerts or cloud backup. It is meant to buy time, not
   to defeat a forensic examination of the phone (see [SECURITY.md](SECURITY.md)).
-  **Preview only:** [changing the PIN inside the decoy](core/data/libs/verification.md) requires vault v2.
-  The upgrade is one-way. Use disposable test wallets only.
 - **Optional alerts** (off by default): incoming money, and suspicious activity (a transaction the app did not send,
   money gone without one, a new or unlimited permission). Notifications never show amounts, names or addresses.
 - **Backup**: a reminder to check that the recovery phrase is still safely written down (a quiz, the phrase is not

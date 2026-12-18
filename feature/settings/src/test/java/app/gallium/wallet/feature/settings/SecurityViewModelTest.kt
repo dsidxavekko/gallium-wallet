@@ -52,28 +52,6 @@ class SecurityViewModelTest {
     }
 
     @Test
-    fun decoyUsesItsOwnPinAfterUpgrade() = runTest {
-        val active = ActiveProfile().apply { set(WalletProfile.DECOY) }
-        val vault = FakeVault(pin = "730264").apply { pinChangeAvailable = false }
-        val vm = viewModel(vault, active = active)
-        vm.onChangePin()
-        assertFalse((vm.step.value as SecurityStep.Overview).canChangePin)
-        vault.pinChangeAvailable = true
-        vm.refresh()
-        vm.onChangePin()
-        vm.type("730264")
-        advanceUntilIdle()
-        vm.type("684291")
-        advanceUntilIdle()
-        vm.type("684291")
-        advanceUntilIdle()
-        assertEquals(listOf("730264" to "684291"), vault.changes)
-        val overview = vm.step.value as SecurityStep.Overview
-        assertEquals(SecurityNotice.PinChanged, overview.notice)
-        assertFalse(overview.decoyEntry)
-    }
-
-    @Test
     fun aWrongCurrentPinGoesNoFurther() = runTest {
         val vm = viewModel(FakeVault())
         vm.onChangePin()
