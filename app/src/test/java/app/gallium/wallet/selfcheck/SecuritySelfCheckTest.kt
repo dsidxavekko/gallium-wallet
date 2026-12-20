@@ -512,9 +512,9 @@ class SecuritySelfCheckTest {
      * Each is pinned by a `<file>.sha256` next to it, checked here and by core:data's verifyLocalLibraries task.
      */
     private val reviewedLocalArchives = setOf(
-        // duress-vault 0.1.0-alpha.9: the PIN vault of both wallets (native code through JNA). Release asset of
+        // duress-vault 0.1.0-alpha.10: the PIN vault of both wallets (native code through JNA). Release asset of
         // github.com/dsidxavekko/duress-vault, checked against its SHA256SUMS and `gh attestation verify`.
-        "core/data/libs/duress-android-0.1.0-alpha.9.aar",
+        "core/data/libs/duress-android-0.1.0-alpha.10.aar",
     )
 
     /**

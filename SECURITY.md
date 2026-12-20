@@ -33,7 +33,21 @@ Never send a real recovery phrase or private key, even to prove a point: a throw
 ## Audit scope
 
 The parts that matter most, smallest and most critical first. Paths are relative to the repository root;
-the Kotlin sources are under `src/main/java/app/gallium/wallet/`.
+the Kotlin sources are under `src/main/java/app/gallium/wallet/`. The files named below come to about 5,000 lines of
+Kotlin, out of about 31,000 lines of app code (the rest is UI, networking and storage of non-secret data).
+
+### Threat model
+
+| Attacker | Can | Must not be able to |
+|---|---|---|
+| Finds or steals the locked phone | Hold the phone, try PINs, copy app files with root or forensic tools | Read the phrase or sign anything; guess the PIN faster than the attempt limits allow; open the vault file on another machine |
+| Forces the user to unlock (coercion) | Watch the user, demand a PIN, look through the app | Tell from the app (screens, timing, errors, settings) that a decoy wallet exists or that the PIN typed was the decoy's |
+| Another app on the same phone (no root) | Send intents and links, read the clipboard, draw over apps, take screenshots | Reach a screen other than through the launcher activity; read the phrase from the clipboard or screen; make the app sign without the user's PIN or fingerprint |
+| Hostile QR code, payment link or NFC reader | Feed any bytes to the parsers | Crash the app, sign anything, or show a recipient, token or amount other than the one that will be signed |
+| Hostile or broken RPC node, explorer or the helper server | Answer anything, refuse, be slow | Change what is signed, make the app send to another address, crash it, or learn the phrase or keys |
+| Look-alike address or fake token sent to the wallet | Appear in history and token lists | Be mistaken for a known contact or for Circle's USDC/EURC/USYC without a warning |
+
+### Files
 
 | Area | Files | What to check |
 |---|---|---|
@@ -43,11 +57,20 @@ the Kotlin sources are under `src/main/java/app/gallium/wallet/`.
 | Approval and sending | `core/data/**`: `SigningApproval`, `TransactionSender` | Nothing is signed without a fresh PIN or biometric check; PIN buffers are wiped |
 | Amounts and fees | `core/chain/**`: `Usdc`, `TokenAmount`, `Abi` (with `Erc20`), `Fees`, `TransactionPlanner` | 18 ↔ 6 decimal conversion and its rounding, uint256 bounds, fee estimation and the maximum sendable amount |
 | What the user is shown | `core/chain/**`: `TransactionSimulator` (call decoder, dry run), `TransactionPreviewer`, `TokenCheck`, `LookAlike` | The preview matches what is signed; look-alike and fake-token detection cannot be bypassed trivially |
-| Untrusted input | `core/scan/**`: `PaymentQr`, `PaymentLink`; `ArcRpc` | Crafted QR codes and `ethereum:` links (huge amounts, wrong chain, look-alike tokens) must never crash the app or sign anything; a link only fills in the Send screen |
+| Decoy wallet data | `core/data/**`: `SlotSettings`, `ProfileDataStores`, `DecoyWallet`, `WalletProfile` | The decoy's settings stay inside its vault slot; its other files cannot be tied to it without its PIN; removing a decoy leaves nothing behind |
+| Google Drive backup | `core/data/**`: `BackupCipher`, `CloudBackup`, `CloudBackupStore` | The `GWB` format (header as AAD, typed slots, padding), PBKDF2 parameters and their upper bound when reading, that a backup counts as saved only after it is read back, and that a tampered file is refused |
+| Untrusted input | `core/scan/**`: `PaymentQr`, `PaymentLink`; `core/nfc/**`: `Type4Tag`, `NdefUri`; `core/chain/**`: `ArcRpc`, `JsonRpcClient` | Crafted QR codes and `ethereum:` links (huge amounts, wrong chain, look-alike tokens) must never crash the app or sign anything; a link only fills in the Send screen; the NFC tag only answers reads while the Receive step is open; RPC failover never uses a node of another chain |
+
+### Out of scope
+
+- The UI modules (`feature:*`) except where they decide what is signed (they only call the code above).
+- The helper server ([PRIVACY.md](PRIVACY.md)): it is optional, holds no keys and is a separate code base.
+- Trust Wallet Core and duress-vault internals (below); their integration and the parameters Gallium passes are in scope.
+- Android itself, the Keystore implementation of a given phone, and rooted or compromised phones beyond the table above.
 
 Third party: [Trust Wallet Core](https://github.com/trustwallet/wallet-core) (native library for BIP-39, derivation and
 signing). It is wrapped in `core:crypto` and is part of the trust base; its own audit status is Trust Wallet's.
-[duress-vault](https://github.com/dsidxavekko/duress-vault) 0.1.0-alpha.9 (the PIN vault, a native library called
+[duress-vault](https://github.com/dsidxavekko/duress-vault) 0.1.0-alpha.10 (the PIN vault, a native library called
 through JNA; the release AAR is checked against its `SHA256SUMS` and build attestation) is part of the trust base too.
 It is an alpha and has not been audited.
 
@@ -79,9 +102,10 @@ Two kinds of automatic checks run on every change (they are part of `testDebugUn
 - **No independent audit yet** (see above).
 - **The PIN has 6 digits.** The vault uses Argon2id and a secret bound to the phone's Keystore, and wrong tries are rate
   limited, but a 6-digit PIN is weaker than a long passphrase if an attacker can copy the app's files.
-- **Arc Mainnet has no history, permission list or look-alike data from past transfers.** The mainnet explorer's API
-  sits behind a bot check that apps cannot pass, so those features are switched off there. Look-alike address
-  warnings on mainnet only compare against contacts and the wallet's own address.
+- **Without a server, Arc Mainnet has no history, permission list or look-alike data from past transfers.** The
+  mainnet explorer's API sits behind a bot check that apps cannot pass, so a build without a server switches those
+  features off there, and look-alike address warnings on mainnet only compare against contacts and the wallet's own
+  address. Builds with a server (such as the published releases) read the explorer through it.
 - **A server, when configured, learns addresses.** The optional address check reveals the recipient (only when the user taps
   the button), and the explorer window reveals the wallet's own address on every history, permission and token request.
   Both are off in a build without a server. The server keeps the address and its status (day-precision dates, no IP or client
