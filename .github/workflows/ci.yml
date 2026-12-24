@@ -33,7 +33,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v5.0.2; v6 puts caching under Gradle terms of use (closed source); v5 stays open
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2; v6 puts caching under Gradle terms of use (closed source); v5 stays open
         with:
           # Only main writes the build cache, so a pull request cannot plant entries a later main build trusts.
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
@@ -64,6 +64,11 @@ jobs:
             grep -q "^$class -> $class:" "$mapping" || { echo "R8 renamed or removed $class"; exit 1; }
           done
           grep -q "^uniffi\.duress_ffi\.[A-Za-z_]* -> uniffi\.duress_ffi\." "$mapping" || { echo "R8 renamed the duress-vault bindings"; exit 1; }
+          # Glance creates the widget's tap handler by reflection from its class name, so the constructor has to stay.
+          awk -v class=app.gallium.wallet.widget.ToggleHiddenAction '
+            /^[^ #]/ { inside = ($1 == class && $3 == class ":") }
+            inside && /void <init>\(\).* -> <init>$/ { found = 1 }
+            END { exit !found }' "$mapping" || { echo "R8 removed the constructor of the widget's ToggleHiddenAction"; exit 1; }
       - name: R8 mapping
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

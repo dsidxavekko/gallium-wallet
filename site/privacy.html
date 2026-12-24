@@ -21,25 +21,25 @@
 <main class="doc">
 <h1>Privacy</h1>
 <p class="lead">Gallium Wallet is a self-custody wallet. This page says plainly what stays on the phone, what leaves it and who can see it. It is a summary of the full policy in the app's repository (PRIVACY.md); if the two ever differ, the repository wins.</p>
-<p class="note">Last updated: 2026-11-26.</p>
+<p class="note">Last updated: 2026-12-24.</p>
 
 <h2>The short version</h2>
 <ul>
   <li><strong>No account, no email, no phone number, no name.</strong> The app never asks for any of them.</li>
   <li><strong>No analytics, no crash reports, no ads, no trackers.</strong> A test in the build fails if one is added.</li>
-  <li><strong>Your recovery phrase and keys never leave the phone.</strong> Not to us, not to anyone.</li>
+  <li><strong>Your keys never leave the phone, and your recovery phrase never leaves it readable.</strong> The only copy that can leave is the encrypted Google Drive backup, if you make one.</li>
   <li><strong>Your wallet address is not secret from the network.</strong> Reading a balance means asking a node about your address, and payments are public by design.</li>
   <li><strong>No automatic backups.</strong> The only thing that can go to your own Google Drive is a recovery-phrase copy you choose to make, encrypted with a password only you know.</li>
 </ul>
 
 <h2>On your phone</h2>
-<p>Everything is stored in the app's private storage and removed when you uninstall. The recovery phrase is encrypted (AES-256-GCM) under a wallet key that is locked by your PIN and, if you turn it on, your fingerprint or face. Contacts, history cache, notes and scheduled transfers are encrypted with Android Keystore keys. The app asks for three permissions: Internet, Camera (only to scan a QR code, nothing is stored or sent) and Notifications (only if you turn alerts on).</p>
+<p>Everything is stored in the app's private storage and removed when you uninstall. The recovery phrase is encrypted (AES-256-GCM) under a wallet key that is locked by your PIN and, if you turn it on, your fingerprint or face. Contacts, history cache, notes and scheduled transfers are encrypted with Android Keystore keys. The app asks for three permissions: Internet, Camera (only to scan a QR code, nothing is stored or sent) and Notifications (only if you turn alerts on). It uses NFC only while <em>Receive → Tap phones together</em> is open, to show a payment link to a phone held against yours. What the alerts last saw (balances, transaction count, token permissions) is stored unencrypted in the app's private storage.</p>
 
 <h2>What leaves the phone</h2>
 <table>
   <tr><th>Who</th><th>What they can see</th></tr>
   <tr><td>Arc RPC node (Circle), and backup nodes (Blockdaemon, QuickNode) only while Circle's node is unreachable</td><td>Your IP address, your wallet address, the payments you send. Never your phrase or keys.</td></tr>
-  <tr><td>Arc block explorer</td><td>Your IP address and your wallet address, for history, permissions and token checks.</td></tr>
+  <tr><td>Arc block explorer (directly only in a build without a server, or when you open a transaction in your browser)</td><td>Your IP address and your wallet address, for history, permissions and token checks.</td></tr>
   <tr><td>Google (only if you use Drive backup)</td><td>That your account uses the app, and an encrypted file Google cannot read.</td></tr>
   <tr><td>Exchange-rate service (Frankfurter, central bank rates)</td><td>A request for a currency rate, at most once a day. Nothing about you.</td></tr>
   <tr><td>Circle's faucet (testnet only)</td><td>Only what you do in your browser after tapping "Open faucet".</td></tr>
@@ -47,7 +47,7 @@
 <p>The app talks to no other servers. These services have their own privacy policies, and a VPN hides your IP from them.</p>
 
 <h2>The optional Gallium server</h2>
-<p>A build can be configured with a server run by the publisher (on a rented Vultr server). It receives the recipient's address when you tap "Check this address" (never your own address), the address of an app holding a token permission when you tap "Check this app", a transaction's hash when you tap "Explain this" (so it can tell that transaction is yours), a reported address and a fixed reason when you report one, and the text you write in "Send feedback" with the app's version (forwarded to the publisher by Telegram). On Arc Mainnet it passes explorer requests for history and permissions, so it sees your own wallet address on those screens. When the app opens it asks for the newest version and any notice from the publisher, sending nothing about you. The server keeps no request or IP logs, and its proxy writes no access log; it keeps a record of checked recipient addresses (address, chain, result, day of first and last check) and treats it as sensitive. If you do not want a server to know your address, use a build without one.</p>
+<p>A build can be configured with a server run by the publisher (on a rented Vultr server). It receives the recipient's address when you tap "Check this address" (never your own address), the address of an app holding a token permission when you tap "Check this app", a transaction's hash when you tap "Explain this" (so it can tell that transaction is yours), a reported address and a fixed reason when you report one, and the text you write in "Send feedback" with the app's version (forwarded to the publisher by Telegram). On both Arc Testnet and Arc Mainnet it passes everything the app reads from the block explorer (history, permissions, token checks, warnings, background alerts), so it sees your own wallet address; for a payment note it also sees the recipient's address, only after you tap "Add a note". When the app opens it asks for the newest version and any notice from the publisher, sending nothing about you. The server keeps no request or IP logs, and its proxy writes no access log; it keeps a record of checked recipient addresses (address, chain, result, day of first and last check) and treats it as sensitive. Its database is backed up regularly; the copy is encrypted before it leaves the server and kept off the server with a third-party service. If you do not want a server to know your address, use a build without one.</p>
 
 <h2>This website</h2>
 <p>This site is static: no cookies, no analytics, no third-party scripts, fonts or images. It is hosted on GitHub Pages, which may keep its own access logs under GitHub's privacy statement.</p>
@@ -66,7 +66,7 @@
 <p>The app is not meant for children and does not knowingly collect anything from anyone.</p>
 
 <h2>Contact</h2>
-<p>A contact address will be published together with the public repository.</p>
+<p>For privacy questions, <a href="https://github.com/dsidxavekko/gallium-wallet/issues">open an issue</a> in the app's repository. For a security problem, use the private "Report a vulnerability" button in the repository's <a href="https://github.com/dsidxavekko/gallium-wallet/security">Security tab</a>.</p>
 </main>
 
 <footer>

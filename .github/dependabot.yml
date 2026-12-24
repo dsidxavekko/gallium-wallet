@@ -15,6 +15,10 @@ updates:
         patterns: ["com.android.*", "org.jetbrains.kotlin*", "com.google.devtools.ksp*"]
     ignore:
       - dependency-name: "com.trustwallet:wallet-core"
+      # The constraint only replaces the vulnerable version Wallet Core pulls in. Its generated messages are built for
+      # the 3.x runtime; a new major is a different runtime and belongs to a Wallet Core update, not to us.
+      - dependency-name: "com.google.protobuf:protobuf-javalite"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -22,3 +26,7 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    ignore:
+      # setup-gradle v6 puts its caching under Gradle's terms of use (closed source); v5 stays open.
+      - dependency-name: "gradle/actions*"
+        update-types: ["version-update:semver-major"]
