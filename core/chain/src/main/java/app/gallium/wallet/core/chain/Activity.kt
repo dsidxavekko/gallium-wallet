@@ -30,6 +30,11 @@ data class ExplorerTx(
     val timestamp: Long,
     /** Explorer's name for [to] (for a proxy, its implementation), if verified. */
     val toName: String?,
+    /** Block number and place in the block: a node finds an old transaction by these when the hash no longer does. */
+    val block: Long? = null,
+    val index: Int? = null,
+    /** The contract this transaction deployed, when [to] is null and it succeeded. */
+    val createdContract: EvmAddress? = null,
 )
 
 /** An ERC-20 `Transfer` event touching the wallet. Native USDC transfers on Arc emit one too (from the 0x3600… contract). */
@@ -61,7 +66,12 @@ data class Activity(
     val failed: Boolean = false,
     /** The encrypted payment note riding in this transfer, as 0x-hex (see `NoteCipher`), if it carried one. */
     val note: String? = null,
+    /** Which of the entries of one transaction this is, counting from 0 (one transaction can move several tokens). */
+    val position: Int = 0,
 ) {
+    /** Tells apart the entries of one transaction; the plain [hash] for the first (or only) one. */
+    val id: String get() = if (position == 0) hash else "$hash-$position"
+
     sealed interface Kind {
         data class Sent(val money: Money, val to: EvmAddress) : Kind
 
@@ -71,8 +81,17 @@ data class Activity(
 
         data class Revoked(val token: Money, val spender: EvmAddress) : Kind
 
-        /** Any other contract call ("Used XyloRouter"). */
-        data class Called(val contract: EvmAddress) : Kind
+        /**
+         * Circle money that left in a transaction the wallet didn't send: an app holding a permission (or whoever else
+         * may move it) took it. [to] is where it went.
+         */
+        data class Taken(val money: Money, val to: EvmAddress) : Kind
+
+        /** Any other contract call ("Used XyloRouter"). [money] is the native USDC it carried, if any. */
+        data class Called(val contract: EvmAddress, val money: Money? = null) : Kind
+
+        /** The wallet deployed a contract; [contract] is [NO_CONTRACT] when none came out of it (it failed). */
+        data class Created(val contract: EvmAddress, val money: Money? = null) : Kind
     }
 
     /** The other side, for names: the recipient, the sender, the app given a permission, the contract used. */
@@ -80,10 +99,17 @@ data class Activity(
         get() = when (kind) {
             is Kind.Sent -> kind.to
             is Kind.Received -> kind.from
+            is Kind.Taken -> kind.to
             is Kind.Approved -> kind.spender
             is Kind.Revoked -> kind.spender
             is Kind.Called -> kind.contract
+            is Kind.Created -> kind.contract
         }
+
+    companion object {
+        /** Stands in for the address of a contract that was never created. */
+        val NO_CONTRACT: EvmAddress = EvmAddress.fromAnyCase("0x" + "0".repeat(40))
+    }
 }
 
 /** Finds a payment note in a transaction's call data: on its own (native USDC) or after an ERC-20 `transfer` call. */
@@ -98,6 +124,24 @@ object PaymentNote {
             input.copyOfRange(TRANSFER_CALL_BYTES, input.size).takeIf(NoteCipher::looksLikeNote)
         else -> null
     }
+
+    /**
+     * Whether [input] is exactly a note and not just call data that begins like one: a sealed note is a whole number of
+     * [BLOCK_BYTES] blocks. Anything else is a contract call and must not be listed as a plain payment.
+     */
+    fun isWholeNote(input: ByteArray): Boolean = NoteCipher.looksLikeNote(input) && input.size % BLOCK_BYTES == 0
+
+    private const val BLOCK_BYTES = 64
+}
+
+/** Gives every entry after the first of the same transaction its own [Activity.position]. */
+private fun numbered(items: List<Activity>): List<Activity> {
+    val seen = HashMap<String, Int>()
+    return items.map { item ->
+        val position = seen[item.hash] ?: 0
+        seen[item.hash] = position + 1
+        item.copy(position = position)
+    }
 }
 
 /** Turns explorer records into [Activity]. Pure: no network. */
@@ -108,6 +152,11 @@ object HistoryBuilder {
         network: ArcNetwork,
         txs: List<ExplorerTx>,
         transfers: List<ExplorerTokenTransfer>,
+        /**
+         * [txs] holds every transaction the wallet sent after this time (Unix seconds). Money leaving in a later
+         * transaction that isn't among them was taken by someone else; before it, nothing can be said.
+         */
+        ownSentSince: Long = 0,
     ): List<Activity> {
         fun money(token: EvmAddress, units: BigInteger?, decimals: Int?, symbol: String?): Money {
             val asset = network.assetOf(token)
@@ -129,10 +178,21 @@ object HistoryBuilder {
         val activities = ArrayList<Activity>()
         val sent = txs.filter { it.from == owner }
         fun noteOf(tx: ExplorerTx?): String? = tx?.input?.let(PaymentNote::inCallData)?.let(Hex::encode)
+        /** The native USDC [tx] carried, or null if none. */
+        fun carried(tx: ExplorerTx): Money? =
+            if (tx.value.isZero) null else Money(Usdc.ERC20_ADDRESS, Asset.USDC, Asset.USDC.symbol, tx.value)
+
         for (tx in sent) {
-            val to = tx.to ?: continue
+            val to = tx.to
+            if (to == null) {
+                // Deploying a contract costs a fee (and maybe money) like any other transaction.
+                val kind = Activity.Kind.Created(tx.createdContract ?: Activity.NO_CONTRACT, carried(tx))
+                activities += Activity(tx.hash, tx.timestamp, kind, fee = tx.fee, failed = tx.failed)
+                continue
+            }
             val note = noteOf(tx)
-            val kind: Activity.Kind = if (tx.input.isEmpty() || (note != null && NoteCipher.looksLikeNote(tx.input))) {
+            // A bare note travels with the money it is a note to; with no money it is just a call to a contract.
+            val kind: Activity.Kind = if (tx.input.isEmpty() || (!tx.value.isZero && PaymentNote.isWholeNote(tx.input))) {
                 Activity.Kind.Sent(Money(Usdc.ERC20_ADDRESS, Asset.USDC, Asset.USDC.symbol, tx.value), to)
             } else {
                 when (val effect = CallDecoder.decode(to, TokenAmount.zero(Usdc.NATIVE_DECIMALS), tx.input).firstOrNull()) {
@@ -148,7 +208,7 @@ object HistoryBuilder {
                         val info = tokenInfo(tx.hash, effect.token)
                         Activity.Kind.Revoked(money(effect.token, null, info?.decimals, info?.symbol), effect.spender)
                     }
-                    else -> Activity.Kind.Called(to)
+                    else -> Activity.Kind.Called(to, carried(tx))
                 }
             }
             activities += Activity(tx.hash, tx.timestamp, kind, fee = tx.fee, failed = tx.failed, note = note)
@@ -164,31 +224,68 @@ object HistoryBuilder {
             val note = noteOf(txs.firstOrNull { it.hash == t.hash && it.from == t.from })
             activities += Activity(t.hash, t.timestamp, Activity.Kind.Received(money(t.token, t.units, t.decimals, t.symbol), t.from), note = note)
         }
+        // Circle's money only, by contract address: any other token can emit a transfer "from" anyone at all.
+        for (t in transfers) {
+            if (t.from != owner || t.to == owner || t.hash in sentHashes || t.units.signum() == 0) continue
+            if (network.assetOf(t.token) == null || t.timestamp <= ownSentSince) continue
+            activities += Activity(t.hash, t.timestamp, Activity.Kind.Taken(money(t.token, t.units, t.decimals, t.symbol), t.to))
+        }
         // Native USDC that came without a Transfer event (shouldn't happen on Arc, but don't lose money from view).
         for (tx in txs) {
             if (tx.to != owner || tx.from == owner || tx.failed || tx.value.isZero || tx.hash in receivedHashes) continue
             activities += Activity(tx.hash, tx.timestamp, Activity.Kind.Received(Money(Usdc.ERC20_ADDRESS, Asset.USDC, Asset.USDC.symbol, tx.value), tx.from), note = noteOf(tx))
         }
-        return activities.sortedWith(compareByDescending<Activity> { it.timestamp }.thenBy { it.hash })
+        return numbered(activities.sortedWith(compareByDescending<Activity> { it.timestamp }.thenBy { it.hash }))
     }
 }
 
-/** History (and contract names) as JSON for the on-device cache. Unknown or broken entries are dropped. */
+/**
+ * History as JSON for the on-device cache: the entries, contract names, the addresses the wallet has sent to and the notes
+ * of received tokens. Unknown or broken entries are dropped, and a file without the newer parts reads as before.
+ */
 object ActivityCodec {
 
-    fun encode(items: List<Activity>, names: Map<EvmAddress, String>): String = buildJsonObject {
+    fun encode(
+        items: List<Activity>,
+        names: Map<EvmAddress, String>,
+        recipients: Collection<EvmAddress> = emptyList(),
+        notes: Map<String, String> = emptyMap(),
+    ): String = buildJsonObject {
         put("v", 1)
         put("items", buildJsonArray { items.forEach { add(item(it)) } })
         put("names", buildJsonObject { names.forEach { (address, name) -> put(address.checksummed, name) } })
+        put("recipients", buildJsonArray { recipients.forEach { add(JsonPrimitive(it.checksummed)) } })
+        put("notes", buildJsonObject { notes.forEach { (hash, note) -> put(hash, note) } })
     }.toString()
 
+    /** Addresses the wallet has sent to, oldest first. */
+    fun decodeRecipients(text: String): List<EvmAddress> {
+        val list = parse(text)?.get("recipients") as? JsonArray ?: return emptyList()
+        return list.mapNotNull { runCatching { EvmAddress.fromAnyCase((it as JsonPrimitive).content) }.getOrNull() }
+    }
+
+    /** Sealed notes (0x-hex) by transaction hash, oldest first. */
+    fun decodeNotes(text: String): Map<String, String> {
+        val notes = parse(text)?.get("notes") as? JsonObject ?: return emptyMap()
+        val kept = LinkedHashMap<String, String>()
+        for ((hash, value) in notes) {
+            val note = (value as? JsonPrimitive)?.contentOrNull ?: continue
+            if (isNote(note)) kept[hash] = note
+        }
+        return kept
+    }
+
+    private fun parse(text: String): JsonObject? = runCatching { Json.parseToJsonElement(text) as JsonObject }.getOrNull()
+
+    private fun isNote(hex: String): Boolean = runCatching { NoteCipher.looksLikeNote(Hex.decode(hex)) }.getOrDefault(false)
+
     fun decode(text: String, network: ArcNetwork): Pair<List<Activity>, Map<EvmAddress, String>> {
-        val root = runCatching { Json.parseToJsonElement(text) as JsonObject }.getOrNull() ?: return emptyList<Activity>() to emptyMap()
+        val root = parse(text) ?: return emptyList<Activity>() to emptyMap()
         val items = (root["items"] as? JsonArray)?.mapNotNull { runCatching { item(it as JsonObject, network) }.getOrNull() }.orEmpty()
         val names = (root["names"] as? JsonObject)?.mapNotNull { (key, value) ->
             runCatching { EvmAddress.fromAnyCase(key) to value.jsonPrimitive.content }.getOrNull()
         }?.toMap().orEmpty()
-        return items to names
+        return numbered(items) to names
     }
 
     private fun item(a: Activity): JsonObject = buildJsonObject {
@@ -200,9 +297,11 @@ object ActivityCodec {
         when (val k = a.kind) {
             is Activity.Kind.Sent -> { put("k", "sent"); money(k.money); put("who", k.to.checksummed) }
             is Activity.Kind.Received -> { put("k", "received"); money(k.money); put("who", k.from.checksummed) }
+            is Activity.Kind.Taken -> { put("k", "taken"); money(k.money); put("who", k.to.checksummed) }
             is Activity.Kind.Approved -> { put("k", "approved"); money(k.token); put("who", k.spender.checksummed); put("unlimited", k.unlimited) }
             is Activity.Kind.Revoked -> { put("k", "revoked"); money(k.token); put("who", k.spender.checksummed) }
-            is Activity.Kind.Called -> { put("k", "called"); put("who", k.contract.checksummed) }
+            is Activity.Kind.Called -> { put("k", "called"); k.money?.let { money(it) }; put("who", k.contract.checksummed) }
+            is Activity.Kind.Created -> { put("k", "created"); k.money?.let { money(it) }; put("who", k.contract.checksummed) }
         }
     }
 
@@ -224,9 +323,11 @@ object ActivityCodec {
         val kind = when (text("k")) {
             "sent" -> Activity.Kind.Sent(money, who)
             "received" -> Activity.Kind.Received(money, who)
+            "taken" -> Activity.Kind.Taken(money, who)
             "approved" -> Activity.Kind.Approved(money, who, (o["unlimited"] as? JsonPrimitive)?.booleanOrNull == true)
             "revoked" -> Activity.Kind.Revoked(money, who)
-            "called" -> Activity.Kind.Called(who)
+            "called" -> Activity.Kind.Called(who, if ("token" in o) money else null)
+            "created" -> Activity.Kind.Created(who, if ("token" in o) money else null)
             else -> error("Unknown kind")
         }
         return Activity(
@@ -236,7 +337,7 @@ object ActivityCodec {
             fee = text("fee")?.let { TokenAmount(BigInteger(it), Usdc.NATIVE_DECIMALS) },
             failed = (o["failed"] as? JsonPrimitive)?.booleanOrNull == true,
             // Kept only if it still looks like a note: a damaged cache must not carry anything else into the screen.
-            note = text("note")?.takeIf { runCatching { NoteCipher.looksLikeNote(Hex.decode(it)) }.getOrDefault(false) },
+            note = text("note")?.takeIf(::isNote),
         )
     }
 }

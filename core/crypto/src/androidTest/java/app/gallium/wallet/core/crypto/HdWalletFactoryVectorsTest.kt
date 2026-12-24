@@ -49,6 +49,13 @@ class HdWalletFactoryVectorsTest {
         assertTrue(factory.isValid(p))
     }
 
+    /** The address was derived with ethers 6.13.4. */
+    @Test
+    fun twentyFourWordPhraseGivesTheSameAddressAsOtherWallets() {
+        val p = phrase(List(23) { "abandon" }.joinToString(" ") + " art")
+        assertEquals("0xF278cF59F82eDcf871d630F28EcC8056f25C1cdb", factory.address(p).checksummed)
+    }
+
     @Test
     fun wordlistLookup() {
         assertTrue(factory.isValidWord("abandon"))

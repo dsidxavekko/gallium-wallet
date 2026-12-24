@@ -98,7 +98,12 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
             // (or even mined, so its nonce is spent). That is a success, but only the chain can confirm it.
             if (!e.rejectedByNode || !ALREADY_THERE.containsMatchIn(e.message.orEmpty())) throw e
             val known = Hex.encode(Keccak256.hash(raw))
-            if (rpc.call("eth_getTransactionByHash", buildJsonArray { add(known) }) is JsonNull) throw e
+            val found = try {
+                rpc.call("eth_getTransactionByHash", buildJsonArray { add(known) }) !is JsonNull
+            } catch (_: ChainException) {
+                false // the lookup failing says nothing about the transaction: the refusal of the send is what stands
+            }
+            if (!found) throw e
             return known
         }
         return hash(result)
@@ -121,7 +126,21 @@ class ArcRpc(override val network: ArcNetwork, private val rpc: JsonRpcClient) :
     override suspend fun signedTransaction(hash: String): SignedTransactionFields? {
         require(HASH.matches(hash)) { "Not a transaction hash" }
         verifyChain()
-        val tx = rpc.call("eth_getTransactionByHash", buildJsonArray { add(hash) }) as? JsonObject ?: return null
+        return signedFields(rpc.call("eth_getTransactionByHash", buildJsonArray { add(hash) }))
+    }
+
+    override suspend fun signedTransactionAt(block: Long, index: Int): SignedTransactionFields? {
+        require(block >= 0 && index >= 0) { "Not a place in the chain" }
+        verifyChain()
+        val params = buildJsonArray {
+            add("0x" + block.toString(16))
+            add("0x" + index.toString(16))
+        }
+        return signedFields(rpc.call("eth_getTransactionByBlockNumberAndIndex", params))
+    }
+
+    private fun signedFields(reply: JsonElement): SignedTransactionFields? {
+        val tx = reply as? JsonObject ?: return null
         return try {
             fun field(name: String) = tx[name]?.takeIf { it !is JsonNull }
             fun number(name: String) = field(name)?.let(::quantity)

@@ -11,7 +11,11 @@ interface NoteReader {
     fun read(phrase: SeedPhrase, payload: ByteArray): String?
 }
 
-/** [NoteReader] over Trust Wallet Core: the private key exists only inside this call and is wiped afterwards. */
+/**
+ * [NoteReader] over Trust Wallet Core. The private key is derived for this call only, and the byte array holding it is
+ * zeroed afterwards. That is not every copy: the phrase is an ordinary string, and the native wallet and key objects
+ * and the curve arithmetic keep their own until memory is reclaimed.
+ */
 @Singleton
 class TrustWalletCoreNoteReader @Inject constructor() : NoteReader {
 

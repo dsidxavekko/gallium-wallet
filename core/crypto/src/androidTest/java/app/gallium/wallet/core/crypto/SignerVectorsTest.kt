@@ -89,6 +89,54 @@ class SignerVectorsTest {
         assertEquals("0xdba1fe9667aeb593667a6818f98e8f1fcbcaab1012b99cd9f46ee5438c5f282d", signed.hash)
     }
 
+    /** Made with ethers 6.13.4, as is the next one. */
+    @Test
+    fun mainnetChainId() {
+        val tx = Eip1559Transaction(
+            chainId = 5_042,
+            nonce = BigInteger.ONE,
+            maxPriorityFeePerGas = gwei(5),
+            maxFeePerGas = gwei(45),
+            gasLimit = BigInteger.valueOf(21_000),
+            to = to,
+            value = BigInteger("1500000000000000000"),
+        )
+        val signed = signer.sign(phrase, from, tx)
+        assertEquals(
+            "0x02f8768213b20185012a05f200850a7a3582008252089470997970c51812dc3a010c7d01b50e0d17dc79c8" +
+                "8814d1120d7b16000080c001a0cbcea27168c46b7eba3fa47ca6f697661c5a56c16f0a9d8364a1fbb4ad2e935da0" +
+                "1f9ec3a39b2a5dfcea744fead0900c281eb3d457b1896cd4bc2c0382cf0afaaf",
+            signed.rawHex,
+        )
+        assertEquals("0x1097a848d91423f35402c22a8162518fd0459b328f5455ffe3e243f18aca69a2", signed.hash)
+    }
+
+    /** A payment with a note: value and call data together, the data long enough for RLP's long form. */
+    @Test
+    fun nativeValueWithLongData() {
+        val tx = Eip1559Transaction(
+            chainId = 5_042_002,
+            nonce = BigInteger.valueOf(4),
+            maxPriorityFeePerGas = gwei(5),
+            maxFeePerGas = gwei(45),
+            gasLimit = BigInteger.valueOf(30_000),
+            to = to,
+            value = BigInteger("500000000000000000"),
+            data = hex("474e01") + ByteArray(125) { it.toByte() },
+        )
+        val signed = signer.sign(phrase, from, tx)
+        assertEquals(
+            "0x02f8f8834cef520485012a05f200850a7a3582008275309470997970c51812dc3a010c7d01b50e0d17dc79c8" +
+                "8806f05b59d3b20000b880474e01000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" +
+                "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f" +
+                "505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c" +
+                "c080a063aabcbcc0b2460a672318adbc5562cd0804bd8083c0ce4760c46be4e38f1330a0799005acb05b07406e" +
+                "0857431cd2a8f4d97970be70f38aebdb86d692a95c58f7",
+            signed.rawHex,
+        )
+        assertEquals("0x175f97909d100a84eb30e29b10e56aad3a223afdcf7cb22b58d9f6a26de7b29d", signed.hash)
+    }
+
     @Test(expected = IllegalStateException::class)
     fun refusesToSignForAnotherAddress() {
         val tx = Eip1559Transaction(5_042_002, BigInteger.ZERO, BigInteger.ONE, BigInteger.ONE, BigInteger.valueOf(21_000), to, BigInteger.ONE)

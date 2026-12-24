@@ -35,10 +35,16 @@ object SenderKey {
     fun recover(tx: SignedTransactionFields, owner: EvmAddress): ByteArray? {
         val (hash, parity) = signingHashAndParity(tx) ?: return null
         val uncompressed = Secp256k1.recover(hash, tx.r, tx.s, parity) ?: return null
-        val address = EvmAddress.fromAnyCase("0x" + Keccak256.hash(uncompressed.copyOfRange(1, uncompressed.size)).toHex().takeLast(40))
-        if (address != owner) return null
+        if (addressOf(uncompressed) != owner) return null
         return Secp256k1.compress(uncompressed)
     }
+
+    /** Whether [key] (compressed) is the public key of [owner]: for a key read back from storage. */
+    fun belongsTo(key: ByteArray, owner: EvmAddress): Boolean =
+        key.size == Secp256k1.COMPRESSED_KEY_BYTES && Secp256k1.uncompressed(key)?.let(::addressOf) == owner
+
+    private fun addressOf(uncompressed: ByteArray): EvmAddress =
+        EvmAddress.fromAnyCase("0x" + Keccak256.hash(uncompressed.copyOfRange(1, uncompressed.size)).toHex().takeLast(40))
 
     private fun signingHashAndParity(tx: SignedTransactionFields): Pair<ByteArray, Int>? {
         if (tx.hasAccessList) return null

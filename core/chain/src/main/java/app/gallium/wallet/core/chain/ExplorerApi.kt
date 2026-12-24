@@ -2,6 +2,7 @@ package app.gallium.wallet.core.chain
 
 import app.gallium.wallet.core.crypto.EvmAddress
 import java.math.BigInteger
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -51,6 +52,13 @@ interface ExplorerApi {
     /** Like [approvalEvents], and says whether the explorer's answer was cut short (too many events to read them all). */
     suspend fun approvalLog(owner: EvmAddress): ApprovalLog = ApprovalLog(approvalEvents(owner), complete = true)
 
+    /**
+     * Like [approvalLog], for one token only. Asked by the token's address, the answer can't be crowded out by the
+     * Approval events that other contracts emit in this wallet's name.
+     */
+    suspend fun tokenApprovalLog(owner: EvmAddress, token: EvmAddress): ApprovalLog =
+        approvalLog(owner).let { log -> log.copy(events = log.events.filter { it.token == token }) }
+
     /** Human name of a verified contract (for a proxy, the name of its implementation), or null. */
     suspend fun contractName(address: EvmAddress): String?
 
@@ -99,7 +107,16 @@ class ArcscanApi(
 
     override suspend fun approvalEvents(owner: EvmAddress): List<ApprovalEvent> = approvalLog(owner).events
 
-    override suspend fun approvalLog(owner: EvmAddress): ApprovalLog {
+    override suspend fun approvalLog(owner: EvmAddress): ApprovalLog = readApprovals(owner, token = null)
+
+    override suspend fun tokenApprovalLog(owner: EvmAddress, token: EvmAddress): ApprovalLog {
+        val log = readApprovals(owner, token)
+        // A proxy that drops the parameter would answer for every token, so "nothing cut short" would mean nothing here.
+        if (log.events.any { it.token != token }) throw ChainException("The explorer ignored the token filter")
+        return log
+    }
+
+    private suspend fun readApprovals(owner: EvmAddress, token: EvmAddress?): ApprovalLog {
         val ownerTopic = Hex.encode(Abi.word(owner))
         val seen = HashSet<String>()
         val events = ArrayList<ApprovalEvent>()
@@ -115,8 +132,11 @@ class ArcscanApi(
                 .addQueryParameter("topic0", Erc20.APPROVAL_TOPIC)
                 .addQueryParameter("topic1", ownerTopic)
                 .addQueryParameter("topic0_1_opr", "and")
+                .apply { if (token != null) addQueryParameter("address", token.checksummed) }
                 .build()
-            val page = (getJson(url.toString()) as? JsonObject)?.get("result") as? JsonArray ?: return ApprovalLog(events, complete)
+            // An error comes as `"result": null`: that is not an empty list.
+            val page = (getJson(url.toString()) as? JsonObject)?.get("result") as? JsonArray
+                ?: throw ChainException("The explorer didn't return a list of events")
             var lastBlock = fromBlock
             for (item in page) {
                 val log = item as? JsonObject ?: continue
@@ -138,8 +158,14 @@ class ArcscanApi(
     }
 
     override suspend fun contractName(address: EvmAddress): String? {
-        val info = runCatching { getJson("$baseUrl/api/v2/addresses/${address.checksummed}") }.getOrNull() as? JsonObject
-            ?: return null
+        val reply = try {
+            getJson("$baseUrl/api/v2/addresses/${address.checksummed}")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        val info = reply as? JsonObject ?: return null
         if ((info["is_contract"] as? JsonPrimitive)?.booleanOrNull != true) return null
         val implementation = (info["implementations"] as? JsonArray)?.firstOrNull()?.let { it as? JsonObject }?.text("name")
         // Anyone can name a contract anything: the name is cleaned and cut before it is shown as "the app".
@@ -169,6 +195,9 @@ class ArcscanApi(
                     timestamp = timestamp(tx.text("timestamp")!!),
                     toName = to?.let { (it["implementations"] as? JsonArray)?.firstOrNull()?.let { i -> (i as? JsonObject)?.text("name") } ?: it.text("name") }
                         ?.let { ForeignText.clean(it, ForeignText.NAME_LENGTH) },
+                    block = tx.text("block_number")?.toLongOrNull()?.takeIf { it >= 0 },
+                    index = tx.text("position")?.toIntOrNull()?.takeIf { it >= 0 },
+                    createdContract = (tx["created_contract"] as? JsonObject)?.text("hash")?.let(EvmAddress::fromAnyCase),
                 )
             }.getOrNull()
         }

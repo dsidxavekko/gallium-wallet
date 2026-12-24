@@ -20,6 +20,8 @@ data class ScannedPayment(
     /** For [otherToken]: the token contract as written, and the amount in its smallest units (decimals unknown here). */
     val token: String? = null,
     val tokenUnits: BigInteger? = null,
+    /** The code is a transfer of the USDC contract: it asks for dollars even when it names no amount. */
+    val namesUsdc: Boolean = false,
 )
 
 /**
@@ -36,7 +38,9 @@ data class ScannedPayment(
  */
 object PaymentQr {
 
-    private val ADDRESS = Regex("0x[0-9a-fA-F]{40}")
+    // Only a whole word counts: the first 40 characters of a transaction hash are not an address, and money sent
+    // there would be gone.
+    private val ADDRESS = Regex("(?<![0-9a-zA-Z])0x[0-9a-fA-F]{40}(?![0-9a-zA-Z])")
     private val EXACT_ADDRESS = Regex("^0x[0-9a-fA-F]{40}$")
 
     fun parse(raw: String): ScannedPayment? {
@@ -70,7 +74,7 @@ object PaymentQr {
             val recipient = params["address"]?.takeIf(EXACT_ADDRESS::matches) ?: return null
             val isUsdc = address.equals(Usdc.ERC20_ADDRESS.checksummed, ignoreCase = true) && (chainId == null || ArcNetwork.byChainId(chainId) != null)
             val amount = if (isUsdc) params["uint256"]?.let(::integer)?.let(::nativeUsdc) else null
-            if (isUsdc) return ScannedPayment(recipient, amount, chainId)
+            if (isUsdc) return ScannedPayment(recipient, amount, chainId, namesUsdc = true)
             return ScannedPayment(recipient, null, chainId, otherToken = true, token = address, tokenUnits = params["uint256"]?.let(::integer))
         }
         if (function.isNotEmpty()) return null // Some other contract call: not a payment address.
@@ -91,9 +95,8 @@ object PaymentQr {
         val params = query(text)
         val address = (params["address"] ?: params["to"] ?: params["recipient"])?.takeIf(EXACT_ADDRESS::matches) ?: return null
         // An amount next to a named asset or token is in that asset's units, not USDC's: no amount rather than a wrong one.
-        // Trust Wallet's `asset=c60` is a chain's own coin; `asset=c60_t0x…` and `token=` name a token.
-        val namesAsset = listOf("token", "contract", "currency").any { it in params } ||
-            params["asset"]?.let { !Regex("^c\\d+$").matches(it) } == true
+        // That includes a chain's own coin (Trust Wallet's `asset=c60` is ETH).
+        val namesAsset = listOf("asset", "token", "contract", "currency").any { it in params }
         val amount = params["amount"]?.takeIf { !namesAsset }?.let { TokenAmount.parse(it, Usdc.ERC20_DECIMALS) }?.units?.let(::nativeUsdc)
         return ScannedPayment(address, amount)
     }

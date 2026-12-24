@@ -80,6 +80,42 @@ class TokenCheckTest {
     }
 
     @Test
+    fun accentsSmallCapitalsAndBoxedLettersDoNotHideAnImitation() {
+        assertTrue(TokenRisk.imitatesCircle(null, "\u016ASDC")) // U with a macron
+        assertTrue(TokenRisk.imitatesCircle(null, "E\u00DBRC")) // U with a circumflex
+        assertTrue(TokenRisk.imitatesCircle(null, "EU\u0308RC")) // a separate combining mark
+        assertTrue(TokenRisk.imitatesCircle(null, "\u1D1C\uA731\u1D05\u1D04")) // small capitals
+        assertTrue(TokenRisk.imitatesCircle(null, "US\u0110C")) // D with a stroke
+        assertTrue(TokenRisk.imitatesCircle(null, "\uD83C\uDD64\uD83C\uDD62\uD83C\uDD53\uD83C\uDD52")) // letters on dark circles
+        assertTrue(TokenRisk.imitatesCircle(null, "USDC\u3164")) // an invisible filler letter
+        assertTrue(TokenRisk.mentionsCircle("Wrapped \u016ASDC", null))
+    }
+
+    @Test
+    fun aLetterWithoutALookAlikeStaysInTheName() {
+        assertEquals("USD\u0416", TokenRisk.fold("USD\u0436"))
+        assertFalse(TokenRisk.imitatesCircle("Euro\u0436", "USD\u65E5"))
+    }
+
+    @Test
+    fun honestNamesAreNotTakenForCircles() {
+        val names = listOf(
+            "Moon Token", "Synthra", "Wrapped Ether", "XyloNet", "Caf\u00E9 Cr\u00E8me", "Z\u0142oty Coin", "\u0110\u1ED3ng", "\u014Ckami",
+            "\u00D8re", "Dollarydoo", "Europa League", "\u0423\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u0430 \u0433\u0440\u0438\u0432\u043D\u044F",
+            "\u0420\u0443\u0431\u043B\u044C", "\u65E5\u672C\u5186\u30B3\u30A4\u30F3", "\u0391\u03B8\u03AE\u03BD\u03B1",
+        )
+        for (name in names) {
+            assertFalse(name, TokenRisk.imitatesCircle(name, null))
+            assertFalse(name, TokenRisk.mentionsCircle(name, null))
+        }
+    }
+
+    @Test
+    fun contactNamesWithStruckLettersStayApart() {
+        assertFalse(TokenRisk.lookAlikeKey("\u0141ukasz") == TokenRisk.lookAlikeKey("Lukasz"))
+    }
+
+    @Test
     fun scamNames() {
         assertTrue(TokenRisk.isScamName("Visit usdc-bonus.com to claim"))
         assertTrue(TokenRisk.isScamName("https://x.y"))
@@ -168,6 +204,8 @@ class TokenCheckTest {
         val symbol: String = "MOON",
         val balances: Map<EvmAddress, BigInteger> = emptyMap(),
         val transfer: (from: EvmAddress?) -> ByteArray = { Abi.word(true) },
+        /** Thrown instead of answering a call with this selector. */
+        val failing: MutableMap<String, ChainException> = HashMap(),
     ) : FakeChainRpc() {
         val transfersFrom = ArrayList<EvmAddress?>()
 
@@ -177,7 +215,7 @@ class TokenCheckTest {
             slots[address to Hex.encode(slot)]?.let(Abi::word) ?: ByteArray(32)
 
         override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
-            when (Abi.selector(data)) {
+            failing[Abi.selector(data)]?.let { throw it } ?: when (Abi.selector(data)) {
                 "0x18160ddd" -> Abi.word(BigInteger.valueOf(1_000_000))
                 Erc20.BALANCE_OF -> Abi.word(balances[Abi.address(Abi.argument(data, 0))] ?: BigInteger.ZERO)
                 "0x06fdde03" -> abiString(name)
@@ -279,6 +317,84 @@ class TokenCheckTest {
     }
 
     @Test
+    fun aProxyBehindAProxyIsFollowed() = runTest {
+        val chain = Chain(
+            codes = mapOf(TOKEN to code("upgradeTo(address)"), IMPL to DELEGATES, IMPL2 to code("transfer(address,uint256)", "mint(address,uint256)")),
+            slots = mapOf((TOKEN to EIP1967) to IMPL, (TOKEN to ZOS) to IMPL2),
+        )
+        val report = inspector(chain).inspect(TOKEN)
+        assertTrue(TokenFinding.CanMint in report.findings)
+        assertTrue(TokenFinding.Upgradeable in report.findings)
+        assertFalse(TokenFinding.HiddenCode in report.findings)
+    }
+
+    @Test
+    fun aCloneOfAProxyIsFollowed() = runTest {
+        val chain = Chain(
+            codes = mapOf(TOKEN to clone(IMPL), IMPL to DELEGATES, IMPL2 to code("transfer(address,uint256)", "blacklist(address)")),
+            slots = mapOf((TOKEN to EIP1967) to IMPL2),
+        )
+        val report = inspector(chain).inspect(TOKEN)
+        assertTrue(TokenFinding.CanBlockAddresses in report.findings)
+        assertFalse(TokenFinding.HiddenCode in report.findings)
+    }
+
+    @Test
+    fun codeThatCannotBeFoundIsNeverNoRedFlags() = runTest {
+        val cases = listOf(
+            // Delegates to somewhere the check doesn't know about.
+            Chain(codes = mapOf(TOKEN to DELEGATES)),
+            // The slot names an address without code.
+            Chain(codes = mapOf(TOKEN to DELEGATES), slots = mapOf((TOKEN to EIP1967) to IMPL)),
+            // Clones of clones, deeper than the check follows.
+            Chain(codes = mapOf(TOKEN to clone(IMPL), IMPL to clone(IMPL2), IMPL2 to clone(HOLDER), HOLDER to clone(ME), ME to code("transfer(address,uint256)"))),
+            // Two clones pointing at each other.
+            Chain(codes = mapOf(TOKEN to clone(IMPL), IMPL to clone(TOKEN))),
+        )
+        for (chain in cases) {
+            val report = inspector(chain).inspect(TOKEN)
+            assertEquals(TokenReport.Verdict.Caution, report.verdict)
+            assertTrue(TokenFinding.HiddenCode in report.findings)
+        }
+    }
+
+    @Test
+    fun aNodeErrorIsNotAnAnswerAndIsNotCached() = runTest {
+        val chain = Chain(codes = mapOf(TOKEN to code("transfer(address,uint256)")))
+        chain.failing["0x8da5cb5b"] = ChainException("RPC error in eth_call: internal error", rejectedByNode = true)
+        val inspector = inspector(chain)
+        val first = inspector.inspect(TOKEN, nowMillis = 0)
+        assertEquals(TokenReport.Verdict.Caution, first.verdict)
+        assertTrue(TokenFinding.CheckIncomplete in first.findings)
+
+        chain.failing.clear()
+        assertEquals(TokenReport.Verdict.NoRedFlags, inspector.inspect(TOKEN, nowMillis = 1_000).verdict)
+    }
+
+    @Test
+    fun aNodeErrorDoesNotMakeATokenNotAToken() = runTest {
+        val chain = Chain(codes = mapOf(TOKEN to code("transfer(address,uint256)")))
+        chain.failing["0x18160ddd"] = ChainException("RPC error in eth_call: rate limit exceeded", rejectedByNode = true)
+        val report = inspector(chain).inspect(TOKEN)
+        assertFalse(TokenFinding.NotAToken in report.findings)
+        assertTrue(TokenFinding.CheckIncomplete in report.findings)
+    }
+
+    @Test
+    fun aTransferTestTheNodeFailedIsTriedAgain() = runTest {
+        var down = true
+        val chain = Chain(
+            codes = mapOf(TOKEN to code("transfer(address,uint256)")),
+            transfer = { if (down) throw ChainException("RPC error in eth_call: internal error", rejectedByNode = true) else Abi.word(true) },
+        )
+        val inspector = inspector(chain, Explorer(listOf(TokenHolder(HOLDER, false, BigInteger.ONE))))
+        assertEquals(listOf(TokenFinding.TransferUnchecked), inspector.inspect(TOKEN, nowMillis = 0).findings)
+
+        down = false
+        assertEquals(emptyList<TokenFinding>(), inspector.inspect(TOKEN, nowMillis = 1_000).findings)
+    }
+
+    @Test
     fun walletAddressHasNoCode() = runTest {
         val report = inspector(Chain(codes = emptyMap())).inspect(TOKEN)
         assertEquals(listOf(TokenFinding.NotAContract), report.findings)
@@ -301,6 +417,16 @@ class TokenCheckTest {
         val HOLDER = EvmAddress("0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC")
         val ME = EvmAddress("0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
         const val EIP1967 = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+
+        val IMPL2 = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
+        const val ZOS = "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3"
+
+        /** Code that only passes calls on: it has a DELEGATECALL and no transfer() of its own. */
+        val DELEGATES = byteArrayOf(0x36, 0xf4.toByte())
+
+        /** An EIP-1167 clone of [target]. */
+        fun clone(target: EvmAddress): ByteArray =
+            Hex.decode("0x363d3d373d3d3d363d73" + target.checksummed.drop(2).lowercase() + "5af43d82803e903d91602b57fd5bf3")
 
         /** Bytecode that PUSH4es the selectors of [signatures] (enough for the scanner). */
         fun code(vararg signatures: String): ByteArray =

@@ -62,6 +62,9 @@ internal object Secp256k1 {
     /** Compressed form of an uncompressed or compressed key, or null if it isn't a point on the curve. */
     fun compress(publicKey: ByteArray): ByteArray? = decode(publicKey)?.normalize()?.getEncoded(true)
 
+    /** 65-byte uncompressed form of a key, or null if it isn't a point on the curve. */
+    fun uncompressed(publicKey: ByteArray): ByteArray? = decode(publicKey)?.normalize()?.getEncoded(false)
+
     private fun decode(encoded: ByteArray): ECPoint? {
         if (encoded.size != COMPRESSED_KEY_BYTES && encoded.size != 2 * COORDINATE_BYTES + 1) return null
         val point = try {

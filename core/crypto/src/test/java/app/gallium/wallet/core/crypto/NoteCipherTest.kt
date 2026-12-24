@@ -173,6 +173,41 @@ class SenderKeyTest {
     @Test
     fun recoversTheKeyFromAnEip155LegacyTransaction() = assertEquals(alicePublic, SenderKey.recover(legacy, alice)!!.toHex())
 
+    /** A transfer of 1000 units signed by the same key; made with ethers 6.13.4, like the other three below. */
+    private fun preEip155(nonce: Long, v: Long, r: String, s: String) = SignedTransactionFields(
+        type = 0, chainId = BigInteger.ZERO, nonce = BigInteger.valueOf(nonce),
+        maxPriorityFeePerGas = null, maxFeePerGas = null, gasPrice = BigInteger.valueOf(20_000_000_000),
+        gasLimit = BigInteger.valueOf(25000), to = to, value = BigInteger.valueOf(1000), data = ByteArray(0),
+        hasAccessList = false, v = BigInteger.valueOf(v), r = BigInteger(r, 16), s = BigInteger(s, 16),
+    )
+
+    private fun dynamicFeeWithParityOne(nonce: Long, r: String, s: String) = SignedTransactionFields(
+        type = 2, chainId = BigInteger.valueOf(5042002), nonce = BigInteger.valueOf(nonce),
+        maxPriorityFeePerGas = BigInteger.valueOf(5_000_000_000), maxFeePerGas = BigInteger.valueOf(45_000_000_000), gasPrice = null,
+        gasLimit = BigInteger.valueOf(25000), to = to, value = BigInteger.valueOf(1000), data = ByteArray(0),
+        hasAccessList = false, v = BigInteger.ONE, r = BigInteger(r, 16), s = BigInteger(s, 16),
+    )
+
+    @Test
+    fun recoversTheKeyWithBothValuesOfVFromBeforeEip155() {
+        val v27 = preEip155(1, 27, "a181018fb5c856dc147f0417a2ee33bcffbaf3d53eae874521f405f31193766e", "4017c986c24ff788526dd2edd9b398856003f56aa730270b849eb4a179c9fdd9")
+        val v28 = preEip155(0, 28, "f8a97863ce10239fa9e5016e1016348d54042c3a9dc8b345ef52e92e0d192ce8", "00b41d60c4f35810e5c6676e366f7e5f9a5d908a3c673977f94e65f65bd0f2bc")
+        assertEquals(alicePublic, SenderKey.recover(v27, alice)!!.toHex())
+        assertEquals(alicePublic, SenderKey.recover(v28, alice)!!.toHex())
+    }
+
+    @Test
+    fun recoversTheKeyWithOddParity() {
+        val tx = dynamicFeeWithParityOne(1, "2440a853feb9be80ccedaff735e9f5df48fd6e286d741825474d4d209e7ebb6d", "68a98f82adf674f26eed76c94c974acf7e8be5ad35cd627d80e87ebe7ec9c525")
+        assertEquals(alicePublic, SenderKey.recover(tx, alice)!!.toHex())
+    }
+
+    @Test
+    fun recoversTheKeyWhenRStartsWithAZeroByte() {
+        val tx = dynamicFeeWithParityOne(168, "00b8060f92e08adb427748c373f2da0f4addb09b224edd31be7a25405ba59f17", "2bfa29119acdc57ce8c0b9eafdc511f75e2b333a1fad24143023fa4d8b46aff8")
+        assertEquals(alicePublic, SenderKey.recover(tx, alice)!!.toHex())
+    }
+
     @Test
     fun aKeyThatDoesNotBelongToTheAddressIsRefused() {
         val someoneElse = EvmAddress("0x0000000000000000000000000000000000000001".let { EvmAddress.fromAnyCase(it).checksummed })

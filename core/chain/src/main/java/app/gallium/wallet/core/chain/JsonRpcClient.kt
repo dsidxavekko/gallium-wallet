@@ -1,5 +1,6 @@
 package app.gallium.wallet.core.chain
 
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicIntegerArray
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.delay
@@ -43,6 +44,23 @@ class JsonRpcClient(
         require(urls.isNotEmpty()) { "At least one node is needed" }
     }
 
+    /**
+     * Counts, on the request's tag, the times it was about to be written to a connection, including the retries OkHttp
+     * makes on its own. A request that never got that far (unknown host, connection refused) stays at zero.
+     */
+    private val counting = http.newBuilder()
+        .addNetworkInterceptor { chain ->
+            chain.request().tag(AtomicInteger::class.java)?.incrementAndGet()
+            chain.proceed(chain.request())
+        }
+        .build()
+
+    /** What became of the attempts made for one [call]. */
+    private class Delivery {
+        /** An attempt may have reached a node, and no answer to it came back. */
+        var unanswered = false
+    }
+
     private val ids = AtomicLong()
     private val chainChecked = AtomicIntegerArray(urls.size)
 
@@ -50,14 +68,25 @@ class JsonRpcClient(
     @Volatile private var current = 0
     @Volatile private var since = 0L
 
+    /** Failures carry [ChainException.maybeDelivered] when any attempt made here was left without an answer. */
     suspend fun call(method: String, params: JsonArray): JsonElement {
-        if (urls.size == 1) return sendRetrying(0, method, params)
+        val delivery = Delivery()
+        try {
+            return callNodes(method, params, delivery)
+        } catch (e: ChainException) {
+            if (!delivery.unanswered) throw e
+            throw ChainException(e.message.orEmpty(), e, e.rejectedByNode, e.revertData, e.rateLimited, e.rpcCode, maybeDelivered = true)
+        }
+    }
+
+    private suspend fun callNodes(method: String, params: JsonArray, delivery: Delivery): JsonElement {
+        if (urls.size == 1) return sendRetrying(0, method, params, delivery)
         var failure: ChainException? = null
         for (index in order()) {
             try {
                 if (chainChecked.get(index) == WRONG_CHAIN) continue
                 verifyChain(index)
-                val result = sendRetrying(index, method, params)
+                val result = sendRetrying(index, method, params, delivery)
                 use(index)
                 return result
             } catch (e: ChainException) {
@@ -94,7 +123,8 @@ class JsonRpcClient(
         val expected = expectedChainId ?: return
         if (chainChecked.get(index) == CHAIN_OK) return
         val reply = try {
-            send(index, "eth_chainId", JsonArray(emptyList()))
+            // Its own record: asking for the chain ID says nothing about the request that follows.
+            send(index, "eth_chainId", JsonArray(emptyList()), Delivery())
         } catch (e: ChainException) {
             // Even an error reply means this node isn't usable right now.
             throw ChainException("Node did not answer the chain ID", e)
@@ -115,11 +145,11 @@ class JsonRpcClient(
      * Circle's node sits behind a load balancer whose backends are a block apart: one that has not imported the
      * block another just reported answers -32014. The same request a moment later is answered normally.
      */
-    private suspend fun sendRetrying(index: Int, method: String, params: JsonArray): JsonElement {
+    private suspend fun sendRetrying(index: Int, method: String, params: JsonArray, delivery: Delivery): JsonElement {
         var attempt = 0
         while (true) {
             try {
-                return send(index, method, params)
+                return send(index, method, params, delivery)
             } catch (e: ChainException) {
                 if (e.rpcCode != BLOCK_NOT_IMPORTED || attempt >= BLOCK_RETRIES) throw e
                 attempt++
@@ -128,7 +158,7 @@ class JsonRpcClient(
         }
     }
 
-    private suspend fun send(index: Int, method: String, params: JsonArray): JsonElement {
+    private suspend fun send(index: Int, method: String, params: JsonArray, delivery: Delivery): JsonElement {
         val id = ids.incrementAndGet()
         val body = buildJsonObject {
             put("jsonrpc", "2.0")
@@ -136,15 +166,23 @@ class JsonRpcClient(
             put("method", method)
             put("params", params)
         }
+        val written = AtomicInteger()
         val request = Request.Builder()
             .url(urls[index])
             .post(body.toString().toRequestBody(JSON_TYPE))
+            .tag(AtomicInteger::class.java, written)
             .build()
-        val text = http.newCall(request).awaitAndRead { response ->
-            if (!response.isSuccessful) throw ChainException("HTTP ${response.code} for $method")
-            response.boundedString()
+        return try {
+            val text = counting.newCall(request).awaitAndRead { response ->
+                if (!response.isSuccessful) throw ChainException("HTTP ${response.code} for $method")
+                response.boundedString()
+            }
+            parseResult(method, text, id)
+        } catch (e: ChainException) {
+            // An error reply answers the attempt it came back on, not one OkHttp silently made before it.
+            if (written.get() > if (e.rejectedByNode) 1 else 0) delivery.unanswered = true
+            throw e
         }
-        return parseResult(method, text, id)
     }
 
     private fun parseResult(method: String, text: String, id: Long): JsonElement {

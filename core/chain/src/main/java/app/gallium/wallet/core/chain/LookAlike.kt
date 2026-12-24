@@ -82,22 +82,29 @@ object LookAlikes {
 }
 
 /**
- * Which history entries come from an address that imitates one the person knows: by transaction hash. This is the
+ * Which history entries come from an address that imitates one the person knows: by [Activity.id]. This is the
  * address-poisoning bait itself (a fake "USDC" "sent" from a twin of the person's own or a friend's address), so it is
  * marked in the list and kept off the home screen. Only sends and receipts count; an app that was given a permission
  * is not a person to copy an address of.
  */
 object HistoryLookAlikes {
-    fun find(items: List<Activity>, own: EvmAddress?, contacts: Map<EvmAddress, String>): Map<String, LookAlike> {
+    fun find(
+        items: List<Activity>,
+        own: EvmAddress?,
+        contacts: Map<EvmAddress, String>,
+        /** Addresses sent to in the past, also those no longer among [items]. */
+        recipients: Collection<EvmAddress> = emptyList(),
+    ): Map<String, LookAlike> {
         val known = buildList {
             contacts.forEach { (address, name) -> add(KnownAddress(address, KnownAddress.Source.Contact(name))) }
             own?.let { add(KnownAddress(it, KnownAddress.Source.Own)) }
+            recipients.forEach { add(KnownAddress(it, KnownAddress.Source.SentTo)) }
             addAll(LookAlikes.fromHistory(items))
         }
         val found = LinkedHashMap<String, LookAlike>()
         for (item in items) {
             if (item.kind !is Activity.Kind.Sent && item.kind !is Activity.Kind.Received) continue
-            LookAlikes.find(item.counterparty, known)?.let { found.putIfAbsent(item.hash, it) }
+            LookAlikes.find(item.counterparty, known)?.let { found.putIfAbsent(item.id, it) }
         }
         return found
     }

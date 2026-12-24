@@ -17,6 +17,9 @@ import javax.crypto.spec.SecretKeySpec
  * The sender makes a one-time key pair, agrees a secret with the recipient's public key (ECDH on secp256k1), turns it into
  * an AES key with HKDF-SHA256 and encrypts. Only the recipient's private key reopens it; the sender can't, which is why the
  * app keeps its own copy of what it sent. The text is padded to a multiple of 64 bytes so the length gives away little.
+ *
+ * A note does not prove who wrote it. It is not signed and not tied to the transfer that carries it: anyone can write to
+ * a public key, and anyone can copy a note seen on the chain into a transfer of their own, where it opens just the same.
  */
 object NoteCipher {
     const val MAX_CHARS = 140
