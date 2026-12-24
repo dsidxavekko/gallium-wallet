@@ -52,6 +52,9 @@ internal class PinAttemptTracker(
             throw e.cause
         }
         if (opened == null) {
+            // Written once more although nothing changed: a right PIN writes the file twice as well, and a write is slow
+            // enough (it waits for the disk) for its absence to tell the outcomes apart by time.
+            save(next)
             val nextWait = PinAttemptPolicy.remainingLockout(next, time)
             return if (nextWait > 0) PinCheck.LockedOut(nextWait) else PinCheck.Wrong(PinAttemptPolicy.freeAttemptsLeft(next))
         }

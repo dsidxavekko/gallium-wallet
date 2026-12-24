@@ -10,10 +10,12 @@ class PinAttemptTrackerTest {
 
     private class MemoryFile : AttemptsFile {
         var bytes: ByteArray? = null
+        var writes = 0
         override fun exists() = bytes != null
         override fun readBytes() = checkNotNull(bytes)
         override fun writeBytes(bytes: ByteArray) {
             this.bytes = bytes
+            writes++
         }
         override fun delete() {
             bytes = null
@@ -233,5 +235,18 @@ class PinAttemptTrackerTest {
             }
         }
         assertEquals(PinCheck.Wrong(freeAttemptsLeft = 2), tracker.wrong())
+    }
+
+    /** A write waits for the disk, so one more or one less of them would show in the unlock time. */
+    @Test
+    fun everyOutcomeWritesTheCounterEquallyOften() {
+        fun writesOf(tryPin: PinAttemptTracker.() -> Unit): Int {
+            val before = file.writes
+            tracker().tryPin()
+            return file.writes - before
+        }
+        val wrong = writesOf { wrong() }
+        assertEquals(wrong, writesOf { right() })
+        assertEquals(wrong, writesOf { otherRight() })
     }
 }
