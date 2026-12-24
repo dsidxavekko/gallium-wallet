@@ -1,12 +1,18 @@
 package app.gallium.wallet.feature.settings
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import app.gallium.wallet.core.data.ActiveProfile
+import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.WalletProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -31,7 +37,18 @@ class DecoyViewModelTest {
     private fun TestScope.viewModel(): DecoyViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
-        return DecoyViewModel(vault, decoy, factory, dispatcher)
+        return DecoyViewModel(vault, decoy, factory, dispatcher, lock.locked)
+    }
+
+    private val lock = AppLock(vault).apply { unlock() }
+
+    /** Puts [vm] in a store, so that clearing the store clears it like a rotation does. */
+    private fun storeOf(vm: DecoyViewModel) = ViewModelStore().also { store ->
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = vm as T
+        }
+        ViewModelProvider(store, factory)[DecoyViewModel::class.java]
     }
 
     private fun DecoyViewModel.type(digits: String) = digits.forEach(::onDigit)
@@ -231,5 +248,76 @@ class DecoyViewModelTest {
         active.set(WalletProfile.DECOY)
         val vm = viewModel()
         assertEquals(DecoyStep.Overview(address = null), vm.step.value)
+    }
+
+    @Test
+    fun clearingTheScreenWhileTheDecoyIsBeingSavedKeepsTheChosenPins() = runTest {
+        val vm = viewModel()
+        val store = storeOf(vm)
+        toPhrase(vm)
+        decoy.whileSaving = { store.clear() }
+        vm.onPhraseWrittenDown()
+        advanceUntilIdle()
+        assertTrue(decoy.exists)
+        assertEquals("730264", decoy.decoyPin)
+        assertTrue(decoy.givenPins.all { pin -> pin.all { it == '\u0000' } })
+    }
+
+    @Test
+    fun clearingTheScreenWhileTheDecoyPinIsBeingChangedKeepsTheNewPin() = runTest {
+        existingDecoy()
+        val vm = viewModel()
+        val store = storeOf(vm)
+        vm.onChangePin()
+        vm.type("482915")
+        advanceUntilIdle()
+        vm.type("730264")
+        decoy.whileSaving = { store.clear() }
+        vm.type("915376")
+        vm.type("915376")
+        advanceUntilIdle()
+        assertEquals("915376", decoy.decoyPin)
+        assertTrue(decoy.givenPins.all { pin -> pin.all { it == '\u0000' } })
+    }
+
+    @Test
+    fun aCheckThatFinishesAfterBackDoesNotCarryOutAnEarlierRemoval() = runTest {
+        existingDecoy()
+        val vm = viewModel()
+        vm.onRemove()
+        vm.onRemoveConfirmed()
+        vm.type("482915")
+        vm.onBack()
+        vm.onRemove()
+        vm.onRemoveConfirmed()
+        advanceUntilIdle()
+        assertFalse(decoy.removed)
+        assertEquals(DecoyStep.CheckPin(DecoyPurpose.Remove, DecoyPinKind.Real), vm.step.value)
+    }
+
+    @Test
+    fun lockingTheAppDropsThePhraseAndThePins() = runTest {
+        val vm = viewModel()
+        toPhrase(vm)
+        runCurrent()
+        lock.lock()
+        runCurrent()
+        assertTrue(vm.step.value is DecoyStep.Overview)
+        vm.onPhraseWrittenDown()
+        advanceUntilIdle()
+        assertFalse(decoy.exists)
+    }
+
+    @Test
+    fun thePadComesBackWhenThePauseIsOver() = runTest {
+        existingDecoy()
+        vault.lockedFor = 30_000
+        val vm = viewModel()
+        vm.onChangePin()
+        vm.type("000001")
+        runCurrent()
+        assertTrue((vm.step.value as DecoyStep.CheckPin).lockedOut)
+        advanceTimeBy(30_001)
+        assertFalse((vm.step.value as DecoyStep.CheckPin).lockedOut)
     }
 }

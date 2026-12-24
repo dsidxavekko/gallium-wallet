@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">La ce are acces aplicația</string>
-    <string name="access_intro">Telefonul permite acestui portofel doar ce este mai jos, și nimic altceva.</string>
+    <string name="access_intro">Telefonul îi permite acestui portofel doar cele de mai jos, plus câteva funcții de bază pe care Android le oferă fără să întrebe: deblocare cu amprenta sau fața, verificarea conexiunii, rularea alertelor și mementourilor tale în fundal și blocarea altor aplicații deasupra ecranelor lui.</string>
     <string name="access_internet">Internet</string>
     <string name="access_internet_why">Ca să îți vezi soldul și să trimiți plăți.</string>
     <string name="access_camera">Cameră</string>

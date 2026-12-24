@@ -198,6 +198,90 @@ class CloudBackupViewModelTest {
         assertNull(cloud.file)
     }
 
+    private fun TestScope.toReplaceStep(vm: CloudBackupViewModel) {
+        cloud.file = ByteArray(40)
+        toPasswordStep(vm)
+        vm.onSubmit(password.toCharArray(), password.toCharArray())
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun anotherBackupAsksBeforeItIsReplaced() = runTest {
+        val vm = viewModel()
+        toReplaceStep(vm)
+        val there = cloud.file
+        assertEquals(CloudStep.Replace, vm.step.value)
+        assertTrue(cloud.file === there)
+        assertTrue(marks.isEmpty())
+
+        vm.onReplace()
+        advanceUntilIdle()
+        assertEquals(CloudStep.Saved, vm.step.value)
+        assertTrue(cloud.file !== there)
+        assertEquals(listOf(7_000L), marks)
+    }
+
+    @Test
+    fun keepingTheOtherBackupChangesNothing() = runTest {
+        val vm = viewModel()
+        toReplaceStep(vm)
+        val there = cloud.file
+        assertEquals(true, vm.onBack())
+        assertEquals(CloudStep.Intro, vm.step.value)
+        vm.onReplace()
+        advanceUntilIdle()
+        assertTrue(cloud.file === there)
+    }
+
+    @Test
+    fun leavingTheAppDropsThePhraseThatWasWaiting() = runTest {
+        val vm = viewModel()
+        toPasswordStep(vm)
+        vm.onStop()
+        assertEquals(CloudStep.Intro, vm.step.value)
+        vm.onSubmit(password.toCharArray(), password.toCharArray())
+        advanceUntilIdle()
+        assertNull(cloud.file)
+    }
+
+    @Test
+    fun leavingTheAppDuringTheUploadLetsItFinish() = runTest {
+        val vm = viewModel()
+        toPasswordStep(vm)
+        vm.onSubmit(password.toCharArray(), password.toCharArray())
+        vm.onStop()
+        advanceUntilIdle()
+        assertEquals(CloudStep.Saved, vm.step.value)
+    }
+
+    @Test
+    fun aQuestionThatArrivesInTheBackgroundIsNotKept() = runTest {
+        val vm = viewModel()
+        cloud.file = ByteArray(40)
+        toPasswordStep(vm)
+        vm.onSubmit(password.toCharArray(), password.toCharArray())
+        vm.onStop()
+        advanceUntilIdle()
+        assertEquals(CloudStep.Intro, vm.step.value)
+    }
+
+    @Test
+    fun googleAndTheUnlockAreAskedForOncePerVisit() = runTest {
+        val vm = viewModel()
+        assertEquals(false, vm.takeGoogleRequest())
+        vm.onContinue()
+        assertEquals(true, vm.takeGoogleRequest())
+        // The screen rebuilt on the same step asks for nothing.
+        assertEquals(false, vm.takeGoogleRequest())
+        vm.onGoogleToken("tok")
+        assertEquals(true, vm.takeUnlockRequest())
+        assertEquals(false, vm.takeUnlockRequest())
+
+        vm.onTryAgain()
+        vm.onContinue()
+        assertEquals(true, vm.takeGoogleRequest())
+    }
+
     @Test
     fun backClosesOnlyFromTheEnds() = runTest {
         val vm = viewModel()

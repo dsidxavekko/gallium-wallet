@@ -361,7 +361,8 @@ private fun PersonDialog(
                 null -> TextButton(onClick = { onMarkPaid(true) }) { Text(stringResource(R.string.split_person_mark_paid)) }
                 SharePaid.ByHand -> TextButton(onClick = { onMarkPaid(false) }) { Text(stringResource(R.string.split_person_mark_unpaid)) }
                 // A payment the wallet saw itself stays: unticking it would only match the same transfer again.
-                is SharePaid.Transfer -> Unit
+                // A match can be wrong (the same amount for something else); the payment isn't matched again after this.
+                is SharePaid.Transfer -> TextButton(onClick = { onMarkPaid(false) }) { Text(stringResource(R.string.split_person_mark_unpaid)) }
             }
         },
     )

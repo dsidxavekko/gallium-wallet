@@ -75,4 +75,6 @@
     <string name="onboarding_phrase_lost_title">Cụm từ mới chưa được lưu</string>
     <string name="onboarding_phrase_lost_body">Gallium đã bị đóng khi cụm từ khôi phục mới đang hiển thị, và vì an toàn, nó không được lưu ở bất kỳ đâu. Nếu bạn đã ghi lại từ nào trong số đó, hãy gạch bỏ. Bạn sẽ nhận cụm từ mới khi tạo ví.</string>
     <string name="onboarding_phrase_lost_ok">OK</string>
+    <string name="onboarding_import_next_word">Từ tiếp theo</string>
+    <string name="onboarding_restore_ask_again">Hỏi lại</string>
 </resources>

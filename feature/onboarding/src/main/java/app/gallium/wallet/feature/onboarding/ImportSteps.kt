@@ -36,14 +36,19 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.ui.theme.GalliumTheme
@@ -200,25 +205,32 @@ private fun StatusLine(step: OnboardingStep.Import) {
 
 @Composable
 private fun PhraseKeyboard(onKey: (Char) -> Unit, onBackspace: () -> Unit, onNext: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf("qwertyuiop", "asdfghjkl").forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                row.forEach { c -> Key(c.toString(), Modifier.weight(1f)) { onKey(c) } }
+    val delete = stringResource(CoreUiR.string.pin_delete)
+    val nextWord = stringResource(R.string.onboarding_import_next_word)
+    // The words are English: the keyboard reads left to right in every app language.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("qwertyuiop", "asdfghjkl").forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    row.forEach { c -> Key(c.toString(), Modifier.weight(1f)) { onKey(c) } }
+                }
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Key("⌫", Modifier.weight(1.5f), onClick = onBackspace)
-            "zxcvbnm".forEach { c -> Key(c.toString(), Modifier.weight(1f)) { onKey(c) } }
-            Key("→", Modifier.weight(1.5f), onClick = onNext)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Key("⌫", Modifier.weight(1.5f), description = delete, onClick = onBackspace)
+                "zxcvbnm".forEach { c -> Key(c.toString(), Modifier.weight(1f)) { onKey(c) } }
+                Key("→", Modifier.weight(1.5f), description = nextWord, onClick = onNext)
+            }
         }
     }
 }
 
 @Composable
-private fun Key(label: String, modifier: Modifier, onClick: () -> Unit) {
+private fun Key(label: String, modifier: Modifier, description: String? = null, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        modifier = modifier.height(44.dp),
+        modifier = modifier
+            .height(44.dp)
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
     ) {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">O que o app pode acessar</string>
-    <string name="access_intro">Seu celular permite que esta carteira faça apenas o que está abaixo, e nada mais.</string>
+    <string name="access_intro">Seu telefone só permite a esta carteira o que está abaixo, além de algumas funções básicas que o Android dá sem perguntar: desbloquear com digital ou rosto, verificar a conexão, rodar seus alertas e lembretes em segundo plano e impedir que outros apps apareçam sobre as telas dela.</string>
     <string name="access_internet">Internet</string>
     <string name="access_internet_why">Para ver seu saldo e enviar pagamentos.</string>
     <string name="access_camera">Câmera</string>

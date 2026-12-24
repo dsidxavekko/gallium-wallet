@@ -21,6 +21,7 @@
     <string name="history_fees_hint">الرسوم الصغيرة التي تأخذها الشبكة على كل معاملة، وتُدفع بالدولار. استلام الأموال مجاني.</string>
     <string name="history_fees_truncated">الحساب من أحدث معاملاتك فقط. المعاملات الأقدم ليست في هذه القائمة.</string>
     <string name="history_to">إلى</string>
+    <string name="history_taken_note">لم ترسل هذا المبلغ. أخذه تطبيق منحته إذنًا أو عنوان آخر. تحقّق من «أذونات التطبيقات» في الإعدادات.</string>
     <string name="history_from">من</string>
     <string name="history_app">التطبيق</string>
     <string name="history_contract">العقد</string>
@@ -50,7 +51,7 @@
     <string name="history_explain_retry">أعد المحاولة</string>
     <string name="history_report">الإبلاغ عن هذا العنوان</string>
     <string name="history_report_title">الإبلاغ عن هذا العنوان؟</string>
-    <string name="history_report_text">سنراجعه يدويًا. إن كان احتيالًا، فسيُحذَّر مستخدمو Gallium الآخرون قبل أن يدفعوا إليه. يُرسَل هذا العنوان فقط.</string>
+    <string name="history_report_text">سنراجعه يدويًا. إن كان احتيالًا، فسيُحذَّر مستخدمو Gallium الآخرون قبل أن يدفعوا إليه. لا يُرسَل سوى العنوان والشبكة والسبب الذي اخترته.</string>
     <string name="history_report_scam">إنه احتيال</string>
     <string name="history_report_look_alike">ينسخ عنوانًا أعرفه</string>
     <string name="history_report_impersonation">ينتحل شخصية شخص آخر</string>

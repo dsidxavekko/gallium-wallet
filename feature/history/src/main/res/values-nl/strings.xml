@@ -17,6 +17,7 @@
     <string name="history_fees_hint">De kleine kosten die het netwerk rekent voor elke transactie, betaald in dollars. Geld ontvangen is gratis.</string>
     <string name="history_fees_truncated">Alleen geteld uit je laatste transacties. Oudere staan niet in deze lijst.</string>
     <string name="history_to">Aan</string>
+    <string name="history_taken_note">Dit heb je niet zelf verstuurd. Een app die je toestemming hebt gegeven, of een ander adres, heeft dit geld genomen. Controleer ‘App-toestemmingen\' in Instellingen.</string>
     <string name="history_from">Van</string>
     <string name="history_app">App</string>
     <string name="history_contract">Contract</string>
@@ -46,7 +47,7 @@
     <string name="history_explain_retry">Opnieuw proberen</string>
     <string name="history_report">Dit adres melden</string>
     <string name="history_report_title">Dit adres melden?</string>
-    <string name="history_report_text">We controleren het met de hand. Is het oplichting, dan worden andere Gallium-gebruikers gewaarschuwd voordat ze ernaar betalen. Alleen dit adres wordt verstuurd.</string>
+    <string name="history_report_text">We controleren het met de hand. Is het oplichting, dan worden andere Gallium-gebruikers gewaarschuwd voordat ze ernaar betalen. Alleen het adres, het netwerk en je reden worden verstuurd.</string>
     <string name="history_report_scam">Het is oplichting</string>
     <string name="history_report_look_alike">Het lijkt op een adres dat ik ken</string>
     <string name="history_report_impersonation">Het doet zich voor als iemand anders</string>

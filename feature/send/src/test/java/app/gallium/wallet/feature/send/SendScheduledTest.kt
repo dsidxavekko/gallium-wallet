@@ -63,7 +63,12 @@ class SendScheduledTest {
     private fun planned(id: String = "plan-1", to: EvmAddress = alice, chainId: Long = network.chainId, at: Long = 5_000L) =
         ScheduledTransfer(id, chainId, Asset.USDC, to, five, at)
 
-    private fun viewModel(schedule: FakeScheduled, opened: String? = null, profile: ActiveProfile = ActiveProfile()): SendViewModel {
+    private fun viewModel(
+        schedule: FakeScheduled,
+        opened: String? = null,
+        profile: ActiveProfile = ActiveProfile(),
+        savedState: SavedStateHandle = SavedStateHandle(if (opened == null) emptyMap() else mapOf(SendViewModel.SCHEDULED_ARG to opened)),
+    ): SendViewModel {
         val rpc = FundedRpc(network)
         val vault = FakeVault(owner)
         val identity = object : Sealer {
@@ -75,7 +80,7 @@ class SendScheduledTest {
         }
         val cache = File.createTempFile("history", ".enc").also(tempFiles::add)
         val vm = SendViewModel(
-            savedState = SavedStateHandle(if (opened == null) emptyMap() else mapOf(SendViewModel.SCHEDULED_ARG to opened)),
+            savedState = savedState,
             seedVault = vault,
             rpc = rpc,
             balances = AssetBalances(rpc),
@@ -123,6 +128,54 @@ class SendScheduledTest {
         assertEquals(five, saved.amount)
         assertEquals(9_000L, saved.at)
         assertEquals(SendStep.Scheduled(five, Asset.USDC, alice, null, 9_000L, true), vm.step.value)
+    }
+
+    @Test
+    fun schedulingAPaymentToSomeoneElseKeepsTheOpenedReminder() = test {
+        val schedule = FakeScheduled(listOf(planned()))
+        val vm = viewModel(schedule, opened = "plan-1")
+        toReview(vm, to = bob)
+
+        vm.onSchedule(at = 9_000L, remindersOn = true)
+        runCurrent()
+
+        assertEquals(listOf(alice, bob), schedule.transfers.value.map { it.to })
+    }
+
+    @Test
+    fun schedulingAnotherAmountKeepsTheOpenedReminder() = test {
+        val schedule = FakeScheduled(listOf(planned()))
+        val vm = viewModel(schedule, opened = "plan-1")
+        toReview(vm, text = "4")
+
+        vm.onSchedule(at = 9_000L, remindersOn = true)
+        runCurrent()
+
+        assertEquals(2, schedule.transfers.value.size)
+    }
+
+    @Test
+    fun scanningAPlainAddressKeepsTheChosenToken() = test {
+        val vm = viewModel(FakeScheduled())
+        val eurc = network.tokenOf(Asset.EURC).checksummed
+        vm.onScanned("ethereum:$eurc@${network.chainId}/transfer?address=${alice.checksummed}&uint256=1000000")
+        vm.onScanned(bob.checksummed)
+        vm.onRecipientContinue()
+        runCurrent()
+
+        assertEquals(Asset.EURC, (vm.step.value as SendStep.Amount).asset)
+    }
+
+    @Test
+    fun theScannedWarningSurvivesTheAppBeingClosed() = test {
+        val saved = SavedStateHandle(
+            mapOf("draft_to" to alice.checksummed, "draft_asset" to Asset.USDC.name, "draft_text" to "5", "draft_scan" to "1"),
+        )
+        val vm = viewModel(FakeScheduled(), savedState = saved)
+        vm.onRecipientContinue()
+        runCurrent()
+
+        assertEquals(ScanNote.OtherNetwork(1), (vm.step.value as SendStep.Amount).scanNote)
     }
 
     @Test

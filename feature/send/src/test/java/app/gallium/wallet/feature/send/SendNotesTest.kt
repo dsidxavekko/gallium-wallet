@@ -32,8 +32,10 @@ import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.TransactionSender
 import java.io.File
 import java.math.BigInteger
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -121,7 +123,10 @@ class SendNotesTest {
 
     private class Harness(val vm: SendViewModel, val notes: RecordingNotes)
 
-    private fun harness(explorer: ExplorerApi = Explorer(aliceHasSigned = true)): Harness {
+    private fun harness(
+        explorer: ExplorerApi = Explorer(aliceHasSigned = true),
+        savedState: SavedStateHandle = SavedStateHandle(),
+    ): Harness {
         val node = Node()
         val vault = object : SeedVault by FakeVault(owner) {
             override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> =
@@ -139,7 +144,7 @@ class SendNotesTest {
         val cache = File.createTempFile("history", ".enc").also(tempFiles::add)
         val notes = RecordingNotes()
         val vm = SendViewModel(
-            savedState = SavedStateHandle(),
+            savedState = savedState,
             seedVault = vault,
             rpc = node,
             balances = AssetBalances(node),
@@ -160,10 +165,11 @@ class SendNotesTest {
 
     private fun test(body: suspend TestScope.() -> Unit) = runTest(dispatcher) { body() }
 
-    /** Recipient entered and Continue pressed: the amount step, where the key lookup runs. */
+    /** Recipient entered, Continue and "Add a note" pressed: the amount step, after the key lookup. */
     private fun TestScope.toAmount(vm: SendViewModel, to: EvmAddress = alice): SendStep.Amount {
         vm.onRecipientChanged(to.checksummed)
         vm.onRecipientContinue()
+        vm.onAddNote()
         runCurrent()
         return vm.step.value as SendStep.Amount
     }
@@ -202,9 +208,26 @@ class SendNotesTest {
         assertEquals(NoteAvailability.NotYet, toAmount(h.vm).noteAvailability)
     }
 
+    /** Presses Continue with 5 USDC on the amount step, note and all. */
+    private fun TestScope.continueWithFive(vm: SendViewModel): SendStep {
+        vm.onAmountChanged("5")
+        vm.onAmountContinue()
+        runCurrent()
+        return vm.step.value
+    }
+
     @Test
-    fun aNoteTypedForARecipientWithoutAKeyIsNotSent() = test {
-        val review = toReview(harness(Explorer(aliceHasSigned = false)).vm, note = "hello")
+    fun aNoteThatCannotBeSentIsSaidBeforeAnythingIsSigned() = test {
+        val h = harness(Explorer(aliceHasSigned = false))
+        toAmount(h.vm)
+        h.vm.onNoteChanged("hello")
+
+        val held = continueWithFive(h.vm) as SendStep.Amount
+        assertEquals(AmountError.NoteNotPossible, held.error)
+        assertEquals("hello", held.note)
+
+        h.vm.onNoteChanged("")
+        val review = continueWithFive(h.vm) as SendStep.Review
         assertNull(review.note)
         assertEquals(0, review.quote.data.size)
     }
@@ -212,10 +235,101 @@ class SendNotesTest {
     @Test
     fun aBrokenExplorerMeansNoNoteButTheSendStillWorks() = test {
         val h = harness(Explorer(aliceHasSigned = true, down = true))
-        assertEquals(NoteAvailability.Unavailable, toAmount(h.vm).noteAvailability)
-        val review = toReview(harness(Explorer(aliceHasSigned = true, down = true)).vm, note = "hello")
-        assertNull(review.note)
+        assertEquals(NoteAvailability.Failed, toAmount(h.vm).noteAvailability)
+        val review = continueWithFive(h.vm) as SendStep.Review
         assertEquals(0, review.quote.data.size)
+    }
+
+    @Test
+    fun theKeyIsNotAskedForUntilTheNoteIsWanted() = test {
+        var asked = 0
+        val counting = object : ExplorerApi by Explorer(aliceHasSigned = true) {
+            override suspend fun sentTransactions(address: EvmAddress) = listOf(aliceSent()).also { asked++ }
+        }
+        val h = harness(counting)
+        h.vm.onRecipientChanged(alice.checksummed)
+        h.vm.onRecipientContinue()
+        runCurrent()
+        val review = continueWithFive(h.vm)
+
+        assertTrue(review is SendStep.Review)
+        assertEquals(0, asked)
+    }
+
+    @Test
+    fun aRestoredNoteWaitsForTheKeyAndIsSent() = test {
+        val answer = CompletableDeferred<Unit>()
+        val slow = object : ExplorerApi by Explorer(aliceHasSigned = true) {
+            override suspend fun sentTransactions(address: EvmAddress): List<ExplorerTx> {
+                answer.await()
+                return listOf(aliceSent())
+            }
+        }
+        val saved = SavedStateHandle(
+            mapOf("draft_to" to alice.checksummed, "draft_asset" to "USDC", "draft_text" to "5", "draft_note" to "hello"),
+        )
+        val h = harness(slow, saved)
+        h.vm.onRecipientContinue()
+        runCurrent()
+
+        // Continue while the key is still being looked up: the note must not be left behind.
+        h.vm.onAmountContinue()
+        runCurrent()
+        assertTrue(h.vm.step.value is SendStep.Amount)
+
+        answer.complete(Unit)
+        runCurrent()
+        h.vm.onAmountContinue()
+        runCurrent()
+        assertEquals("hello", (h.vm.step.value as SendStep.Review).note)
+    }
+
+    @Test
+    fun theLookUpForARecipientThatWasLeftIsDropped() = test {
+        var cancelled = false
+        val slow = object : ExplorerApi by Explorer(aliceHasSigned = true) {
+            override suspend fun sentTransactions(address: EvmAddress): List<ExplorerTx> = try {
+                awaitCancellation()
+            } finally {
+                cancelled = true
+            }
+        }
+        val h = harness(slow)
+        toAmount(h.vm)
+        h.vm.onBack()
+        runCurrent()
+
+        assertTrue(cancelled)
+    }
+
+    @Test
+    fun aNoteSurvivesGoingBackToTheSameRecipient() = test {
+        val h = harness()
+        toAmount(h.vm)
+        h.vm.onNoteChanged("hello")
+        h.vm.onBack()
+        h.vm.onRecipientContinue()
+        runCurrent()
+
+        assertEquals("hello", (h.vm.step.value as SendStep.Amount).note)
+    }
+
+    @Test
+    fun backingOutOfTheTestTransferKeepsTheNote() = test {
+        val h = harness()
+        toAmount(h.vm)
+        h.vm.onNoteChanged("hello")
+        h.vm.onAmountChanged("60")
+        h.vm.onAmountContinue()
+        runCurrent()
+        h.vm.onSendTestFirst()
+        runCurrent()
+        assertTrue((h.vm.step.value as SendStep.Review).isTest)
+
+        h.vm.onBack()
+        runCurrent()
+
+        assertEquals("hello", (h.vm.step.value as SendStep.Amount).note)
     }
 
     @Test

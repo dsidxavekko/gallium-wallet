@@ -19,6 +19,7 @@
     <string name="history_fees_hint">Drobna opłata, którą sieć pobiera za każdą transakcję, płatna w dolarach. Odbieranie pieniędzy jest darmowe.</string>
     <string name="history_fees_truncated">Policzone tylko z Twoich ostatnich transakcji. Starszych nie ma na tej liście.</string>
     <string name="history_to">Do</string>
+    <string name="history_taken_note">To nie była Twoja wysyłka. Te pieniądze zabrała aplikacja, której dałeś uprawnienie, albo inny adres. Sprawdź „Uprawnienia aplikacji” w Ustawieniach.</string>
     <string name="history_from">Od</string>
     <string name="history_app">Aplikacja</string>
     <string name="history_contract">Kontrakt</string>
@@ -29,7 +30,7 @@
     <string name="history_status_failed">Nieudane — nic nie wysłano, zapłacono tylko opłatę</string>
     <string name="history_send_again">Wyślij ponownie</string>
     <string name="history_view_explorer">Zobacz w Arcscan</string>
-    <string name="history_unknown_token">Ten token nazywa siebie %1$s, ale nie pochodzi od Circle. Takie tokeny są często bezwartościowe lub są częścią oszustwa: nie próbuj ich sprzedawać ani wysyłać i nie wchodź w linki z jego nazwą.</string>
+    <string name="history_unknown_token">Ten token nazywa siebie %1$s, ale nie pochodzi od Circle. Takie tokeny są często bezwartościowe lub są częścią oszustwa: nie próbuj ich sprzedawać ani wysyłać i nie wchodź w linki zapisane w jego nazwie.</string>
     <string name="history_note">Notatka</string>
     <string name="history_note_locked">Dotknij, aby przeczytać notatkę</string>
     <string name="history_note_unreadable">Nie udało się otworzyć tej notatki.</string>
@@ -48,7 +49,7 @@
     <string name="history_explain_retry">Spróbuj ponownie</string>
     <string name="history_report">Zgłoś ten adres</string>
     <string name="history_report_title">Zgłosić ten adres?</string>
-    <string name="history_report_text">Sprawdzimy go ręcznie. Jeśli to oszustwo, inni użytkownicy Gallium zostaną ostrzeżeni, zanim na niego zapłacą. Wysyłany jest tylko ten adres.</string>
+    <string name="history_report_text">Sprawdzimy go ręcznie. Jeśli to oszustwo, inni użytkownicy Gallium zostaną ostrzeżeni, zanim na niego zapłacą. Wysyłane są tylko adres, sieć i wybrany przez Ciebie powód.</string>
     <string name="history_report_scam">To oszustwo</string>
     <string name="history_report_look_alike">Podszywa się pod znany mi adres</string>
     <string name="history_report_impersonation">Udaje kogoś innego</string>

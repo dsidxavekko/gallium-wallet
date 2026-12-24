@@ -18,6 +18,7 @@
     <string name="history_fees_hint">La piccola commissione che la rete prende per ogni transazione, pagata in dollari. Ricevere denaro è gratis.</string>
     <string name="history_fees_truncated">Contate solo dalle tue ultime transazioni. Quelle più vecchie non sono in questo elenco.</string>
     <string name="history_to">A</string>
+    <string name="history_taken_note">Non hai inviato tu questo pagamento. Un\'app a cui hai dato l\'autorizzazione, o un altro indirizzo, ha preso questi soldi. Controlla «Autorizzazioni delle app» nelle Impostazioni.</string>
     <string name="history_from">Da</string>
     <string name="history_app">App</string>
     <string name="history_contract">Contratto</string>
@@ -28,7 +29,7 @@
     <string name="history_status_failed">Non riuscita: non è stato inviato nulla, è stata pagata solo la commissione</string>
     <string name="history_send_again">Invia di nuovo</string>
     <string name="history_view_explorer">Vedi su Arcscan</string>
-    <string name="history_unknown_token">Questo token si dichiara %1$s, ma non è di Circle. Token come questi spesso non valgono nulla o fanno parte di una truffa: non provare a venderlo o inviarlo e non aprire i link a suo nome.</string>
+    <string name="history_unknown_token">Questo token si dichiara %1$s, ma non è di Circle. Token come questi spesso non valgono nulla o fanno parte di una truffa: non provare a venderlo o inviarlo e non aprire i link scritti nel suo nome.</string>
     <string name="history_note">Nota</string>
     <string name="history_note_locked">Tocca per leggere la nota</string>
     <string name="history_note_unreadable">Non è stato possibile aprire questa nota.</string>
@@ -47,7 +48,7 @@
     <string name="history_explain_retry">Riprova</string>
     <string name="history_report">Segnala questo indirizzo</string>
     <string name="history_report_title">Segnalare questo indirizzo?</string>
-    <string name="history_report_text">Lo controlleremo a mano. Se è una truffa, gli altri utenti di Gallium saranno avvisati prima di pagarlo. Viene inviato solo questo indirizzo.</string>
+    <string name="history_report_text">Lo controlleremo a mano. Se è una truffa, gli altri utenti di Gallium saranno avvisati prima di pagarlo. Vengono inviati solo l\'indirizzo, la rete e il motivo scelto.</string>
     <string name="history_report_scam">È una truffa</string>
     <string name="history_report_look_alike">Imita un indirizzo che conosco</string>
     <string name="history_report_impersonation">Si spaccia per qualcun altro</string>

@@ -14,9 +14,9 @@
     <string name="term_address">Adresa</string>
     <string name="term_address_meaning">Číslo vašej peňaženky, ako číslo bankového účtu. Zdieľajte ju, aby vám ľudia mohli poslať peniaze. Začína sa 0x a môžete ju bezpečne ukázať komukoľvek.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Digitálny dolár vydávaný spoločnosťou Circle. Jedno USDC má vždy hodnotu jedného amerického dolára. Platí sa ním aj sieťový poplatok.</string>
+    <string name="term_usdc_meaning">Digitálny dolár vydávaný spoločnosťou Circle. Jedno USDC má mať hodnotu jedného amerického dolára. Platí sa ním aj sieťový poplatok.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Digitálne euro vydávané spoločnosťou Circle. Jedno EURC má vždy hodnotu jedného eura.</string>
+    <string name="term_eurc_meaning">Digitálne euro vydávané spoločnosťou Circle. Jedno EURC má mať hodnotu jedného eura.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">Token, ktorý prináša úrok. Držať ho môžu iba adresy schválené spoločnosťou Circle. Nezapočítava sa do vášho celkového zostatku.</string>
     <string name="term_arc">Arc</string>

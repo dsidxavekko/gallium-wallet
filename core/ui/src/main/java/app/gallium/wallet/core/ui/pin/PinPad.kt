@@ -23,17 +23,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.gallium.wallet.core.ui.R
 import app.gallium.wallet.core.ui.motion.Motion
@@ -99,30 +102,33 @@ fun NumberPad(
     keyHeight: Dp = 64.dp,
 ) {
     val rows = listOf("123", "456", "789")
-    Column(
-        modifier.widthIn(max = 360.dp).fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        rows.forEach { row ->
+    // A keypad keeps its 1-2-3 order in right-to-left languages, as on every phone.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(
+            modifier.widthIn(max = 360.dp).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            rows.forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { c -> PinKey(c.toString(), enabled, Modifier.weight(1f), keyHeight) { onKey(c) } }
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { c -> PinKey(c.toString(), enabled, Modifier.weight(1f), keyHeight) { onKey(c) } }
+                if (decimalPoint) {
+                    PinKey(".", enabled, Modifier.weight(1f), keyHeight, description = stringResource(R.string.pad_decimal_point)) { onKey('.') }
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                PinKey("0", enabled, Modifier.weight(1f), keyHeight) { onKey('0') }
+                PinKey(
+                    label = "⌫",
+                    enabled = enabled,
+                    modifier = Modifier.weight(1f),
+                    height = keyHeight,
+                    description = stringResource(R.string.pin_delete),
+                    onClick = onBackspace,
+                )
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (decimalPoint) {
-                PinKey(".", enabled, Modifier.weight(1f), keyHeight, description = stringResource(R.string.pad_decimal_point)) { onKey('.') }
-            } else {
-                Spacer(Modifier.weight(1f))
-            }
-            PinKey("0", enabled, Modifier.weight(1f), keyHeight) { onKey('0') }
-            PinKey(
-                label = "⌫",
-                enabled = enabled,
-                modifier = Modifier.weight(1f),
-                height = keyHeight,
-                description = stringResource(R.string.pin_delete),
-                onClick = onBackspace,
-            )
         }
     }
 }

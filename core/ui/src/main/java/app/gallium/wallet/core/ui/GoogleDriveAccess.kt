@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -26,6 +27,12 @@ fun rememberGoogleDriveAccess(onToken: (String) -> Unit, onFailed: () -> Unit): 
     val tokenCallback by rememberUpdatedState(onToken)
     val failedCallback by rememberUpdatedState(onFailed)
     val client = remember(context) { Identity.getAuthorizationClient(context) }
+    // Google answers whenever it likes, also after this screen is gone and its launcher can no longer be used.
+    val gate = remember { ReplyGate() }
+    DisposableEffect(gate) {
+        gate.open()
+        onDispose { gate.close() }
+    }
 
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         if (result.resultCode != Activity.RESULT_OK) {
@@ -41,15 +48,40 @@ fun rememberGoogleDriveAccess(onToken: (String) -> Unit, onFailed: () -> Unit): 
             val request = AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(DRIVE_APPDATA))).build()
             client.authorize(request)
                 .addOnSuccessListener { result ->
-                    val pending = result.pendingIntent
-                    when {
-                        result.hasResolution() && pending != null ->
-                            consent.launch(IntentSenderRequest.Builder(pending.intentSender).build())
-                        result.accessToken != null -> tokenCallback(result.accessToken!!)
-                        else -> failedCallback()
+                    gate.deliver(onError = { failedCallback() }) {
+                        val pending = result.pendingIntent
+                        val token = result.accessToken
+                        when {
+                            result.hasResolution() && pending != null ->
+                                consent.launch(IntentSenderRequest.Builder(pending.intentSender).build())
+                            token != null -> tokenCallback(token)
+                            else -> failedCallback()
+                        }
                     }
                 }
-                .addOnFailureListener { failedCallback() }
+                .addOnFailureListener { gate.deliver(onError = {}) { failedCallback() } }
+        }
+    }
+}
+
+/** Lets a late reply through only while the screen that asked is still there, and never lets it throw. */
+internal class ReplyGate {
+    private var closed = false
+
+    fun open() {
+        closed = false
+    }
+
+    fun close() {
+        closed = true
+    }
+
+    fun deliver(onError: () -> Unit, reply: () -> Unit) {
+        if (closed) return
+        try {
+            reply()
+        } catch (_: RuntimeException) {
+            onError()
         }
     }
 }

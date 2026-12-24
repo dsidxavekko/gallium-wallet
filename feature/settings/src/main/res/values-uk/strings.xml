@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Налаштування</string>
+    <string name="settings_unsaved">Деякі зміни не вдалося зберегти, вони зникнуть, коли застосунок закриється або заблокується.</string>
     <string name="settings_section_wallet">Гаманець</string>
     <string name="settings_section_alerts">Сповіщення</string>
     <string name="settings_incoming_alerts">Отримані кошти</string>
-    <string name="settings_incoming_alerts_hint">Отримуйте сповіщення, коли надходять кошти. Перевірка приблизно кожні 15 хвилин; поки телефон заблокований, суму приховано.</string>
+    <string name="settings_incoming_alerts_hint">Отримуйте сповіщення, коли надходять кошти. Перевірка приблизно кожні 15 хвилин; суми в сповіщенні ніколи немає.</string>
     <string name="settings_suspicious_alerts">Підозріла активність</string>
     <string name="settings_suspicious_alerts_hint">Отримуйте попередження, якщо гаманець надсилає платіж звідкись іще, кошти йдуть без платежу або новий застосунок може витрачати ваші кошти. Перевірка приблизно кожні 15 хвилин; поки телефон заблокований, подробиці приховано.</string>
     <string name="settings_alerts_blocked_title">Сповіщення вимкнено</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Розблокування відбитком чи обличчям</string>
     <string name="security_biometrics_hint">Відкривайте гаманець і підтверджуйте платежі без введення PIN. PIN теж завжди працює.</string>
     <string name="security_biometrics_unavailable">Спершу додайте відбиток пальця чи обличчя в налаштуваннях телефона.</string>
+    <string name="security_biometrics_not_now">Зараз недоступно.</string>
     <string name="security_change_pin">Змінити PIN</string>
     <string name="security_change_pin_hint">Вам знадобиться поточний PIN</string>
     <string name="security_current_pin">Введіть поточний PIN</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Щоб відкрити його, введіть PIN підставного гаманця на екрані блокування. Надішліть на його адресу невелику суму, щоб він виглядав правдоподібно.</string>
     <string name="decoy_done_button">Готово</string>
     <string name="decoy_address">Адреса підставного гаманця</string>
+    <string name="address_clip_label">Адреса гаманця</string>
     <string name="decoy_copy">Копіювати адресу</string>
     <string name="decoy_status_on">Підставний гаманець налаштовано.</string>
     <string name="decoy_change_pin">Змінити PIN підставного гаманця</string>

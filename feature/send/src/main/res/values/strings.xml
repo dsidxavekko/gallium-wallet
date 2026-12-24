@@ -46,8 +46,6 @@
     <string name="send_amount_network">Couldn\'t reach the network. Check your connection and try again.</string>
 
     <string name="send_review_title">Check and send</string>
-    <string name="send_review_to">To</string>
-    <string name="send_review_amount">Amount</string>
     <string name="send_review_fee">Network fee</string>
     <string name="send_review_network">Network</string>
     <string name="send_review_fee_paid">Paid in USDC from your balance</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Send now</string>
     <string name="scheduled_cancel_transfer">Cancel transfer</string>
     <string name="scheduled_note">We\'ll remind you then. Nothing is sent until you confirm it with your PIN or fingerprint. Phones can be a little late, for example in battery saver.</string>
-    <string name="scheduled_note_no_reminders">Notifications are off, so there will be no reminder. Nothing is sent until you confirm it. Find it in Settings → Scheduled transfers.</string>
+    <string name="scheduled_note_no_reminders">Notifications are off, so there will be no reminder. Nothing is sent until you confirm it. Find it in Tools → Scheduled transfers.</string>
 
     <string name="send_done_title">Sent %1$s</string>
     <string name="send_done_to">to %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Your reminder to send %1$s is still saved, because this payment was different.</string>
     <string name="send_reminder_remove">Remove reminder</string>
     <string name="send_from_link">Filled in from a payment link. Anyone can make a link, so check the address and amount before you pay.</string>
+    <string name="send_note_failed">Couldn\'t check whether they can get notes. Check your connection.</string>
+    <string name="send_note_retry">Try again</string>
+    <string name="send_note_blocked">Your note can\'t be sent with this payment. Remove the note to continue.</string>
+    <string name="send_unknown_title">Check before paying again</string>
+    <string name="send_interrupted">The app closed while this payment was being sent, so we don\'t know how it ended. Check History before trying again, so you don\'t pay twice.</string>
 </resources>

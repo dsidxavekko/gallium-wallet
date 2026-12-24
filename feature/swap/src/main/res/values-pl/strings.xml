@@ -23,7 +23,7 @@
     <string name="swap_fee">Opłata, najwyżej</string>
     <string name="swap_fee_paid">Najwięcej, ile to może kosztować, pobrane z Twoich dolarów. Zwykle jest dużo mniej.</string>
     <string name="swap_network">Sieć</string>
-    <string name="swap_steps_note">Aby wymienić, portfel wykonuje %1$d szybkie kroki z rzędu. Zatwierdzasz je wszystkie raz, PIN-em lub odciskiem palca. Usługa wymiany (Uniswap) może użyć tylko %2$s Twoich pieniędzy i tylko przez najbliższe 30 minut.</string>
+    <string name="swap_steps_note">Aby wymienić, portfel wykonuje %1$d szybkie kroki z rzędu. Zatwierdzasz je wszystkie raz, PIN-em lub odciskiem palca. Usługa wymiany (Uniswap) może użyć tylko %2$s Twoich pieniędzy i tylko przez najbliższe 30 minut. Jeśli wymiana zatrzyma się w połowie, uprawnienie dla Permit2, pomocnika Uniswap, samo nie wygaśnie.</string>
     <string name="swap_slippage_note">Ceny mogą się trochę zmienić w kilka sekund. Jeśli dostałbyś o ponad 0,2% mniej, niż tu widać (czyli 20 centów na każde 100 dolarów), wymiana zostanie anulowana, a Twoje pieniądze zostaną tam, gdzie są.</string>
     <string name="swap_confirm">Wymień</string>
     <string name="swap_use_pin">Użyj PIN-u</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">Wymiana się nie odbyła, na przykład dlatego, że zmieniła się cena. Twoje pieniądze się nie ruszyły.</string>
     <string name="swap_failed_reverted">Wymiana się nie udała. Zapłaciłeś tylko drobną opłatę, a Twoje pieniądze są bezpieczne.</string>
     <string name="swap_failed_unknown">Połączenie się zerwało, więc nie mamy pewności, co się stało. Zanim spróbujesz ponownie, sprawdź saldo, żeby nie wymienić dwa razy.</string>
-    <string name="swap_failed_approvals">Jeden wcześniejszy krok się udał. Pozwala tylko usłudze wymiany użyć tej kwoty i sam wygaśnie za 30 minut. Nic nie zostało wymienione.</string>
+    <string name="swap_failed_approvals">Jeden wcześniejszy krok się udał. Uprawnienie Uniswap do użycia Twoich pieniędzy wygaśnie za 30 minut, ale uprawnienie dla Permit2, pomocnika Uniswap, pozostaje, dopóki nie usuniesz go w „Uprawnienia aplikacji”. Nic nie zostało wymienione.</string>
     <string name="swap_try_again">Wróć do portfela</string>
     <string name="swap_steps_title">Co się stanie</string>
     <string name="swap_step_approve_permit2">Zezwól Permit2 (pomocnikowi Uniswap) na przeniesienie do %1$s</string>

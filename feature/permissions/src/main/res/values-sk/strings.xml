@@ -4,7 +4,7 @@
     <string name="permissions_intro">Keď používate aplikáciu (burzu, most), môžete jej dovoliť brať vaše tokeny aj neskôr. Odstráňte povolenia, ktoré už nepotrebujete — staré povolenie je spôsob, ako sa peňaženky vyprázdňujú.</string>
     <string name="permissions_loading">Hľadám povolenia…</string>
     <string name="permissions_empty">Žiadna aplikácia nemôže brať vaše tokeny. Všetko je v poriadku.</string>
-    <string name="permissions_incomplete">Nepodarilo sa skontrolovať všetko: táto peňaženka má nezvyčajne dlhý zoznam starých povolení. Tokeny Circle sa kontrolovali ako prvé.</string>
+    <string name="permissions_incomplete">Nepodarilo sa skontrolovať všetko, takže tu niektoré povolenia môžu chýbať. Potiahnutím nadol to skúsite znova.</string>
     <string name="permissions_error">Povolenia sa nepodarilo načítať. Skontrolujte pripojenie.</string>
     <string name="permissions_unavailable">Povolenia zatiaľ nie je možné vypísať v sieti %1$s. Potrebuje prehliadač siete, ktorý zatiaľ aplikáciám nedovoľuje prístup.</string>
     <string name="permissions_retry">Skúsiť znova</string>
@@ -26,7 +26,6 @@
     <string name="permissions_failed_not_sent">Sieť to odmietla. Nič sa nezmenilo.</string>
     <string name="permissions_failed_reverted">V sieti to zlyhalo. Minul sa len malý poplatok.</string>
     <string name="permissions_failed_unknown">Pripojenie sa prerušilo. Potiahnutím obnovíte a uvidíte, či to prešlo.</string>
-    <string name="permissions_back">Späť na zoznam</string>
     <string name="permissions_check_button">Skontrolovať túto aplikáciu</string>
     <string name="permissions_check_checking">Kontrolujeme…</string>
     <string name="permissions_check_failed">Teraz sa to nepodarilo skontrolovať.</string>

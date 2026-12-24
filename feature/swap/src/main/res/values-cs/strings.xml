@@ -23,7 +23,7 @@
     <string name="swap_fee">Poplatek, nejvýše</string>
     <string name="swap_fee_paid">Nejvíc, co to může stát, strhne se z vašich dolarů. Obvykle je to mnohem méně.</string>
     <string name="swap_network">Síť</string>
-    <string name="swap_steps_note">K výměně peněženka provede %1$d rychlé kroky za sebou. Všechny schválíte najednou PINem nebo otiskem prstu. Směnárna (Uniswap) může použít jen %2$s vašich peněz, a to jen příštích 30 minut.</string>
+    <string name="swap_steps_note">K výměně peněženka provede %1$d rychlé kroky za sebou. Všechny schválíte najednou PINem nebo otiskem prstu. Směnárna (Uniswap) může použít jen %2$s vašich peněz, a to jen příštích 30 minut. Pokud se výměna zastaví v půlce, oprávnění pro Permit2, pomocníka Uniswapu, samo neskončí.</string>
     <string name="swap_slippage_note">Ceny se během pár sekund mohou trochu pohnout. Pokud byste dostali o víc než 0,2 % méně, než je tu uvedeno (to je 20 centů ze 100 dolarů), výměna se zruší a vaše peníze zůstanou, kde jsou.</string>
     <string name="swap_confirm">Vyměnit</string>
     <string name="swap_use_pin">Použít místo toho PIN</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">K výměně nedošlo, například proto, že se změnila cena. Vaše peníze se nepohnuly.</string>
     <string name="swap_failed_reverted">Výměna selhala. Zaplatili jste jen drobný poplatek a vaše peníze jsou v bezpečí.</string>
     <string name="swap_failed_unknown">Spojení se přerušilo, takže si nejsme jistí, co se stalo. Než to zkusíte znovu, zkontrolujte zůstatek, abyste nevyměnili dvakrát.</string>
-    <string name="swap_failed_approvals">Jeden dřívější krok proběhl. Jen dovoluje směnárně použít tuto částku a za 30 minut sám skončí. Nic se nevyměnilo.</string>
+    <string name="swap_failed_approvals">Jeden dřívější krok proběhl. Oprávnění Uniswapu použít vaše peníze skončí za 30 minut, ale oprávnění pro Permit2, pomocníka Uniswapu, zůstane, dokud ho neodeberete v části „Oprávnění aplikací“. Nic se nevyměnilo.</string>
     <string name="swap_try_again">Zpět do peněženky</string>
     <string name="swap_steps_title">Co se stane</string>
     <string name="swap_step_approve_permit2">Povolit Permit2 (pomocníkovi Uniswapu) přesunout až %1$s</string>

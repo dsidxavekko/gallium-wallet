@@ -41,7 +41,7 @@ data class PhraseEntry(val words: List<String>, val current: Int) {
     }
 
     /**
-     * Fills slots from pasted text. A full 12- or 24-word paste also switches the word count.
+     * Fills slots from pasted text. A single word goes into the current slot. A full 12- or 24-word paste also switches the word count.
      * Anything that is not a–z is dropped from each word, so it shows up as an invalid word to fix.
      */
     fun paste(text: String, isValidPhrase: (List<String>) -> Boolean = { false }): PhraseEntry {
@@ -51,6 +51,8 @@ data class PhraseEntry(val words: List<String>, val current: Int) {
             .filter { it.isNotEmpty() }
             .take(MAX_PASTE_WORDS)
         if (all.isEmpty()) return this
+        // One word is a correction of one slot, not a phrase: the words already typed stay.
+        if (all.size == 1) return fill(all.single())
         // A phrase inside other text ("my seed: …", a note around it): the one run of 24 or 12 words that is a real
         // phrase (its checksum fits) is taken, rather than the first words, which would shift every slot.
         val pasted = if (all.size in WORD_COUNTS) all else embeddedPhrase(all, isValidPhrase) ?: all

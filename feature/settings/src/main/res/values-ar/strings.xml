@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">الإعدادات</string>
+    <string name="settings_unsaved">تعذّر حفظ بعض التغييرات، وستُفقد عند إغلاق التطبيق أو قفله.</string>
     <string name="settings_section_wallet">المحفظة</string>
     <string name="settings_section_alerts">الإشعارات</string>
     <string name="settings_incoming_alerts">الأموال المستلمة</string>
-    <string name="settings_incoming_alerts_hint">احصل على إشعار عند وصول أموال. يُفحص كل 15 دقيقة تقريبًا؛ ويُخفى المبلغ أثناء قفل هاتفك.</string>
+    <string name="settings_incoming_alerts_hint">احصل على إشعار عند وصول أموال. يُفحص كل 15 دقيقة تقريبًا؛ ولا يعرض الإشعار المبلغ أبدًا.</string>
     <string name="settings_suspicious_alerts">نشاط مشبوه</string>
     <string name="settings_suspicious_alerts_hint">احصل على تحذير إذا أرسلت محفظتك دفعة من مكان آخر، أو خرجت أموال دون دفعة، أو صار بإمكان تطبيق جديد إنفاق أموالك. يُفحص كل 15 دقيقة تقريبًا؛ وتُخفى التفاصيل أثناء قفل هاتفك.</string>
     <string name="settings_alerts_blocked_title">الإشعارات متوقفة</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">الفتح بالبصمة أو الوجه</string>
     <string name="security_biometrics_hint">افتح المحفظة ووافق على الدفعات دون كتابة رمز PIN. ويبقى رمز PIN يعمل دائمًا.</string>
     <string name="security_biometrics_unavailable">أضف بصمة أو وجهًا في إعدادات هاتفك أولًا.</string>
+    <string name="security_biometrics_not_now">غير متاح الآن.</string>
     <string name="security_change_pin">تغيير رمز PIN</string>
     <string name="security_change_pin_hint">ستحتاج إلى رمز PIN الحالي</string>
     <string name="security_current_pin">أدخل رمز PIN الحالي</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">اكتب رمز PIN الخاص بالمحفظة الوهمية في شاشة القفل لفتحها. أرسل مبلغًا صغيرًا إلى عنوانها لتبدو حقيقية.</string>
     <string name="decoy_done_button">تم</string>
     <string name="decoy_address">عنوان المحفظة الوهمية</string>
+    <string name="address_clip_label">عنوان المحفظة</string>
     <string name="decoy_copy">نسخ العنوان</string>
     <string name="decoy_status_on">تم إعداد المحفظة الوهمية.</string>
     <string name="decoy_change_pin">تغيير رمز PIN للمحفظة الوهمية</string>

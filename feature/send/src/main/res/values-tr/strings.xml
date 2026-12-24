@@ -46,8 +46,6 @@
     <string name="send_amount_network">Ağa ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
 
     <string name="send_review_title">Kontrol et ve gönder</string>
-    <string name="send_review_to">Alıcı</string>
-    <string name="send_review_amount">Tutar</string>
     <string name="send_review_fee">Ağ ücreti</string>
     <string name="send_review_network">Ağ</string>
     <string name="send_review_fee_paid">Bakiyenizden USDC ile ödenir</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Şimdi gönder</string>
     <string name="scheduled_cancel_transfer">Transferi iptal et</string>
     <string name="scheduled_note">O zaman size hatırlatırız. PIN\'inizle veya parmak izinizle onaylamadıkça hiçbir şey gönderilmez. Telefonlar biraz geç kalabilir, örneğin pil tasarrufu modunda.</string>
-    <string name="scheduled_note_no_reminders">Bildirimler kapalı, bu yüzden hatırlatma olmayacak. Siz onaylamadıkça hiçbir şey gönderilmez. Ayarlar → Planlı transferler\'de bulabilirsiniz.</string>
+    <string name="scheduled_note_no_reminders">Bildirimler kapalı, bu yüzden hatırlatma olmayacak. Siz onaylamadıkça hiçbir şey gönderilmez. Araçlar → Planlı transferler\'de bulabilirsiniz.</string>
 
     <string name="send_done_title">%1$s gönderildi</string>
     <string name="send_done_to">Alıcı: %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">%1$s gönderme hatırlatıcınız hâlâ kayıtlı, çünkü bu ödeme farklıydı.</string>
     <string name="send_reminder_remove">Hatırlatıcıyı kaldır</string>
     <string name="send_from_link">Bir ödeme bağlantısından dolduruldu. Bağlantıyı herkes oluşturabilir; ödemeden önce adresi ve tutarı kontrol edin.</string>
+    <string name="send_note_failed">Bu kişinin not alıp alamayacağı kontrol edilemedi. Bağlantınızı kontrol edin.</string>
+    <string name="send_note_retry">Tekrar dene</string>
+    <string name="send_note_blocked">Notunuz bu ödemeyle gönderilemiyor. Devam etmek için notu kaldırın.</string>
+    <string name="send_unknown_title">Tekrar ödemeden önce kontrol edin</string>
+    <string name="send_interrupted">Bu ödeme gönderilirken uygulama kapandı, bu yüzden sonucu bilmiyoruz. İki kez ödememek için tekrar denemeden önce Geçmiş\'i kontrol edin.</string>
 </resources>

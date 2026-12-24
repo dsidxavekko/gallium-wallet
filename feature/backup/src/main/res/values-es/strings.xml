@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Copia no guardada</string>
     <string name="cloud_failed_google">Google no dio acceso. Inténtalo de nuevo y permite la carpeta oculta de la app.</string>
     <string name="cloud_failed_upload">No pudimos guardar la copia. Revisa tu conexión e inténtalo de nuevo. No se cambió nada.</string>
+    <string name="cloud_replace_title">Ya hay otra copia</string>
+    <string name="cloud_replace_body">En tu Google Drive hay una copia que con esta contraseña no abre esta cartera. Puede ser de otra cartera o la copia de esta cartera con otra contraseña. Si la reemplazas, se elimina para siempre.</string>
+    <string name="cloud_replace_confirm">Reemplazar y eliminar la copia anterior</string>
+    <string name="cloud_replace_keep">Conservar la copia anterior</string>
 </resources>

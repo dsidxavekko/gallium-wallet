@@ -14,9 +14,9 @@
     <string name="term_address">Endereço</string>
     <string name="term_address_meaning">O número da sua carteira, como o número de uma conta bancária. Compartilhe-o para que as pessoas possam enviar dinheiro para você. Ele começa com 0x e é seguro mostrá-lo a qualquer pessoa.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Um dólar digital emitido pela Circle. Um USDC sempre vale um dólar americano. Ele também paga a taxa de rede.</string>
+    <string name="term_usdc_meaning">Um dólar digital emitido pela Circle. Um USDC é feito para valer um dólar americano. Ele também paga a taxa de rede.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Um euro digital emitido pela Circle. Um EURC sempre vale um euro.</string>
+    <string name="term_eurc_meaning">Um euro digital emitido pela Circle. Um EURC é feito para valer um euro.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">Um token que rende juros. Só endereços aprovados pela Circle podem mantê-lo. Ele não é contado no seu saldo total.</string>
     <string name="term_arc">Arc</string>

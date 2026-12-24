@@ -75,4 +75,6 @@
     <string name="onboarding_phrase_lost_title">Sua nova frase não foi guardada</string>
     <string name="onboarding_phrase_lost_body">O Gallium foi fechado enquanto sua nova frase de recuperação estava na tela e, por segurança, ela não foi salva em lugar nenhum. Se você anotou alguma dessas palavras, risque-as. Você vai receber uma nova frase ao criar a carteira.</string>
     <string name="onboarding_phrase_lost_ok">OK</string>
+    <string name="onboarding_import_next_word">Próxima palavra</string>
+    <string name="onboarding_restore_ask_again">Perguntar de novo</string>
 </resources>

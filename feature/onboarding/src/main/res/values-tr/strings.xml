@@ -75,4 +75,6 @@
     <string name="onboarding_phrase_lost_title">Yeni ifadeniz saklanmadı</string>
     <string name="onboarding_phrase_lost_body">Yeni kurtarma ifadeniz ekrandayken Gallium kapandı ve güvenliğiniz için ifade hiçbir yere kaydedilmedi. O kelimelerden bazılarını yazdıysanız üstlerini çizin. Cüzdanı oluştururken yeni bir ifade alacaksınız.</string>
     <string name="onboarding_phrase_lost_ok">Tamam</string>
+    <string name="onboarding_import_next_word">Sonraki kelime</string>
+    <string name="onboarding_restore_ask_again">Tekrar sor</string>
 </resources>

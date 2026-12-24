@@ -14,9 +14,9 @@
     <string name="term_address">Alamat</string>
     <string name="term_address_meaning">Nomor dompet Anda, seperti nomor rekening bank. Bagikan agar orang bisa mengirim uang kepada Anda. Alamat diawali 0x dan aman ditunjukkan kepada siapa pun.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Dolar digital yang diterbitkan oleh Circle. Satu USDC selalu bernilai satu dolar AS. USDC juga dipakai untuk membayar biaya jaringan.</string>
+    <string name="term_usdc_meaning">Dolar digital yang diterbitkan oleh Circle. Satu USDC dirancang bernilai satu dolar AS. USDC juga dipakai untuk membayar biaya jaringan.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Euro digital yang diterbitkan oleh Circle. Satu EURC selalu bernilai satu euro.</string>
+    <string name="term_eurc_meaning">Euro digital yang diterbitkan oleh Circle. Satu EURC dirancang bernilai satu euro.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">Token yang menghasilkan bunga. Hanya alamat yang disetujui Circle yang dapat memilikinya. USYC tidak dihitung dalam total saldo Anda.</string>
     <string name="term_arc">Arc</string>

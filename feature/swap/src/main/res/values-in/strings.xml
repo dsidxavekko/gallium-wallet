@@ -23,7 +23,7 @@
     <string name="swap_fee">Biaya, paling banyak</string>
     <string name="swap_fee_paid">Biaya tertinggi yang mungkin, diambil dari dolar Anda. Biasanya jauh lebih kecil.</string>
     <string name="swap_network">Jaringan</string>
-    <string name="swap_steps_note">Untuk menukar, dompet menjalankan %1$d langkah cepat berturut-turut. Anda menyetujui semuanya sekaligus dengan PIN atau sidik jari. Layanan penukaran (Uniswap) hanya dapat memakai %2$s dari uang Anda, dan hanya selama 30 menit ke depan.</string>
+    <string name="swap_steps_note">Untuk menukar, dompet menjalankan %1$d langkah cepat berturut-turut. Anda menyetujui semuanya sekaligus dengan PIN atau sidik jari. Layanan penukaran (Uniswap) hanya dapat memakai %2$s dari uang Anda, dan hanya selama 30 menit ke depan. Jika penukaran berhenti di tengah jalan, izin untuk Permit2, pembantu Uniswap, tidak berakhir sendiri.</string>
     <string name="swap_slippage_note">Harga dapat bergeser sedikit dalam beberapa detik. Jika Anda akan mendapat lebih dari 0,2% lebih sedikit dari yang ditampilkan di sini (yaitu 20 sen untuk setiap 100 dolar), penukaran dibatalkan dan uang Anda tetap di tempatnya.</string>
     <string name="swap_confirm">Tukar</string>
     <string name="swap_use_pin">Pakai PIN</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">Penukaran tidak terjadi, misalnya karena harga berubah. Uang Anda tidak berpindah.</string>
     <string name="swap_failed_reverted">Penukaran gagal. Anda hanya membayar biaya kecil, dan uang Anda aman.</string>
     <string name="swap_failed_unknown">Koneksi terputus, jadi kami tidak yakin apa yang terjadi. Periksa saldo Anda sebelum mencoba lagi agar tidak menukar dua kali.</string>
-    <string name="swap_failed_approvals">Satu langkah sebelumnya sudah berhasil. Langkah itu hanya mengizinkan layanan penukaran memakai jumlah ini, dan berakhir sendiri dalam 30 menit. Belum ada yang ditukar.</string>
+    <string name="swap_failed_approvals">Satu langkah sebelumnya sudah berhasil. Izin Uniswap untuk memakai uang Anda berakhir setelah 30 menit, tetapi izin untuk Permit2, pembantu Uniswap, tetap ada sampai Anda menghapusnya di “Izin aplikasi”. Belum ada yang ditukar.</string>
     <string name="swap_try_again">Kembali ke dompet</string>
     <string name="swap_steps_title">Yang akan terjadi</string>
     <string name="swap_step_approve_permit2">Izinkan Permit2 (pembantu Uniswap) memindahkan hingga %1$s</string>

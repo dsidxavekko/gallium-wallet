@@ -28,6 +28,9 @@ import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.TransactionSender
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -68,21 +71,38 @@ class SendCompletionTest {
     }
 
     /** A node that takes (or refuses) what is broadcast and counts it. */
-    private class Node(network: ArcNetwork, val refuses: Boolean = false) : ChainRpc by FundedRpc(network) {
+    private class Node(
+        network: ArcNetwork,
+        val refuses: Boolean = false,
+        /** When given, a broadcast waits for it: the payment is on its way for as long as the test likes. */
+        val gate: CompletableDeferred<Unit>? = null,
+    ) : ChainRpc by FundedRpc(network) {
         var broadcasts = 0
 
         override suspend fun sendRawTransaction(raw: ByteArray): String {
             if (refuses) throw ChainException("insufficient funds", rejectedByNode = true)
             broadcasts++
+            gate?.await()
             return HASH
         }
 
         override suspend fun receiptStatus(hash: String) = ReceiptStatus.Success
     }
 
-    private class Flow(val vm: SendViewModel, val node: Node, val schedule: FakeScheduled, val signed: MutableList<Eip1559Transaction>)
+    private class Flow(
+        val vm: SendViewModel,
+        val node: Node,
+        val schedule: FakeScheduled,
+        val signed: MutableList<Eip1559Transaction>,
+        val savedState: SavedStateHandle,
+    )
 
-    private fun flow(node: Node = Node(network), schedule: FakeScheduled = FakeScheduled(listOf(planned()))): Flow {
+    private fun flow(
+        node: Node = Node(network),
+        schedule: FakeScheduled = FakeScheduled(listOf(planned())),
+        savedState: SavedStateHandle = SavedStateHandle(mapOf(SendViewModel.SCHEDULED_ARG to "plan-1")),
+        onSign: () -> Unit = {},
+    ): Flow {
         val vault = object : SeedVault by FakeVault(owner) {
             override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> =
                 if (String(pin) == this@SendCompletionTest.pin) PinCheck.Ok(phrase) else PinCheck.Wrong(freeAttemptsLeft = 4)
@@ -97,12 +117,13 @@ class SendCompletionTest {
         val signer = object : TransactionSigner {
             override fun sign(phrase: SeedPhrase, expectedFrom: EvmAddress, tx: Eip1559Transaction): SignedTransaction {
                 signed += tx
+                onSign()
                 return SignedTransaction(byteArrayOf(1, 2, 3), HASH)
             }
         }
         val cache = File.createTempFile("history", ".enc").also(tempFiles::add)
         val vm = SendViewModel(
-            savedState = SavedStateHandle(mapOf(SendViewModel.SCHEDULED_ARG to "plan-1")),
+            savedState = savedState,
             seedVault = vault,
             rpc = node,
             balances = AssetBalances(node),
@@ -118,8 +139,11 @@ class SendCompletionTest {
             profile = ActiveProfile(),
         )
         dispatcher.scheduler.runCurrent()
-        return Flow(vm, node, schedule, signed)
+        return Flow(vm, node, schedule, signed, savedState)
     }
+
+    /** What a new process is given back: the same saved values, in a new handle. */
+    private fun SavedStateHandle.afterProcessDeath() = SavedStateHandle(keys().associateWith { get<Any?>(it) })
 
     private fun planned() = ScheduledTransfer("plan-1", network.chainId, Asset.USDC, alice, five, 5_000L)
 
@@ -164,6 +188,90 @@ class SendCompletionTest {
         assertEquals(HASH, done.result.hash)
         assertEquals(1, f.node.broadcasts)
         assertEquals(0, f.schedule.transfers.value.size)
+    }
+
+    @Test
+    fun leavingDuringThePinCheckSendsNothing() = test {
+        val f = flow()
+        approve(f)
+        f.vm.onLeftApp()
+        // The check finishes on its own thread; its answer must approve nothing.
+        repeat(100) {
+            Thread.sleep(5)
+            runCurrent()
+        }
+        advanceTimeBy(10_000)
+
+        assertTrue(f.vm.step.value is SendStep.Review)
+        assertEquals(0, f.signed.size)
+        assertEquals(0, f.node.broadcasts)
+    }
+
+    @Test
+    fun leavingDuringSigningDropsTheSignature() = test {
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val f = flow(onSign = {
+            started.countDown()
+            release.await(5, TimeUnit.SECONDS)
+        })
+        approve(f)
+        await("signing") { started.count == 0L }
+        f.vm.onLeftApp()
+        release.countDown()
+        await("the review") { f.vm.step.value is SendStep.Review }
+        advanceTimeBy(10_000)
+
+        assertTrue(f.vm.step.value is SendStep.Review)
+        assertEquals(0, f.node.broadcasts)
+    }
+
+    @Test
+    fun leavingOnceThePaymentIsGoingOutLetsItFinish() = test {
+        val gate = CompletableDeferred<Unit>()
+        val f = flow(node = Node(network, gate = gate))
+        approve(f)
+        await("the countdown") { f.vm.step.value is SendStep.Countdown }
+        advanceTimeBy(5_000)
+        runCurrent()
+
+        f.vm.onLeftApp()
+        gate.complete(Unit)
+        runCurrent()
+
+        assertTrue(f.vm.step.value is SendStep.Done)
+    }
+
+    @Test
+    fun aPaymentBeingSentDoesNotComeBackAsUnsentAfterProcessDeath() = test {
+        val f = flow(node = Node(network, gate = CompletableDeferred()))
+        approve(f)
+        await("the countdown") { f.vm.step.value is SendStep.Countdown }
+        advanceTimeBy(5_000)
+        runCurrent()
+        assertEquals(SendStep.Sending, f.vm.step.value)
+
+        val again = flow(savedState = f.savedState.afterProcessDeath())
+
+        val step = again.vm.step.value as SendStep.Failed
+        assertTrue(step.interrupted)
+        assertEquals(SendFailure.Unknown, step.result.reason)
+        assertTrue(step.result.explorerUrl!!.endsWith(HASH))
+    }
+
+    @Test
+    fun theArgumentsOfAFinishedPaymentDoNotFillSendAgain() = test {
+        // Refused by the node, so the reminder is still saved and nothing is in doubt.
+        val f = flow(node = Node(network, refuses = true))
+        approve(f)
+        await("the countdown") { f.vm.step.value is SendStep.Countdown }
+        advanceTimeBy(5_000)
+        runCurrent()
+        assertTrue(f.vm.step.value is SendStep.Failed)
+
+        val again = flow(savedState = f.savedState.afterProcessDeath())
+
+        assertEquals(SendStep.Recipient("", RecipientCheck.Empty), again.vm.step.value)
     }
 
     @Test

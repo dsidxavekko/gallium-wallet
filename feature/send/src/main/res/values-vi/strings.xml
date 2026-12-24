@@ -46,8 +46,6 @@
     <string name="send_amount_network">Không kết nối được với mạng. Hãy kiểm tra kết nối và thử lại.</string>
 
     <string name="send_review_title">Kiểm tra và gửi</string>
-    <string name="send_review_to">Đến</string>
-    <string name="send_review_amount">Số tiền</string>
     <string name="send_review_fee">Phí mạng</string>
     <string name="send_review_network">Mạng</string>
     <string name="send_review_fee_paid">Trả bằng USDC từ số dư của bạn</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Gửi ngay</string>
     <string name="scheduled_cancel_transfer">Hủy chuyển tiền</string>
     <string name="scheduled_note">Chúng tôi sẽ nhắc bạn khi đến giờ. Không có gì được gửi cho đến khi bạn xác nhận bằng PIN hoặc vân tay. Điện thoại có thể trễ một chút, ví dụ khi bật tiết kiệm pin.</string>
-    <string name="scheduled_note_no_reminders">Thông báo đang tắt nên sẽ không có lời nhắc. Không có gì được gửi cho đến khi bạn xác nhận. Tìm nó trong Cài đặt → Chuyển tiền đã lên lịch.</string>
+    <string name="scheduled_note_no_reminders">Thông báo đang tắt nên sẽ không có lời nhắc. Không có gì được gửi cho đến khi bạn xác nhận. Tìm nó trong Công cụ → Chuyển tiền đã lên lịch.</string>
 
     <string name="send_done_title">Đã gửi %1$s</string>
     <string name="send_done_to">đến %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Lời nhắc gửi %1$s của bạn vẫn được lưu, vì khoản thanh toán này khác.</string>
     <string name="send_reminder_remove">Xóa lời nhắc</string>
     <string name="send_from_link">Được điền từ một liên kết thanh toán. Ai cũng có thể tạo liên kết, nên hãy kiểm tra địa chỉ và số tiền trước khi trả.</string>
+    <string name="send_note_failed">Không kiểm tra được người này có nhận được ghi chú hay không. Hãy kiểm tra kết nối.</string>
+    <string name="send_note_retry">Thử lại</string>
+    <string name="send_note_blocked">Không thể gửi ghi chú cùng khoản thanh toán này. Hãy xóa ghi chú để tiếp tục.</string>
+    <string name="send_unknown_title">Kiểm tra trước khi trả lại</string>
+    <string name="send_interrupted">Ứng dụng đã đóng khi đang gửi khoản thanh toán này nên chưa biết kết quả. Hãy kiểm tra Lịch sử trước khi thử lại, để không trả hai lần.</string>
 </resources>

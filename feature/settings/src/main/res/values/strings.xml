@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
+    <string name="settings_unsaved">Some changes couldn\'t be saved and will be lost when the app closes or locks.</string>
     <string name="settings_section_wallet">Wallet</string>
     <string name="settings_section_alerts">Notifications</string>
     <string name="settings_incoming_alerts">Money received</string>
-    <string name="settings_incoming_alerts_hint">Get a notification when money arrives. Checked every 15 minutes or so; the amount is hidden while your phone is locked.</string>
+    <string name="settings_incoming_alerts_hint">Get a notification when money arrives. Checked every 15 minutes or so; the notification never shows the amount.</string>
     <string name="settings_suspicious_alerts">Suspicious activity</string>
     <string name="settings_suspicious_alerts_hint">Get a warning if your wallet sends a payment from somewhere else, money leaves without one, or a new app can spend your money. Checked every 15 minutes or so; details are hidden while your phone is locked.</string>
     <string name="settings_alerts_blocked_title">Notifications are off</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Unlock with fingerprint or face</string>
     <string name="security_biometrics_hint">Open the wallet and approve payments without typing the PIN. The PIN always works too.</string>
     <string name="security_biometrics_unavailable">Add a fingerprint or face in your phone\'s settings first.</string>
+    <string name="security_biometrics_not_now">Not available right now.</string>
     <string name="security_change_pin">Change PIN</string>
     <string name="security_change_pin_hint">You\'ll need your current PIN</string>
     <string name="security_current_pin">Enter your current PIN</string>
@@ -68,6 +70,7 @@
     <string name="decoy_done_body">Type the decoy PIN on the lock screen to open it. Send a small amount to its address so it looks real.</string>
     <string name="decoy_done_button">Done</string>
     <string name="decoy_address">Decoy wallet address</string>
+    <string name="address_clip_label">Wallet address</string>
     <string name="decoy_copy">Copy address</string>
     <string name="decoy_status_on">Your decoy wallet is set up.</string>
     <string name="decoy_change_pin">Change decoy PIN</string>

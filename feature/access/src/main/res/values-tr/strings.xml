@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">Uygulamanın erişebildikleri</string>
-    <string name="access_intro">Telefonunuz bu cüzdana yalnızca aşağıdakilere izin verir, başka hiçbir şeye değil.</string>
+    <string name="access_intro">Telefonunuz bu cüzdana yalnızca aşağıdakileri ve Android\'in sormadan verdiği birkaç temel özelliği tanır: parmak izi veya yüzle kilit açma, bağlantıyı denetleme, uyarı ve anımsatıcılarınızı arka planda çalıştırma ve diğer uygulamaların cüzdan ekranlarının üstünde görünmesini engelleme.</string>
     <string name="access_internet">İnternet</string>
     <string name="access_internet_why">Bakiyenizi görmek ve ödeme göndermek için.</string>
     <string name="access_camera">Kamera</string>

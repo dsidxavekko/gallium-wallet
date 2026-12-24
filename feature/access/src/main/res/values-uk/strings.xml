@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">До чого має доступ застосунок</string>
-    <string name="access_intro">Телефон дозволяє цьому гаманцю лише те, що вказано нижче, і більше нічого.</string>
+    <string name="access_intro">Телефон дозволяє цьому гаманцю лише те, що вказано нижче, і ще кілька базових речей, які Android дає без запиту: розблокування відбитком чи обличчям, перевірку з’єднання, роботу ваших сповіщень і нагадувань у фоні та заборону іншим застосункам показуватися поверх його екранів.</string>
     <string name="access_internet">Інтернет</string>
     <string name="access_internet_why">Щоб бачити баланс і надсилати платежі.</string>
     <string name="access_camera">Камера</string>

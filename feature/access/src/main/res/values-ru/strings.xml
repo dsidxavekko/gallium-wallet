@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">Что доступно приложению</string>
-    <string name="access_intro">Телефон разрешает этому кошельку только то, что указано ниже, и ничего больше.</string>
+    <string name="access_intro">Телефон разрешает этому кошельку только то, что указано ниже, и ещё несколько базовых вещей, которые Android даёт без запроса: разблокировку отпечатком или лицом, проверку подключения, работу ваших уведомлений и напоминаний в фоне и запрет другим приложениям показываться поверх его экранов.</string>
     <string name="access_internet">Интернет</string>
     <string name="access_internet_why">Чтобы видеть баланс и отправлять платежи.</string>
     <string name="access_camera">Камера</string>

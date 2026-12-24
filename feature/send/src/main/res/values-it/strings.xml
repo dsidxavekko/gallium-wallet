@@ -46,8 +46,6 @@
     <string name="send_amount_network">Impossibile raggiungere la rete. Controlla la connessione e riprova.</string>
 
     <string name="send_review_title">Controlla e invia</string>
-    <string name="send_review_to">A</string>
-    <string name="send_review_amount">Importo</string>
     <string name="send_review_fee">Commissione di rete</string>
     <string name="send_review_network">Rete</string>
     <string name="send_review_fee_paid">Pagata in USDC dal tuo saldo</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Invia ora</string>
     <string name="scheduled_cancel_transfer">Annulla trasferimento</string>
     <string name="scheduled_note">Ti avviseremo in quel momento. Non viene inviato nulla finché non lo confermi con il PIN o l\'impronta. I telefoni possono avere un po\' di ritardo, per esempio con il risparmio energetico.</string>
-    <string name="scheduled_note_no_reminders">Le notifiche sono disattivate, quindi non ci sarà nessun promemoria. Non viene inviato nulla finché non confermi. Lo trovi in Impostazioni → Trasferimenti programmati.</string>
+    <string name="scheduled_note_no_reminders">Le notifiche sono disattivate, quindi non ci sarà nessun promemoria. Non viene inviato nulla finché non confermi. Lo trovi in Strumenti → Trasferimenti programmati.</string>
 
     <string name="send_done_title">Inviati %1$s</string>
     <string name="send_done_to">a %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Il promemoria per inviare %1$s è ancora salvato, perché questo pagamento era diverso.</string>
     <string name="send_reminder_remove">Rimuovi promemoria</string>
     <string name="send_from_link">Compilato da un link di pagamento. Chiunque può creare un link, quindi controlla indirizzo e importo prima di pagare.</string>
+    <string name="send_note_failed">Impossibile verificare se questa persona può ricevere note. Controlla la connessione.</string>
+    <string name="send_note_retry">Riprova</string>
+    <string name="send_note_blocked">La nota non può essere inviata con questo pagamento. Rimuovila per continuare.</string>
+    <string name="send_unknown_title">Controlla prima di pagare di nuovo</string>
+    <string name="send_interrupted">L\'app si è chiusa durante l\'invio di questo pagamento, quindi non sappiamo com\'è andata. Controlla la Cronologia prima di riprovare, per non pagare due volte.</string>
 </resources>

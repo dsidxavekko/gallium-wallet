@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">Worauf die App zugreifen darf</string>
-    <string name="access_intro">Dein Handy erlaubt dieser Wallet nur das Folgende und sonst nichts.</string>
+    <string name="access_intro">Dein Telefon erlaubt dieser Wallet nur das Folgende, dazu ein paar Grundfunktionen, die Android ohne Nachfrage gewährt: Entsperren per Fingerabdruck oder Gesicht, die Verbindung prüfen, deine Benachrichtigungen und Erinnerungen im Hintergrund ausführen und andere Apps davon abhalten, sich über ihre Bildschirme zu legen.</string>
     <string name="access_internet">Internet</string>
     <string name="access_internet_why">Um dein Guthaben zu sehen und Zahlungen zu senden.</string>
     <string name="access_camera">Kamera</string>

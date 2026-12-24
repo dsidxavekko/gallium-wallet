@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Kopia nie została zapisana</string>
     <string name="cloud_failed_google">Google nie dało dostępu. Spróbuj ponownie i zezwól na ukryty folder aplikacji.</string>
     <string name="cloud_failed_upload">Nie udało się zapisać kopii. Sprawdź połączenie i spróbuj ponownie. Nic się nie zmieniło.</string>
+    <string name="cloud_replace_title">Jest tam już inna kopia</string>
+    <string name="cloud_replace_body">Na Twoim Dysku Google jest kopia, która z tym hasłem nie otwiera tego portfela. Może należeć do innego portfela albo to kopia tego portfela z innym hasłem. Zastąpienie usunie ją na zawsze.</string>
+    <string name="cloud_replace_confirm">Zastąp i usuń starą kopię</string>
+    <string name="cloud_replace_keep">Zachowaj starą kopię</string>
 </resources>

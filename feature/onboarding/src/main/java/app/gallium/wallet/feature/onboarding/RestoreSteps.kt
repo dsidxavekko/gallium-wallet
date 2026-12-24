@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +41,14 @@ internal fun RestoreIntroStep(onContinue: () -> Unit) = RestoreFrame(
 )
 
 @Composable
-internal fun RestoreWaitingStep(text: Int) = RestoreFrame(title = null, body = null, bottom = {}, centered = true) {
+internal fun RestoreWaitingStep(text: Int, onRetry: (() -> Unit)? = null) = RestoreFrame(
+    title = null,
+    body = null,
+    bottom = {
+        if (onRetry != null) TextButton(onClick = onRetry) { Text(stringResource(R.string.onboarding_restore_ask_again)) }
+    },
+    centered = true,
+) {
     CircularProgressIndicator()
     Text(stringResource(text), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
 }

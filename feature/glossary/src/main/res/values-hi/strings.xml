@@ -14,9 +14,9 @@
     <string name="term_address">पता</string>
     <string name="term_address_meaning">आपके वॉलेट का नंबर, बैंक खाता नंबर जैसा। इसे दूसरों को दें ताकि वे आपको पैसे भेज सकें। यह 0x से शुरू होता है और किसी को भी दिखाना सुरक्षित है।</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Circle का जारी किया हुआ डिजिटल डॉलर। एक USDC हमेशा एक अमेरिकी डॉलर के बराबर होता है। नेटवर्क शुल्क भी इसी से चुकाया जाता है।</string>
+    <string name="term_usdc_meaning">Circle का जारी किया हुआ डिजिटल डॉलर। एक USDC एक अमेरिकी डॉलर के बराबर रहने के लिए बनाया गया है। नेटवर्क शुल्क भी इसी से चुकाया जाता है।</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Circle का जारी किया हुआ डिजिटल यूरो। एक EURC हमेशा एक यूरो के बराबर होता है।</string>
+    <string name="term_eurc_meaning">Circle का जारी किया हुआ डिजिटल यूरो। एक EURC एक यूरो के बराबर रहने के लिए बनाया गया है।</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">एक टोकन जिस पर ब्याज मिलता है। इसे सिर्फ़ Circle से मंज़ूर पते ही रख सकते हैं। यह आपके कुल बैलेंस में नहीं गिना जाता।</string>
     <string name="term_arc">Arc</string>

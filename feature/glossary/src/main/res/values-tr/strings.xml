@@ -14,9 +14,9 @@
     <string name="term_address">Adres</string>
     <string name="term_address_meaning">Cüzdanınızın numarası, tıpkı bir banka hesap numarası gibi. İnsanlar size para gönderebilsin diye paylaşın. 0x ile başlar ve herkese göstermek güvenlidir.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Circle tarafından çıkarılan dijital dolar. Bir USDC her zaman bir ABD dolarına eşittir. Ağ ücretini de bununla ödersiniz.</string>
+    <string name="term_usdc_meaning">Circle tarafından çıkarılan dijital dolar. Bir USDC bir ABD dolarına eşit olacak şekilde tasarlanmıştır. Ağ ücretini de bununla ödersiniz.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Circle tarafından çıkarılan dijital euro. Bir EURC her zaman bir euroya eşittir.</string>
+    <string name="term_eurc_meaning">Circle tarafından çıkarılan dijital euro. Bir EURC bir euroya eşit olacak şekilde tasarlanmıştır.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">Faiz kazandıran bir token. Yalnızca Circle\'ın onayladığı adresler tutabilir. Toplam bakiyenize dahil edilmez.</string>
     <string name="term_arc">Arc</string>

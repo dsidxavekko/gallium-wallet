@@ -23,7 +23,7 @@
     <string name="swap_fee">Taxa, no máximo</string>
     <string name="swap_fee_paid">O máximo que isso pode custar, descontado dos seus dólares. Normalmente é bem menos.</string>
     <string name="swap_network">Rede</string>
-    <string name="swap_steps_note">Para trocar, a carteira faz %1$d passos rápidos seguidos. Você aprova todos de uma vez, com o PIN ou a impressão digital. O serviço de troca (Uniswap) pode usar apenas %2$s do seu dinheiro, e só pelos próximos 30 minutos.</string>
+    <string name="swap_steps_note">Para trocar, a carteira faz %1$d passos rápidos seguidos. Você aprova todos de uma vez, com o PIN ou a impressão digital. O serviço de troca (Uniswap) pode usar apenas %2$s do seu dinheiro, e só pelos próximos 30 minutos. Se a troca parar no meio, a permissão para o Permit2, o ajudante da Uniswap, não termina sozinha.</string>
     <string name="swap_slippage_note">Os preços podem mudar um pouco em poucos segundos. Se você fosse receber mais de 0.2 por cento a menos do que o mostrado aqui (são 20 centavos a cada 100 dólares), a troca é cancelada e o seu dinheiro fica onde está.</string>
     <string name="swap_confirm">Trocar</string>
     <string name="swap_use_pin">Usar PIN em vez disso</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">A troca não aconteceu, por exemplo porque o preço mudou. Seu dinheiro não saiu do lugar.</string>
     <string name="swap_failed_reverted">A troca falhou. Você pagou apenas uma taxa minúscula, e o seu dinheiro está seguro.</string>
     <string name="swap_failed_unknown">A conexão caiu, então não temos certeza do que aconteceu. Confira o seu saldo antes de tentar de novo, para não trocar duas vezes.</string>
-    <string name="swap_failed_approvals">Um passo anterior foi concluído. Ele só permite que o serviço de troca use este valor e termina sozinho em 30 minutos. Nada foi trocado.</string>
+    <string name="swap_failed_approvals">Um passo anterior foi concluído. A permissão da Uniswap para usar seu dinheiro termina em 30 minutos, mas a permissão para o Permit2, o ajudante da Uniswap, continua até você removê-la em “Permissões de apps”. Nada foi trocado.</string>
     <string name="swap_try_again">Voltar à carteira</string>
     <string name="swap_steps_title">O que vai acontecer</string>
     <string name="swap_step_approve_permit2">Permitir que o Permit2 (assistente da Uniswap) movimente até %1$s</string>

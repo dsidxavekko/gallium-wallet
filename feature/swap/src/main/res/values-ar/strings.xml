@@ -23,7 +23,7 @@
     <string name="swap_fee">الرسوم، بحد أقصى</string>
     <string name="swap_fee_paid">أقصى ما قد تكلّفه، وتُخصم من دولاراتك. وهي عادة أقل بكثير.</string>
     <string name="swap_network">الشبكة</string>
-    <string name="swap_steps_note">للمبادلة، تنفذ المحفظة %1$d خطوات سريعة متتالية. توافق عليها كلها مرة واحدة برمز PIN أو بصمتك. تستطيع خدمة التبادل (Uniswap) استخدام %2$s فقط من أموالك، ولمدة 30 دقيقة القادمة فقط.</string>
+    <string name="swap_steps_note">للمبادلة، تنفذ المحفظة %1$d خطوات سريعة متتالية. توافق عليها كلها مرة واحدة برمز PIN أو بصمتك. تستطيع خدمة التبادل (Uniswap) استخدام %2$s فقط من أموالك، ولمدة 30 دقيقة القادمة فقط. إذا توقفت المبادلة في منتصفها، فلن ينتهي من تلقاء نفسه الإذن الممنوح لـ Permit2، مساعد Uniswap.</string>
     <string name="swap_slippage_note">قد تتغير الأسعار قليلًا خلال ثوانٍ. إذا كنت ستحصل على أقل من المعروض هنا بأكثر من 0.2% (أي 20 سنتًا على كل 100 دولار)، تُلغى المبادلة وتبقى أموالك مكانها.</string>
     <string name="swap_confirm">مبادلة</string>
     <string name="swap_use_pin">استخدام PIN بدلًا من ذلك</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">لم تحدث المبادلة، مثلًا لأن السعر تغيّر. لم تتحرك أموالك.</string>
     <string name="swap_failed_reverted">فشلت المبادلة. دفعت رسومًا صغيرة جدًا فقط، وأموالك بأمان.</string>
     <string name="swap_failed_unknown">انقطع الاتصال، فلسنا متأكدين مما حدث. تحقق من رصيدك قبل المحاولة مرة أخرى، حتى لا تبادل مرتين.</string>
-    <string name="swap_failed_approvals">نجحت خطوة سابقة. هي تتيح لخدمة التبادل استخدام هذا المبلغ فقط، وتنتهي من تلقاء نفسها خلال 30 دقيقة. لم تتم أي مبادلة.</string>
+    <string name="swap_failed_approvals">نجحت خطوة سابقة. ينتهي إذن Uniswap باستخدام أموالك بعد 30 دقيقة، لكن الإذن الممنوح لـ Permit2، مساعد Uniswap، يبقى حتى تزيله من «أذونات التطبيقات». لم تتم أي مبادلة.</string>
     <string name="swap_try_again">العودة إلى المحفظة</string>
     <string name="swap_steps_title">ما الذي سيحدث</string>
     <string name="swap_step_approve_permit2">السماح لـ Permit2 (مساعد Uniswap) بنقل ما يصل إلى %1$s</string>

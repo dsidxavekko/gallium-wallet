@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Nastavení</string>
+    <string name="settings_unsaved">Některé změny se nepodařilo uložit a po zavření nebo uzamčení aplikace se ztratí.</string>
     <string name="settings_section_wallet">Peněženka</string>
     <string name="settings_section_alerts">Oznámení</string>
     <string name="settings_incoming_alerts">Přijaté peníze</string>
-    <string name="settings_incoming_alerts_hint">Dostanete oznámení, když dorazí peníze. Kontroluje se zhruba každých 15 minut; při zamčeném telefonu je částka skrytá.</string>
+    <string name="settings_incoming_alerts_hint">Dostanete oznámení, když dorazí peníze. Kontroluje se zhruba každých 15 minut; oznámení částku nikdy neukazuje.</string>
     <string name="settings_suspicious_alerts">Podezřelá aktivita</string>
     <string name="settings_suspicious_alerts_hint">Dostanete varování, pokud vaše peněženka odešle platbu odjinud, peníze odejdou bez ní nebo nová aplikace může utrácet vaše peníze. Kontroluje se zhruba každých 15 minut; při zamčeném telefonu jsou podrobnosti skryté.</string>
     <string name="settings_alerts_blocked_title">Oznámení jsou vypnutá</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Odemykat otiskem prstu nebo obličejem</string>
     <string name="security_biometrics_hint">Otevírejte peněženku a potvrzujte platby bez zadávání PINu. PIN funguje vždy.</string>
     <string name="security_biometrics_unavailable">Nejdřív přidejte otisk prstu nebo obličej v nastavení telefonu.</string>
+    <string name="security_biometrics_not_now">Teď není k dispozici.</string>
     <string name="security_change_pin">Změnit PIN</string>
     <string name="security_change_pin_hint">Budete potřebovat svůj současný PIN</string>
     <string name="security_current_pin">Zadejte svůj současný PIN</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Otevřete ji zadáním PINu falešné peněženky na zamykací obrazovce. Pošlete na její adresu malou částku, aby vypadala věrohodně.</string>
     <string name="decoy_done_button">Hotovo</string>
     <string name="decoy_address">Adresa falešné peněženky</string>
+    <string name="address_clip_label">Adresa peněženky</string>
     <string name="decoy_copy">Kopírovat adresu</string>
     <string name="decoy_status_on">Falešná peněženka je nastavena.</string>
     <string name="decoy_change_pin">Změnit PIN falešné peněženky</string>

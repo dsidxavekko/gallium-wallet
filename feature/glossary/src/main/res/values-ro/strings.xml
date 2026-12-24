@@ -14,9 +14,9 @@
     <string name="term_address">Adresă</string>
     <string name="term_address_meaning">Numărul portofelului tău, ca un număr de cont bancar. Dă-l oamenilor ca să-ți poată trimite bani. Începe cu 0x și poate fi arătat oricui în siguranță.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Un dolar digital emis de Circle. Un USDC valorează mereu un dolar american. Din el se plătește și taxa de rețea.</string>
+    <string name="term_usdc_meaning">Un dolar digital emis de Circle. Un USDC este gândit să valoreze un dolar american. Din el se plătește și taxa de rețea.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Un euro digital emis de Circle. Un EURC valorează mereu un euro.</string>
+    <string name="term_eurc_meaning">Un euro digital emis de Circle. Un EURC este gândit să valoreze un euro.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">Un token care aduce dobândă. Îl pot deține doar adresele aprobate de Circle. Nu este inclus în soldul tău total.</string>
     <string name="term_arc">Arc</string>

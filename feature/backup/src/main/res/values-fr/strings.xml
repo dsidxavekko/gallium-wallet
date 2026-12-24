@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Sauvegarde non enregistrée</string>
     <string name="cloud_failed_google">Google n\'a pas donné l\'accès. Réessayez et autorisez le dossier caché de l\'appli.</string>
     <string name="cloud_failed_upload">Nous n\'avons pas pu enregistrer la copie. Vérifiez votre connexion et réessayez. Rien n\'a été modifié.</string>
+    <string name="cloud_replace_title">Une autre sauvegarde est déjà là</string>
+    <string name="cloud_replace_body">Votre Google Drive contient une sauvegarde qui, avec ce mot de passe, n\'ouvre pas ce portefeuille. Elle appartient peut-être à un autre portefeuille, ou c\'est la sauvegarde de ce portefeuille avec un autre mot de passe. La remplacer la supprime définitivement.</string>
+    <string name="cloud_replace_confirm">Remplacer et supprimer l\'ancienne</string>
+    <string name="cloud_replace_keep">Garder l\'ancienne sauvegarde</string>
 </resources>

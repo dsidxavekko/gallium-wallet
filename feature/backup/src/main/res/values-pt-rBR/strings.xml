@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Backup não salvo</string>
     <string name="cloud_failed_google">O Google não deu acesso. Tente de novo e permita a pasta oculta do app.</string>
     <string name="cloud_failed_upload">Não foi possível salvar a cópia. Verifique a conexão e tente de novo. Nada foi alterado.</string>
+    <string name="cloud_replace_title">Já existe outro backup</string>
+    <string name="cloud_replace_body">Seu Google Drive tem um backup que, com esta senha, não abre esta carteira. Ele pode ser de outra carteira ou o backup desta carteira com outra senha. Substituir apaga esse backup para sempre.</string>
+    <string name="cloud_replace_confirm">Substituir e apagar o backup antigo</string>
+    <string name="cloud_replace_keep">Manter o backup antigo</string>
 </resources>

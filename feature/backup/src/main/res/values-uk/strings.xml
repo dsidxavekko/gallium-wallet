@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Копію не збережено</string>
     <string name="cloud_failed_google">Google не надав доступ. Спробуйте ще раз і дозвольте доступ до прихованої папки застосунку.</string>
     <string name="cloud_failed_upload">Не вдалося зберегти копію. Перевірте з’єднання й спробуйте ще раз. Нічого не змінилося.</string>
+    <string name="cloud_replace_title">Там уже є інша копія</string>
+    <string name="cloud_replace_body">У вашому Google Drive є копія, яка з цим паролем не відкриває цей гаманець. Вона може належати іншому гаманцю або це копія цього гаманця з іншим паролем. Якщо замінити її, її буде видалено назавжди.</string>
+    <string name="cloud_replace_confirm">Замінити й видалити стару копію</string>
+    <string name="cloud_replace_keep">Залишити стару копію</string>
 </resources>

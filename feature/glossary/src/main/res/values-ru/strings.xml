@@ -14,9 +14,9 @@
     <string name="term_address">Адрес</string>
     <string name="term_address_meaning">Номер вашего кошелька, как номер банковского счёта. Поделитесь им, чтобы вам могли отправить деньги. Он начинается с 0x, и его безопасно показывать кому угодно.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Цифровой доллар, выпущенный Circle. Один USDC всегда стоит один доллар США. Им же платится комиссия сети.</string>
+    <string name="term_usdc_meaning">Цифровой доллар, выпущенный Circle. Один USDC должен стоить один доллар США. Им же платится комиссия сети.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Цифровой евро, выпущенный Circle. Один EURC всегда стоит один евро.</string>
+    <string name="term_eurc_meaning">Цифровой евро, выпущенный Circle. Один EURC должен стоить один евро.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">Токен, который приносит проценты. Хранить его могут только адреса, одобренные Circle. В общий баланс он не входит.</string>
     <string name="term_arc">Arc</string>

@@ -14,9 +14,9 @@
     <string name="term_address">Адреса</string>
     <string name="term_address_meaning">Номер вашого гаманця, як номер банківського рахунку. Поділіться ним, щоб вам могли надсилати кошти. Він починається з 0x, і його безпечно показувати будь-кому.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Цифровий долар від Circle. Один USDC завжди коштує один долар США. Ним також сплачується комісія мережі.</string>
+    <string name="term_usdc_meaning">Цифровий долар від Circle. Один USDC має коштувати один долар США. Ним також сплачується комісія мережі.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Цифровий євро від Circle. Один EURC завжди коштує один євро.</string>
+    <string name="term_eurc_meaning">Цифровий євро від Circle. Один EURC має коштувати один євро.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">Токен, що приносить відсотки. Тримати його можуть лише адреси, схвалені Circle. Він не входить у ваш загальний баланс.</string>
     <string name="term_arc">Arc</string>

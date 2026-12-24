@@ -19,6 +19,7 @@
     <string name="history_fees_hint">Drobný poplatek, který síť bere za každou transakci, placený v dolarech. Přijímání peněz je zdarma.</string>
     <string name="history_fees_truncated">Započítány jsou jen vaše poslední transakce. Starší v tomto seznamu nejsou.</string>
     <string name="history_to">Komu</string>
+    <string name="history_taken_note">Tuto platbu jste neposlali. Peníze si vzala aplikace, které jste dali oprávnění, nebo jiná adresa. Zkontrolujte v Nastavení „Oprávnění aplikací“.</string>
     <string name="history_from">Od koho</string>
     <string name="history_app">Aplikace</string>
     <string name="history_contract">Kontrakt</string>
@@ -48,7 +49,7 @@
     <string name="history_explain_retry">Zkusit znovu</string>
     <string name="history_report">Nahlásit tuto adresu</string>
     <string name="history_report_title">Nahlásit tuto adresu?</string>
-    <string name="history_report_text">Zkontrolujeme ji ručně. Pokud jde o podvod, ostatní uživatelé Gallium budou varováni dřív, než na ni zaplatí. Odešle se jen tato adresa.</string>
+    <string name="history_report_text">Zkontrolujeme ji ručně. Pokud jde o podvod, ostatní uživatelé Gallium budou varováni dřív, než na ni zaplatí. Odešle se jen adresa, síť a váš důvod.</string>
     <string name="history_report_scam">Je to podvod</string>
     <string name="history_report_look_alike">Napodobuje adresu, kterou znám</string>
     <string name="history_report_impersonation">Vydává se za někoho jiného</string>

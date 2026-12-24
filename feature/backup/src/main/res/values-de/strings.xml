@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Backup nicht gespeichert</string>
     <string name="cloud_failed_google">Google hat keinen Zugriff gewährt. Versuche es erneut und erlaube den verborgenen App-Ordner.</string>
     <string name="cloud_failed_upload">Wir konnten die Kopie nicht speichern. Prüfe deine Verbindung und versuche es erneut. Es wurde nichts geändert.</string>
+    <string name="cloud_replace_title">Dort liegt schon ein anderes Backup</string>
+    <string name="cloud_replace_body">In deinem Google Drive liegt ein Backup, das sich mit diesem Passwort nicht zu dieser Wallet öffnen lässt. Es kann zu einer anderen Wallet gehören oder das Backup dieser Wallet mit einem anderen Passwort sein. Beim Ersetzen wird es endgültig gelöscht.</string>
+    <string name="cloud_replace_confirm">Ersetzen und altes Backup löschen</string>
+    <string name="cloud_replace_keep">Altes Backup behalten</string>
 </resources>

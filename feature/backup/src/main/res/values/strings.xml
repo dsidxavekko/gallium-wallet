@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Backup not saved</string>
     <string name="cloud_failed_google">Google didn\'t give access. Try again and allow the hidden app folder.</string>
     <string name="cloud_failed_upload">We couldn\'t save the copy. Check your connection and try again. Nothing was changed.</string>
+    <string name="cloud_replace_title">Another backup is already there</string>
+    <string name="cloud_replace_body">Your Google Drive holds a backup that does not open to this wallet with this password. It may belong to another wallet, or be this wallet\'s backup with a different password. Replacing it deletes it for good.</string>
+    <string name="cloud_replace_confirm">Replace and delete the old backup</string>
+    <string name="cloud_replace_keep">Keep the old backup</string>
 </resources>

@@ -17,6 +17,7 @@
     <string name="history_fees_hint">Ağın her işlem için aldığı küçük ücret, dolar olarak ödenir. Para almak ücretsizdir.</string>
     <string name="history_fees_truncated">Yalnızca son işlemlerinizden hesaplandı. Daha eskiler bu listede yok.</string>
     <string name="history_to">Alıcı</string>
+    <string name="history_taken_note">Bunu siz göndermediniz. İzin verdiğiniz bir uygulama veya başka bir adres bu parayı aldı. Ayarlar\'daki “Uygulama izinleri” bölümünü kontrol edin.</string>
     <string name="history_from">Gönderen</string>
     <string name="history_app">Uygulama</string>
     <string name="history_contract">Kontrat</string>
@@ -27,7 +28,7 @@
     <string name="history_status_failed">Başarısız — hiçbir şey gönderilmedi, yalnızca ücret ödendi</string>
     <string name="history_send_again">Tekrar gönder</string>
     <string name="history_view_explorer">Arcscan\'da görüntüle</string>
-    <string name="history_unknown_token">Bu token kendine %1$s diyor ama Circle\'a ait değil. Böyle tokenlar çoğu zaman değersizdir veya dolandırıcılığın parçasıdır: satmayı veya göndermeyi denemeyin, adına gelen bağlantıları açmayın.</string>
+    <string name="history_unknown_token">Bu token kendine %1$s diyor ama Circle\'a ait değil. Böyle tokenlar çoğu zaman değersizdir veya dolandırıcılığın parçasıdır: satmayı veya göndermeyi denemeyin, adında yazan bağlantıları açmayın.</string>
     <string name="history_note">Not</string>
     <string name="history_note_locked">Notu okumak için dokunun</string>
     <string name="history_note_unreadable">Bu not açılamadı.</string>
@@ -46,7 +47,7 @@
     <string name="history_explain_retry">Tekrar dene</string>
     <string name="history_report">Bu adresi bildir</string>
     <string name="history_report_title">Bu adres bildirilsin mi?</string>
-    <string name="history_report_text">Elle kontrol edeceğiz. Dolandırıcılıksa diğer Gallium kullanıcıları ona ödeme yapmadan önce uyarılacak. Yalnızca bu adres gönderilir.</string>
+    <string name="history_report_text">Elle kontrol edeceğiz. Dolandırıcılıksa diğer Gallium kullanıcıları ona ödeme yapmadan önce uyarılacak. Yalnızca adres, ağ ve seçtiğiniz neden gönderilir.</string>
     <string name="history_report_scam">Dolandırıcılık</string>
     <string name="history_report_look_alike">Tanıdığım bir adresi taklit ediyor</string>
     <string name="history_report_impersonation">Başka biri gibi davranıyor</string>

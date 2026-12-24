@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">A cosa può accedere l\'app</string>
-    <string name="access_intro">Il telefono consente a questo portafoglio solo ciò che trovi qui sotto, nient\'altro.</string>
+    <string name="access_intro">Il telefono consente a questo portafoglio solo quanto segue, più alcune funzioni di base che Android concede senza chiedere: sblocco con impronta o volto, controllo della connessione, esecuzione dei tuoi avvisi e promemoria in background e blocco delle altre app sopra le sue schermate.</string>
     <string name="access_internet">Internet</string>
     <string name="access_internet_why">Per vedere il saldo e inviare pagamenti.</string>
     <string name="access_camera">Fotocamera</string>

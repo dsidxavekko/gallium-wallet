@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Cài đặt</string>
+    <string name="settings_unsaved">Không lưu được một số thay đổi. Chúng sẽ mất khi ứng dụng đóng hoặc khóa.</string>
     <string name="settings_section_wallet">Ví</string>
     <string name="settings_section_alerts">Thông báo</string>
     <string name="settings_incoming_alerts">Tiền nhận được</string>
-    <string name="settings_incoming_alerts_hint">Nhận thông báo khi có tiền vào. Kiểm tra khoảng 15 phút một lần; số tiền được ẩn khi điện thoại bị khóa.</string>
+    <string name="settings_incoming_alerts_hint">Nhận thông báo khi có tiền vào. Kiểm tra khoảng 15 phút một lần; thông báo không bao giờ hiện số tiền.</string>
     <string name="settings_suspicious_alerts">Hoạt động đáng ngờ</string>
     <string name="settings_suspicious_alerts_hint">Nhận cảnh báo nếu ví của bạn gửi tiền từ nơi khác, tiền biến mất mà không có giao dịch, hoặc một ứng dụng mới có thể tiêu tiền của bạn. Kiểm tra khoảng 15 phút một lần; chi tiết được ẩn khi điện thoại bị khóa.</string>
     <string name="settings_alerts_blocked_title">Thông báo đang tắt</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Mở khóa bằng vân tay hoặc khuôn mặt</string>
     <string name="security_biometrics_hint">Mở ví và duyệt thanh toán mà không cần gõ PIN. PIN vẫn dùng được.</string>
     <string name="security_biometrics_unavailable">Hãy thêm vân tay hoặc khuôn mặt trong cài đặt điện thoại trước.</string>
+    <string name="security_biometrics_not_now">Hiện không khả dụng.</string>
     <string name="security_change_pin">Đổi PIN</string>
     <string name="security_change_pin_hint">Bạn cần nhập PIN hiện tại</string>
     <string name="security_current_pin">Nhập PIN hiện tại</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Nhập PIN ví mồi nhử ở màn hình khóa để mở nó. Hãy gửi một ít tiền đến địa chỉ của ví để trông như thật.</string>
     <string name="decoy_done_button">Xong</string>
     <string name="decoy_address">Địa chỉ ví mồi nhử</string>
+    <string name="address_clip_label">Địa chỉ ví</string>
     <string name="decoy_copy">Sao chép địa chỉ</string>
     <string name="decoy_status_on">Ví mồi nhử của bạn đã được thiết lập.</string>
     <string name="decoy_change_pin">Đổi PIN ví mồi nhử</string>

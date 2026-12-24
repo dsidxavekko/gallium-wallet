@@ -23,7 +23,7 @@
     <string name="swap_fee">Ücret, en çok</string>
     <string name="swap_fee_paid">Bunun mal olabileceği en yüksek tutar, dolarlarınızdan alınır. Genellikle çok daha azdır.</string>
     <string name="swap_network">Ağ</string>
-    <string name="swap_steps_note">Takas için cüzdan arka arkaya %1$d hızlı adım yapar. Hepsini PIN\'inizle veya parmak izinizle bir kez onaylarsınız. Takas hizmeti (Uniswap) paranızın yalnızca %2$s kadarını ve yalnızca önümüzdeki 30 dakika boyunca kullanabilir.</string>
+    <string name="swap_steps_note">Takas için cüzdan arka arkaya %1$d hızlı adım yapar. Hepsini PIN\'inizle veya parmak izinizle bir kez onaylarsınız. Takas hizmeti (Uniswap) paranızın yalnızca %2$s kadarını ve yalnızca önümüzdeki 30 dakika boyunca kullanabilir. Takas yarıda kalırsa Uniswap\'ın yardımcısı Permit2\'ye verilen izin kendiliğinden sona ermez.</string>
     <string name="swap_slippage_note">Fiyatlar birkaç saniyede biraz değişebilir. Burada gösterilenden yüzde 0,2\'den fazla eksik alacaksanız (her 100 dolarda 20 sent), takas iptal edilir ve paranız olduğu yerde kalır.</string>
     <string name="swap_confirm">Takas et</string>
     <string name="swap_use_pin">Bunun yerine PIN kullan</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">Takas gerçekleşmedi, örneğin fiyat değiştiği için. Paranız yerinden oynamadı.</string>
     <string name="swap_failed_reverted">Takas başarısız oldu. Yalnızca küçük bir ücret ödediniz ve paranız güvende.</string>
     <string name="swap_failed_unknown">Bağlantı koptu, bu yüzden ne olduğundan emin değiliz. İki kez takas etmemek için tekrar denemeden önce bakiyenizi kontrol edin.</string>
-    <string name="swap_failed_approvals">Önceki adımlardan biri tamamlandı. Yalnızca takas hizmetinin bu tutarı kullanmasına izin verir ve 30 dakika içinde kendiliğinden sona erer. Hiçbir şey takas edilmedi.</string>
+    <string name="swap_failed_approvals">Önceki adımlardan biri tamamlandı. Uniswap\'ın paranızı kullanma izni 30 dakika sonra sona erer, ama Uniswap\'ın yardımcısı Permit2\'nin izni siz “Uygulama izinleri” bölümünden kaldırana kadar kalır. Hiçbir şey takas edilmedi.</string>
     <string name="swap_try_again">Cüzdana dön</string>
     <string name="swap_steps_title">Ne olacak</string>
     <string name="swap_step_approve_permit2">Permit2\'nin (Uniswap yardımcısı) en fazla %1$s taşımasına izin ver</string>

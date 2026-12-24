@@ -33,6 +33,7 @@ fun ToolsRoute(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val simpleMode by viewModel.simpleMode.collectAsStateWithLifecycle()
+    val hasScheduled by viewModel.hasScheduled.collectAsStateWithLifecycle()
     ToolsScreen(
         simpleMode = simpleMode == true,
         onCheckToken = onCheckToken,
@@ -40,6 +41,7 @@ fun ToolsRoute(
         onScheduled = onScheduled.takeUnless { viewModel.isDecoy },
         onGlossary = onGlossary,
         modifier = modifier,
+        hasScheduled = hasScheduled,
     )
 }
 
@@ -53,6 +55,7 @@ internal fun ToolsScreen(
     onScheduled: (() -> Unit)?,
     onGlossary: () -> Unit,
     modifier: Modifier = Modifier,
+    hasScheduled: Boolean = false,
 ) {
     Scaffold(
         modifier = modifier,
@@ -70,9 +73,10 @@ internal fun ToolsScreen(
             val cascade = rememberCascade()
             ListGroup {
                 // Simple mode only simplifies what is shown: token check and scheduling are the advanced ones.
+                // Scheduling stays listed while a transfer is waiting: its reminder would point nowhere otherwise.
                 if (!simpleMode) SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.settings_check_token, R.string.settings_check_token_hint, onCheckToken, Modifier.cascade(cascade, 0))
                 onTutorial?.let { SettingsLink(CoreUiR.drawable.ic_lightbulb, R.string.settings_tutorial, R.string.settings_tutorial_hint, it, Modifier.cascade(cascade, 1)) }
-                if (!simpleMode) onScheduled?.let { SettingsLink(CoreUiR.drawable.ic_schedule, R.string.settings_scheduled, R.string.settings_scheduled_hint, it, Modifier.cascade(cascade, 2)) }
+                if (!simpleMode || hasScheduled) onScheduled?.let { SettingsLink(CoreUiR.drawable.ic_schedule, R.string.settings_scheduled, R.string.settings_scheduled_hint, it, Modifier.cascade(cascade, 2)) }
                 SettingsLink(CoreUiR.drawable.ic_info, R.string.settings_glossary, R.string.settings_glossary_hint, onGlossary, Modifier.cascade(cascade, 3))
             }
         }

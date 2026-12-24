@@ -46,8 +46,6 @@
     <string name="send_amount_network">Sieť sa nedá dosiahnuť. Skontrolujte pripojenie a skúste znova.</string>
 
     <string name="send_review_title">Skontrolovať a odoslať</string>
-    <string name="send_review_to">Komu</string>
-    <string name="send_review_amount">Suma</string>
     <string name="send_review_fee">Sieťový poplatok</string>
     <string name="send_review_network">Sieť</string>
     <string name="send_review_fee_paid">Platí sa v USDC z vášho zostatku</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Odoslať teraz</string>
     <string name="scheduled_cancel_transfer">Zrušiť prevod</string>
     <string name="scheduled_note">Vtedy vám to pripomenieme. Nič sa neodošle, kým to nepotvrdíte PIN-om alebo odtlačkom prsta. Telefóny môžu meškať, napríklad v úspornom režime.</string>
-    <string name="scheduled_note_no_reminders">Upozornenia sú vypnuté, takže pripomienka nepríde. Nič sa neodošle, kým to nepotvrdíte. Nájdete to v Nastavenia → Naplánované prevody.</string>
+    <string name="scheduled_note_no_reminders">Upozornenia sú vypnuté, takže pripomienka nepríde. Nič sa neodošle, kým to nepotvrdíte. Nájdete to v časti Nástroje → Naplánované prevody.</string>
 
     <string name="send_done_title">Odoslané %1$s</string>
     <string name="send_done_to">komu: %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Vaša pripomienka poslať %1$s je stále uložená, pretože táto platba bola iná.</string>
     <string name="send_reminder_remove">Odstrániť pripomienku</string>
     <string name="send_from_link">Vyplnené z platobného odkazu. Odkaz môže vytvoriť ktokoľvek, preto pred platbou skontrolujte adresu aj sumu.</string>
+    <string name="send_note_failed">Nepodarilo sa overiť, či táto osoba môže dostávať poznámky. Skontrolujte pripojenie.</string>
+    <string name="send_note_retry">Skúsiť znova</string>
+    <string name="send_note_blocked">Poznámku nemožno s touto platbou odoslať. Ak chcete pokračovať, odstráňte ju.</string>
+    <string name="send_unknown_title">Pred ďalšou platbou to skontrolujte</string>
+    <string name="send_interrupted">Aplikácia sa zavrela počas odosielania platby, preto nevieme, ako to dopadlo. Skôr než to skúsite znova, skontrolujte Históriu, aby ste neplatili dvakrát.</string>
 </resources>

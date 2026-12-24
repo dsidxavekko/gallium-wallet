@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
@@ -63,6 +64,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -146,8 +148,12 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
     }
     // Always on: during "Sending…" Back must do nothing (the view model ignores it), not fall through and close Send.
     BackHandler { back() }
-    // Leaving the app (or locking it) during the countdown stops the payment: nothing goes out unseen.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onCancelCountdown() }
+    // Leaving the app (or locking it) before the payment starts going out stops it: nothing goes out unseen. A system
+    // sheet over the app doesn't stop the activity, and neither rotating the phone is leaving.
+    val activity = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations != true) viewModel.onLeftApp()
+    }
 
     // "Send later": the day, then the time, then (if needed) the notification permission, then it is saved.
     val context = LocalContext.current
@@ -282,6 +288,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         onChange = viewModel::onAmountChanged,
                         onMax = viewModel::onMax,
                         onNote = viewModel::onNoteChanged,
+                        onAddNote = viewModel::onAddNote,
                         onContinue = viewModel::onAmountContinue,
                         onRecipient = back,
                     )
@@ -527,7 +534,7 @@ private fun ServerCheckSection(state: ServerCheck, typed: EvmAddress, onCheck: (
             Surface(color = container, contentColor = content, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-                    Text(shown.risk.summary ?: stringResource(fallback), style = MaterialTheme.typography.bodyMedium)
+                    Text(shown.risk.summary?.takeIf { LocalConfiguration.current.locales[0].language == "en" } ?: stringResource(fallback), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(R.string.send_check_not_a_promise), style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -569,6 +576,7 @@ internal fun AmountStep(
     hint: String? = null,
     onRecipient: () -> Unit = {},
     onNote: (String) -> Unit = {},
+    onAddNote: () -> Unit = {},
 ) {
     val who = recipientName ?: shortAddress(step.to)
     val focusManager = LocalFocusManager.current
@@ -591,7 +599,8 @@ internal fun AmountStep(
                 stringResource(R.string.send_continue),
                 onContinue,
                 enabled = step.balance != null && step.text.isNotBlank(),
-                busy = step.quoting,
+                // A note already written waits for its recipient's key.
+                busy = step.quoting || (step.noteAvailability == NoteAvailability.Checking && step.note.isNotBlank()),
             )
         },
     ) {
@@ -636,7 +645,7 @@ internal fun AmountStep(
                 }
             }
         }
-        NoteField(step, who, onNote = onNote, onFocus = { writingNote = it })
+        NoteField(step, who, onNote = onNote, onAddNote = onAddNote, onFocus = { writingNote = it })
         if (step.asset == Asset.USYC) {
             Text(
                 stringResource(R.string.send_usyc_note),
@@ -648,42 +657,78 @@ internal fun AmountStep(
 }
 
 /**
- * The note: a plain text field right under the amount ("Add a note — only Anna can read it"). Only for USDC to someone
- * whose key could be found; for someone who can't get notes yet it says so, and in every other case (own address, no
- * connection, still looking) it isn't there.
+ * The note: "Add a note" first (only then is the recipient's key looked up), then a plain text field right under the
+ * amount ("only Anna can read it"). For someone who can't get notes it says so, and where notes aren't possible at all
+ * (own address, the tutorial) nothing is shown. A note already written stays in sight until it can be sent or is removed.
  */
 @Composable
-private fun NoteField(step: SendStep.Amount, who: String, onNote: (String) -> Unit, onFocus: (Boolean) -> Unit) {
+private fun NoteField(step: SendStep.Amount, who: String, onNote: (String) -> Unit, onAddNote: () -> Unit, onFocus: (Boolean) -> Unit) {
+    // Set by the tap on "Add a note", so the field that follows opens ready for typing.
+    var asked by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
     when {
-        step.canNote -> OutlinedTextField(
-            value = step.note,
-            onValueChange = onNote,
-            modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused; onFocus(it.isFocused) },
-            singleLine = true,
-            shape = MaterialTheme.shapes.large,
-            label = { Text(stringResource(R.string.send_note_add)) },
-            leadingIcon = { Icon(painterResource(CoreUiR.drawable.ic_note), contentDescription = null) },
-            trailingIcon = if (step.note.isNotEmpty()) {
-                {
-                    IconButton(onClick = { onNote("") }) {
-                        Icon(painterResource(CoreUiR.drawable.ic_remove_circle), contentDescription = stringResource(R.string.send_note_remove))
+        step.canNote -> {
+            LaunchedEffect(Unit) {
+                if (asked) focusRequester.requestFocus()
+                asked = false
+            }
+            OutlinedTextField(
+                value = step.note,
+                onValueChange = onNote,
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).onFocusChanged { focused = it.isFocused; onFocus(it.isFocused) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.large,
+                label = { Text(stringResource(R.string.send_note_add)) },
+                leadingIcon = { Icon(painterResource(CoreUiR.drawable.ic_note), contentDescription = null) },
+                trailingIcon = if (step.note.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { onNote("") }) {
+                            Icon(painterResource(CoreUiR.drawable.ic_remove_circle), contentDescription = stringResource(R.string.send_note_remove))
+                        }
                     }
-                }
-            } else {
-                null
+                } else {
+                    null
+                },
+                supportingText = {
+                    val count = step.note.codePointCount(0, step.note.length)
+                    Text(
+                        if (focused) stringResource(R.string.send_note_only_they_count, who, count, NoteCipher.MAX_CHARS)
+                        else stringResource(R.string.send_note_only_they, who),
+                    )
+                },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+            )
+        }
+        step.noteAvailability == NoteAvailability.Offered -> TextButton(
+            onClick = {
+                asked = true
+                onAddNote()
             },
-            supportingText = {
-                val count = step.note.codePointCount(0, step.note.length)
-                Text(
-                    if (focused) stringResource(R.string.send_note_only_they_count, who, count, NoteCipher.MAX_CHARS)
-                    else stringResource(R.string.send_note_only_they, who),
-                )
-            },
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-        )
+        ) {
+            Icon(painterResource(CoreUiR.drawable.ic_note), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.send_note_add))
+        }
+        step.noteAvailability == NoteAvailability.Checking -> Row(
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            Text(step.note.ifBlank { stringResource(R.string.send_note_add) }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        step.noteAvailability == NoteAvailability.Failed -> Column {
+            Text(stringResource(R.string.send_note_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(
+                onClick = {
+                    asked = true
+                    onAddNote()
+                },
+            ) { Text(stringResource(R.string.send_note_retry)) }
+        }
         step.noteAvailability == NoteAvailability.NotYet -> Row(
             Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -694,6 +739,12 @@ private fun NoteField(step: SendStep.Amount, who: String, onNote: (String) -> Un
                 Text(stringResource(R.string.send_note_not_yet), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.send_note_not_yet_why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+    if (!step.canNote && step.noteAvailability != NoteAvailability.Checking && step.note.isNotBlank()) {
+        Column {
+            Text(step.note, style = MaterialTheme.typography.bodyLarge)
+            TextButton(onClick = { onNote("") }) { Text(stringResource(R.string.send_note_remove)) }
         }
     }
 }
@@ -722,6 +773,7 @@ private fun AmountError.message(): Int = when (this) {
     AmountError.Zero -> R.string.send_amount_zero
     AmountError.MoreThanBalance -> R.string.send_amount_too_much
     AmountError.NotEnoughForFee -> R.string.send_amount_fee
+    AmountError.NoteNotPossible -> R.string.send_note_blocked
     AmountError.NoUsdcForFee -> R.string.send_amount_no_usdc
     AmountError.Network -> R.string.send_amount_network
 }
@@ -1021,7 +1073,8 @@ internal fun FailedStep(step: SendStep.Failed, onClose: () -> Unit) {
     StepLayout(
         centered = true,
         bottom = {
-            BigButton(stringResource(R.string.send_try_again), onClose)
+            val label = if (step.result.reason == SendFailure.Unknown) R.string.send_close else R.string.send_try_again
+            BigButton(stringResource(label), onClose)
             step.result.explorerUrl?.let { url ->
                 TextButton(onClick = { openUrl(context, url) }) { Text(stringResource(R.string.send_view_explorer)) }
             }
@@ -1031,14 +1084,15 @@ internal fun FailedStep(step: SendStep.Failed, onClose: () -> Unit) {
             icon = CoreUiR.drawable.ic_error,
             container = MaterialTheme.colorScheme.errorContainer,
             content = MaterialTheme.colorScheme.onErrorContainer,
-            title = stringResource(R.string.send_failed_title),
+            // Not "Not sent" when that isn't known.
+            title = stringResource(if (step.result.reason == SendFailure.Unknown) R.string.send_unknown_title else R.string.send_failed_title),
         ) {
             Text(
                 stringResource(
                     when (step.result.reason) {
                         SendFailure.NotSent -> R.string.send_failed_not_sent
                         SendFailure.Reverted -> R.string.send_failed_reverted
-                        SendFailure.Unknown -> R.string.send_failed_unknown
+                        SendFailure.Unknown -> if (step.interrupted) R.string.send_interrupted else R.string.send_failed_unknown
                     },
                 ),
                 style = MaterialTheme.typography.bodyLarge,

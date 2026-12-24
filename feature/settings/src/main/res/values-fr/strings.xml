@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Réglages</string>
+    <string name="settings_unsaved">Certaines modifications n\'ont pas pu être enregistrées et seront perdues à la fermeture ou au verrouillage de l\'application.</string>
     <string name="settings_section_wallet">Portefeuille</string>
     <string name="settings_section_alerts">Notifications</string>
     <string name="settings_incoming_alerts">Argent reçu</string>
-    <string name="settings_incoming_alerts_hint">Recevez une notification quand de l\'argent arrive. Vérifié environ toutes les 15 minutes ; le montant est masqué quand votre téléphone est verrouillé.</string>
+    <string name="settings_incoming_alerts_hint">Recevez une notification quand de l\'argent arrive. Vérifié environ toutes les 15 minutes ; la notification n\'affiche jamais le montant.</string>
     <string name="settings_suspicious_alerts">Activité suspecte</string>
     <string name="settings_suspicious_alerts_hint">Recevez une alerte si votre portefeuille envoie un paiement depuis ailleurs, si de l\'argent sort sans paiement, ou si une nouvelle appli peut dépenser votre argent. Vérifié environ toutes les 15 minutes ; les détails sont masqués quand votre téléphone est verrouillé.</string>
     <string name="settings_alerts_blocked_title">Les notifications sont désactivées</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Déverrouiller avec l\'empreinte ou le visage</string>
     <string name="security_biometrics_hint">Ouvrez le portefeuille et validez les paiements sans saisir le PIN. Le PIN fonctionne toujours aussi.</string>
     <string name="security_biometrics_unavailable">Ajoutez d\'abord une empreinte ou un visage dans les réglages de votre téléphone.</string>
+    <string name="security_biometrics_not_now">Indisponible pour le moment.</string>
     <string name="security_change_pin">Changer le PIN</string>
     <string name="security_change_pin_hint">Vous aurez besoin de votre PIN actuel</string>
     <string name="security_current_pin">Saisissez votre PIN actuel</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Saisissez le PIN leurre sur l\'écran de verrouillage pour l\'ouvrir. Envoyez-y un petit montant pour qu\'il paraisse vrai.</string>
     <string name="decoy_done_button">Terminé</string>
     <string name="decoy_address">Adresse du portefeuille leurre</string>
+    <string name="address_clip_label">Adresse du portefeuille</string>
     <string name="decoy_copy">Copier l\'adresse</string>
     <string name="decoy_status_on">Votre portefeuille leurre est configuré.</string>
     <string name="decoy_change_pin">Changer le PIN leurre</string>

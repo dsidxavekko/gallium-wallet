@@ -69,6 +69,13 @@ class PhraseEntryTest {
     }
 
     @Test
+    fun `pasting one word fills the current slot and keeps the others`() {
+        val e = PhraseEntry.empty().fill("legal").fill("winner").paste("thank\n")
+        assertEquals(listOf("legal", "winner", "thank"), e.words.take(3))
+        assertEquals(3, e.current)
+    }
+
+    @Test
     fun `pasted junk characters are stripped`() {
         val e = PhraseEntry.empty().paste("1. legal, 2. winner")
         assertEquals(listOf("legal", "winner"), e.words.take(2))

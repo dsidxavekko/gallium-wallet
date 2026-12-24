@@ -42,13 +42,13 @@ fun ActivityRow(
     val (amount, color) = activityAmount(activity)
     GroupedItem(
         // Icon, title and amount fly into the details screen's header when the row is opened.
-        leading = { ActivityIcon(activity, Modifier.sharedElementWith(SharedKeys.activityIcon(activity.hash))) },
+        leading = { ActivityIcon(activity, Modifier.sharedElementWith(SharedKeys.activityIcon(activity.id))) },
         headline = {
             Text(
                 activityTitle(activity, names),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.sharedTextWith(SharedKeys.activityTitle(activity.hash)),
+                modifier = Modifier.sharedTextWith(SharedKeys.activityTitle(activity.id)),
             )
         },
         supporting = {
@@ -69,7 +69,7 @@ fun ActivityRow(
                     it,
                     style = MaterialTheme.typography.titleMedium,
                     color = color ?: Color.Unspecified,
-                    modifier = Modifier.sharedTextWith(SharedKeys.activityAmount(activity.hash)),
+                    modifier = Modifier.sharedTextWith(SharedKeys.activityAmount(activity.id)),
                 )
             }
         },
@@ -87,9 +87,10 @@ fun ActivityIcon(activity: Activity, modifier: Modifier = Modifier) {
         else -> when (activity.kind) {
             is Activity.Kind.Received -> R.drawable.ic_arrow_downward to (success.successContainer to success.onSuccessContainer)
             is Activity.Kind.Sent -> R.drawable.ic_arrow_upward to (scheme.secondaryContainer to scheme.onSecondaryContainer)
+            is Activity.Kind.Taken -> R.drawable.ic_arrow_upward to (scheme.errorContainer to scheme.onErrorContainer)
             is Activity.Kind.Approved -> R.drawable.ic_key to (scheme.tertiaryContainer to scheme.onTertiaryContainer)
             is Activity.Kind.Revoked -> R.drawable.ic_remove_circle to (scheme.surfaceContainerHighest to scheme.onSurfaceVariant)
-            is Activity.Kind.Called -> R.drawable.ic_code to (scheme.surfaceContainerHighest to scheme.onSurfaceVariant)
+            is Activity.Kind.Called, is Activity.Kind.Created -> R.drawable.ic_code to (scheme.surfaceContainerHighest to scheme.onSurfaceVariant)
         }
     }
     Surface(modifier.size(40.dp), shape = CircleShape, color = colors.first, contentColor = colors.second) {
@@ -106,9 +107,11 @@ fun activityTitle(activity: Activity, names: Map<EvmAddress, String>): String {
     return when (activity.kind) {
         is Activity.Kind.Sent -> stringResource(R.string.activity_sent_to, who)
         is Activity.Kind.Received -> stringResource(R.string.activity_received_from, who)
+        is Activity.Kind.Taken -> stringResource(R.string.activity_taken, who)
         is Activity.Kind.Approved -> stringResource(R.string.activity_approved, who)
         is Activity.Kind.Revoked -> stringResource(R.string.activity_revoked, who)
         is Activity.Kind.Called -> stringResource(R.string.activity_called, who)
+        is Activity.Kind.Created -> stringResource(R.string.activity_created)
     }
 }
 
@@ -119,13 +122,15 @@ fun activityAmount(activity: Activity): Pair<String?, Color?> {
     return when (val kind = activity.kind) {
         is Activity.Kind.Received -> "\u200E+" + moneyText(kind.money) to (if (kind.money.asset != null) GalliumTheme.colors.success else null)
         is Activity.Kind.Sent -> "\u200E−" + moneyText(kind.money) to null
+        is Activity.Kind.Taken -> "\u200E−" + moneyText(kind.money) to MaterialTheme.colorScheme.error
         is Activity.Kind.Approved -> if (kind.unlimited) {
             stringResource(R.string.activity_all, kind.token.symbol ?: "?") to MaterialTheme.colorScheme.error
         } else {
             moneyText(kind.token) to null
         }
         is Activity.Kind.Revoked -> (kind.token.symbol ?: "") to null
-        is Activity.Kind.Called -> null to null
+        is Activity.Kind.Called -> kind.money?.let { "\u200E−" + moneyText(it) } to null
+        is Activity.Kind.Created -> kind.money?.let { "\u200E−" + moneyText(it) } to null
     }
 }
 
@@ -140,9 +145,11 @@ fun moneyText(money: Money): String {
 
 fun activityMoney(activity: Activity): Money? = when (val kind = activity.kind) {
     is Activity.Kind.Sent -> kind.money
+    is Activity.Kind.Taken -> kind.money
     is Activity.Kind.Received -> kind.money
     is Activity.Kind.Approved -> kind.token
     is Activity.Kind.Revoked -> kind.token
-    is Activity.Kind.Called -> null
+    is Activity.Kind.Called -> kind.money
+    is Activity.Kind.Created -> kind.money
 }
 

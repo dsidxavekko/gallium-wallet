@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">What this app can access</string>
-    <string name="access_intro">Your phone lets this wallet do only the things below, and nothing else.</string>
+    <string name="access_intro">Your phone lets this wallet use only the things below, plus a few basic ones Android gives without asking: fingerprint or face unlock, checking the connection, running your alerts and reminders in the background and keeping other apps off the top of its screens.</string>
     <string name="access_internet">Internet</string>
     <string name="access_internet_why">To check your balance and send payments.</string>
     <string name="access_camera">Camera</string>

@@ -46,8 +46,6 @@
     <string name="send_amount_network">Tidak dapat terhubung ke jaringan. Periksa koneksi Anda dan coba lagi.</string>
 
     <string name="send_review_title">Periksa dan kirim</string>
-    <string name="send_review_to">Kepada</string>
-    <string name="send_review_amount">Jumlah</string>
     <string name="send_review_fee">Biaya jaringan</string>
     <string name="send_review_network">Jaringan</string>
     <string name="send_review_fee_paid">Dibayar dengan USDC dari saldo Anda</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Kirim sekarang</string>
     <string name="scheduled_cancel_transfer">Batalkan transfer</string>
     <string name="scheduled_note">Kami akan mengingatkan Anda saat itu. Tidak ada yang dikirim sampai Anda mengonfirmasinya dengan PIN atau sidik jari. Ponsel bisa sedikit terlambat, misalnya saat mode hemat baterai.</string>
-    <string name="scheduled_note_no_reminders">Notifikasi mati, jadi tidak akan ada pengingat. Tidak ada yang dikirim sampai Anda mengonfirmasinya. Temukan di Pengaturan → Transfer terjadwal.</string>
+    <string name="scheduled_note_no_reminders">Notifikasi mati, jadi tidak akan ada pengingat. Tidak ada yang dikirim sampai Anda mengonfirmasinya. Temukan di Alat → Transfer terjadwal.</string>
 
     <string name="send_done_title">Terkirim %1$s</string>
     <string name="send_done_to">ke %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Pengingat Anda untuk mengirim %1$s masih tersimpan, karena pembayaran ini berbeda.</string>
     <string name="send_reminder_remove">Hapus pengingat</string>
     <string name="send_from_link">Diisi dari tautan pembayaran. Siapa pun bisa membuat tautan, jadi periksa alamat dan jumlahnya sebelum membayar.</string>
+    <string name="send_note_failed">Tidak dapat memeriksa apakah orang ini bisa menerima catatan. Periksa koneksi Anda.</string>
+    <string name="send_note_retry">Coba lagi</string>
+    <string name="send_note_blocked">Catatan Anda tidak bisa dikirim bersama pembayaran ini. Hapus catatan untuk melanjutkan.</string>
+    <string name="send_unknown_title">Periksa sebelum membayar lagi</string>
+    <string name="send_interrupted">Aplikasi tertutup saat pembayaran ini sedang dikirim, jadi hasilnya belum diketahui. Periksa Riwayat sebelum mencoba lagi agar tidak membayar dua kali.</string>
 </resources>

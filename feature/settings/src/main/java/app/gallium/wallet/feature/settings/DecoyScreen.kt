@@ -343,6 +343,6 @@ private fun DecoyIcon(icon: Int) {
 
 private fun copyAddress(context: Context, address: EvmAddress) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
-    // The address is public, like on the Receive screen.
-    clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.decoy_address), address.checksummed))
+    // The address is public, like on the Receive screen. The label other apps can read is the same as there, too.
+    clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.address_clip_label), address.checksummed))
 }

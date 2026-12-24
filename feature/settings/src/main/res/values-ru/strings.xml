@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Настройки</string>
+    <string name="settings_unsaved">Некоторые изменения не удалось сохранить, они пропадут, когда приложение закроется или заблокируется.</string>
     <string name="settings_section_wallet">Кошелёк</string>
     <string name="settings_section_alerts">Уведомления</string>
     <string name="settings_incoming_alerts">Получение денег</string>
-    <string name="settings_incoming_alerts_hint">Уведомление, когда приходят деньги. Проверка примерно раз в 15 минут; пока телефон заблокирован, сумма скрыта.</string>
+    <string name="settings_incoming_alerts_hint">Уведомление, когда приходят деньги. Проверка примерно раз в 15 минут; сумма в уведомлении не показывается никогда.</string>
     <string name="settings_suspicious_alerts">Подозрительная активность</string>
     <string name="settings_suspicious_alerts_hint">Предупреждение, если кошелёк отправил платёж не отсюда, деньги ушли без платежа или новое приложение может тратить ваши деньги. Проверка примерно раз в 15 минут; пока телефон заблокирован, подробности скрыты.</string>
     <string name="settings_alerts_blocked_title">Уведомления выключены</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Разблокировка отпечатком или лицом</string>
     <string name="security_biometrics_hint">Открывайте кошелёк и подтверждайте платежи без ввода PIN. PIN тоже всегда работает.</string>
     <string name="security_biometrics_unavailable">Сначала добавьте отпечаток или лицо в настройках телефона.</string>
+    <string name="security_biometrics_not_now">Сейчас недоступно.</string>
     <string name="security_change_pin">Сменить PIN</string>
     <string name="security_change_pin_hint">Понадобится текущий PIN</string>
     <string name="security_current_pin">Введите текущий PIN</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Чтобы открыть его, введите PIN подставного кошелька на экране блокировки. Отправьте на его адрес небольшую сумму, чтобы он выглядел правдоподобно.</string>
     <string name="decoy_done_button">Готово</string>
     <string name="decoy_address">Адрес подставного кошелька</string>
+    <string name="address_clip_label">Адрес кошелька</string>
     <string name="decoy_copy">Скопировать адрес</string>
     <string name="decoy_status_on">Подставной кошелёк настроен.</string>
     <string name="decoy_change_pin">Сменить PIN подставного кошелька</string>
