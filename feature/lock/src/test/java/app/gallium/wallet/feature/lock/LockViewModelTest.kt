@@ -129,8 +129,11 @@ class LockViewModelTest {
             Thread.sleep(100)
             assertTrue(pin, model.state.value.checking)
             assertTrue(pin, lock.locked.value)
+            // Only a right PIN lets the wallet's screens be built behind the lock.
+            assertEquals(pin, pin != "111222", lock.opening.value)
             waitFor { !model.state.value.checking }
             assertFalse(pin, model.state.value.checking)
+            assertFalse(pin, lock.opening.value)
         }
         main.shutdown()
     }

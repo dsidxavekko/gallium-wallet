@@ -71,4 +71,16 @@ class AppLockTest {
         lock.onForeground()
         assertFalse(lock.locked.value)
     }
+
+    @Test
+    fun openingEndsWithTheLockEitherWay() {
+        val lock = lock().apply { lock(); setOpening(true) }
+        assertTrue(lock.locked.value)
+        lock.unlock()
+        assertFalse(lock.opening.value)
+
+        lock.setOpening(true)
+        lock.lock()
+        assertFalse(lock.opening.value)
+    }
 }

@@ -18,6 +18,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -132,6 +134,7 @@ class MainActivity : FragmentActivity() {
 
             GalliumTheme(darkTheme = dark, pureBlack = mode == ThemeMode.BLACK, accentSeed = accent.seed?.toInt()) {
                 val locked by appLock.locked.collectAsStateWithLifecycle()
+                val opening by appLock.opening.collectAsStateWithLifecycle()
                 val link by paymentLink.collectAsStateWithLifecycle()
                 val reminder by scheduledId.collectAsStateWithLifecycle()
                 val open by shortcut.collectAsStateWithLifecycle()
@@ -150,8 +153,9 @@ class MainActivity : FragmentActivity() {
                 Box(Modifier.fillMaxSize()) {
                     // Nothing of the wallet is composed while it is locked: a dialog whose data arrives late would
                     // otherwise open in a window above the lock. The back stack and the ViewModels are kept, so the
-                    // screens come back as they were.
-                    if (!locked) {
+                    // screens come back as they were. Once the PIN has proved right they are built behind the lock, so
+                    // the time it takes to open says nothing the time of a refusal doesn't.
+                    if (!locked || opening) {
                         // The wallet changed (the other PIN was typed): a new UI generation, with new ViewModels and a
                         // new back stack, so nothing of the previous wallet is shown or reused. Read directly: the
                         // collected value may still be the previous wallet's when the lock opens.
@@ -164,22 +168,26 @@ class MainActivity : FragmentActivity() {
                             profileSession.droppedIds().forEach(saveable::removeState)
                         }
                         key(generation.id) {
-                            saveable.SaveableStateProvider(generation.id) {
-                                CompositionLocalProvider(LocalViewModelStoreOwner provides generation) {
-                                    GalliumNavHost(
-                                        // Asked again whenever the screens are built: a wallet made in this very
-                                        // session (onboarding) must not lead back to the welcome screen.
-                                        // A cheap file-existence check, fine on the main thread.
-                                        hasWallet = remember { seedVault.hasWallet() },
-                                        startedWithWallet = generation.startedWithWallet,
-                                        externalOpens = generation.externalOpens,
-                                        paymentLink = link,
-                                        onPaymentLinkOpened = { paymentLink.value = null },
-                                        scheduledId = reminder.takeIf { generation.profile == WalletProfile.REAL },
-                                        onScheduledOpened = { scheduledId.value = null },
-                                        shortcut = open.takeIf { generation.profile == WalletProfile.REAL },
-                                        onShortcutOpened = { shortcut.value = null },
-                                    )
+                            // While the lock is still up, what is behind it is hidden from accessibility services and
+                            // takes no keys.
+                            Box(if (locked) Modifier.clearAndSetSemantics { }.onPreviewKeyEvent { true } else Modifier) {
+                                saveable.SaveableStateProvider(generation.id) {
+                                    CompositionLocalProvider(LocalViewModelStoreOwner provides generation) {
+                                        GalliumNavHost(
+                                            // Asked again whenever the screens are built: a wallet made in this very
+                                            // session (onboarding) must not lead back to the welcome screen.
+                                            // A cheap file-existence check, fine on the main thread.
+                                            hasWallet = remember { seedVault.hasWallet() },
+                                            startedWithWallet = generation.startedWithWallet,
+                                            externalOpens = generation.externalOpens,
+                                            paymentLink = link,
+                                            onPaymentLinkOpened = { paymentLink.value = null },
+                                            scheduledId = reminder.takeIf { generation.profile == WalletProfile.REAL },
+                                            onScheduledOpened = { scheduledId.value = null },
+                                            shortcut = open.takeIf { generation.profile == WalletProfile.REAL },
+                                            onShortcutOpened = { shortcut.value = null },
+                                        )
+                                    }
                                 }
                             }
                         }
