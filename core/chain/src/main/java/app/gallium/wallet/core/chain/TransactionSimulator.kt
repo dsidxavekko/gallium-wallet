@@ -2,7 +2,6 @@ package app.gallium.wallet.core.chain
 
 import app.gallium.wallet.core.chain.swap.SwapCalls
 import app.gallium.wallet.core.crypto.EvmAddress
-import app.gallium.wallet.core.crypto.NoteCipher
 import java.math.BigInteger
 import javax.inject.Inject
 
@@ -56,7 +55,7 @@ object CallDecoder {
         val effects = ArrayList<TxEffect>()
         if (!value.isZero) effects += TxEffect.SendsUsdc(value, to)
         // A payment note rides in the data of a plain transfer to a wallet; it is not a call to anything.
-        if (toIsWallet && NoteCipher.looksLikeNote(data)) return effects
+        if (toIsWallet && PaymentNote.isWholeNote(data)) return effects
         val selector = Abi.selector(data) ?: return effects
         val effect = runCatching { decodeCall(to, selector, data) }.getOrNull()
         effects += effect ?: TxEffect.CallsUnknownFunction(to, selector)
@@ -95,7 +94,7 @@ class TransactionSimulator @Inject constructor(private val rpc: ChainRpc) {
 
     suspend fun simulate(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): Simulation {
         // Note-shaped data is a note only when it goes to a wallet; if that can't be checked, it is read as a call.
-        val toIsWallet = NoteCipher.looksLikeNote(data) && try {
+        val toIsWallet = PaymentNote.isWholeNote(data) && try {
             rpc.code(to).isEmpty()
         } catch (_: ChainException) {
             false

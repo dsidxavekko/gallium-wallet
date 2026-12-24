@@ -48,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,6 +87,37 @@ import app.gallium.wallet.core.ui.theme.GalliumTheme
 import app.gallium.wallet.core.ui.theme.seededColorScheme
 import java.util.Currency
 
+/**
+ * What a notification switch does when flipped: turning one on asks for the permission first, unless it is granted.
+ */
+@Composable
+internal fun rememberAlertSwitches(
+    setAlert: (AlertSwitch, Boolean) -> Unit,
+    onBlocked: () -> Unit,
+): (AlertSwitch) -> (Boolean) -> Unit {
+    val context = LocalContext.current
+    // Which switch asked for the permission, so the answer turns on the right one. Saved: the screen can be
+    // recreated (a rotation) while the system's dialog is up.
+    var asking by rememberSaveable { mutableStateOf(AlertSwitch.Incoming) }
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) setAlert(asking, true) else onBlocked()
+    }
+    return { which ->
+        { enabled ->
+            val allowed = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+            when {
+                !enabled -> setAlert(which, false)
+                allowed -> setAlert(which, true)
+                else -> {
+                    asking = which
+                    askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
@@ -106,34 +138,17 @@ fun SettingsRoute(
     val incomingAlerts by viewModel.incomingAlerts.collectAsStateWithLifecycle()
     val suspiciousAlerts by viewModel.suspiciousAlerts.collectAsStateWithLifecycle()
     val simpleMode by viewModel.simpleMode.collectAsStateWithLifecycle()
+    val unsavedChanges by viewModel.unsavedChanges.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // Android 13+ asks before an app may notify. Turning the switch on without it would do nothing.
     var notificationsBlocked by remember { mutableStateOf(false) }
-    // Which switch asked for the permission, so the answer turns on the right one.
-    var asking by remember { mutableStateOf(AlertSwitch.Incoming) }
     val setAlert: (AlertSwitch, Boolean) -> Unit = { which, enabled ->
         when (which) {
             AlertSwitch.Incoming -> viewModel.setIncomingAlerts(enabled)
             AlertSwitch.Suspicious -> viewModel.setSuspiciousAlerts(enabled)
         }
     }
-    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) setAlert(asking, true) else notificationsBlocked = true
-    }
-    val alertSwitch: (AlertSwitch) -> (Boolean) -> Unit = { which ->
-        { enabled ->
-            val allowed = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-                PackageManager.PERMISSION_GRANTED
-            when {
-                !enabled -> setAlert(which, false)
-                allowed -> setAlert(which, true)
-                else -> {
-                    asking = which
-                    askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-            }
-        }
-    }
+    val alertSwitch = rememberAlertSwitches(setAlert, onBlocked = { notificationsBlocked = true })
     if (notificationsBlocked) {
         NotificationsBlockedDialog(
             onOpenSettings = {
@@ -148,6 +163,7 @@ fun SettingsRoute(
         )
     }
     SettingsScreen(
+        unsavedChanges = unsavedChanges,
         incomingAlerts = incomingAlerts,
         onIncomingAlerts = alertSwitch(AlertSwitch.Incoming),
         suspiciousAlerts = suspiciousAlerts,
@@ -211,6 +227,8 @@ fun SettingsScreen(
     onNotes: (() -> Unit)? = null,
     /** The "Send feedback" link; null hides it (no server, previews, screenshots, the decoy wallet). */
     onFeedback: (() -> Unit)? = null,
+    /** A change couldn't be stored: a note at the top says it won't last. */
+    unsavedChanges: Boolean = false,
 ) {
     // The network is only changed after a confirmation: mainnet is real money, and the app restarts.
     var switchingTo by remember { mutableStateOf<ArcNetwork?>(null) }
@@ -247,6 +265,14 @@ fun SettingsScreen(
         ) {
             // Every tile cascades in once, top to bottom across both groups.
             val cascade = rememberCascade()
+            if (unsavedChanges) {
+                Text(
+                    stringResource(R.string.settings_unsaved),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
             ListGroup {
                 GroupedItem(
                     modifier = Modifier.cascade(cascade, 0),
@@ -261,7 +287,7 @@ fun SettingsScreen(
             SectionHeader(stringResource(R.string.settings_section_wallet))
             ListGroup {
                 SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts, Modifier.cascade(cascade, 0))
-                if (simpleMode != true) SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
+                SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
                 onBackupCheck?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, it, Modifier.cascade(cascade, 3)) }
                 onShowPhrase?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_phrase, R.string.settings_phrase_hint, it, Modifier.cascade(cascade, 3)) }
                 onCloudBackup?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_cloud_backup, R.string.settings_cloud_backup_hint, it, Modifier.cascade(cascade, 3)) }
@@ -362,7 +388,7 @@ private fun SettingsIcon(@DrawableRes icon: Int) {
 }
 
 /** The two alert switches in Settings → Notifications. */
-private enum class AlertSwitch { Incoming, Suspicious }
+internal enum class AlertSwitch { Incoming, Suspicious }
 
 @Composable
 private fun NotificationsBlockedDialog(onOpenSettings: () -> Unit, onDismiss: () -> Unit) {

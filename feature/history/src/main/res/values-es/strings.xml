@@ -18,6 +18,7 @@
     <string name="history_fees_hint">La pequeña comisión que cobra la red por cada transacción, pagada en dólares. Recibir dinero es gratis.</string>
     <string name="history_fees_truncated">Contado solo con tus últimas transacciones. Las más antiguas no están en esta lista.</string>
     <string name="history_to">Para</string>
+    <string name="history_taken_note">Tú no enviaste esto. Una app a la que diste permiso, u otra dirección, se llevó este dinero. Revisa «Permisos de apps» en Ajustes.</string>
     <string name="history_from">De</string>
     <string name="history_app">App</string>
     <string name="history_contract">Contrato</string>
@@ -47,7 +48,7 @@
     <string name="history_explain_retry">Reintentar</string>
     <string name="history_report">Denunciar esta dirección</string>
     <string name="history_report_title">¿Denunciar esta dirección?</string>
-    <string name="history_report_text">La revisaremos a mano. Si es una estafa, se avisará a otros usuarios de Gallium antes de que le paguen. Solo se envía esta dirección.</string>
+    <string name="history_report_text">La revisaremos a mano. Si es una estafa, se avisará a otros usuarios de Gallium antes de que le paguen. Solo se envían la dirección, la red y tu motivo.</string>
     <string name="history_report_scam">Es una estafa</string>
     <string name="history_report_look_alike">Copia una dirección que conozco</string>
     <string name="history_report_impersonation">Se hace pasar por otra persona</string>

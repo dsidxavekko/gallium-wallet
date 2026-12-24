@@ -35,7 +35,11 @@ class NoteRecipientsTest {
         hash, from, stranger, TokenAmount.zero(18), ByteArray(0), TokenAmount.zero(18), false, 1_700_000_000, null,
     )
 
-    private class Rpc(val byHash: Map<String, SignedTransactionFields>, var asked: Int = 0) : ChainRpc {
+    private class Rpc(
+        val byHash: Map<String, SignedTransactionFields>,
+        var asked: Int = 0,
+        val byPlace: Map<Pair<Long, Int>, SignedTransactionFields> = emptyMap(),
+    ) : ChainRpc {
         override val network = ArcNetwork.TESTNET
         override suspend fun nativeBalance(address: EvmAddress) = error("unused")
         override suspend fun gasPrice() = error("unused")
@@ -48,6 +52,7 @@ class NoteRecipientsTest {
         override suspend fun sendRawTransaction(raw: ByteArray) = error("unused")
         override suspend fun receiptStatus(hash: String) = error("unused")
         override suspend fun signedTransaction(hash: String): SignedTransactionFields? { asked++; return byHash[hash] }
+        override suspend fun signedTransactionAt(block: Long, index: Int) = byPlace[block to index]
     }
 
     private class Explorer(val sent: List<ExplorerTx>, val down: Boolean = false) : ExplorerApi {
@@ -74,6 +79,33 @@ class NoteRecipientsTest {
         val finder = NoteRecipients(rpc, Explorer(listOf(tx(hashA, alice), tx(hashB, alice))), ArcNetwork.TESTNET)
         assertTrue(finder.keyOf(alice) is NoteKey.Ready)
         assertEquals(2, rpc.asked)
+    }
+
+    @Test
+    fun aForgottenHashIsStillReadFromItsBlock() = runTest {
+        val rpc = Rpc(emptyMap(), byPlace = mapOf((100L to 2) to signed))
+        val finder = NoteRecipients(rpc, Explorer(listOf(tx(hashA, alice).copy(block = 100, index = 2))), ArcNetwork.TESTNET)
+        assertTrue(finder.keyOf(alice) is NoteKey.Ready)
+    }
+
+    @Test
+    fun aListedTransactionNoNodeShowsIsNotTakenForNeverHavingSentOne() = runTest {
+        assertEquals(NoteKey.Unavailable, NoteRecipients(Rpc(emptyMap()), Explorer(listOf(tx(hashA, alice))), ArcNetwork.TESTNET).keyOf(alice))
+    }
+
+    @Test
+    fun aKeyOnceFoundNeedsNeitherTheExplorerNorTheNode() = runTest {
+        val store = MemoryNoteKeys()
+        NoteRecipients(Rpc(mapOf(hashA to signed)), Explorer(listOf(tx(hashA, alice))), ArcNetwork.TESTNET, store).keyOf(alice)
+        val later = NoteRecipients(Rpc(emptyMap()), Explorer(emptyList(), down = true), ArcNetwork.TESTNET, store)
+        assertTrue(later.keyOf(alice) is NoteKey.Ready)
+    }
+
+    @Test
+    fun theKeyOfAPaymentJustSentIsKept() = runTest {
+        val store = MemoryNoteKeys()
+        NoteRecipients(Rpc(mapOf(hashA to signed)), Explorer(emptyList()), ArcNetwork.TESTNET, store).remember(alice, hashA)
+        assertEquals(alicePublic, store.get(alice)!!.joinToString("") { "%02x".format(it) })
     }
 
     @Test

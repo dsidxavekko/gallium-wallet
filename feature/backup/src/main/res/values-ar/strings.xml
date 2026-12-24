@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">لم تُحفظ النسخة الاحتياطية</string>
     <string name="cloud_failed_google">لم تمنح Google الوصول. حاول مرة أخرى واسمح بمجلد التطبيق المخفي.</string>
     <string name="cloud_failed_upload">تعذّر حفظ النسخة. تحقق من اتصالك وحاول مرة أخرى. لم يتغير شيء.</string>
+    <string name="cloud_replace_title">توجد نسخة احتياطية أخرى بالفعل</string>
+    <string name="cloud_replace_body">في Google Drive نسخة احتياطية لا تفتح هذه المحفظة بكلمة المرور هذه. قد تكون لمحفظة أخرى، أو هي نسخة هذه المحفظة بكلمة مرور مختلفة. استبدالها يحذفها نهائيًا.</string>
+    <string name="cloud_replace_confirm">استبدال النسخة القديمة وحذفها</string>
+    <string name="cloud_replace_keep">الاحتفاظ بالنسخة القديمة</string>
 </resources>

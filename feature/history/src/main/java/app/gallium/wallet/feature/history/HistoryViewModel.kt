@@ -50,13 +50,13 @@ data class HistoryUiState(
     val problem: ActivityState.Problem? = null,
     /** The network's explorer can't be queried: there is no history to show, which is not the same as none yet. */
     val unavailable: Boolean = false,
-    /** Entries from an address that imitates one the person knows (address poisoning), by transaction hash. */
+    /** Entries from an address that imitates one the person knows (address poisoning), by [Activity.id]. */
     val lookAlikes: Map<String, LookAlike> = emptyMap(),
 )
 
 internal fun historyState(activity: ActivityState, contacts: Map<EvmAddress, String>) = HistoryUiState(
     items = activity.items,
-    lookAlikes = activity.items?.let { HistoryLookAlikes.find(it, activity.owner, contacts) }.orEmpty(),
+    lookAlikes = activity.items?.let { HistoryLookAlikes.find(it, activity.owner, contacts, activity.recipients) }.orEmpty(),
     names = activity.names + contacts,
     contacts = contacts.keys,
     refreshing = activity.refreshing,
@@ -227,8 +227,17 @@ class ActivityDetailsViewModel @Inject constructor(
         val received = item?.kind as? Activity.Kind.Received
         if (item != null && item.note == null && received != null && received.money.asset.let { it != null && it != Asset.USDC }) {
             viewModelScope.launch {
-                val hex = runCatching { rpc.signedTransaction(item.hash)?.data?.let(PaymentNote::inCallData)?.let(Hex::encode) }.getOrNull()
-                if (hex != null) fetched.value = hex
+                val data = try {
+                    rpc.signedTransaction(item.hash)?.data
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                } ?: repository.sentCallData(item.hash, received.from)
+                val hex = data?.let(PaymentNote::inCallData)?.let(Hex::encode) ?: return@launch
+                fetched.value = hex
+                // Kept: in a few days no node will show this transaction any more.
+                repository.keepNote(item.hash, hex)
             }
         }
     }
@@ -403,7 +412,7 @@ class ActivityDetailsViewModel @Inject constructor(
             val address = when (val kind = activity.kind) {
                 is Activity.Kind.Sent -> kind.to
                 is Activity.Kind.Received -> kind.from
-                is Activity.Kind.Approved, is Activity.Kind.Revoked, is Activity.Kind.Called -> return null
+                is Activity.Kind.Approved, is Activity.Kind.Revoked, is Activity.Kind.Called, is Activity.Kind.Created, is Activity.Kind.Taken -> return null
             }
             if (address == owner || network.assetOf(address) != null) return null
             return address
@@ -414,7 +423,7 @@ class ActivityDetailsViewModel @Inject constructor(
             if (!available || activity.fee == null) return false
             return when (activity.kind) {
                 is Activity.Kind.Called, is Activity.Kind.Approved, is Activity.Kind.Revoked -> true
-                is Activity.Kind.Sent, is Activity.Kind.Received -> false
+                is Activity.Kind.Sent, is Activity.Kind.Received, is Activity.Kind.Taken, is Activity.Kind.Created -> false
             }
         }
     }

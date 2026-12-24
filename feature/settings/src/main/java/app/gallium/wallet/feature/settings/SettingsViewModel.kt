@@ -9,11 +9,14 @@ import app.gallium.wallet.core.chain.NetworkChoice
 import app.gallium.wallet.core.data.AccentColor
 import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppSettings
+import app.gallium.wallet.core.data.ProfileDataStores
+import app.gallium.wallet.core.data.ScheduledTransfers
 import app.gallium.wallet.core.data.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -24,7 +27,13 @@ class SettingsViewModel @Inject constructor(
     val network: ArcNetwork,
     private val profile: ActiveProfile,
     private val inbox: InboxApi,
+    scheduled: ScheduledTransfers,
+    stores: ProfileDataStores,
 ) : ViewModel() {
+
+    /** Some change couldn't be stored and lasts only while the wallet stays open: the screen says so. */
+    val unsavedChanges: StateFlow<Boolean> = stores.unsaved
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = false)
 
     /** The decoy wallet has no backups and no scheduled transfers: those entries are hidden while it is open. */
     val isDecoy: Boolean get() = profile.isDecoy
@@ -77,6 +86,10 @@ class SettingsViewModel @Inject constructor(
     fun setSuspiciousAlerts(enabled: Boolean) {
         viewModelScope.launch { settings.setSuspiciousAlerts(enabled) }
     }
+
+    /** Simple mode still shows scheduled transfers while some are waiting, so they can be found and cancelled. */
+    val hasScheduled: StateFlow<Boolean> = scheduled.transfers.map { it.isNotEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = false)
 
     /** Null until read, like [themeMode]. */
     val simpleMode: StateFlow<Boolean?> = settings.simpleMode

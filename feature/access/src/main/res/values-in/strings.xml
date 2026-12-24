@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">Apa yang bisa diakses aplikasi</string>
-    <string name="access_intro">Ponsel Anda hanya mengizinkan dompet ini melakukan hal di bawah ini, dan tidak lebih.</string>
+    <string name="access_intro">Ponsel Anda hanya mengizinkan dompet ini memakai hal-hal di bawah, ditambah beberapa fungsi dasar yang diberikan Android tanpa bertanya: buka kunci sidik jari atau wajah, memeriksa koneksi, menjalankan notifikasi dan pengingat Anda di latar belakang, dan mencegah aplikasi lain tampil di atas layarnya.</string>
     <string name="access_internet">Internet</string>
     <string name="access_internet_why">Untuk melihat saldo dan mengirim pembayaran.</string>
     <string name="access_camera">Kamera</string>

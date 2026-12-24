@@ -204,7 +204,8 @@ internal fun PermissionList(
                 }
             }
         }
-        if (state.items.isEmpty()) {
+        // "You're all set" only when everything was looked at.
+        if (state.items.isEmpty() && !state.incomplete) {
             item(key = "empty") {
                 Text(
                     stringResource(R.string.permissions_empty),
@@ -346,7 +347,7 @@ private fun AppCheckSection(check: AppCheck?, onCheck: () -> Unit) {
                 RiskLevel.Yellow -> R.string.permissions_check_yellow
                 RiskLevel.Red -> R.string.permissions_check_red
             }
-            // The server's own words when it sent fit ones; otherwise ours for the colour.
+            // The server writes English only: its words when it sent fit ones and the app is in English, else ours.
             val fallback = when (level) {
                 RiskLevel.Green -> R.string.permissions_check_green_text
                 RiskLevel.Yellow -> R.string.permissions_check_yellow_text
@@ -362,7 +363,7 @@ private fun AppCheckSection(check: AppCheck?, onCheck: () -> Unit) {
                     Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-                        Text(check.risk.summary ?: stringResource(fallback), style = MaterialTheme.typography.bodyMedium)
+                        Text(check.risk.summary?.takeIf { LocalConfiguration.current.locales[0].language == "en" } ?: stringResource(fallback), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }

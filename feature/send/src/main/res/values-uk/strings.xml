@@ -46,8 +46,6 @@
     <string name="send_amount_network">Не вдалося з’єднатися з мережею. Перевірте з’єднання й спробуйте ще раз.</string>
 
     <string name="send_review_title">Перевірте й надішліть</string>
-    <string name="send_review_to">Кому</string>
-    <string name="send_review_amount">Сума</string>
     <string name="send_review_fee">Комісія мережі</string>
     <string name="send_review_network">Мережа</string>
     <string name="send_review_fee_paid">Сплачується в USDC з вашого балансу</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Надіслати зараз</string>
     <string name="scheduled_cancel_transfer">Скасувати переказ</string>
     <string name="scheduled_note">Ми нагадаємо в той час. Нічого не буде надіслано, доки ви не підтвердите PIN-кодом чи відбитком пальця. Телефони можуть трохи запізнюватися, наприклад в режимі економії заряду.</string>
-    <string name="scheduled_note_no_reminders">Сповіщення вимкнено, тож нагадування не буде. Нічого не буде надіслано, доки ви не підтвердите. Знайдіть це в Налаштування → Заплановані перекази.</string>
+    <string name="scheduled_note_no_reminders">Сповіщення вимкнено, тож нагадування не буде. Нічого не буде надіслано, доки ви не підтвердите. Знайдіть це в Інструменти → Заплановані перекази.</string>
 
     <string name="send_done_title">Надіслано %1$s</string>
     <string name="send_done_to">для %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Ваше нагадування надіслати %1$s досі збережене, бо цей платіж був іншим.</string>
     <string name="send_reminder_remove">Видалити нагадування</string>
     <string name="send_from_link">Заповнено з платіжного посилання. Посилання може створити будь-хто, тож перевірте адресу й суму перед оплатою.</string>
+    <string name="send_note_failed">Не вдалося перевірити, чи може ця людина отримувати нотатки. Перевірте з’єднання.</string>
+    <string name="send_note_retry">Спробувати ще раз</string>
+    <string name="send_note_blocked">Нотатку не можна надіслати з цим платежем. Приберіть її, щоб продовжити.</string>
+    <string name="send_unknown_title">Перевірте, перш ніж платити знову</string>
+    <string name="send_interrupted">Застосунок закрився під час надсилання платежу, тож невідомо, чим це закінчилося. Перш ніж пробувати знову, перевірте «Історію», щоб не заплатити двічі.</string>
 </resources>

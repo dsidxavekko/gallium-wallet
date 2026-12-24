@@ -18,6 +18,7 @@
     <string name="history_fees_hint">A pequena taxa que a rede cobra por cada transação, paga em dólares. Receber dinheiro é grátis.</string>
     <string name="history_fees_truncated">Contado só a partir das suas transações mais recentes. As mais antigas não estão nesta lista.</string>
     <string name="history_to">Para</string>
+    <string name="history_taken_note">Você não enviou isto. Um app ao qual você deu permissão, ou outro endereço, levou este dinheiro. Confira “Permissões de apps” nas Configurações.</string>
     <string name="history_from">De</string>
     <string name="history_app">App</string>
     <string name="history_contract">Contrato</string>
@@ -28,7 +29,7 @@
     <string name="history_status_failed">Falhou — nada foi enviado, só a taxa foi paga</string>
     <string name="history_send_again">Enviar de novo</string>
     <string name="history_view_explorer">Ver no Arcscan</string>
-    <string name="history_unknown_token">Este token diz ser %1$s, mas não é da Circle. Tokens assim costumam não valer nada ou fazer parte de golpes: não tente vendê-lo nem enviá-lo, e não acesse links em nome dele.</string>
+    <string name="history_unknown_token">Este token diz ser %1$s, mas não é da Circle. Tokens assim costumam não valer nada ou fazer parte de golpes: não tente vendê-lo nem enviá-lo, e não acesse links escritos no nome dele.</string>
     <string name="history_note">Nota</string>
     <string name="history_note_locked">Toque para ler a nota</string>
     <string name="history_note_unreadable">Não foi possível abrir esta nota.</string>
@@ -47,7 +48,7 @@
     <string name="history_explain_retry">Tentar de novo</string>
     <string name="history_report">Denunciar este endereço</string>
     <string name="history_report_title">Denunciar este endereço?</string>
-    <string name="history_report_text">Vamos verificar manualmente. Se for golpe, outros usuários do Gallium serão avisados antes de pagar para ele. Só este endereço é enviado.</string>
+    <string name="history_report_text">Vamos verificar manualmente. Se for golpe, outros usuários do Gallium serão avisados antes de pagar para ele. Só o endereço, a rede e o motivo que você escolheu são enviados.</string>
     <string name="history_report_scam">É um golpe</string>
     <string name="history_report_look_alike">Imita um endereço que eu conheço</string>
     <string name="history_report_impersonation">Finge ser outra pessoa</string>

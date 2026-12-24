@@ -17,6 +17,7 @@
     <string name="history_fees_hint">Die kleine Gebühr, die das Netzwerk für jede Transaktion nimmt, bezahlt in Dollar. Geld zu empfangen ist kostenlos.</string>
     <string name="history_fees_truncated">Nur aus deinen letzten Transaktionen berechnet. Ältere stehen nicht in dieser Liste.</string>
     <string name="history_to">An</string>
+    <string name="history_taken_note">Das haben Sie nicht gesendet. Eine App, der Sie eine Berechtigung gegeben haben, oder eine andere Adresse hat dieses Geld genommen. Prüfen Sie in den Einstellungen „App-Berechtigungen“.</string>
     <string name="history_from">Von</string>
     <string name="history_app">App</string>
     <string name="history_contract">Contract</string>
@@ -46,7 +47,7 @@
     <string name="history_explain_retry">Erneut versuchen</string>
     <string name="history_report">Diese Adresse melden</string>
     <string name="history_report_title">Diese Adresse melden?</string>
-    <string name="history_report_text">Wir prüfen sie von Hand. Ist es Betrug, werden andere Gallium-Nutzer gewarnt, bevor sie an sie zahlen. Gesendet wird nur diese Adresse.</string>
+    <string name="history_report_text">Wir prüfen sie von Hand. Ist es Betrug, werden andere Gallium-Nutzer gewarnt, bevor sie an sie zahlen. Gesendet werden nur die Adresse, das Netzwerk und dein Grund.</string>
     <string name="history_report_scam">Es ist Betrug</string>
     <string name="history_report_look_alike">Sie ahmt eine mir bekannte Adresse nach</string>
     <string name="history_report_impersonation">Sie gibt sich als jemand anderes aus</string>

@@ -14,9 +14,9 @@
     <string name="term_address">Indirizzo</string>
     <string name="term_address_meaning">Il numero del tuo portafoglio, come il numero di un conto bancario. Condividilo perché gli altri possano inviarti denaro. Inizia con 0x ed è sicuro da mostrare a chiunque.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Un dollaro digitale emesso da Circle. Un USDC vale sempre un dollaro americano. Serve anche per pagare la commissione di rete.</string>
+    <string name="term_usdc_meaning">Un dollaro digitale emesso da Circle. Un USDC è pensato per valere un dollaro americano. Serve anche per pagare la commissione di rete.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Un euro digitale emesso da Circle. Un EURC vale sempre un euro.</string>
+    <string name="term_eurc_meaning">Un euro digitale emesso da Circle. Un EURC è pensato per valere un euro.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">Un token che genera interessi. Solo gli indirizzi approvati da Circle possono detenerlo. Non è contato nel tuo saldo totale.</string>
     <string name="term_arc">Arc</string>

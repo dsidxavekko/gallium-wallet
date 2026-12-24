@@ -1,5 +1,7 @@
 package app.gallium.wallet.feature.settings
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -192,6 +194,7 @@ private fun Overview(
                             when {
                                 step.decoyExists -> R.string.security_biometrics_off_decoy
                                 step.biometricsAvailable || step.biometricsOn -> R.string.security_biometrics_hint
+                                step.biometricsBlocked -> R.string.security_biometrics_not_now
                                 else -> R.string.security_biometrics_unavailable
                             },
                         ),
@@ -232,18 +235,28 @@ private fun Overview(
 
 @Composable
 internal fun NewPinPad(title: String, error: String?, entered: Int, onDigit: (Char) -> Unit, onBackspace: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // The empty first item and SpaceBetween centre the text above the keypad; a short window scrolls.
         Column(
-            Modifier.weight(1f).fillMaxWidth(),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(title, style = MaterialTheme.typography.headlineSmall)
-            Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            PinDots(entered = entered, length = PinRules.LENGTH, error = error != null && entered == 0)
+            Spacer(Modifier)
+            Column(
+                Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(title, style = MaterialTheme.typography.headlineSmall)
+                Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                PinDots(entered = entered, length = PinRules.LENGTH, error = error != null && entered == 0)
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.height(16.dp))
+                PinPad(onDigit = onDigit, onBackspace = onBackspace)
+            }
         }
-        Spacer(Modifier.height(16.dp))
-        PinPad(onDigit = onDigit, onBackspace = onBackspace)
     }
 }
 

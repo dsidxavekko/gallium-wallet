@@ -4,7 +4,7 @@
     <string name="permissions_intro">Quando você usa um app (uma casa de câmbio, uma ponte), pode deixá-lo levar os seus tokens depois. Remova as permissões de que não precisa mais — uma permissão antiga é como as carteiras são esvaziadas.</string>
     <string name="permissions_loading">Procurando permissões…</string>
     <string name="permissions_empty">Nenhum app pode levar os seus tokens. Está tudo certo.</string>
-    <string name="permissions_incomplete">Nem tudo pôde ser verificado: esta carteira tem uma lista incomumente longa de permissões antigas. Os tokens da Circle foram verificados primeiro.</string>
+    <string name="permissions_incomplete">Nem tudo pôde ser verificado, então podem faltar permissões aqui. Puxe para baixo para tentar de novo.</string>
     <string name="permissions_error">Não foi possível carregar as permissões. Verifique a conexão.</string>
     <string name="permissions_unavailable">Ainda não é possível listar as permissões na %1$s. Isso precisa do explorador da rede, que até agora não permite o uso por apps.</string>
     <string name="permissions_retry">Tentar de novo</string>
@@ -26,7 +26,6 @@
     <string name="permissions_failed_not_sent">A rede recusou isto. Nada mudou.</string>
     <string name="permissions_failed_reverted">Falhou na rede. Só a pequena taxa foi gasta.</string>
     <string name="permissions_failed_unknown">A conexão caiu. Puxe para atualizar e ver se foi concluído.</string>
-    <string name="permissions_back">Voltar à lista</string>
     <string name="permissions_check_button">Verificar este app</string>
     <string name="permissions_check_checking">Verificando…</string>
     <string name="permissions_check_failed">Não foi possível verificar agora.</string>

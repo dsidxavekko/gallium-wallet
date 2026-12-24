@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">Waar de app bij mag</string>
-    <string name="access_intro">Je telefoon laat deze portemonnee alleen toe wat hieronder staat, en niets anders.</string>
+    <string name="access_intro">Je telefoon staat deze wallet alleen het onderstaande toe, plus een paar basisfuncties die Android zonder vragen geeft: ontgrendelen met vingerafdruk of gezicht, de verbinding controleren, je meldingen en herinneringen op de achtergrond uitvoeren en andere apps van zijn schermen weghouden.</string>
     <string name="access_internet">Internet</string>
     <string name="access_internet_why">Om je saldo te zien en betalingen te sturen.</string>
     <string name="access_camera">Camera</string>

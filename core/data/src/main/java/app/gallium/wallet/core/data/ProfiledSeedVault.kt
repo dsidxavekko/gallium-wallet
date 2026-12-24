@@ -16,6 +16,7 @@ import uniffi.duress_ffi.CreateConfig
 import uniffi.duress_ffi.DuressException
 import uniffi.duress_ffi.KdfConfig
 import uniffi.duress_ffi.Profile
+import uniffi.duress_ffi.ProfileKind
 import uniffi.duress_ffi.Session
 import uniffi.duress_ffi.Vault
 import uniffi.duress_ffi.VaultConfig
@@ -87,11 +88,14 @@ class ProfiledSeedVault @Inject constructor(
 
     override fun address(): EvmAddress? = if (active.isDecoy) decoyAddress else real.address()
 
+    override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) =
+        pin.withOwnCopy { own -> saveWallet(phrase, address, own) }
+
     @Synchronized
-    override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) {
+    private fun saveWallet(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) {
         check(!active.isDecoy) { "The decoy wallet is created with createDecoy" }
         check(!hasWallet()) { "A wallet already exists" }
-        require(PinRules.isWellFormed(pin)) { "PIN must be ${PinRules.LENGTH} digits" }
+        requireStrong(pin)
         // A vault left without its wallet's files (an unfinished setup) has nothing to open any more.
         paths.vaultFile().delete()
         var walletKey: ByteArray? = null
@@ -125,13 +129,16 @@ class ProfiledSeedVault @Inject constructor(
      * Replaces the PIN of the real wallet. Inside the decoy this always fails: the vault changes a slot's PIN only with
      * the real PIN, which the decoy must never ask for.
      */
-    override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> {
-        require(PinRules.isWellFormed(newPin)) { "PIN must be ${PinRules.LENGTH} digits" }
-        if (active.isDecoy) throw UnsupportedOperationException("A decoy's PIN is changed from the real wallet")
-        return tracker.attempt(open = { openAdmin(oldPin) }, use = { admin ->
-            admin.use { newPin.asBytes(it::changePrimaryPin) }
-        })
-    }
+    override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> =
+        oldPin.withOwnCopy { old ->
+            newPin.withOwnCopy { new ->
+                requireStrong(new)
+                if (active.isDecoy) throw UnsupportedOperationException("A decoy's PIN is changed from the real wallet")
+                tracker.attempt(open = { openAdmin(old) }, use = { admin ->
+                    admin.use { new.asBytes(it::changePrimaryPin) }
+                })
+            }
+        }
 
     // --- Biometrics: only for the real wallet, and only while there is no decoy ---
 
@@ -173,8 +180,21 @@ class ProfiledSeedVault @Inject constructor(
     // --- Lock screen ---
 
     /** Opens whichever wallet [pin] belongs to and makes it the active one: one vault unlock, whatever the PIN. */
-    override fun unlock(pin: CharArray): PinCheck<WalletProfile> =
-        tracker.attempt(open = { openAny(pin) }, use = { opened -> enter(opened) })
+    override fun unlock(pin: CharArray): PinCheck<WalletProfile> {
+        var unfinished = false
+        val result = tracker.attempt(
+            open = { openAny(pin) },
+            use = { opened ->
+                unfinished = opened is Opened.Real && opened.state.unfinished
+                enter(opened)
+            },
+            isReal = { it is Opened.Real },
+        )
+        // Outside the tracker, which the decoy operations take after their own lock. Best effort: the wallet is open,
+        // and whatever goes wrong here is tried again at the next unlock.
+        if (unfinished) runCatching { finishDecoyChange(pin) }
+        return result
+    }
 
     // --- DecoyWallet ---
 
@@ -187,9 +207,11 @@ class ProfiledSeedVault @Inject constructor(
     /** Counted like any PIN entry (from either wallet), so it cannot be used to guess the other wallet's PIN. */
     override fun checkNewPin(pin: CharArray): NewPinCheck {
         if (!active.isDecoy && !hasDecoy()) return NewPinCheck.Free
-        val check = tracker.attempt(open = { openAny(pin) }, use = { opened ->
-            opened.use { it.profile != active.current }
-        })
+        val check = tracker.attempt(
+            open = { openAny(pin) },
+            use = { opened -> opened.use { it.profile != active.current } },
+            isReal = { it is Opened.Real },
+        )
         return when (check) {
             is PinCheck.Ok -> if (check.value) NewPinCheck.Taken else NewPinCheck.Free
             is PinCheck.Wrong -> NewPinCheck.Free
@@ -198,16 +220,24 @@ class ProfiledSeedVault @Inject constructor(
         }
     }
 
+    override fun createDecoy(phrase: SeedPhrase, address: EvmAddress, realPin: CharArray, decoyPin: CharArray): PinCheck<Unit> =
+        realPin.withOwnCopy { real -> decoyPin.withOwnCopy { decoy -> addDecoy(phrase, address, real, decoy) } }
+
     @Synchronized
-    override fun createDecoy(phrase: SeedPhrase, address: EvmAddress, realPin: CharArray, decoyPin: CharArray): PinCheck<Unit> {
+    private fun addDecoy(phrase: SeedPhrase, address: EvmAddress, realPin: CharArray, decoyPin: CharArray): PinCheck<Unit> {
         check(!active.isDecoy) { "The decoy wallet is set up from the real one" }
         check(!hasDecoy()) { "A decoy wallet already exists" }
         require(!realPin.contentEquals(decoyPin)) { "The decoy PIN must differ from the real PIN" }
+        requireStrong(decoyPin)
         return tracker.attempt(open = { openAdmin(realPin) }, use = { admin ->
             admin.use {
                 // A fingerprint can be forced on someone: with a decoy, only PINs unlock the app. Turned off before the
                 // decoy exists, so no failure below can leave a decoy next to a working fingerprint.
                 real.disableBiometrics()
+                // Noted before the slot is taken: if the app is killed before the slot is recorded, the next unlock of
+                // the real wallet frees it.
+                realState = updateRealState(admin) { it.copy(unfinished = true) }
+                dropUnrecordedDecoys(admin)
                 val secret = phrase.reveal().encodeToByteArray()
                 val id = try {
                     decoyPin.asBytes { bytes -> admin.addDecoy(bytes, Profile(secret, DecoySettings(address).encode())) }
@@ -215,7 +245,9 @@ class ProfiledSeedVault @Inject constructor(
                     secret.fill(0)
                 }
                 realState = try {
-                    updateRealState(admin) { it.copy(decoyId = id, decoyAddress = address, redoDecoy = false) }
+                    updateRealState(admin) {
+                        it.copy(decoyId = id, decoyAddress = address, redoDecoy = false, unfinished = false)
+                    }
                 } catch (e: Exception) {
                     // The real slot doesn't name the decoy: take the slot away again, or it would open a wallet the
                     // app can neither show nor remove.
@@ -226,10 +258,18 @@ class ProfiledSeedVault @Inject constructor(
         })
     }
 
+    override fun changeDecoyPin(realPin: CharArray, oldDecoyPin: CharArray, newDecoyPin: CharArray): PinCheck<Unit> =
+        realPin.withOwnCopy { real ->
+            oldDecoyPin.withOwnCopy { old ->
+                newDecoyPin.withOwnCopy { new -> replaceDecoyPin(real, old, new) }
+            }
+        }
+
     @Synchronized
-    override fun changeDecoyPin(realPin: CharArray, oldDecoyPin: CharArray, newDecoyPin: CharArray): PinCheck<Unit> {
+    private fun replaceDecoyPin(realPin: CharArray, oldDecoyPin: CharArray, newDecoyPin: CharArray): PinCheck<Unit> {
         check(hasDecoy()) { "There is no decoy wallet to change" }
         require(!realPin.contentEquals(newDecoyPin)) { "The decoy PIN must differ from the real PIN" }
+        requireStrong(newDecoyPin)
         val admin = when (val check = tracker.attempt(open = { openAdmin(realPin) }, use = { it })) {
             is PinCheck.Ok -> check.value
             is PinCheck.Wrong -> return check
@@ -240,6 +280,7 @@ class ProfiledSeedVault @Inject constructor(
             val old = tracker.attempt(
                 open = { openAny(oldDecoyPin)?.let { opened -> if (opened is Opened.Decoy) opened else null.also { opened.close() } } },
                 use = { it.close() },
+                isReal = { false },
             )
             if (old !is PinCheck.Ok) return old
             newDecoyPin.asBytes { bytes -> admin.changeProfilePin(id, bytes) }
@@ -247,27 +288,54 @@ class ProfiledSeedVault @Inject constructor(
         }
     }
 
+    override fun removeDecoy(realPin: CharArray): PinCheck<Unit> = realPin.withOwnCopy { own -> dropDecoy(own) }
+
     @Synchronized
-    override fun removeDecoy(realPin: CharArray): PinCheck<Unit> {
+    private fun dropDecoy(realPin: CharArray): PinCheck<Unit> {
         check(hasDecoy()) { "There is no decoy wallet to remove" }
         return tracker.attempt(open = { openAdmin(realPin) }, use = { admin ->
             admin.use {
                 val id = checkNotNull(realState?.decoyId)
                 val address = realState?.decoyAddress
                 // The real slot forgets the decoy first: if that fails, nothing changed and removing can be tried again.
-                realState = updateRealState(admin) { it.copy(decoyId = null, decoyAddress = null) }
+                // If the app is killed after it, the next unlock of the real wallet frees the decoy's slot.
+                realState = updateRealState(admin) { it.copy(decoyId = null, decoyAddress = null, unfinished = true) }
                 try {
                     admin.remove(id)
                 } catch (e: Exception) {
                     // Put the record back, so the decoy can still be managed (and removed) from here.
-                    realState = runCatching { updateRealState(admin) { it.copy(decoyId = id, decoyAddress = address) } }
-                        .getOrNull() ?: realState
+                    realState = runCatching {
+                        updateRealState(admin) { it.copy(decoyId = id, decoyAddress = address, unfinished = false) }
+                    }.getOrNull() ?: realState
                     throw e
                 }
+                // The slot is gone; leftover files can't be opened without it, so deleting them is best effort.
+                runCatching { paths.wipeDecoy() }
+                runCatching { realState = updateRealState(admin) { it.copy(unfinished = false) } }
             }
-            // The slot is gone; leftover files can't be opened without it, so deleting them is best effort.
-            runCatching { paths.wipeDecoy() }
         })
+    }
+
+    /** Frees every decoy slot the real slot doesn't name: left by a setup or removal that was cut short. */
+    private fun dropUnrecordedDecoys(admin: Admin) {
+        val profile = admin.profile()
+        val recorded = try {
+            RealState.decode(JSONObject(profile.settings.decodeToString())).decoyId
+        } finally {
+            profile.secret.fill(0)
+        }
+        admin.profiles().filter { it.kind == ProfileKind.DECOY && it.id != recorded }.forEach { admin.remove(it.id) }
+    }
+
+    /** Cleans up after a decoy setup or removal that never finished; needs the real PIN, so it runs at unlock. */
+    @Synchronized
+    private fun finishDecoyChange(realPin: CharArray) {
+        openAdmin(realPin)?.use { admin ->
+            dropUnrecordedDecoys(admin)
+            val state = updateRealState(admin) { it }
+            if (state.decoyId == null) paths.wipeDecoy()
+            realState = updateRealState(admin) { it.copy(unfinished = false) }
+        }
     }
 
     // --- Opening the vault ---
@@ -306,8 +374,9 @@ class ProfiledSeedVault @Inject constructor(
     private fun openAny(pin: CharArray): Opened? {
         if (!PinRules.isWellFormed(pin)) return null
         if (!paths.vaultFile().exists()) return migrate(pin)
+        val opened = openVault()
         val session = try {
-            pin.asBytes(vault::unlock)
+            pin.asBytes(opened::unlock)
         } catch (_: DuressException.InvalidPin) {
             return null
         } catch (e: DuressException) {
@@ -335,8 +404,9 @@ class ProfiledSeedVault @Inject constructor(
     private fun openAdmin(pin: CharArray): Admin? {
         if (!PinRules.isWellFormed(pin)) return null
         if (!paths.vaultFile().exists()) (migrate(pin) ?: return null).close()
+        val opened = openVault()
         return try {
-            pin.asBytes(vault::openAdmin)
+            pin.asBytes(opened::openAdmin)
         } catch (_: DuressException.InvalidPin) {
             null
         } catch (e: DuressException) {
@@ -344,9 +414,23 @@ class ProfiledSeedVault @Inject constructor(
         }
     }
 
-    /** A damaged vault file becomes [WalletUnreadableException]; other vault errors (disk, busy) stay as they are. */
+    /** The vault, before any PIN is looked at: what fails here is not held against the PIN. */
+    private fun openVault(): Vault = try {
+        vault
+    } catch (e: WalletUnreadableException) {
+        throw e
+    } catch (e: Exception) {
+        throw PinNotCheckedException(e)
+    }
+
+    /**
+     * A damaged vault file becomes [WalletUnreadableException]. A vault that is busy or can't run its key derivation
+     * never got to the PIN. Other errors stay as they are, and the try stays counted: a disk error may come after the
+     * PIN was checked.
+     */
     private fun damageOr(e: DuressException): Exception = when (e) {
         is DuressException.Corrupt, is DuressException.NotInitialized -> WalletUnreadableException(e)
+        is DuressException.InUse, is DuressException.Kdf -> PinNotCheckedException(e)
         else -> e
     }
 
@@ -374,6 +458,7 @@ class ProfiledSeedVault @Inject constructor(
     /** Makes [opened] the active wallet. */
     private fun enter(opened: Opened): WalletProfile = when (opened) {
         is Opened.Real -> opened.use {
+            removeOldFormatLeftovers(it.walletKey)
             real.repairAddress(it.walletKey)
             realState = it.state
             enterReal()
@@ -394,11 +479,24 @@ class ProfiledSeedVault @Inject constructor(
         }
     }
 
+    /**
+     * A move from the 0.8.x format that was cut short leaves the old PIN slot and decoy behind. The vault has just opened
+     * the wallet, so they are no longer needed. Best effort: it must never stand between the person and the wallet.
+     */
+    private fun removeOldFormatLeftovers(walletKey: ByteArray) {
+        runCatching { real.dropLeftoverPinSlot(walletKey) }
+        runCatching {
+            if (File(context.noBackupFilesDir, ProfilePaths.LEGACY_DECOY_DIR).exists()) paths.wipeLegacyDecoy()
+        }
+    }
+
     private fun enterReal() {
         active.set(WalletProfile.REAL)
         decoyAddress = null
         decoySession?.close()
         decoySession = null
+        // Nothing of the decoy stays in memory once the real wallet is open.
+        paths.closeDecoy()
     }
 
     /** Runs [block] if [pin] opens the wallet that is open now; the other wallet's PIN counts as a wrong one. */
@@ -407,6 +505,7 @@ class ProfiledSeedVault @Inject constructor(
             openAny(pin)?.let { opened -> if (opened.profile == active.current) opened else null.also { opened.close() } }
         },
         use = { opened -> opened.use(block) },
+        isReal = { it is Opened.Real },
     )
 
     /** Rewrites the real wallet's settings in its slot. */
@@ -426,6 +525,8 @@ class ProfiledSeedVault @Inject constructor(
         val decoyId: UInt? = null,
         val decoyAddress: EvmAddress? = null,
         val redoDecoy: Boolean = false,
+        /** A decoy setup or removal started and may not have finished: a slot may be taken that nothing names. */
+        val unfinished: Boolean = false,
     ) {
         fun encode(): ByteArray = JSONObject().apply {
             put(KIND, KIND_REAL)
@@ -433,6 +534,7 @@ class ProfiledSeedVault @Inject constructor(
                 put(DECOY, JSONObject().put(ID, decoyId.toLong()).put(ADDRESS, decoyAddress.checksummed))
             }
             if (redoDecoy) put(REDO, true)
+            if (unfinished) put(UNFINISHED, true)
         }.toString().encodeToByteArray()
 
         companion object {
@@ -442,6 +544,7 @@ class ProfiledSeedVault @Inject constructor(
                     decoyId = decoy?.getLong(ID)?.toUInt(),
                     decoyAddress = decoy?.getString(ADDRESS)?.let { EvmAddress(it) },
                     redoDecoy = settings.optBoolean(REDO),
+                    unfinished = settings.optBoolean(UNFINISHED),
                 )
             }
         }
@@ -471,6 +574,20 @@ class ProfiledSeedVault @Inject constructor(
         const val ID = "i"
         const val ADDRESS = "a"
         const val REDO = "n"
+        const val UNFINISHED = "u"
+    }
+}
+
+private fun requireStrong(pin: CharArray) =
+    require(!PinRules.isWeak(pin)) { "PIN must be ${PinRules.LENGTH} digits that are hard to guess" }
+
+/** Runs [block] with a copy of the PIN taken at once, so the caller wiping its own array meanwhile changes nothing. */
+private inline fun <T> CharArray.withOwnCopy(block: (CharArray) -> T): T {
+    val own = copyOf()
+    try {
+        return block(own)
+    } finally {
+        own.fill('\u0000')
     }
 }
 

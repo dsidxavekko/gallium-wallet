@@ -256,6 +256,148 @@ class ExplorerAndScannerTest {
     }
 
     @Test
+    fun aReplyWithoutAListOfEventsIsAnErrorNotAnEmptyList() = runTest {
+        reply("""{"status":"0","message":"Something went wrong","result":null}""")
+        assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { api.approvalLog(owner) } }
+    }
+
+    @Test
+    fun oneTokensApprovalsAreAskedForByItsAddress() = runTest {
+        reply("""{"status":"1","message":"OK","result":[${log(spender, "0xaa", "0x10")}]}""")
+        assertEquals(spender, api.tokenApprovalLog(owner, Usdc.ERC20_ADDRESS).events.single().spender)
+        assertEquals(Usdc.ERC20_ADDRESS.checksummed, server.takeRequest().url.queryParameter("address"))
+    }
+
+    @Test
+    fun anExplorerThatIgnoresTheTokenFilterIsNotBelieved() = runTest {
+        reply("""{"status":"1","message":"OK","result":[${log(spender, "0xaa", "0x10")}]}""")
+        assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { api.tokenApprovalLog(owner, other) } }
+    }
+
+    /** Allowances of one unit everywhere, except where [broken] says the read fails. */
+    private fun allowanceRpc(broken: (EvmAddress) -> Boolean) = object : FakeChainRpc() {
+        override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+            when (Abi.selector(data)) {
+                Erc20.ALLOWANCE -> if (broken(to)) throw ChainException("offline") else Abi.word(BigInteger.ONE)
+                else -> throw ChainException("offline")
+            }
+    }
+
+    @Test
+    fun anAllowanceThatCannotBeReadMakesTheReportIncomplete() = runTest {
+        val events = strangerPairs(2) + ApprovalEvent(Usdc.ERC20_ADDRESS, spender, 1, 1)
+        val rpc = allowanceRpc { it == Usdc.ERC20_ADDRESS }
+        val report = AllowanceScanner(explorerOf(events), rpc, TokenReader(rpc)).scanReport(owner)
+        assertEquals(2, report.allowances.size)
+        assertFalse(report.complete)
+        assertFalse(report.circleComplete)
+    }
+
+    @Test
+    fun aBrokenStrangerTokenLeavesCirclesPartComplete() = runTest {
+        val events = strangerPairs(2) + ApprovalEvent(Usdc.ERC20_ADDRESS, spender, 1, 1)
+        val rpc = allowanceRpc { it != Usdc.ERC20_ADDRESS }
+        val report = AllowanceScanner(explorerOf(events), rpc, TokenReader(rpc)).scanReport(owner)
+        assertFalse(report.complete)
+        assertTrue(report.circleComplete)
+    }
+
+    private fun revertingRpc(reverts: (EvmAddress) -> Boolean, error: ChainException) = object : FakeChainRpc() {
+        override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+            if (reverts(to)) throw error else Abi.word(BigInteger.ONE)
+    }
+
+    @Test
+    fun aStrangerTokenThatRevertsHasNoPermissionAndLeavesTheReportComplete() = runTest {
+        val events = strangerPairs(2) + ApprovalEvent(Usdc.ERC20_ADDRESS, spender, 1, 1)
+        val reverts = listOf(
+            ChainException("RPC error in eth_call: execution reverted", rejectedByNode = true),
+            ChainException("RPC error in eth_call: no", rejectedByNode = true, revertData = ByteArray(0), rpcCode = 3),
+        ) + listOf("invalid opcode: INVALID", "out of gas", "stack underflow (0 <=> 1)", "stack limit reached 1024", "invalid jump destination")
+            .map { ChainException("RPC error in eth_call: $it", rejectedByNode = true, rpcCode = -32000) }
+        for (revert in reverts) {
+            val rpc = revertingRpc({ it != Usdc.ERC20_ADDRESS }, revert)
+            val report = AllowanceScanner(explorerOf(events), rpc, TokenReader(rpc)).scanReport(owner)
+            assertEquals(listOf(Usdc.ERC20_ADDRESS), report.allowances.map { it.token })
+            assertTrue(report.complete)
+        }
+    }
+
+    @Test
+    fun aRevertOfCirclesTokenOrAnotherNodeErrorLeavesTheReportIncomplete() = runTest {
+        val events = strangerPairs(1) + ApprovalEvent(Usdc.ERC20_ADDRESS, spender, 1, 1)
+        val revert = ChainException("RPC error in eth_call: execution reverted", rejectedByNode = true, rpcCode = 3)
+        val circle = revertingRpc({ it == Usdc.ERC20_ADDRESS }, revert)
+        val report = AllowanceScanner(explorerOf(events), circle, TokenReader(circle)).scanReport(owner)
+        assertFalse(report.complete)
+        assertFalse(report.circleComplete)
+
+        val others = listOf(
+            ChainException("RPC error in eth_call: rate limit exceeded", rejectedByNode = true, rpcCode = -32005),
+            ChainException("RPC error in eth_call: internal error", rejectedByNode = true, rpcCode = -32603),
+        )
+        for (error in others) {
+            val busy = revertingRpc({ it != Usdc.ERC20_ADDRESS }, error)
+            assertFalse(AllowanceScanner(explorerOf(events), busy, TokenReader(busy)).scanReport(owner).complete)
+        }
+    }
+
+    @Test
+    fun aFailedReadOfCirclesTokenIsTriedOnceMore() = runTest {
+        var failures = 1
+        val rpc = allowanceRpc { failures-- > 0 }
+        val events = listOf(ApprovalEvent(Usdc.ERC20_ADDRESS, spender, 1, 1))
+        val report = AllowanceScanner(explorerOf(events), rpc, TokenReader(rpc)).scanReport(owner)
+        assertTrue(report.complete)
+        // The token didn't say its decimals either: Circle's are known, so one unit is not shown as a whole token.
+        assertEquals(Usdc.ERC20_DECIMALS, report.allowances.single().tokenInfo.decimals)
+    }
+
+    /** The general list is cut off by strangers' events; [circle] answers when a token is asked for by address. */
+    private fun spammedExplorer(circle: (EvmAddress) -> ApprovalLog) =
+        object : ExplorerApi by explorerOf(strangerPairs(3), complete = false) {
+            override suspend fun tokenApprovalLog(owner: EvmAddress, token: EvmAddress) = circle(token)
+        }
+
+    @Test
+    fun circlesPermissionsAreFoundHoweverFullTheGeneralListIs() = runTest {
+        val explorer = spammedExplorer { token ->
+            val events = if (token == Usdc.ERC20_ADDRESS) listOf(ApprovalEvent(token, spender, 1, 1)) else emptyList()
+            ApprovalLog(events, complete = true)
+        }
+        val rpc = allowanceRpc { false }
+        val report = AllowanceScanner(explorer, rpc, TokenReader(rpc)).scanReport(owner)
+        assertTrue(report.allowances.any { it.official == Asset.USDC })
+        assertFalse(report.complete)
+        assertTrue(report.circleComplete)
+    }
+
+    @Test
+    fun anExplorerThatRefusesTheTokenFilterStillGivesAList() = runTest {
+        val explorer = spammedExplorer { throw ChainException("Explorer HTTP 400") }
+        val rpc = allowanceRpc { false }
+        val report = AllowanceScanner(explorer, rpc, TokenReader(rpc)).scanReport(owner)
+        assertEquals(3, report.allowances.size)
+        assertFalse(report.complete)
+        assertFalse(report.circleComplete)
+    }
+
+    @Test
+    fun aTokenReadThatFailedIsNotRemembered() = runTest {
+        var offline = true
+        val rpc = object : FakeChainRpc() {
+            override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray {
+                if (offline) throw ChainException("offline")
+                return Abi.word(BigInteger.valueOf(6))
+            }
+        }
+        val reader = TokenReader(rpc)
+        assertNull(reader.info(other).decimals)
+        offline = false
+        assertEquals(6, reader.info(other).decimals)
+    }
+
+    @Test
     fun scannerReportsWhatTheExplorerCutShort() = runTest {
         val rpc = object : FakeChainRpc() {
             override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray = Abi.word(BigInteger.ZERO)
@@ -286,6 +428,18 @@ class ExplorerAndScannerTest {
         }
         val report = AllowanceScanner(explorerOf(listOf(ApprovalEvent(Usdc.ERC20_ADDRESS, spender, 1, 1))), rpc, TokenReader(rpc)).scanReport(owner)
         assertTrue(report.allowances.isEmpty())
+
+        // From a stranger's token it is no permission at all; from Circle's it was not read.
+        assertFalse(report.complete)
+        for (size in listOf(0, 40)) {
+            val odd = object : FakeChainRpc() {
+                override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+                    ByteArray(size) { 1 }
+            }
+            val strangers = AllowanceScanner(explorerOf(strangerPairs(2)), odd, TokenReader(odd)).scanReport(owner)
+            assertTrue(strangers.allowances.isEmpty())
+            assertTrue(strangers.complete)
+        }
     }
 }
 

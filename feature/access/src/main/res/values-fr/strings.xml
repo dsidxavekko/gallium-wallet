@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">À quoi l\'appli a accès</string>
-    <string name="access_intro">Votre téléphone n\'autorise ce portefeuille qu\'à faire ce qui suit, et rien d\'autre.</string>
+    <string name="access_intro">Votre téléphone ne permet à ce portefeuille que ce qui suit, plus quelques fonctions de base qu\'Android accorde sans demander : le déverrouillage par empreinte ou visage, la vérification de la connexion, vos alertes et rappels en arrière-plan et le blocage des autres applications au-dessus de ses écrans.</string>
     <string name="access_internet">Internet</string>
     <string name="access_internet_why">Pour voir votre solde et envoyer des paiements.</string>
     <string name="access_camera">Appareil photo</string>

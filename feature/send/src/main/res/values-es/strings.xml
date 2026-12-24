@@ -46,8 +46,6 @@
     <string name="send_amount_network">No se pudo conectar con la red. Revisa tu conexión e inténtalo de nuevo.</string>
 
     <string name="send_review_title">Revisar y enviar</string>
-    <string name="send_review_to">Para</string>
-    <string name="send_review_amount">Importe</string>
     <string name="send_review_fee">Comisión de red</string>
     <string name="send_review_network">Red</string>
     <string name="send_review_fee_paid">Se paga en USDC de tu saldo</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Enviar ahora</string>
     <string name="scheduled_cancel_transfer">Cancelar envío</string>
     <string name="scheduled_note">Te lo recordaremos entonces. No se envía nada hasta que lo confirmes con tu PIN o tu huella. Los teléfonos pueden retrasarse un poco, por ejemplo con el ahorro de batería.</string>
-    <string name="scheduled_note_no_reminders">Las notificaciones están desactivadas, así que no habrá recordatorio. No se envía nada hasta que lo confirmes. Lo encuentras en Ajustes → Envíos programados.</string>
+    <string name="scheduled_note_no_reminders">Las notificaciones están desactivadas, así que no habrá recordatorio. No se envía nada hasta que lo confirmes. Lo encuentras en Herramientas → Envíos programados.</string>
 
     <string name="send_done_title">Enviaste %1$s</string>
     <string name="send_done_to">a %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Tu recordatorio para enviar %1$s sigue guardado, porque este pago fue diferente.</string>
     <string name="send_reminder_remove">Eliminar recordatorio</string>
     <string name="send_from_link">Rellenado desde un enlace de pago. Cualquiera puede crear un enlace, así que revisa la dirección y el importe antes de pagar.</string>
+    <string name="send_note_failed">No se pudo comprobar si esta persona puede recibir notas. Revisa tu conexión.</string>
+    <string name="send_note_retry">Reintentar</string>
+    <string name="send_note_blocked">Tu nota no se puede enviar con este pago. Quítala para continuar.</string>
+    <string name="send_unknown_title">Compruébalo antes de volver a pagar</string>
+    <string name="send_interrupted">La app se cerró mientras se enviaba este pago, así que no sabemos cómo terminó. Revisa el Historial antes de volver a intentarlo, para no pagar dos veces.</string>
 </resources>

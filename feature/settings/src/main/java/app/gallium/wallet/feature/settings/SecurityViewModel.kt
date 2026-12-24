@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.data.ActiveProfile
+import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.DecoyWallet
 import app.gallium.wallet.core.data.NewPinCheck
 import app.gallium.wallet.core.data.PinBuffer
@@ -18,9 +19,13 @@ import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -34,7 +39,8 @@ sealed interface SecurityStep {
     /**
      * [biometricsAvailable]: the phone has a strong fingerprint or face sensor with something enrolled.
      * [decoyEntry]: show the "Decoy wallet" entry (only in the real wallet). [decoyExists]: a decoy is set up,
-     * which keeps fingerprint unlock off.
+     * which keeps fingerprint unlock off. [biometricsBlocked]: the phone has a fingerprint or face, but the open
+     * wallet can't use it.
      */
     data class Overview(
         val biometricsOn: Boolean,
@@ -42,6 +48,7 @@ sealed interface SecurityStep {
         val notice: SecurityNotice? = null,
         val decoyEntry: Boolean = false,
         val decoyExists: Boolean = false,
+        val biometricsBlocked: Boolean = false,
     ) : SecurityStep
 
     /** The current PIN, first: nothing here changes without it. */
@@ -76,7 +83,8 @@ sealed interface SecurityStep {
 /**
  * Settings → "PIN and fingerprint": change the PIN, turn biometric unlock on or off.
  *
- * PINs live only in [PinBuffer]s and short-lived char arrays, wiped as soon as they are used or the person backs out.
+ * PINs live only in [PinBuffer]s and short-lived char arrays, wiped as soon as they are used, the person backs out or
+ * the app locks.
  */
 @HiltViewModel
 class SecurityViewModel internal constructor(
@@ -85,13 +93,22 @@ class SecurityViewModel internal constructor(
     private val active: ActiveProfile,
     sensorAvailable: Boolean,
     private val io: CoroutineDispatcher,
+    locked: Flow<Boolean> = emptyFlow(),
 ) : ViewModel() {
 
-    @Inject constructor(vault: SeedVault, decoy: DecoyWallet, active: ActiveProfile, @ApplicationContext context: Context) :
-        this(vault, decoy, active, canUseStrongBiometrics(context), Dispatchers.IO)
+    @Inject constructor(
+        vault: SeedVault,
+        decoy: DecoyWallet,
+        active: ActiveProfile,
+        appLock: AppLock,
+        @ApplicationContext context: Context,
+    ) : this(vault, decoy, active, canUseStrongBiometrics(context), Dispatchers.IO, appLock.locked)
 
     /** Inside the decoy wallet fingerprint unlock can't be turned on, so it is offered as unavailable. */
     private val biometricsAvailable = sensorAvailable && !active.isDecoy
+
+    /** ... but not with the advice to add a fingerprint, which the phone already has. */
+    private val biometricsBlocked = sensorAvailable && active.isDecoy
 
     private val _step = MutableStateFlow<SecurityStep>(overview())
     val step: StateFlow<SecurityStep> = _step.asStateFlow()
@@ -106,6 +123,18 @@ class SecurityViewModel internal constructor(
 
     private var checking = false
 
+    /** Bumped whenever the flow is left, so that a check still running then changes nothing when it finishes. */
+    private var session = 0
+
+    init {
+        viewModelScope.launch {
+            locked.collect {
+                // A change already being saved finishes and shows how it went.
+                if (it && _step.value != SecurityStep.Working) backToOverview()
+            }
+        }
+    }
+
     private fun overview(notice: SecurityNotice? = null) =
         SecurityStep.Overview(
             biometricsOn = vault.isBiometricsEnabled(),
@@ -113,6 +142,7 @@ class SecurityViewModel internal constructor(
             notice = notice,
             decoyEntry = !active.isDecoy,
             decoyExists = decoy.hasDecoy(),
+            biometricsBlocked = biometricsBlocked,
         )
 
     /** Reads the overview again, after the decoy screen may have changed something. */
@@ -160,7 +190,7 @@ class SecurityViewModel internal constructor(
                 val typed = pin.copy()
                 pin.clear()
                 if (PinRules.isWeak(typed)) {
-                    typed.fill('0')
+                    typed.fill('\u0000')
                     _step.value = SecurityStep.NewPin(weak = true)
                 } else {
                     checkNotTaken(typed)
@@ -190,16 +220,21 @@ class SecurityViewModel internal constructor(
         val typed = pin.copy()
         pin.clear()
         checking = true
+        val started = session
         viewModelScope.launch {
             val result = try {
                 withContext(io) { vault.verifyPin(typed) }
             } catch (e: CancellationException) {
-                typed.fill('0')
+                typed.fill('\u0000')
                 throw e
             } catch (_: Exception) {
                 null
             } finally {
                 checking = false
+            }
+            if (session != started) {
+                typed.fill('\u0000')
+                return@launch
             }
             when (result) {
                 is PinCheck.Ok -> {
@@ -210,29 +245,41 @@ class SecurityViewModel internal constructor(
                     }
                 }
                 is PinCheck.Wrong -> {
-                    typed.fill('0')
+                    typed.fill('\u0000')
                     _step.value = SecurityStep.CurrentPin(purpose, wrongTriesLeft = result.freeAttemptsLeft)
                 }
                 is PinCheck.LockedOut -> {
-                    typed.fill('0')
+                    typed.fill('\u0000')
                     _step.value = SecurityStep.CurrentPin(purpose, lockedOut = true)
+                    reopenPadAfter(result.retryInMillis)
                 }
                 null -> {
-                    typed.fill('0')
+                    typed.fill('\u0000')
                     _step.value = overview(SecurityNotice.Failed)
                 }
             }
         }
     }
 
+    /** The pad is off during a pause; it comes back on its own when the pause is over. */
+    private fun reopenPadAfter(millis: Long) {
+        val started = session
+        viewModelScope.launch {
+            delay(millis)
+            if (session != started) return@launch
+            _step.update { if (it is SecurityStep.CurrentPin) it.copy(lockedOut = false) else it }
+        }
+    }
+
     /** The new PIN must not open the other wallet (the decoy from the real one, or the real one from the decoy). */
     private fun checkNotTaken(typed: CharArray) {
         checking = true
+        val started = session
         viewModelScope.launch {
             val check = try {
                 withContext(io) { decoy.checkNewPin(typed) }
             } catch (e: CancellationException) {
-                typed.fill('0')
+                typed.fill('\u0000')
                 throw e
             } catch (_: Exception) {
                 NewPinCheck.Taken
@@ -240,17 +287,17 @@ class SecurityViewModel internal constructor(
                 checking = false
             }
             when {
-                _step.value !is SecurityStep.NewPin -> typed.fill('0')
+                session != started -> typed.fill('\u0000')
                 check == NewPinCheck.Free -> {
                     newPin = typed
                     _step.value = SecurityStep.ConfirmNewPin()
                 }
                 check is NewPinCheck.Paused -> {
-                    typed.fill('0')
+                    typed.fill('\u0000')
                     _step.value = SecurityStep.NewPin(paused = true)
                 }
                 else -> {
-                    typed.fill('0')
+                    typed.fill('\u0000')
                     _step.value = SecurityStep.NewPin(taken = true)
                 }
             }
@@ -263,12 +310,12 @@ class SecurityViewModel internal constructor(
         val first = newPin
         newPin = null
         if (first == null || !first.contentEquals(again)) {
-            first?.fill('0')
-            again.fill('0')
+            first?.fill('\u0000')
+            again.fill('\u0000')
             _step.value = SecurityStep.NewPin(mismatch = true)
             return
         }
-        again.fill('0')
+        again.fill('\u0000')
         val old = currentPin ?: return backToOverview()
         currentPin = null
         _step.value = SecurityStep.Working
@@ -280,8 +327,8 @@ class SecurityViewModel internal constructor(
             } catch (_: Exception) {
                 null
             } finally {
-                old.fill('0')
-                first.fill('0')
+                old.fill('\u0000')
+                first.fill('\u0000')
             }
             _step.value = overview(if (result is PinCheck.Ok) SecurityNotice.PinChanged else SecurityNotice.Failed)
         }
@@ -307,7 +354,7 @@ class SecurityViewModel internal constructor(
             } catch (_: Exception) {
                 null
             } finally {
-                old.fill('0')
+                old.fill('\u0000')
             }
             _step.value = overview(if (result is PinCheck.Ok) SecurityNotice.BiometricsOn else SecurityNotice.Failed)
         }
@@ -325,17 +372,18 @@ class SecurityViewModel internal constructor(
     }
 
     private fun backToOverview(notice: SecurityNotice? = null) {
+        session++
         pin.clear()
-        currentPin?.fill('0')
+        currentPin?.fill('\u0000')
         currentPin = null
-        newPin?.fill('0')
+        newPin?.fill('\u0000')
         newPin = null
         _step.value = overview(notice)
     }
 
     override fun onCleared() {
         pin.clear()
-        currentPin?.fill('0')
-        newPin?.fill('0')
+        currentPin?.fill('\u0000')
+        newPin?.fill('\u0000')
     }
 }

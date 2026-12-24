@@ -60,6 +60,12 @@ interface ChainRpc {
     suspend fun signedTransaction(hash: String): SignedTransactionFields? = null
 
     /**
+     * The same, found by block number and place in the block. Arc nodes forget a transaction's hash after some days
+     * but still serve it from its block.
+     */
+    suspend fun signedTransactionAt(block: Long, index: Int): SignedTransactionFields? = null
+
+    /**
      * The timestamp (seconds) of the latest block: the chain's own clock, which deadlines and expiries are judged by.
      * Null when the source can't tell; callers then fall back to the phone's clock.
      */

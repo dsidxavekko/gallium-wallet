@@ -128,7 +128,13 @@ class LockViewModel internal constructor(
             // Count storage, profile switching and UI work against one deadline from the last digit.
             // Even on slow devices keep the new wallet under the lock while its UI settles.
             val elapsed = SystemClock.elapsedRealtime() - started
-            delay(pinPresentationDelay(elapsed, minimumMillis, settleMillis))
+            try {
+                if (result is PinCheck.Ok) appLock.setOpening(true)
+                delay(pinPresentationDelay(elapsed, minimumMillis, settleMillis))
+            } catch (e: CancellationException) {
+                appLock.setOpening(false)
+                throw e
+            }
             when (result) {
                 null -> _state.update { it.copy(entered = 0, checking = false, message = failure) }
                 is PinCheck.Ok -> unlocked()

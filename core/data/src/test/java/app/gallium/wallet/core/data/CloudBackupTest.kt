@@ -105,10 +105,63 @@ class CloudBackupTest {
     @Test
     fun aBackupThatReadsBackDifferentlyIsNotCalledSaved() = runTest {
         val lying = object : CloudBackupStore {
-            override suspend fun put(accessToken: String, file: ByteArray) = Unit
-            override suspend fun get(accessToken: String): ByteArray = ByteArray(10)
+            var written = false
+            override suspend fun put(accessToken: String, file: ByteArray) {
+                written = true
+            }
+            override suspend fun get(accessToken: String): ByteArray? = if (written) ByteArray(10) else null
         }
         assertEquals(BackupResult.Failed, CloudBackup(lying, Dispatchers.Unconfined, 1000).backUp(phrase, password.toCharArray(), "t"))
+    }
+
+    private val otherPhrase = SeedPhrase.parse("legal winner thank year wave sausage worth useful legal winner thank yellow")!!
+
+    @Test
+    fun anotherWalletsBackupIsNotOverwrittenUnasked() = runTest {
+        backup.backUp(otherPhrase, password.toCharArray(), "tok")
+        val theirs = store.file
+
+        assertEquals(BackupResult.OtherBackup, backup.backUp(phrase, password.toCharArray(), "tok"))
+        assertTrue(store.file === theirs)
+
+        assertEquals(BackupResult.Saved, backup.backUp(phrase, password.toCharArray(), "tok", replace = true))
+        assertTrue(store.file !== theirs)
+    }
+
+    @Test
+    fun aBackupUnderAnotherPasswordIsNotOverwrittenUnasked() = runTest {
+        backup.backUp(phrase, "another long password".toCharArray(), "tok")
+        val old = store.file
+        assertEquals(BackupResult.OtherBackup, backup.backUp(phrase, password.toCharArray(), "tok"))
+        assertTrue(store.file === old)
+    }
+
+    @Test
+    fun aFileThatCannotBeReadCountsAsAnotherBackup() = runTest {
+        val unknown = byteArrayOf('G'.code.toByte(), 'W'.code.toByte(), 'B'.code.toByte(), 2, 1, 0, 0, 0)
+        store.file = unknown
+        assertEquals(BackupResult.OtherBackup, backup.backUp(phrase, password.toCharArray(), "tok"))
+        assertTrue(store.file === unknown)
+    }
+
+    @Test
+    fun anOversizedFileCountsAsAnotherBackup() = runTest {
+        var writes = 0
+        val big = object : CloudBackupStore {
+            override suspend fun put(accessToken: String, file: ByteArray) {
+                writes++
+            }
+            override suspend fun get(accessToken: String): ByteArray = throw CloudBackupException("big", oversized = true)
+        }
+        val result = CloudBackup(big, Dispatchers.Unconfined, 1000).backUp(phrase, password.toCharArray(), "tok")
+        assertEquals(BackupResult.OtherBackup, result)
+        assertEquals(0, writes)
+    }
+
+    @Test
+    fun theSameWalletAndPasswordSaveOverTheirOwnBackup() = runTest {
+        backup.backUp(phrase, password.toCharArray(), "tok")
+        assertEquals(BackupResult.Saved, backup.backUp(phrase, password.toCharArray(), "tok"))
     }
 }
 
@@ -221,7 +274,8 @@ class DriveBackupStoreTest {
     fun anOversizedReplyIsRejected() = runTest {
         reply("""{"files":[{"id":"f1"}]}""")
         reply("x".repeat(100_000))
-        assertThrows(CloudBackupException::class.java) { kotlinx.coroutines.runBlocking { store.get("tok") } }
+        val e = assertThrows(CloudBackupException::class.java) { kotlinx.coroutines.runBlocking { store.get("tok") } }
+        assertTrue(e.oversized)
     }
 
     @Test

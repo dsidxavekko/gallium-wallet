@@ -135,10 +135,20 @@ class KeystoreSeedVault internal constructor(
         return address
     }
 
-    @Synchronized
     override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) {
+        // A copy taken at once: the caller may wipe its array while this is still running.
+        val own = pin.copyOf()
+        try {
+            saveWithPin(phrase, address, own)
+        } finally {
+            own.fill('\u0000')
+        }
+    }
+
+    @Synchronized
+    private fun saveWithPin(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) {
         check(!hasWallet()) { "A wallet already exists" }
-        require(PinRules.isWellFormed(pin)) { "PIN must be ${PinRules.LENGTH} digits" }
+        require(!PinRules.isWeak(pin)) { "PIN must be ${PinRules.LENGTH} digits that are hard to guess" }
         clearLeftovers()
 
         val walletKey = ByteArray(WALLET_KEY_BYTES).also(random::nextBytes)
@@ -204,6 +214,17 @@ class KeystoreSeedVault internal constructor(
         deleteKey(pinWrapAlias)
     }
 
+    /**
+     * Deletes a PIN slot that a move into the vault, cut short, left behind. Only once [walletKey] has proved to be the
+     * key of the stored phrase: otherwise the old slot could be the only way into it.
+     */
+    @Synchronized
+    internal fun dropLeftoverPinSlot(walletKey: ByteArray) {
+        if (!hasLegacyPinSlot()) return
+        decryptSeed(walletKey)
+        dropLegacyPinSlot()
+    }
+
     /** The phrase, decrypted with a wallet key that came out of the duress vault. */
     internal fun readPhraseWithKey(walletKey: ByteArray): SeedPhrase {
         repairAddress(walletKey)
@@ -248,11 +269,18 @@ class KeystoreSeedVault internal constructor(
      * slot is written in one atomic step, so a failure at any point leaves the old PIN working.
      */
     override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> {
-        require(PinRules.isWellFormed(newPin)) { "PIN must be ${PinRules.LENGTH} digits" }
-        return withPin(oldPin) { walletKey ->
-            val wrapKey = checkNotNull(existingKey(pinWrapAlias)) { "PIN key is missing" }
-            val slot = sealWithPin(walletKey, newPin, wrapKey)
-            write(pinFile) { out -> slot.writeTo(out) }
+        val ownOld = oldPin.copyOf()
+        val ownNew = newPin.copyOf()
+        try {
+            require(!PinRules.isWeak(ownNew)) { "PIN must be ${PinRules.LENGTH} digits that are hard to guess" }
+            return withPin(ownOld) { walletKey ->
+                val wrapKey = checkNotNull(existingKey(pinWrapAlias)) { "PIN key is missing" }
+                val slot = sealWithPin(walletKey, ownNew, wrapKey)
+                write(pinFile) { out -> slot.writeTo(out) }
+            }
+        } finally {
+            ownOld.fill('\u0000')
+            ownNew.fill('\u0000')
         }
     }
 
@@ -367,6 +395,12 @@ class KeystoreSeedVault internal constructor(
             throw WalletUnreadableException(e)
         } catch (e: KeyPermanentlyInvalidatedException) {
             throw WalletUnreadableException(e)
+        } catch (e: java.io.IOException) {
+            throw PinNotCheckedException(e)
+        } catch (e: GeneralSecurityException) {
+            throw PinNotCheckedException(e)
+        } catch (e: ProviderException) {
+            throw PinNotCheckedException(e)
         }
 
         val pinKey = PinKdf.derive(pin, slot.salt, slot.iterations)
@@ -466,10 +500,9 @@ class KeystoreSeedVault internal constructor(
             .setKeySize(256)
             .setIsStrongBoxBacked(strongBox)
             .apply {
-                // The PIN key works only while the phone is unlocked: with the phone locked, even someone who can
-                // run code as the app can't try PINs. Only when the phone has a screen lock, and from Android 13
-                // (checked on 16; Keystore on 12 is less predictable here). Wallets made before keep their key.
-                if (!biometricBound && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && keyguard?.isDeviceSecure == true) {
+                // The PIN key works only while the phone is unlocked (see [keysNeedUnlockedDevice]). Wallets made
+                // before keep their key.
+                if (!biometricBound && keysNeedUnlockedDevice(Build.VERSION.SDK_INT, keyguard?.isDeviceSecure == true)) {
                     setUnlockedDeviceRequired(true)
                 }
                 if (biometricBound) {

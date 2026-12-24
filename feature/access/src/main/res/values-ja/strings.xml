@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">アプリができること</string>
-    <string name="access_intro">このウォレットに許可されているのは、以下のことだけです。</string>
+    <string name="access_intro">このウォレットが使えるのは下記のものと、Androidが確認なしで与える次の基本機能だけです：指紋や顔でのロック解除、接続の確認、通知やリマインダーのバックグラウンド実行、他のアプリが画面の上に重なるのを防ぐこと。</string>
     <string name="access_internet">インターネット</string>
     <string name="access_internet_why">残高の確認と支払いの送信のため。</string>
     <string name="access_camera">カメラ</string>

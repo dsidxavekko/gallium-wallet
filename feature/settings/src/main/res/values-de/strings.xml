@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Einstellungen</string>
+    <string name="settings_unsaved">Einige Änderungen konnten nicht gespeichert werden und gehen verloren, wenn die App geschlossen oder gesperrt wird.</string>
     <string name="settings_section_wallet">Wallet</string>
     <string name="settings_section_alerts">Benachrichtigungen</string>
     <string name="settings_incoming_alerts">Geld erhalten</string>
-    <string name="settings_incoming_alerts_hint">Erhalte eine Benachrichtigung, wenn Geld eingeht. Geprüft wird etwa alle 15 Minuten; der Betrag ist verborgen, solange dein Handy gesperrt ist.</string>
+    <string name="settings_incoming_alerts_hint">Erhalte eine Benachrichtigung, wenn Geld eingeht. Geprüft wird etwa alle 15 Minuten; die Benachrichtigung zeigt nie den Betrag.</string>
     <string name="settings_suspicious_alerts">Verdächtige Aktivität</string>
     <string name="settings_suspicious_alerts_hint">Erhalte eine Warnung, wenn deine Wallet von woanders eine Zahlung sendet, Geld ohne Zahlung abfließt oder eine neue App dein Geld ausgeben kann. Geprüft wird etwa alle 15 Minuten; Details sind verborgen, solange dein Handy gesperrt ist.</string>
     <string name="settings_alerts_blocked_title">Benachrichtigungen sind aus</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Mit Fingerabdruck oder Gesicht entsperren</string>
     <string name="security_biometrics_hint">Öffne die Wallet und gib Zahlungen frei, ohne die PIN zu tippen. Die PIN funktioniert immer auch.</string>
     <string name="security_biometrics_unavailable">Füge zuerst in den Einstellungen deines Handys einen Fingerabdruck oder ein Gesicht hinzu.</string>
+    <string name="security_biometrics_not_now">Derzeit nicht verfügbar.</string>
     <string name="security_change_pin">PIN ändern</string>
     <string name="security_change_pin_hint">Du brauchst deine aktuelle PIN</string>
     <string name="security_current_pin">Gib deine aktuelle PIN ein</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Gib die PIN der Tarn-Wallet auf dem Sperrbildschirm ein, um sie zu öffnen. Sende einen kleinen Betrag an ihre Adresse, damit sie echt wirkt.</string>
     <string name="decoy_done_button">Fertig</string>
     <string name="decoy_address">Adresse der Tarn-Wallet</string>
+    <string name="address_clip_label">Wallet-Adresse</string>
     <string name="decoy_copy">Adresse kopieren</string>
     <string name="decoy_status_on">Deine Tarn-Wallet ist eingerichtet.</string>
     <string name="decoy_change_pin">PIN der Tarn-Wallet ändern</string>

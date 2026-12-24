@@ -54,6 +54,11 @@ class WidgetStore internal constructor(private val store: () -> DataStore<Prefer
         store().edit { it[HIDDEN] = !(it[HIDDEN] ?: false) }
     }
 
+    /** Puts the dots up; [toggleHidden] (the eye) takes them down again. */
+    suspend fun hide() {
+        store().edit { it[HIDDEN] = true }
+    }
+
     /** The last widget was removed: nothing about the balance stays behind. The hide switch is kept. */
     suspend fun forgetBalance() {
         store().edit {

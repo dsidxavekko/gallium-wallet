@@ -17,4 +17,8 @@
 -keep class uniffi.duress_ffi.** { *; }
 -dontwarn java.awt.**
 
+# Glance creates a widget's tap handler by reflection from the class name stored in the tap, so R8 sees no caller of its
+# constructor and would drop it: the button would then do nothing in release builds only.
+-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }
+
 # kotlinx.serialization, Hilt, CameraX and ZXing bundle their own consumer rules.

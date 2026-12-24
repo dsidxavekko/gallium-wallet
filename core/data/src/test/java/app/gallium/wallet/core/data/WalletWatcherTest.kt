@@ -9,6 +9,8 @@ import java.math.BigInteger
 import javax.crypto.Cipher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -485,6 +487,32 @@ class WalletWatcherTest {
         )
         watcher.check()
         assertTrue(watcher.check().suspicious.isEmpty())
+    }
+
+    @Test
+    fun aPaymentStillBeingSentIsNotCalledForeign() = runTest {
+        val watcher = watcher()
+        watcher.check()
+        chainNonce = 5 // the node already counts it...
+        launch {
+            delay(2_000)
+            watch.recordSent() // ...and the app only once the receipt is in
+        }
+        assertTrue(watcher.check().suspicious.isEmpty())
+        assertTrue(watcher.check().suspicious.isEmpty())
+    }
+
+    @Test
+    fun aForeignTransactionIsNotExplainedByAPaymentSentWhileWaiting() = runTest {
+        val watcher = watcher()
+        watcher.check()
+        chainNonce = 5 // someone else's
+        launch {
+            delay(2_000)
+            chainNonce = 6
+            watch.recordSent()
+        }
+        assertEquals(listOf(Suspicion.UnknownTransaction), watcher.check().suspicious)
     }
 
     private class Vault(private val address: EvmAddress?) : SeedVault {

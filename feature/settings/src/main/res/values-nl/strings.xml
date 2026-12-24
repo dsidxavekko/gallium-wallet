@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Instellingen</string>
+    <string name="settings_unsaved">Sommige wijzigingen konden niet worden opgeslagen en gaan verloren als de app wordt gesloten of vergrendeld.</string>
     <string name="settings_section_wallet">Wallet</string>
     <string name="settings_section_alerts">Meldingen</string>
     <string name="settings_incoming_alerts">Geld ontvangen</string>
-    <string name="settings_incoming_alerts_hint">Krijg een melding als er geld binnenkomt. Ongeveer elke 15 minuten gecontroleerd; het bedrag is verborgen als je telefoon op slot zit.</string>
+    <string name="settings_incoming_alerts_hint">Krijg een melding als er geld binnenkomt. Ongeveer elke 15 minuten gecontroleerd; de melding toont nooit het bedrag.</string>
     <string name="settings_suspicious_alerts">Verdachte activiteit</string>
     <string name="settings_suspicious_alerts_hint">Krijg een waarschuwing als je wallet een betaling van elders verstuurt, er geld zonder betaling weggaat, of een nieuwe app jouw geld kan uitgeven. Ongeveer elke 15 minuten gecontroleerd; details zijn verborgen als je telefoon op slot zit.</string>
     <string name="settings_alerts_blocked_title">Meldingen staan uit</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Ontgrendelen met vingerafdruk of gezicht</string>
     <string name="security_biometrics_hint">Open de wallet en keur betalingen goed zonder de pincode te typen. De pincode werkt altijd ook.</string>
     <string name="security_biometrics_unavailable">Voeg eerst een vingerafdruk of gezicht toe in de instellingen van je telefoon.</string>
+    <string name="security_biometrics_not_now">Nu niet beschikbaar.</string>
     <string name="security_change_pin">Pincode wijzigen</string>
     <string name="security_change_pin_hint">Je hebt je huidige pincode nodig</string>
     <string name="security_current_pin">Voer je huidige pincode in</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Typ de pincode van de lokwallet op het vergrendelscherm om hem te openen. Stuur een klein bedrag naar het adres, zodat hij echt lijkt.</string>
     <string name="decoy_done_button">Klaar</string>
     <string name="decoy_address">Adres van de lokwallet</string>
+    <string name="address_clip_label">Walletadres</string>
     <string name="decoy_copy">Adres kopiëren</string>
     <string name="decoy_status_on">Je lokwallet is ingesteld.</string>
     <string name="decoy_change_pin">Pincode van lokwallet wijzigen</string>

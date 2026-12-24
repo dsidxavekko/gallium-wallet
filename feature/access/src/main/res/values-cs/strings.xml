@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">K čemu má aplikace přístup</string>
-    <string name="access_intro">Telefon dovoluje této peněžence jen to, co je uvedeno níže, a nic víc.</string>
+    <string name="access_intro">Telefon dovoluje této peněžence jen to, co je níže, a k tomu pár základních věcí, které Android dává bez dotazu: odemykání otiskem nebo obličejem, zjištění připojení, běh vašich upozornění a připomínek na pozadí a zákaz jiným aplikacím zobrazovat se přes její obrazovky.</string>
     <string name="access_internet">Internet</string>
     <string name="access_internet_why">Aby ukázala zůstatek a odeslala platby.</string>
     <string name="access_camera">Fotoaparát</string>

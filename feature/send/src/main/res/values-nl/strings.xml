@@ -46,8 +46,6 @@
     <string name="send_amount_network">Kon het netwerk niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
 
     <string name="send_review_title">Controleren en versturen</string>
-    <string name="send_review_to">Aan</string>
-    <string name="send_review_amount">Bedrag</string>
     <string name="send_review_fee">Netwerkkosten</string>
     <string name="send_review_network">Netwerk</string>
     <string name="send_review_fee_paid">Betaald in USDC van je saldo</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Nu versturen</string>
     <string name="scheduled_cancel_transfer">Overdracht annuleren</string>
     <string name="scheduled_note">We herinneren je er dan aan. Er wordt niets verstuurd tot je het bevestigt met je pincode of vingerafdruk. Telefoons kunnen een beetje te laat zijn, bijvoorbeeld in batterijbesparing.</string>
-    <string name="scheduled_note_no_reminders">Meldingen staan uit, dus je krijgt geen herinnering. Er wordt niets verstuurd tot je het bevestigt. Je vindt het in Instellingen → Geplande overdrachten.</string>
+    <string name="scheduled_note_no_reminders">Meldingen staan uit, dus je krijgt geen herinnering. Er wordt niets verstuurd tot je het bevestigt. Je vindt het in Hulpmiddelen → Geplande overdrachten.</string>
 
     <string name="send_done_title">%1$s verstuurd</string>
     <string name="send_done_to">naar %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Je herinnering om %1$s te sturen is nog bewaard, omdat deze betaling anders was.</string>
     <string name="send_reminder_remove">Herinnering verwijderen</string>
     <string name="send_from_link">Ingevuld vanuit een betaallink. Iedereen kan een link maken, dus controleer adres en bedrag voordat je betaalt.</string>
+    <string name="send_note_failed">Kon niet controleren of deze persoon notities kan ontvangen. Controleer je verbinding.</string>
+    <string name="send_note_retry">Opnieuw proberen</string>
+    <string name="send_note_blocked">Je notitie kan niet met deze betaling worden verstuurd. Verwijder de notitie om door te gaan.</string>
+    <string name="send_unknown_title">Controleer eerst voordat je opnieuw betaalt</string>
+    <string name="send_interrupted">De app is gesloten terwijl deze betaling werd verstuurd, dus we weten niet hoe het is afgelopen. Kijk in Geschiedenis voordat je het opnieuw probeert, zodat je niet twee keer betaalt.</string>
 </resources>

@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Backup non salvato</string>
     <string name="cloud_failed_google">Google non ha dato l\'accesso. Riprova e consenti la cartella nascosta dell\'app.</string>
     <string name="cloud_failed_upload">Non siamo riusciti a salvare la copia. Controlla la connessione e riprova. Non è stato cambiato nulla.</string>
+    <string name="cloud_replace_title">C\'è già un altro backup</string>
+    <string name="cloud_replace_body">Il tuo Google Drive contiene un backup che con questa password non apre questo portafoglio. Può appartenere a un altro portafoglio oppure essere il backup di questo portafoglio con un\'altra password. Sostituendolo viene eliminato per sempre.</string>
+    <string name="cloud_replace_confirm">Sostituisci ed elimina il vecchio backup</string>
+    <string name="cloud_replace_keep">Tieni il vecchio backup</string>
 </resources>

@@ -19,6 +19,7 @@
     <string name="history_fees_hint">Drobný poplatok, ktorý sieť berie za každú transakciu, platený v dolároch. Prijímanie peňazí je zadarmo.</string>
     <string name="history_fees_truncated">Započítané len z vašich posledných transakcií. Staršie v tomto zozname nie sú.</string>
     <string name="history_to">Komu</string>
+    <string name="history_taken_note">Túto platbu ste neposlali. Peniaze si vzala aplikácia, ktorej ste dali povolenie, alebo iná adresa. Skontrolujte v Nastaveniach „Povolenia aplikácií“.</string>
     <string name="history_from">Od</string>
     <string name="history_app">Aplikácia</string>
     <string name="history_contract">Kontrakt</string>
@@ -29,7 +30,7 @@
     <string name="history_status_failed">Zlyhalo — nič sa neposlalo, zaplatil sa len poplatok</string>
     <string name="history_send_again">Poslať znova</string>
     <string name="history_view_explorer">Zobraziť na Arcscan</string>
-    <string name="history_unknown_token">Tento token si hovorí %1$s, ale nie je od Circle. Takéto tokeny sú často bezcenné alebo súčasť podvodu: nepokúšajte sa ho predať ani poslať a nenavštevujte odkazy v jeho mene.</string>
+    <string name="history_unknown_token">Tento token si hovorí %1$s, ale nie je od Circle. Takéto tokeny sú často bezcenné alebo súčasť podvodu: nepokúšajte sa ho predať ani poslať a nenavštevujte odkazy v jeho názve.</string>
     <string name="history_note">Poznámka</string>
     <string name="history_note_locked">Ťuknutím poznámku prečítate</string>
     <string name="history_note_unreadable">Túto poznámku sa nepodarilo otvoriť.</string>
@@ -48,7 +49,7 @@
     <string name="history_explain_retry">Skúsiť znova</string>
     <string name="history_report">Nahlásiť túto adresu</string>
     <string name="history_report_title">Nahlásiť túto adresu?</string>
-    <string name="history_report_text">Skontrolujeme ju ručne. Ak ide o podvod, ostatní používatelia Gallium budú varovaní skôr, než na ňu zaplatia. Odošle sa len táto adresa.</string>
+    <string name="history_report_text">Skontrolujeme ju ručne. Ak ide o podvod, ostatní používatelia Gallium budú varovaní skôr, než na ňu zaplatia. Odošle sa len adresa, sieť a váš dôvod.</string>
     <string name="history_report_scam">Je to podvod</string>
     <string name="history_report_look_alike">Napodobňuje adresu, ktorú poznám</string>
     <string name="history_report_impersonation">Vydáva sa za niekoho iného</string>

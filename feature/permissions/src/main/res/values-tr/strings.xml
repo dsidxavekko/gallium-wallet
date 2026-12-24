@@ -4,7 +4,7 @@
     <string name="permissions_intro">Bir uygulamayı (borsa, köprü) kullanırken tokenlarınızı daha sonra almasına izin vermiş olabilirsiniz. İhtiyacınız olmayan izinleri kaldırın — cüzdanlar eski izinler yüzünden boşaltılır.</string>
     <string name="permissions_loading">İzinler aranıyor…</string>
     <string name="permissions_empty">Hiçbir uygulama tokenlarınızı alamaz. Her şey yolunda.</string>
-    <string name="permissions_incomplete">Her şey kontrol edilemedi: bu cüzdanın eski izinler listesi alışılmadık derecede uzun. Circle tokenları ilk olarak kontrol edildi.</string>
+    <string name="permissions_incomplete">Her şey kontrol edilemedi, bu yüzden burada bazı izinler eksik olabilir. Tekrar denemek için aşağı çekin.</string>
     <string name="permissions_error">İzinler yüklenemedi. Bağlantınızı kontrol edin.</string>
     <string name="permissions_unavailable">%1$s ağında izinler henüz listelenemiyor. Bunun için ağın gezgini (explorer) gerekiyor, ancak gezgin şimdilik uygulamalara izin vermiyor.</string>
     <string name="permissions_retry">Tekrar dene</string>
@@ -26,7 +26,6 @@
     <string name="permissions_failed_not_sent">Ağ bunu reddetti. Hiçbir şey değişmedi.</string>
     <string name="permissions_failed_reverted">Ağda başarısız oldu. Yalnızca küçük ücret harcandı.</string>
     <string name="permissions_failed_unknown">Bağlantı koptu. Gerçekleşip gerçekleşmediğini görmek için aşağı çekip yenileyin.</string>
-    <string name="permissions_back">Listeye dön</string>
     <string name="permissions_check_button">Bu uygulamayı kontrol et</string>
     <string name="permissions_check_checking">Kontrol ediliyor…</string>
     <string name="permissions_check_failed">Şu anda kontrol edilemedi.</string>

@@ -16,6 +16,7 @@
     <string name="history_fees_hint">Biaya kecil yang diambil jaringan untuk setiap transaksi, dibayar dengan dolar. Menerima uang gratis.</string>
     <string name="history_fees_truncated">Dihitung hanya dari transaksi terbaru Anda. Yang lebih lama tidak ada di daftar ini.</string>
     <string name="history_to">Kepada</string>
+    <string name="history_taken_note">Anda tidak mengirim ini. Aplikasi yang Anda beri izin, atau alamat lain, mengambil uang ini. Periksa “Izin aplikasi” di Setelan.</string>
     <string name="history_from">Dari</string>
     <string name="history_app">Aplikasi</string>
     <string name="history_contract">Kontrak</string>
@@ -26,7 +27,7 @@
     <string name="history_status_failed">Gagal — tidak ada yang terkirim, hanya biaya yang dibayar</string>
     <string name="history_send_again">Kirim lagi</string>
     <string name="history_view_explorer">Lihat di Arcscan</string>
-    <string name="history_unknown_token">Token ini menyebut dirinya %1$s, tetapi bukan dari Circle. Token seperti ini sering tak bernilai atau bagian dari penipuan: jangan coba menjual atau mengirimnya, dan jangan buka tautan atas namanya.</string>
+    <string name="history_unknown_token">Token ini menyebut dirinya %1$s, tetapi bukan dari Circle. Token seperti ini sering tak bernilai atau bagian dari penipuan: jangan coba menjual atau mengirimnya, dan jangan buka tautan yang tertulis di namanya.</string>
     <string name="history_note">Catatan</string>
     <string name="history_note_locked">Ketuk untuk membaca catatan</string>
     <string name="history_note_unreadable">Catatan ini tidak dapat dibuka.</string>
@@ -45,7 +46,7 @@
     <string name="history_explain_retry">Coba lagi</string>
     <string name="history_report">Laporkan alamat ini</string>
     <string name="history_report_title">Laporkan alamat ini?</string>
-    <string name="history_report_text">Kami akan memeriksanya secara manual. Jika ini penipuan, pengguna Gallium lain akan diperingatkan sebelum membayar ke alamat ini. Hanya alamat ini yang dikirim.</string>
+    <string name="history_report_text">Kami akan memeriksanya secara manual. Jika ini penipuan, pengguna Gallium lain akan diperingatkan sebelum membayar ke alamat ini. Hanya alamat, jaringan, dan alasan Anda yang dikirim.</string>
     <string name="history_report_scam">Ini penipuan</string>
     <string name="history_report_look_alike">Meniru alamat yang saya kenal</string>
     <string name="history_report_impersonation">Menyamar sebagai orang lain</string>

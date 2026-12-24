@@ -16,6 +16,7 @@
     <string name="history_fees_hint">トランザクションごとにネットワークへ払う少額の手数料で、ドルで支払います。受け取りは無料です。</string>
     <string name="history_fees_truncated">最近のトランザクションだけで計算しています。古いものはこの一覧にありません。</string>
     <string name="history_to">宛先</string>
+    <string name="history_taken_note">これはあなたが送ったものではありません。許可を与えたアプリか、別のアドレスがこのお金を引き出しました。設定の「アプリの許可」を確認してください。</string>
     <string name="history_from">送り主</string>
     <string name="history_app">アプリ</string>
     <string name="history_contract">コントラクト</string>
@@ -45,7 +46,7 @@
     <string name="history_explain_retry">再試行</string>
     <string name="history_report">このアドレスを報告</string>
     <string name="history_report_title">このアドレスを報告しますか？</string>
-    <string name="history_report_text">担当者が手作業で確認します。詐欺であれば、ほかの Gallium ユーザーが支払う前に警告が表示されます。送信されるのはこのアドレスだけです。</string>
+    <string name="history_report_text">担当者が手作業で確認します。詐欺であれば、ほかの Gallium ユーザーが支払う前に警告が表示されます。送信されるのはアドレス、ネットワーク、選んだ理由だけです。</string>
     <string name="history_report_scam">詐欺です</string>
     <string name="history_report_look_alike">知っているアドレスに似せています</string>
     <string name="history_report_impersonation">別の人になりすましています</string>

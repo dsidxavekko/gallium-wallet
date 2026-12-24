@@ -78,6 +78,8 @@ class NotesViewModel @Inject constructor(
                 history.invalidate()
                 settings.markNotesCardDone()
                 _state.value = NotesState.On
+                // The key is published now: kept on the device, so it isn't looked for (and paid for) again.
+                recipients.remember(owner, result.hash)
             }
             is SendResult.Failed -> _state.value = NotesState.Off(failure = result.reason)
         }

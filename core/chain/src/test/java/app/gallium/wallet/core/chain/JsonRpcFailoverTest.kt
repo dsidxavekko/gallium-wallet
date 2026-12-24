@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -205,5 +206,61 @@ class JsonRpcFailoverTest {
             assertTrue(network.rpcUrls.all { it.startsWith("https://") })
             assertEquals(network.rpcUrls.size, network.rpcUrls.toSet().size)
         }
+    }
+
+    private fun MockWebServer.cutOff() =
+        enqueue(MockResponse.Builder().body("x".repeat(64 * 1024)).onResponseBody(SocketEffect.CloseSocket()).build())
+
+    private suspend fun JsonRpcClient.failure() =
+        runCatching { call("eth_sendRawTransaction", JsonArray(emptyList())) }.exceptionOrNull() as ChainException
+
+    @Test
+    fun aRefusalAfterAnUnansweredAttemptSaysItMayHaveBeenDelivered() = runTest {
+        first.chain()
+        first.cutOff()
+        second.chain()
+        second.refuse("rate limit exceeded")
+        // The chain check of the first node happens before the request whose reply is lost.
+        val error = client(first, second).failure()
+        assertTrue(error.rejectedByNode)
+        assertTrue(error.maybeDelivered)
+    }
+
+    @Test
+    fun aPlainRefusalIsNotMarkedAsDelivered() = runTest {
+        first.chain()
+        first.refuse("insufficient funds")
+        val error = client(first, second).failure()
+        assertTrue(error.rejectedByNode)
+        assertFalse(error.maybeDelivered)
+    }
+
+    @Test
+    fun aRefusedConnectionNeverCarriedTheRequest() = runTest {
+        val dead = MockWebServer().apply { start() }
+        val url = dead.url("/").toString()
+        dead.close()
+        second.chain()
+        second.refuse("insufficient funds")
+        val rpc = JsonRpcClient(echoingIds(), listOf(url, second.url("/").toString()), ArcNetwork.TESTNET.chainId) { clock }
+        val error = rpc.failure()
+        assertTrue(error.rejectedByNode)
+        assertFalse(error.maybeDelivered)
+    }
+
+    @Test
+    fun aSingleNodeThatFailsMayHaveTakenTheRequest() = runTest {
+        first.down()
+        assertTrue(JsonRpcClient(echoingIds(), first.url("/").toString()).failure().maybeDelivered)
+    }
+
+    @Test
+    fun aFailedLookupDoesNotReplaceTheRefusalOfTheSend() = runTest {
+        first.chain()
+        first.refuse("nonce too low")
+        first.refuse("too many requests")
+        val rpc = ArcRpc(ArcNetwork.TESTNET, JsonRpcClient(echoingIds(), first.url("/").toString()))
+        val error = runCatching { rpc.sendRawTransaction(byteArrayOf(2)) }.exceptionOrNull() as ChainException
+        assertTrue(error.message.orEmpty().contains("nonce too low"))
     }
 }

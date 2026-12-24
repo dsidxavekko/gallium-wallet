@@ -14,6 +14,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -318,5 +319,44 @@ class ProfiledStoresTest {
     fun sameFileIsOpenedOnce() {
         assertTrue(stores.store("settings") === stores.store("settings", WalletProfile.REAL))
         assertFalse(stores.store("settings", WalletProfile.REAL) === stores.store("settings", WalletProfile.DECOY))
+    }
+
+    @Test
+    fun aClosedDecoyLeavesNothingInMemoryAndOpensAgain() = runBlocking {
+        val first = decoyStorage("first")
+        paths.openDecoy(first)
+        active.set(WalletProfile.DECOY)
+        settings.setTutorialDone(true)
+
+        active.set(WalletProfile.REAL)
+        paths.closeDecoy()
+
+        assertThrows(IllegalStateException::class.java) { paths.decoySettings() }
+        assertThrows(IllegalStateException::class.java) { first.keyFor("gallium_notes") }
+
+        // Unlocked again: what the decoy had saved is read back from its slot.
+        paths.openDecoy(decoyStorage("first"))
+        active.set(WalletProfile.DECOY)
+        assertTrue(settings.tutorialDone.first())
+    }
+
+    @Test
+    fun aChangeTheDecoysSlotRefusesIsReportedOnlyWhileTheDecoyIsOpen() = runBlocking {
+        val full = object : ProfileSettings {
+            override fun read() = "{}".encodeToByteArray()
+
+            override fun write(settings: ByteArray) = throw IllegalStateException("does not fit")
+        }
+        assertFalse(stores.unsaved.first())
+        paths.openDecoy(decoyStorage("full", full))
+        active.set(WalletProfile.DECOY)
+        assertFalse(stores.unsaved.first())
+
+        settings.setTutorialDone(true)
+        assertTrue(stores.unsaved.first())
+
+        active.set(WalletProfile.REAL)
+        paths.closeDecoy()
+        assertFalse(stores.unsaved.first())
     }
 }

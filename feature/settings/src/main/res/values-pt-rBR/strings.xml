@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Configurações</string>
+    <string name="settings_unsaved">Não foi possível salvar algumas alterações. Elas serão perdidas quando o app for fechado ou bloqueado.</string>
     <string name="settings_section_wallet">Carteira</string>
     <string name="settings_section_alerts">Notificações</string>
     <string name="settings_incoming_alerts">Dinheiro recebido</string>
-    <string name="settings_incoming_alerts_hint">Receba uma notificação quando chegar dinheiro. Verificado a cada 15 minutos, mais ou menos; o valor fica oculto enquanto o celular está bloqueado.</string>
+    <string name="settings_incoming_alerts_hint">Receba uma notificação quando chegar dinheiro. Verificado a cada 15 minutos, mais ou menos; a notificação nunca mostra o valor.</string>
     <string name="settings_suspicious_alerts">Atividade suspeita</string>
     <string name="settings_suspicious_alerts_hint">Receba um aviso se a sua carteira enviar um pagamento de outro lugar, se sair dinheiro sem um pagamento ou se um novo app puder gastar o seu dinheiro. Verificado a cada 15 minutos, mais ou menos; os detalhes ficam ocultos enquanto o celular está bloqueado.</string>
     <string name="settings_alerts_blocked_title">As notificações estão desativadas</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Desbloquear com impressão digital ou rosto</string>
     <string name="security_biometrics_hint">Abra a carteira e aprove pagamentos sem digitar o PIN. O PIN também sempre funciona.</string>
     <string name="security_biometrics_unavailable">Primeiro adicione uma impressão digital ou um rosto nas configurações do celular.</string>
+    <string name="security_biometrics_not_now">Indisponível no momento.</string>
     <string name="security_change_pin">Alterar PIN</string>
     <string name="security_change_pin_hint">Você vai precisar do PIN atual</string>
     <string name="security_current_pin">Digite o seu PIN atual</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Digite o PIN isca na tela de bloqueio para abri-la. Envie uma pequena quantia para o endereço dela, para parecer de verdade.</string>
     <string name="decoy_done_button">Concluído</string>
     <string name="decoy_address">Endereço da carteira isca</string>
+    <string name="address_clip_label">Endereço da carteira</string>
     <string name="decoy_copy">Copiar endereço</string>
     <string name="decoy_status_on">Sua carteira isca está configurada.</string>
     <string name="decoy_change_pin">Alterar PIN isca</string>

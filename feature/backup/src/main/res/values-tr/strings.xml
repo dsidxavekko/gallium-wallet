@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Yedek kaydedilmedi</string>
     <string name="cloud_failed_google">Google erişim vermedi. Tekrar deneyin ve gizli uygulama klasörüne izin verin.</string>
     <string name="cloud_failed_upload">Kopya kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin. Hiçbir şey değişmedi.</string>
+    <string name="cloud_replace_title">Orada zaten başka bir yedek var</string>
+    <string name="cloud_replace_body">Google Drive\'ınızda bu parolayla bu cüzdanı açmayan bir yedek var. Başka bir cüzdana ait olabilir ya da bu cüzdanın farklı parolalı yedeği olabilir. Değiştirirseniz kalıcı olarak silinir.</string>
+    <string name="cloud_replace_confirm">Değiştir ve eski yedeği sil</string>
+    <string name="cloud_replace_keep">Eski yedeği koru</string>
 </resources>

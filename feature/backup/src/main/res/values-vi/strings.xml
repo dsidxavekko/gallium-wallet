@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Chưa lưu được bản sao lưu</string>
     <string name="cloud_failed_google">Google không cấp quyền truy cập. Hãy thử lại và cho phép thư mục ứng dụng ẩn.</string>
     <string name="cloud_failed_upload">Chúng tôi không lưu được bản sao. Hãy kiểm tra kết nối và thử lại. Không có gì bị thay đổi.</string>
+    <string name="cloud_replace_title">Đã có một bản sao lưu khác</string>
+    <string name="cloud_replace_body">Google Drive của bạn có một bản sao lưu mà mật khẩu này không mở ra được ví này. Nó có thể thuộc ví khác, hoặc là bản sao lưu của ví này với mật khẩu khác. Nếu thay thế, bản đó sẽ bị xóa vĩnh viễn.</string>
+    <string name="cloud_replace_confirm">Thay thế và xóa bản cũ</string>
+    <string name="cloud_replace_keep">Giữ bản sao lưu cũ</string>
 </resources>

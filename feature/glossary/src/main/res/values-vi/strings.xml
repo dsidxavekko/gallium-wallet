@@ -14,9 +14,9 @@
     <string name="term_address">Địa chỉ</string>
     <string name="term_address_meaning">Số ví của bạn, giống số tài khoản ngân hàng. Hãy chia sẻ để mọi người gửi tiền cho bạn. Nó bắt đầu bằng 0x và có thể cho bất kỳ ai xem một cách an toàn.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Đô la số do Circle phát hành. Một USDC luôn có giá trị bằng một đô la Mỹ. Nó cũng dùng để trả phí mạng.</string>
+    <string name="term_usdc_meaning">Đô la số do Circle phát hành. Một USDC được thiết kế để có giá trị bằng một đô la Mỹ. Nó cũng dùng để trả phí mạng.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Euro số do Circle phát hành. Một EURC luôn có giá trị bằng một euro.</string>
+    <string name="term_eurc_meaning">Euro số do Circle phát hành. Một EURC được thiết kế để có giá trị bằng một euro.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">Một token sinh lãi. Chỉ các địa chỉ được Circle duyệt mới giữ được. Nó không được tính vào tổng số dư của bạn.</string>
     <string name="term_arc">Arc</string>

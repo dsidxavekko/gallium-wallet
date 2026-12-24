@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">バックアップできませんでした</string>
     <string name="cloud_failed_google">Googleのアクセス許可が得られませんでした。もう一度試して、非公開のアプリフォルダを許可してください。</string>
     <string name="cloud_failed_upload">コピーを保存できませんでした。接続を確認してもう一度お試しください。何も変更されていません。</string>
+    <string name="cloud_replace_title">別のバックアップがすでにあります</string>
+    <string name="cloud_replace_body">Google ドライブには、このパスワードで開いてもこのウォレットにならないバックアップがあります。別のウォレットのものか、このウォレットを別のパスワードで保存したものかもしれません。置き換えると完全に削除されます。</string>
+    <string name="cloud_replace_confirm">置き換えて古いバックアップを削除</string>
+    <string name="cloud_replace_keep">古いバックアップを残す</string>
 </resources>

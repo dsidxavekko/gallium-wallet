@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.HdWalletFactory
 import app.gallium.wallet.core.crypto.SeedPhrase
+import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.DecoyWallet
 import app.gallium.wallet.core.data.PinBuffer
 import app.gallium.wallet.core.data.PinCheck
@@ -15,9 +16,13 @@ import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -77,6 +82,8 @@ sealed interface DecoyStep {
  *
  * PINs live only in [PinBuffer]s and short-lived char arrays, wiped as soon as they are used or the person backs out.
  * The new phrase lives only here until the decoy is saved (or the flow is left), then the reference is dropped.
+ * Locking the app leaves the flow. The vault is always handed copies of the PINs, so wiping these can never change what
+ * a call still running reads.
  */
 @HiltViewModel
 class DecoyViewModel internal constructor(
@@ -84,10 +91,11 @@ class DecoyViewModel internal constructor(
     private val decoy: DecoyWallet,
     private val walletFactory: HdWalletFactory,
     private val io: CoroutineDispatcher,
+    locked: Flow<Boolean> = emptyFlow(),
 ) : ViewModel() {
 
-    @Inject constructor(vault: SeedVault, decoy: DecoyWallet, walletFactory: HdWalletFactory) :
-        this(vault, decoy, walletFactory, Dispatchers.IO)
+    @Inject constructor(vault: SeedVault, decoy: DecoyWallet, walletFactory: HdWalletFactory, appLock: AppLock) :
+        this(vault, decoy, walletFactory, Dispatchers.IO, appLock.locked)
 
     private val _step = MutableStateFlow<DecoyStep>(overview())
     val step: StateFlow<DecoyStep> = _step.asStateFlow()
@@ -103,6 +111,20 @@ class DecoyViewModel internal constructor(
     private var newPin: CharArray? = null
     private var phrase: SeedPhrase? = null
     private var checking = false
+
+    /** Bumped whenever the flow is left, so that a check still running then changes nothing when it finishes. */
+    private var session = 0
+
+    init {
+        viewModelScope.launch { locked.collect { if (it) onLocked() } }
+    }
+
+    private fun onLocked() {
+        val step = _step.value
+        wipe()
+        // Something already being saved or removed finishes and shows how it went.
+        if (step != DecoyStep.Working) _step.value = overview()
+    }
 
     private fun overview(notice: DecoyNotice? = null) =
         DecoyStep.Overview(
@@ -197,19 +219,20 @@ class DecoyViewModel internal constructor(
 
     private fun verifyReal(current: DecoyStep.CheckPin, typed: CharArray) {
         checking = true
+        val started = session
         viewModelScope.launch {
             val result = try {
                 withContext(io) { vault.verifyPin(typed) }
             } catch (e: CancellationException) {
-                typed.fill('0')
+                typed.fill('\u0000')
                 throw e
             } catch (_: Exception) {
                 null
             } finally {
                 checking = false
             }
-            if (_step.value !is DecoyStep.CheckPin) {
-                typed.fill('0')
+            if (session != started) {
+                typed.fill('\u0000')
                 return@launch
             }
             when (result) {
@@ -222,15 +245,26 @@ class DecoyViewModel internal constructor(
                     }
                 }
                 is PinCheck.Wrong -> {
-                    typed.fill('0')
+                    typed.fill('\u0000')
                     _step.value = current.copy(entered = 0, wrongTriesLeft = result.freeAttemptsLeft)
                 }
                 is PinCheck.LockedOut -> {
-                    typed.fill('0')
+                    typed.fill('\u0000')
                     _step.value = current.copy(entered = 0, wrongTriesLeft = null, lockedOut = true)
+                    reopenPadAfter(result.retryInMillis)
                 }
                 null -> fail()
             }
+        }
+    }
+
+    /** The pad is off during a pause; it comes back on its own when the pause is over. */
+    private fun reopenPadAfter(millis: Long) {
+        val started = session
+        viewModelScope.launch {
+            delay(millis)
+            if (session != started) return@launch
+            _step.update { if (it is DecoyStep.CheckPin) it.copy(lockedOut = false) else it }
         }
     }
 
@@ -238,7 +272,7 @@ class DecoyViewModel internal constructor(
         val typed = pin.copy()
         pin.clear()
         if (PinRules.isWeak(typed)) {
-            typed.fill('0')
+            typed.fill('\u0000')
             _step.value = DecoyStep.NewPin(weak = true)
             return
         }
@@ -247,7 +281,7 @@ class DecoyViewModel internal constructor(
         val real = realPin
         val old = oldDecoyPin
         if (real == null || real.contentEquals(typed) || (old != null && old.contentEquals(typed))) {
-            typed.fill('0')
+            typed.fill('\u0000')
             _step.value = DecoyStep.NewPin(taken = true)
             return
         }
@@ -260,9 +294,9 @@ class DecoyViewModel internal constructor(
         pin.clear()
         val first = newPin
         val same = first != null && first.contentEquals(again)
-        again.fill('0')
+        again.fill('\u0000')
         if (!same) {
-            first?.fill('0')
+            first?.fill('\u0000')
             newPin = null
             _step.value = DecoyStep.NewPin(mismatch = true)
             return
@@ -286,6 +320,9 @@ class DecoyViewModel internal constructor(
         val decoyPin = newPin
         if (fresh == null || real == null || decoyPin == null) return fail()
         _step.value = DecoyStep.Working
+        // Copies of its own: leaving the screen (or a rotation) wipes the fields while the vault is still saving.
+        val ownReal = real.copyOf()
+        val ownDecoy = decoyPin.copyOf()
         viewModelScope.launch {
             val address = try {
                 walletFactory.address(fresh)
@@ -295,11 +332,14 @@ class DecoyViewModel internal constructor(
                 null
             }
             val result = try {
-                if (address == null) null else withContext(io) { decoy.createDecoy(fresh, address, real, decoyPin) }
+                if (address == null) null else withContext(io) { decoy.createDecoy(fresh, address, ownReal, ownDecoy) }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 null
+            } finally {
+                ownReal.fill('\u0000')
+                ownDecoy.fill('\u0000')
             }
             wipe()
             _step.value = if (result is PinCheck.Ok && address != null) DecoyStep.Done(address) else overview(DecoyNotice.Failed)
@@ -312,13 +352,26 @@ class DecoyViewModel internal constructor(
         val new = newPin
         if (real == null || old == null || new == null) return fail()
         _step.value = DecoyStep.Working
+        val ownReal = real.copyOf()
+        val ownOld = old.copyOf()
+        val ownNew = new.copyOf()
+        val started = session
         viewModelScope.launch {
             val result = try {
-                withContext(io) { decoy.changeDecoyPin(real, old, new) }
+                withContext(io) { decoy.changeDecoyPin(ownReal, ownOld, ownNew) }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 null
+            } finally {
+                ownReal.fill('\u0000')
+                ownOld.fill('\u0000')
+                ownNew.fill('\u0000')
+            }
+            // Locked meanwhile: the real PIN is gone, so there is nothing to ask again.
+            if (session != started && result !is PinCheck.Ok) {
+                fail()
+                return@launch
             }
             when (result) {
                 is PinCheck.Ok -> {
@@ -327,16 +380,19 @@ class DecoyViewModel internal constructor(
                 }
                 // The real PIN was checked a moment ago, so the one that failed is the old decoy PIN: ask for it again.
                 is PinCheck.Wrong -> askOldDecoyAgain(wrongTriesLeft = result.freeAttemptsLeft, lockedOut = false)
-                is PinCheck.LockedOut -> askOldDecoyAgain(wrongTriesLeft = null, lockedOut = true)
+                is PinCheck.LockedOut -> {
+                    askOldDecoyAgain(wrongTriesLeft = null, lockedOut = true)
+                    reopenPadAfter(result.retryInMillis)
+                }
                 null -> fail()
             }
         }
     }
 
     private fun askOldDecoyAgain(wrongTriesLeft: Int?, lockedOut: Boolean) {
-        oldDecoyPin?.fill('0')
+        oldDecoyPin?.fill('\u0000')
         oldDecoyPin = null
-        newPin?.fill('0')
+        newPin?.fill('\u0000')
         newPin = null
         _step.value = DecoyStep.CheckPin(
             DecoyPurpose.ChangePin,
@@ -349,13 +405,16 @@ class DecoyViewModel internal constructor(
     private fun remove() {
         val real = realPin ?: return fail()
         _step.value = DecoyStep.Working
+        val ownReal = real.copyOf()
         viewModelScope.launch {
             val result = try {
-                withContext(io) { decoy.removeDecoy(real) }
+                withContext(io) { decoy.removeDecoy(ownReal) }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 null
+            } finally {
+                ownReal.fill('\u0000')
             }
             wipe()
             _step.value = overview(if (result is PinCheck.Ok) DecoyNotice.Removed else DecoyNotice.Failed)
@@ -388,12 +447,13 @@ class DecoyViewModel internal constructor(
 
     /** Wipes every PIN and drops the phrase. */
     private fun wipe() {
+        session++
         pin.clear()
-        realPin?.fill('0')
+        realPin?.fill('\u0000')
         realPin = null
-        oldDecoyPin?.fill('0')
+        oldDecoyPin?.fill('\u0000')
         oldDecoyPin = null
-        newPin?.fill('0')
+        newPin?.fill('\u0000')
         newPin = null
         phrase = null
     }

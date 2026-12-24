@@ -46,8 +46,6 @@
     <string name="send_amount_network">Não foi possível acessar a rede. Verifique a conexão e tente de novo.</string>
 
     <string name="send_review_title">Conferir e enviar</string>
-    <string name="send_review_to">Para</string>
-    <string name="send_review_amount">Valor</string>
     <string name="send_review_fee">Taxa de rede</string>
     <string name="send_review_network">Rede</string>
     <string name="send_review_fee_paid">Paga em USDC do seu saldo</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Enviar agora</string>
     <string name="scheduled_cancel_transfer">Cancelar transferência</string>
     <string name="scheduled_note">Vamos lembrar você nessa hora. Nada é enviado até você confirmar com o PIN ou a impressão digital. Os celulares podem atrasar um pouco, por exemplo no modo de economia de bateria.</string>
-    <string name="scheduled_note_no_reminders">As notificações estão desativadas, então não haverá lembrete. Nada é enviado até você confirmar. Encontre em Configurações → Transferências agendadas.</string>
+    <string name="scheduled_note_no_reminders">As notificações estão desativadas, então não haverá lembrete. Nada é enviado até você confirmar. Encontre em Ferramentas → Transferências agendadas.</string>
 
     <string name="send_done_title">%1$s enviado</string>
     <string name="send_done_to">para %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Seu lembrete para enviar %1$s ainda está salvo, porque este pagamento foi diferente.</string>
     <string name="send_reminder_remove">Remover lembrete</string>
     <string name="send_from_link">Preenchido a partir de um link de pagamento. Qualquer pessoa pode criar um link, então confira o endereço e o valor antes de pagar.</string>
+    <string name="send_note_failed">Não foi possível verificar se essa pessoa pode receber notas. Confira a sua conexão.</string>
+    <string name="send_note_retry">Tentar de novo</string>
+    <string name="send_note_blocked">A sua nota não pode ser enviada com este pagamento. Remova-a para continuar.</string>
+    <string name="send_unknown_title">Confira antes de pagar de novo</string>
+    <string name="send_interrupted">O app fechou enquanto este pagamento era enviado, então não sabemos como terminou. Confira o Histórico antes de tentar de novo, para não pagar duas vezes.</string>
 </resources>

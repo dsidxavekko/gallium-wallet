@@ -20,14 +20,14 @@ class PinBuffer(val length: Int = 6) {
 
     fun backspace() {
         if (size == 0) return
-        digits[--size] = '0'
+        digits[--size] = '\u0000'
     }
 
     /** A copy for the caller to use and wipe. */
     fun copy(): CharArray = digits.copyOf(size)
 
     fun clear() {
-        digits.fill('0')
+        digits.fill('\u0000')
         size = 0
     }
 }

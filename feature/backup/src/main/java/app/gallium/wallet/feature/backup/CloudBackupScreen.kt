@@ -1,6 +1,7 @@
 package app.gallium.wallet.feature.backup
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +31,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.PinRules
@@ -53,6 +56,10 @@ fun CloudBackupRoute(onClose: () -> Unit, viewModel: CloudBackupViewModel = hilt
     val approvalState by viewModel.approval.state.collectAsStateWithLifecycle()
     val approval = viewModel.approval
     BackHandler { if (!viewModel.onBack()) onClose() }
+    val activity = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onStart() }
+    // A rotation also stops the activity; the person is still there.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (activity?.isChangingConfigurations != true) viewModel.onStop() }
 
     val google = rememberGoogleDriveAccess(onToken = viewModel::onGoogleToken, onFailed = viewModel::onGoogleFailed)
     val authenticator = rememberBiometricAuthenticator(
@@ -69,8 +76,8 @@ fun CloudBackupRoute(onClose: () -> Unit, viewModel: CloudBackupViewModel = hilt
 
     LaunchedEffect(step) {
         when (step) {
-            CloudStep.Connecting -> google.request()
-            CloudStep.Unlock -> approve()
+            CloudStep.Connecting -> if (viewModel.takeGoogleRequest()) google.request()
+            CloudStep.Unlock -> if (viewModel.takeUnlockRequest()) approve()
             else -> Unit
         }
     }
@@ -94,6 +101,8 @@ fun CloudBackupRoute(onClose: () -> Unit, viewModel: CloudBackupViewModel = hilt
         onContinue = viewModel::onContinue,
         onUnlock = approve,
         onSubmit = viewModel::onSubmit,
+        onReplace = viewModel::onReplace,
+        onAskGoogle = google::request,
         onTryAgain = viewModel::onTryAgain,
         onDone = onClose,
     )
@@ -109,6 +118,8 @@ internal fun CloudBackupScreen(
     onSubmit: (CharArray, CharArray) -> Unit,
     onTryAgain: () -> Unit,
     onDone: () -> Unit,
+    onReplace: () -> Unit = {},
+    onAskGoogle: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -126,10 +137,12 @@ internal fun CloudBackupScreen(
             StepTransition(step, key = ::cloudKey, motion = ::cloudMotion) { current ->
                 when (current) {
                     CloudStep.Intro -> CloudIntro(onContinue)
-                    CloudStep.Connecting -> Waiting(R.string.cloud_connecting)
+                    // The reply is lost if the screen went away while Google was deciding: the person can ask again.
+                    CloudStep.Connecting -> Waiting(R.string.cloud_connecting, onRetry = onAskGoogle)
                     CloudStep.Unlock -> Waiting(R.string.cloud_unlocking, onRetry = onUnlock)
                     is CloudStep.Password -> SecureWindow { PasswordStep(current.error, onSubmit) }
                     CloudStep.Working -> Waiting(R.string.cloud_working)
+                    CloudStep.Replace -> ReplaceStep(onReplace, onKeep = onTryAgain)
                     CloudStep.Saved -> SavedStep(onDone)
                     is CloudStep.Failed -> FailedStep(current.reason, onTryAgain, onDone)
                 }
@@ -223,6 +236,35 @@ private fun PasswordStep(error: PasswordError?, onSubmit: (CharArray, CharArray)
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+    }
+}
+
+@Composable
+private fun ReplaceStep(onReplace: () -> Unit, onKeep: () -> Unit) = StepLayout(
+    centered = true,
+    bottom = {
+        // Keeping what is there is the big button: replacing cannot be undone.
+        BigButton(stringResource(R.string.cloud_replace_keep), onKeep)
+        TextButton(onClick = onReplace) {
+            Text(
+                stringResource(R.string.cloud_replace_confirm),
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+            )
+        }
+    },
+) {
+    ResultHeader(
+        icon = CoreUiR.drawable.ic_warning,
+        container = GalliumTheme.colors.warningContainer,
+        content = GalliumTheme.colors.onWarningContainer,
+        title = stringResource(R.string.cloud_replace_title),
+    ) {
+        Text(
+            stringResource(R.string.cloud_replace_body),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

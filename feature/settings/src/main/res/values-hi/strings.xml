@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">सेटिंग</string>
+    <string name="settings_unsaved">कुछ बदलाव सहेजे नहीं जा सके। ऐप बंद या लॉक होने पर वे मिट जाएँगे।</string>
     <string name="settings_section_wallet">वॉलेट</string>
     <string name="settings_section_alerts">नोटिफ़िकेशन</string>
     <string name="settings_incoming_alerts">पैसे मिलने पर</string>
-    <string name="settings_incoming_alerts_hint">पैसे आने पर नोटिफ़िकेशन पाएँ। लगभग हर 15 मिनट में जाँच होती है; फ़ोन लॉक होने पर राशि छिपी रहती है।</string>
+    <string name="settings_incoming_alerts_hint">पैसे आने पर नोटिफ़िकेशन पाएँ। लगभग हर 15 मिनट में जाँच होती है; नोटिफ़िकेशन में राशि कभी नहीं दिखती।</string>
     <string name="settings_suspicious_alerts">संदिग्ध गतिविधि</string>
     <string name="settings_suspicious_alerts_hint">अगर आपका वॉलेट कहीं और से भुगतान भेजे, बिना भुगतान के पैसा निकल जाए, या कोई नया ऐप आपका पैसा खर्च कर सके, तो चेतावनी पाएँ। लगभग हर 15 मिनट में जाँच होती है; फ़ोन लॉक होने पर ब्योरा छिपा रहता है।</string>
     <string name="settings_alerts_blocked_title">नोटिफ़िकेशन बंद हैं</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">फ़िंगरप्रिंट या चेहरे से अनलॉक करें</string>
     <string name="security_biometrics_hint">PIN टाइप किए बिना वॉलेट खोलें और भुगतान मंज़ूर करें। PIN भी हमेशा काम करता है।</string>
     <string name="security_biometrics_unavailable">पहले अपने फ़ोन की सेटिंग में फ़िंगरप्रिंट या चेहरा जोड़ें।</string>
+    <string name="security_biometrics_not_now">अभी उपलब्ध नहीं है।</string>
     <string name="security_change_pin">PIN बदलें</string>
     <string name="security_change_pin_hint">आपको अपना मौजूदा PIN चाहिए होगा</string>
     <string name="security_current_pin">अपना मौजूदा PIN डालें</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">इसे खोलने के लिए लॉक स्क्रीन पर नकली वॉलेट का PIN डालें। इसके पते पर थोड़ी-सी रकम भेजें, ताकि यह असली लगे।</string>
     <string name="decoy_done_button">हो गया</string>
     <string name="decoy_address">नकली वॉलेट का पता</string>
+    <string name="address_clip_label">वॉलेट का पता</string>
     <string name="decoy_copy">पता कॉपी करें</string>
     <string name="decoy_status_on">आपका नकली वॉलेट सेट हो गया है।</string>
     <string name="decoy_change_pin">नकली वॉलेट का PIN बदलें</string>

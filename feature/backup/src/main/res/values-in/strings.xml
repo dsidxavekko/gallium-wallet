@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Cadangan tidak tersimpan</string>
     <string name="cloud_failed_google">Google tidak memberi akses. Coba lagi dan izinkan folder aplikasi tersembunyi.</string>
     <string name="cloud_failed_upload">Kami tidak dapat menyimpan salinan. Periksa koneksi Anda dan coba lagi. Tidak ada yang berubah.</string>
+    <string name="cloud_replace_title">Sudah ada cadangan lain</string>
+    <string name="cloud_replace_body">Di Google Drive Anda ada cadangan yang dengan kata sandi ini tidak membuka dompet ini. Mungkin milik dompet lain, atau cadangan dompet ini dengan kata sandi berbeda. Jika diganti, cadangan itu terhapus selamanya.</string>
+    <string name="cloud_replace_confirm">Ganti dan hapus cadangan lama</string>
+    <string name="cloud_replace_keep">Pertahankan cadangan lama</string>
 </resources>

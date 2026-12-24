@@ -4,6 +4,7 @@ import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.crypto.EvmAddress
 import java.io.File
+import java.io.IOException
 import java.math.BigInteger
 import java.nio.file.Files
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,6 +15,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -52,6 +54,21 @@ class ScheduledTransfersTest {
         advanceUntilIdle()
         // A fresh store (a new process) reads the saved file; get() must not answer before that.
         val reopened = store()
+        assertEquals(transfer("a1", at = 1_000), reopened.get("a1"))
+    }
+
+    @Test
+    fun aFileThatCannotBeReadIsNotAMissingTransfer() = runTest {
+        store().add(transfer("a1", at = 1_000))
+        advanceUntilIdle()
+        var broken = true
+        val flaky = object : Sealer by XorSealer {
+            override fun open(sealed: ByteArray) = if (broken) error("keystore is busy") else XorSealer.open(sealed)
+        }
+        val reopened = FileScheduledTransfers(file, flaky, StandardTestDispatcher(testScheduler))
+
+        assertTrue(runCatching { reopened.get("a1") }.exceptionOrNull() is IOException)
+        broken = false
         assertEquals(transfer("a1", at = 1_000), reopened.get("a1"))
     }
 

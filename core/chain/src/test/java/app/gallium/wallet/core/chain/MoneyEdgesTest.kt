@@ -127,6 +127,12 @@ class MoneyEdgesTest {
         assertTrue(asCall[0] is TxEffect.CallsUnknownFunction)
     }
 
+    @Test fun `data that only begins like a note is a call even for a wallet`() {
+        val almost = NOTE_SHAPED + ByteArray(1)
+        assertTrue(NoteCipher.looksLikeNote(almost))
+        assertTrue(CallDecoder.decode(alice, TokenAmount.zero(18), almost, toIsWallet = true).single() is TxEffect.CallsUnknownFunction)
+    }
+
     @Test fun `the simulator asks whether the recipient is a contract`() = runTest {
         var code = ByteArray(0)
         val rpc = object : ChainRpc by NoRpc {
@@ -174,7 +180,7 @@ class MoneyEdgesTest {
     }
 
     private companion object {
-        /** "GN" 0x01 and a size in the note window: what `NoteCipher.looksLikeNote` accepts. */
-        val NOTE_SHAPED: ByteArray = byteArrayOf(0x47, 0x4e, 0x01) + ByteArray(200) { 0x11 }
+        /** "GN" 0x01 and the size of a sealed note (a whole number of blocks). */
+        val NOTE_SHAPED: ByteArray = byteArrayOf(0x47, 0x4e, 0x01) + ByteArray(189) { 0x11 }
     }
 }

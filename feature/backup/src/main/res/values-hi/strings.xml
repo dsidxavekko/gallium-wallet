@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">बैकअप सेव नहीं हुआ</string>
     <string name="cloud_failed_google">Google ने एक्सेस नहीं दिया। फिर कोशिश करें और छिपे हुए ऐप फ़ोल्डर की अनुमति दें।</string>
     <string name="cloud_failed_upload">हम कॉपी सेव नहीं कर सके। अपना कनेक्शन जाँचें और फिर कोशिश करें। कुछ भी नहीं बदला।</string>
+    <string name="cloud_replace_title">वहाँ पहले से एक और बैकअप है</string>
+    <string name="cloud_replace_body">आपके Google Drive में एक बैकअप है जो इस पासवर्ड से यह वॉलेट नहीं खोलता। यह किसी दूसरे वॉलेट का हो सकता है, या इसी वॉलेट का अलग पासवर्ड वाला बैकअप। बदलने पर वह हमेशा के लिए मिट जाएगा।</string>
+    <string name="cloud_replace_confirm">बदलें और पुराना बैकअप मिटाएँ</string>
+    <string name="cloud_replace_keep">पुराना बैकअप रखें</string>
 </resources>

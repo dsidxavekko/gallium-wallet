@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.onboarding
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +81,7 @@ fun OnboardingScreen(
     }
     val google = rememberGoogleDriveAccess(onToken = viewModel::onGoogleToken, onFailed = viewModel::onGoogleFailed)
     LaunchedEffect(step) {
-        if (step == OnboardingStep.RestoreConnecting) google.request()
+        if (viewModel.takeGoogleRequest()) google.request()
     }
 
     BackHandler(enabled = step != OnboardingStep.Welcome && step !is OnboardingStep.Done) {
@@ -96,7 +97,9 @@ fun OnboardingScreen(
                     onRestore = viewModel::onRestoreFromDrive,
                 )
                 OnboardingStep.RestoreIntro -> RestoreIntroStep(onContinue = viewModel::onRestoreContinue)
-                OnboardingStep.RestoreConnecting -> RestoreWaitingStep(R.string.onboarding_restore_connecting)
+                // The reply is lost if the screen went away while Google was deciding: the person can ask again.
+                OnboardingStep.RestoreConnecting ->
+                    RestoreWaitingStep(R.string.onboarding_restore_connecting, onRetry = google::request)
                 is OnboardingStep.RestorePassword -> SecureWindow {
                     RestorePasswordStep(wrong = s.wrong, onSubmit = viewModel::onRestorePassword)
                 }
@@ -373,29 +376,29 @@ internal fun PinStep(
     onDigit: (Char) -> Unit,
     onBackspace: () -> Unit,
 ) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+        // Text on top, keypad at the bottom; in landscape the two don't fit and the whole screen scrolls.
         Column(
-            Modifier.weight(1f).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Spacer(Modifier.height(32.dp))
-            Text(title, style = MaterialTheme.typography.headlineMedium)
-            if (body != null) {
-                Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Spacer(Modifier.height(32.dp))
+                Text(title, style = MaterialTheme.typography.headlineMedium)
+                if (body != null) {
+                    Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (error != null) {
+                    Text(error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
             }
-            if (error != null) {
-                Text(error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                PinDots(entered = entered, length = PinRules.LENGTH, error = error != null && entered == 0)
+                Spacer(Modifier.height(32.dp))
+                PinPad(onDigit = onDigit, onBackspace = onBackspace)
             }
         }
-        PinDots(entered = entered, length = PinRules.LENGTH, error = error != null && entered == 0)
-        Spacer(Modifier.height(32.dp))
-        PinPad(onDigit = onDigit, onBackspace = onBackspace)
     }
 }
 

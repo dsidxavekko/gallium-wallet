@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import app.gallium.wallet.feature.settings.ToolsRoute
 import app.gallium.wallet.core.ui.R as CoreUiR
@@ -47,6 +48,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.data.PaymentInProgress
 import app.gallium.wallet.core.ui.LocalExplain
 import app.gallium.wallet.core.ui.motion.LocalNavAnimatedScope
 import app.gallium.wallet.core.ui.motion.LocalSharedTransitionScope
@@ -183,16 +185,17 @@ private object Routes {
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun GalliumNavHost(
+internal fun GalliumNavHost(
     hasWallet: Boolean,
-    /** An `ethereum:` payment link waiting to be opened in Send; opened once the app is unlocked. */
+    startedWithWallet: Boolean,
+    externalOpens: ExternalOpenGate,
+    /** An `ethereum:` payment link waiting to be opened in Send. Composed only while unlocked. */
     paymentLink: String? = null,
-    locked: Boolean = false,
     onPaymentLinkOpened: () -> Unit = {},
-    /** The id of a scheduled transfer whose reminder was tapped; Send opens with it once the app is unlocked. */
+    /** The id of a scheduled transfer whose reminder was tapped; Send opens with it. */
     scheduledId: String? = null,
     onScheduledOpened: () -> Unit = {},
-    /** A widget shortcut (`MainActivity.OPEN_SEND` / `OPEN_RECEIVE`); its screen opens once the app is unlocked. */
+    /** A widget shortcut (`MainActivity.OPEN_SEND` / `OPEN_RECEIVE`) whose screen is to be opened. */
     shortcut: String? = null,
     onShortcutOpened: () -> Unit = {},
 ) {
@@ -202,7 +205,8 @@ fun GalliumNavHost(
     // the window background (a wallpaper tone) showed through as a flash.
     SharedTransitionLayout(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-            GalliumNavGraph(navController, hasWallet, offset, paymentLink, locked, onPaymentLinkOpened, scheduledId, onScheduledOpened, shortcut, onShortcutOpened)
+            GalliumNavGraph(navController, hasWallet, offset)
+            ExternalScreens(navController, startedWithWallet, externalOpens, paymentLink, onPaymentLinkOpened, scheduledId, onScheduledOpened, shortcut, onShortcutOpened)
         }
     }
 }
@@ -212,13 +216,6 @@ private fun GalliumNavGraph(
     navController: NavHostController,
     hasWallet: Boolean,
     offset: Int,
-    paymentLink: String?,
-    locked: Boolean,
-    onPaymentLinkOpened: () -> Unit,
-    scheduledId: String?,
-    onScheduledOpened: () -> Unit,
-    shortcut: String?,
-    onShortcutOpened: () -> Unit,
 ) {
     // Every "What is this?" link on any screen opens the glossary at its term.
     val explain: (String) -> Unit = { id ->
@@ -309,15 +306,15 @@ private fun GalliumNavGraph(
                 onToken = { token, hidden -> navController.navigate(Routes.tokenCheck(token, hidden)) { launchSingleTop = true } },
             )
         }
-        screen(Routes.TUTORIAL) {
+        screen(Routes.TUTORIAL) { entry ->
             TutorialRoute(
-                onClose = { navController.popBackStack() },
+                onClose = { navController.close(entry) },
                 onSend = { to, amount -> navController.navigate(Routes.send(Asset.USDC, to, amount, tutorial = true)) { launchSingleTop = true } },
             )
         }
-        screen(Routes.SETTINGS) {
+        screen(Routes.SETTINGS) { entry ->
             SettingsRoute(
-                onBack = { navController.popBackStack() },
+                onBack = { navController.close(entry) },
                 onPermissions = { navController.navigate(Routes.PERMISSIONS) { launchSingleTop = true } },
                 onContacts = { navController.navigate(Routes.CONTACTS) { launchSingleTop = true } },
                 onBackupCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
@@ -334,36 +331,36 @@ private fun GalliumNavGraph(
             arguments = listOf(navArgument(GlossaryTerm.ARG) { type = NavType.StringType; nullable = true; defaultValue = null }),
         ) { entry ->
             GlossaryScreen(
-                onBack = { navController.popBackStack() },
+                onBack = { navController.close(entry) },
                 open = GlossaryTerm.byId(entry.arguments?.getString(GlossaryTerm.ARG)),
             )
         }
-        screen(Routes.NOTES) {
-            NotesScreen(onClose = { navController.popBackStack() })
+        screen(Routes.NOTES) { entry ->
+            NotesScreen(onClose = { navController.close(entry) })
         }
-        screen(Routes.FEEDBACK) {
-            FeedbackScreen(onClose = { navController.popBackStack() })
+        screen(Routes.FEEDBACK) { entry ->
+            FeedbackScreen(onClose = { navController.close(entry) })
         }
-        screen(Routes.ACCESS) {
-            AccessScreen(onBack = { navController.popBackStack() })
+        screen(Routes.ACCESS) { entry ->
+            AccessScreen(onBack = { navController.close(entry) })
         }
-        screen(Routes.SECURITY) {
-            SecurityRoute(onBack = { navController.popBackStack() })
+        screen(Routes.SECURITY) { entry ->
+            SecurityRoute(onBack = { navController.close(entry) })
         }
-        screen(Routes.SCHEDULED) {
+        screen(Routes.SCHEDULED) { entry ->
             ScheduledRoute(
-                onBack = { navController.popBackStack() },
+                onBack = { navController.close(entry) },
                 onSendNow = { id -> navController.navigate(Routes.send(asset = null, scheduled = id)) { launchSingleTop = true } },
             )
         }
-        screen(Routes.BACKUP) {
-            BackupCheckRoute(onClose = { navController.popBackStack() })
+        screen(Routes.BACKUP) { entry ->
+            BackupCheckRoute(onClose = { navController.close(entry) })
         }
-        screen(Routes.PHRASE) {
-            RecoveryPhraseRoute(onClose = { navController.popBackStack() })
+        screen(Routes.PHRASE) { entry ->
+            RecoveryPhraseRoute(onClose = { navController.close(entry) })
         }
-        screen(Routes.CLOUD_BACKUP) {
-            CloudBackupRoute(onClose = { navController.popBackStack() })
+        screen(Routes.CLOUD_BACKUP) { entry ->
+            CloudBackupRoute(onClose = { navController.close(entry) })
         }
         screen(
             Routes.TOKEN_CHECK,
@@ -371,8 +368,8 @@ private fun GalliumNavGraph(
                 navArgument(TokenCheckViewModel.TOKEN_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument(TokenCheckViewModel.HIDDEN_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
             ),
-        ) {
-            TokenCheckRoute(onBack = { navController.popBackStack() })
+        ) { entry ->
+            TokenCheckRoute(onBack = { navController.close(entry) })
         }
         screen(Routes.TOOLS) {
             ToolsRoute(
@@ -389,12 +386,12 @@ private fun GalliumNavGraph(
         }
         screen(Routes.ACTIVITY, arguments = listOf(navArgument(ActivityDetailsViewModel.HASH_ARG) { type = NavType.StringType })) { entry ->
             ActivityDetailsRoute(
-                onBack = { navController.popBackStack() },
+                onBack = { navController.close(entry) },
                 // The same details again, now that the history is back in memory (after the process was ended).
                 onReopen = {
                     val hash = entry.arguments?.getString(ActivityDetailsViewModel.HASH_ARG)
                     if (hash == null) {
-                        navController.popBackStack()
+                        navController.close(entry)
                     } else {
                         navController.navigate(Routes.activity(hash)) { popUpTo(Routes.ACTIVITY) { inclusive = true } }
                     }
@@ -403,14 +400,14 @@ private fun GalliumNavGraph(
                 onCheckToken = { token -> navController.navigate(Routes.tokenCheck(token)) { launchSingleTop = true } },
             )
         }
-        screen(Routes.CONTACTS) {
-            ContactsRoute(onBack = { navController.popBackStack() })
+        screen(Routes.CONTACTS) { entry ->
+            ContactsRoute(onBack = { navController.close(entry) })
         }
-        screen(Routes.SWAP) {
-            SwapScreen(onClose = { navController.popBackStack() })
+        screen(Routes.SWAP) { entry ->
+            SwapScreen(onClose = { navController.close(entry) })
         }
-        screen(Routes.PERMISSIONS) {
-            PermissionsScreen(onClose = { navController.popBackStack() })
+        screen(Routes.PERMISSIONS) { entry ->
+            PermissionsScreen(onClose = { navController.close(entry) })
         }
         screen(
             Routes.SEND,
@@ -423,33 +420,33 @@ private fun GalliumNavGraph(
                 navArgument(SendViewModel.SCHEDULED_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
             ),
         ) { entry ->
-            HomeButtonContainer(entry, SharedKeys.SEND) { SendScreen(onClose = { navController.popBackStack() }) }
+            HomeButtonContainer(entry, SharedKeys.SEND) { SendScreen(onClose = { navController.close(entry) }) }
         }
         screen(Routes.RECEIVE) { entry ->
             HomeButtonContainer(entry, SharedKeys.RECEIVE) {
                 ReceiveScreen(
-                    onBack = { navController.popBackStack() },
+                    onBack = { navController.close(entry) },
                     onSplit = { navController.navigate(Routes.SPLIT) { launchSingleTop = true } },
                 )
             }
         }
-        screen(Routes.SPLIT) {
+        screen(Routes.SPLIT) { entry ->
             SplitListRoute(
-                onBack = { navController.popBackStack() },
+                onBack = { navController.close(entry) },
                 onNew = { navController.navigate(Routes.SPLIT_NEW) { launchSingleTop = true } },
                 onBill = { id -> navController.navigate(Routes.splitBill(id)) { launchSingleTop = true } },
             )
         }
-        screen(Routes.SPLIT_NEW) {
+        screen(Routes.SPLIT_NEW) { entry ->
             NewSplitRoute(
-                onClose = { navController.popBackStack() },
+                onClose = { navController.close(entry) },
                 // The finished bill takes the place of the form: Back from it goes to the list.
                 onCreated = { id -> navController.navigate(Routes.splitBill(id)) { popUpTo(Routes.SPLIT_NEW) { inclusive = true } } },
                 onContacts = { navController.navigate(Routes.CONTACTS) { launchSingleTop = true } },
             )
         }
-        screen(Routes.SPLIT_BILL, arguments = listOf(navArgument(SplitBillViewModel.ID_ARG) { type = NavType.StringType })) {
-            SplitBillRoute(onBack = { navController.popBackStack() })
+        screen(Routes.SPLIT_BILL, arguments = listOf(navArgument(SplitBillViewModel.ID_ARG) { type = NavType.StringType })) { entry ->
+            SplitBillRoute(onBack = { navController.close(entry) })
         }
     }
     AnimatedVisibility(
@@ -472,27 +469,56 @@ private fun GalliumNavGraph(
     }
     }
     }
+}
 
-    // A payment link opens Send only once the lock is gone, so the wallet never shows before the PIN.
-    LaunchedEffect(paymentLink, locked) {
-        if (paymentLink == null || locked) return@LaunchedEffect
+/** Opens what waits to be opened from outside the app, and drops an onboarding that is no longer needed. */
+@Composable
+private fun ExternalScreens(
+    navController: NavHostController,
+    startedWithWallet: Boolean,
+    gate: ExternalOpenGate,
+    paymentLink: String?,
+    onPaymentLinkOpened: () -> Unit,
+    scheduledId: String?,
+    onScheduledOpened: () -> Unit,
+    shortcut: String?,
+    onShortcutOpened: () -> Unit,
+) {
+    val entry = navController.currentBackStackEntryAsState().value
+    val screen = entry?.id
+    val paying by PaymentInProgress.busy.collectAsStateWithLifecycle()
+    // The process ended after the wallet was saved: the restored back stack would show the welcome screen again.
+    val stale = LaunchRules.staleOnboarding(startedWithWallet, entry?.destination?.route == Routes.ONBOARDING)
+    LaunchedEffect(stale) {
+        if (stale) navController.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
+    }
+    // Read at the moment of opening: the collected value only says when to look again.
+    fun mayOpen() = gate.mayOpen(PaymentInProgress.busy.value, screen)
+
+    LaunchedEffect(paymentLink, paying, screen) {
+        if (paymentLink == null || !mayOpen()) return@LaunchedEffect
         navController.navigate(Routes.send(asset = null, request = paymentLink)) { replaceOpenScreens() }
         onPaymentLinkOpened()
     }
     // A reminder opens Send the same way, with the scheduled transfer filled in.
-    LaunchedEffect(scheduledId, locked) {
-        if (scheduledId == null || locked) return@LaunchedEffect
+    LaunchedEffect(scheduledId, paying, screen) {
+        if (scheduledId == null || !mayOpen()) return@LaunchedEffect
         navController.navigate(Routes.send(asset = null, scheduled = scheduledId)) { replaceOpenScreens() }
         onScheduledOpened()
     }
-    // A widget button opens its screen the same way: never before the PIN.
-    LaunchedEffect(shortcut, locked) {
-        if (shortcut == null || locked) return@LaunchedEffect
+    // A widget button opens its screen the same way.
+    LaunchedEffect(shortcut, paying, screen) {
+        if (shortcut == null || !mayOpen()) return@LaunchedEffect
         val route = if (shortcut == MainActivity.OPEN_RECEIVE) Routes.RECEIVE else Routes.send(asset = null)
         // Tapping Send, then Receive, then Send again must not pile the screens up: Back always leads home.
         navController.navigate(route) { replaceOpenScreens() }
         onShortcutOpened()
     }
+}
+
+/** Back / Done of the screen of [entry]; a second tap while it is sliding away does nothing. */
+private fun NavHostController.close(entry: NavBackStackEntry) {
+    if (LaunchRules.mayClose(currentBackStackEntry?.id, entry.id)) popBackStack()
 }
 
 /**

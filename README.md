@@ -62,7 +62,7 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
 - **Decoy wallet** (optional): a second wallet with its own recovery phrase, address and PIN. If someone forces the
   user to open the app, typing the decoy PIN on the lock screen opens it instead of the real wallet; the real wallet
   stays hidden and the two share no data. While a decoy exists fingerprint unlock is off (a fingerprint can be forced),
-  the wrong-PIN counter is shared, and the decoy has no widget, alerts or cloud backup. It is meant to buy time, not
+  wrong PINs are counted across both wallets, and the decoy has no widget, alerts or cloud backup. It is meant to buy time, not
   to defeat a forensic examination of the phone (see [SECURITY.md](SECURITY.md)).
 - **Optional alerts** (off by default): incoming money, and suspicious activity (a transaction the app did not send,
   money gone without one, a new or unlimited permission). Notifications never show amounts, names or addresses.
@@ -89,9 +89,9 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
   a 6-digit PIN (a [duress-vault](https://github.com/dsidxavekko/duress-vault) file: Argon2id, bound to the phone by a
   secret from an Android Keystore key) and optional biometrics (a Keystore key bound to `BIOMETRIC_STRONG`, invalidated by new fingerprints). StrongBox is used
   when available.
-- Signing always requires PIN or biometric confirmation. Keys and the phrase never leave the device, are never
-  logged and never reach crash reports.
-- Screens that show the phrase use `FLAG_SECURE`; backups are disabled so the encrypted seed never goes to the cloud.
+- Signing always requires PIN or biometric confirmation. Keys never leave the device; the phrase leaves it only in the
+  optional Google Drive backup, encrypted under a passphrase. Neither is ever logged or put in crash reports.
+- Screens that show the phrase use `FLAG_SECURE`; Android backups are disabled, so nothing goes to the cloud on its own.
 - Amounts use `BigInteger` / `BigDecimal` only, never floating point.
 - Key derivation: BIP-39 (12 or 24 words), path `m/44'/60'/0'/0/0`, matching MetaMask for the same phrase.
 - Cryptography is isolated in `core:crypto` (a thin wrapper around
@@ -125,13 +125,16 @@ yellow or red card with one or two plain sentences.
 
 - **Opt-in per use.** Nothing is sent until the button is tapped. Without a configured server the button does not exist.
 - **What is sent:** the recipient's address and the chain ID. No recovery phrase, no keys, no own address.
-- **The explorer window is different.** In a build with a server, history, permissions and token checks also go through it,
-  so the server sees the wallet's own address on those requests (no logging of them; see [PRIVACY.md](PRIVACY.md)).
+- **The explorer window is different.** In a build with a server, everything read from the block explorer goes through it,
+  on Testnet and Mainnet alike, so the server sees the wallet's own address on those requests (no logging of them), and a
+  note recipient's address after "Add a note".
+- **Other server features**, each on a tap: "Check this app", "Explain this", "Report this address" and "Send feedback";
+  plus a version and notice check when the app opens. [PRIVACY.md](PRIVACY.md) says what each one sends.
 - **Advisory only.** The check never blocks a payment, and "green" is not a promise of safety. The card says so.
 - **The answer is untrusted text.** An unknown colour is treated as an error (never as green), and the sentence is
   cleaned like any text written by someone else; a sentence with a link is dropped and replaced by the app's own words.
-- **What the server keeps:** the checked address, its status and day-precision dates, with no IP address or client
-  identifier. See the server project's documentation for the full privacy notes.
+- **What the server keeps:** checked addresses with their status, reports and feedback, with day-precision dates and no IP
+  address or client identifier. See the server project's documentation for the full privacy notes.
 - **Transport:** release builds accept HTTPS only. Debug builds also allow cleartext to `10.0.2.2` (the emulator's
   alias for the developer's machine); a self-check test makes sure this exception exists nowhere else.
 

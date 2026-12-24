@@ -10,10 +10,12 @@ class PinAttemptTrackerTest {
 
     private class MemoryFile : AttemptsFile {
         var bytes: ByteArray? = null
+        var writes = 0
         override fun exists() = bytes != null
         override fun readBytes() = checkNotNull(bytes)
         override fun writeBytes(bytes: ByteArray) {
             this.bytes = bytes
+            writes++
         }
         override fun delete() {
             bytes = null
@@ -28,6 +30,14 @@ class PinAttemptTrackerTest {
     private fun PinAttemptTracker.wrong() = attempt<Unit, Unit>(open = { null }, use = { })
 
     private fun PinAttemptTracker.right() = attempt(open = { "key" }, use = { it })
+
+    /** A right PIN that does not open the real wallet. */
+    private fun PinAttemptTracker.otherRight() = attempt(open = { "key" }, use = { it }, isReal = { false })
+
+    /** Waits until whatever pause there is has run out. */
+    private fun waitOutThePause() {
+        time = time.copy(elapsedMillis = time.elapsedMillis + 3_600_000)
+    }
 
     @Test
     fun aWrongTryIsCountedAndReportsTriesLeft() {
@@ -55,7 +65,6 @@ class PinAttemptTrackerTest {
         val tracker = tracker()
         repeat(3) { tracker.wrong() }
         assertEquals(PinCheck.Ok("key"), tracker.right())
-        assertFalse(file.exists())
         assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), tracker.wrong())
     }
 
@@ -149,5 +158,95 @@ class PinAttemptTrackerTest {
         } catch (_: WalletUnreadableException) {
         }
         assertFalse(file.exists())
+    }
+
+    @Test
+    fun aPinThatDoesNotOpenTheRealWalletStartsTheFreeTriesOver() {
+        val tracker = tracker()
+        repeat(4) { tracker.wrong() }
+        assertEquals(PinCheck.Ok("key"), tracker.otherRight())
+        assertEquals(0L, tracker.remainingLockout())
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), tracker.wrong())
+    }
+
+    @Test
+    fun aPinThatDoesNotOpenTheRealWalletGivesNoUnlimitedGuesses() {
+        val tracker = tracker()
+        // 19 wrong tries, the count in a row started over every time before it would pause.
+        repeat(4) {
+            repeat(4) { tracker.wrong() }
+            tracker.otherRight()
+        }
+        repeat(3) { tracker.wrong() }
+        assertEquals(PinCheck.LockedOut(30_000), tracker.wrong())
+        waitOutThePause()
+        assertEquals(PinCheck.Ok("key"), tracker.otherRight())
+        // The right PIN just typed starts no new pause, but the next wrong one does, and a longer one.
+        assertEquals(0L, tracker.remainingLockout())
+        assertEquals(PinCheck.LockedOut(60_000), tracker.wrong())
+    }
+
+    @Test
+    fun openingTheRealWalletForgetsTheTotal() {
+        val tracker = tracker()
+        repeat(4) {
+            repeat(4) { tracker.wrong() }
+            tracker.otherRight()
+        }
+        assertEquals(PinCheck.Ok("key"), tracker.right())
+        repeat(4) { assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4 - it), tracker.wrong()) }
+    }
+
+    @Test
+    fun theFileStaysAfterEitherKindOfRightPin() {
+        val tracker = tracker()
+        tracker.right()
+        val afterReal = checkNotNull(file.bytes).size
+        tracker.wrong()
+        tracker.otherRight()
+        assertEquals(afterReal, checkNotNull(file.bytes).size)
+        tracker.clear()
+        assertEquals(afterReal, checkNotNull(file.bytes).size)
+    }
+
+    @Test
+    fun aCounterWrittenWithoutATotalKeepsItsCount() {
+        val old = java.io.ByteArrayOutputStream()
+        java.io.DataOutputStream(old).use {
+            it.writeByte(2)
+            it.writeInt(5)
+            it.writeLong(time.wallMillis)
+            it.writeLong(time.elapsedMillis)
+            it.writeInt(time.bootCount)
+        }
+        file.bytes = old.toByteArray()
+        assertEquals(30_000L, tracker().remainingLockout())
+    }
+
+    @Test
+    fun aFailureBeforeThePinIsLookedAtIsNotCounted() {
+        val tracker = tracker()
+        repeat(2) { tracker.wrong() }
+        repeat(3) {
+            try {
+                tracker.attempt<Unit, Unit>(open = { throw PinNotCheckedException(java.io.IOException("disk")) }, use = { })
+                fail()
+            } catch (_: java.io.IOException) {
+            }
+        }
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 2), tracker.wrong())
+    }
+
+    /** A write waits for the disk, so one more or one less of them would show in the unlock time. */
+    @Test
+    fun everyOutcomeWritesTheCounterEquallyOften() {
+        fun writesOf(tryPin: PinAttemptTracker.() -> Unit): Int {
+            val before = file.writes
+            tracker().tryPin()
+            return file.writes - before
+        }
+        val wrong = writesOf { wrong() }
+        assertEquals(wrong, writesOf { right() })
+        assertEquals(wrong, writesOf { otherRight() })
     }
 }

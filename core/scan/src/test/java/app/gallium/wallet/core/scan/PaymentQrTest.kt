@@ -77,7 +77,7 @@ class PaymentQrTest {
 
     @Test
     fun trustWalletLinks() {
-        val p = PaymentQr.parse("https://link.trustwallet.com/send?asset=c60&address=$to&amount=1.25")!!
+        val p = PaymentQr.parse("https://link.trustwallet.com/send?address=$to&amount=1.25")!!
         assertEquals(to, p.address)
         assertEquals(BigInteger("1250000000000000000"), units(p))
         assertEquals(to, PaymentQr.parse("trust://send?asset=c60&address=$to&amount=3")!!.address)
@@ -88,6 +88,30 @@ class PaymentQrTest {
         val token = "0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a"
         assertEquals(null, PaymentQr.parse("https://link.trustwallet.com/send?asset=c60_t$token&address=$to&amount=1.25")!!.amount)
         assertEquals(null, PaymentQr.parse("https://example.com/pay?token=$token&address=$to&amount=5")!!.amount)
+    }
+
+    /** `asset=c60` is ETH: half an ether must not turn into fifty cents. */
+    @Test
+    fun anotherCoinsAmountIsNotDollars() {
+        assertNull(PaymentQr.parse("https://link.trustwallet.com/send?asset=c60&address=$to&amount=0.5")!!.amount)
+        assertNull(PaymentQr.parse("trust://send?asset=c60&address=$to&amount=0.5")!!.amount)
+    }
+
+    /** A transaction link or a bare hash holds no address: its first 40 characters must not be taken for one. */
+    @Test
+    fun aTransactionHashIsNotAnAddress() {
+        val hash = "0x" + "4c5e".repeat(16)
+        assertNull(PaymentQr.parse(hash))
+        assertNull(PaymentQr.parse("https://explorer.arc.io/tx/$hash"))
+        assertNull(PaymentQr.parse("tx: $hash."))
+        assertNull(PaymentQr.parse("${to}00"))
+        assertEquals(to, PaymentQr.parse("https://explorer.arc.io/address/$to")!!.address)
+    }
+
+    @Test
+    fun onlyACodeThatNamesDollarsSaysSo() {
+        assertTrue(PaymentQr.parse("ethereum:$usdc@5042002/transfer?address=$to")!!.namesUsdc)
+        assertEquals(false, PaymentQr.parse("ethereum:$to@5042002")!!.namesUsdc)
     }
 
     @Test

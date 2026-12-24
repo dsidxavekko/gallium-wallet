@@ -1,0 +1,37 @@
+name: OSV
+
+# Dependabot alerts do not see this project's Gradle dependencies, so ask OSV about what the release ships.
+# Read-only: it changes nothing and publishes nothing; a known vulnerability fails the run.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read # Trust Wallet Core is resolved from GitHub Packages
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GPR_USER: ${{ github.actor }}
+      GPR_KEY: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          cache-read-only: true
+      - name: Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" > /dev/null
+      - name: List the release dependencies
+        run: ./gradlew :app:listReleaseRuntimeDependencies --console=plain
+      - name: Ask OSV
+        run: python3 -I scripts/osv-check.py app/build/self-check/release-runtime-dependencies.txt

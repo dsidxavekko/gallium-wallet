@@ -46,8 +46,6 @@
     <string name="send_amount_network">Nu am putut contacta rețeaua. Verifică conexiunea și încearcă din nou.</string>
 
     <string name="send_review_title">Verifică și trimite</string>
-    <string name="send_review_to">Către</string>
-    <string name="send_review_amount">Suma</string>
     <string name="send_review_fee">Taxă de rețea</string>
     <string name="send_review_network">Rețea</string>
     <string name="send_review_fee_paid">Plătită în USDC din soldul tău</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Trimite acum</string>
     <string name="scheduled_cancel_transfer">Anulează transferul</string>
     <string name="scheduled_note">Te vom anunța atunci. Nu se trimite nimic până nu confirmi cu PIN-ul sau amprenta. Telefoanele pot întârzia puțin, de exemplu în economisirea bateriei.</string>
-    <string name="scheduled_note_no_reminders">Notificările sunt oprite, deci nu vei primi memento. Nu se trimite nimic până nu confirmi. Îl găsești în Setări → Transferuri programate.</string>
+    <string name="scheduled_note_no_reminders">Notificările sunt oprite, deci nu vei primi memento. Nu se trimite nimic până nu confirmi. Îl găsești în Instrumente → Transferuri programate.</string>
 
     <string name="send_done_title">Trimis %1$s</string>
     <string name="send_done_to">către %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Mementoul tău de a trimite %1$s este încă salvat, pentru că această plată a fost diferită.</string>
     <string name="send_reminder_remove">Șterge mementoul</string>
     <string name="send_from_link">Completat dintr-un link de plată. Oricine poate crea un link, așa că verifică adresa și suma înainte să plătești.</string>
+    <string name="send_note_failed">Nu s-a putut verifica dacă această persoană poate primi note. Verifică conexiunea.</string>
+    <string name="send_note_retry">Încearcă din nou</string>
+    <string name="send_note_blocked">Nota nu poate fi trimisă cu această plată. Elimină nota ca să continui.</string>
+    <string name="send_unknown_title">Verifică înainte să plătești din nou</string>
+    <string name="send_interrupted">Aplicația s-a închis în timp ce se trimitea această plată, așa că nu știm cum s-a încheiat. Verifică Istoricul înainte să încerci din nou, ca să nu plătești de două ori.</string>
 </resources>

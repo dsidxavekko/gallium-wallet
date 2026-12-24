@@ -181,7 +181,7 @@ class RestoreFromDriveTest {
         val typed = password.toCharArray()
         vm.onRestorePassword(typed)
         assertEquals(OnboardingStep.RestoreIntro, vm.step.value)
-        assertTrue(typed.all { it == '0' })
+        assertTrue(typed.all { it == '\u0000' })
     }
 
     @Test

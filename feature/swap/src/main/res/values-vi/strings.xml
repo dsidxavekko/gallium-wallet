@@ -23,7 +23,7 @@
     <string name="swap_fee">Phí, tối đa</string>
     <string name="swap_fee_paid">Mức cao nhất có thể tốn, trừ từ đô la của bạn. Thường thì thấp hơn nhiều.</string>
     <string name="swap_network">Mạng</string>
-    <string name="swap_steps_note">Để hoán đổi, ví thực hiện %1$d bước nhanh liên tiếp. Bạn duyệt tất cả một lần bằng PIN hoặc vân tay. Dịch vụ trao đổi (Uniswap) chỉ dùng được %2$s tiền của bạn, và chỉ trong 30 phút tới.</string>
+    <string name="swap_steps_note">Để hoán đổi, ví thực hiện %1$d bước nhanh liên tiếp. Bạn duyệt tất cả một lần bằng PIN hoặc vân tay. Dịch vụ trao đổi (Uniswap) chỉ dùng được %2$s tiền của bạn, và chỉ trong 30 phút tới. Nếu việc hoán đổi dừng giữa chừng, quyền cấp cho Permit2, trợ thủ của Uniswap, sẽ không tự hết hạn.</string>
     <string name="swap_slippage_note">Giá có thể thay đổi đôi chút trong vài giây. Nếu bạn nhận ít hơn số hiển thị ở đây quá 0.2% (tức 20 cent trên mỗi 100 đô la), giao dịch hoán đổi sẽ bị hủy và tiền của bạn giữ nguyên.</string>
     <string name="swap_confirm">Hoán đổi</string>
     <string name="swap_use_pin">Dùng PIN</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">Hoán đổi không diễn ra, ví dụ vì giá đã thay đổi. Tiền của bạn không bị chuyển đi.</string>
     <string name="swap_failed_reverted">Hoán đổi thất bại. Bạn chỉ mất một khoản phí rất nhỏ, và tiền của bạn an toàn.</string>
     <string name="swap_failed_unknown">Kết nối bị gián đoạn nên chúng tôi không chắc điều gì đã xảy ra. Hãy kiểm tra số dư trước khi thử lại, để không hoán đổi hai lần.</string>
-    <string name="swap_failed_approvals">Một bước trước đó đã thành công. Nó chỉ cho phép dịch vụ trao đổi dùng số tiền này và tự hết hạn sau 30 phút. Chưa có gì được hoán đổi.</string>
+    <string name="swap_failed_approvals">Một bước trước đó đã thành công. Quyền cho Uniswap dùng tiền của bạn hết hạn sau 30 phút, nhưng quyền cấp cho Permit2, trợ thủ của Uniswap, vẫn còn cho đến khi bạn gỡ trong “Quyền của ứng dụng”. Chưa có gì được hoán đổi.</string>
     <string name="swap_try_again">Về ví</string>
     <string name="swap_steps_title">Điều sẽ xảy ra</string>
     <string name="swap_step_approve_permit2">Cho phép Permit2 (công cụ hỗ trợ của Uniswap) chuyển tối đa %1$s</string>

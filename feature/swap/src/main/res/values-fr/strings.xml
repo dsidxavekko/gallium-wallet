@@ -23,7 +23,7 @@
     <string name="swap_fee">Frais, au maximum</string>
     <string name="swap_fee_paid">Le maximum que cela peut coûter, prélevé sur vos dollars. En général, c\'est bien moins.</string>
     <string name="swap_network">Réseau</string>
-    <string name="swap_steps_note">Pour échanger, le portefeuille effectue %1$d étapes rapides à la suite. Vous les validez toutes d\'un coup, avec votre PIN ou votre empreinte. Le service d\'échange (Uniswap) ne peut utiliser que %2$s de votre argent, et seulement pendant les 30 prochaines minutes.</string>
+    <string name="swap_steps_note">Pour échanger, le portefeuille effectue %1$d étapes rapides à la suite. Vous les validez toutes d\'un coup, avec votre PIN ou votre empreinte. Le service d\'échange (Uniswap) ne peut utiliser que %2$s de votre argent, et seulement pendant les 30 prochaines minutes. Si l\'échange s\'arrête en cours de route, l\'autorisation accordée à Permit2, l\'assistant d\'Uniswap, ne prend pas fin toute seule.</string>
     <string name="swap_slippage_note">Les prix peuvent varier un peu en quelques secondes. Si vous receviez plus de 0,2 % de moins que ce qui est affiché ici (soit 20 centimes pour 100 dollars), l\'échange est annulé et votre argent reste où il est.</string>
     <string name="swap_confirm">Échanger</string>
     <string name="swap_use_pin">Utiliser le PIN</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">L\'échange n\'a pas eu lieu, par exemple parce que le prix a changé. Votre argent n\'a pas bougé.</string>
     <string name="swap_failed_reverted">L\'échange a échoué. Vous n\'avez payé que de minuscules frais, et votre argent est en sécurité.</string>
     <string name="swap_failed_unknown">La connexion a été coupée, nous ne savons donc pas ce qui s\'est passé. Vérifiez votre solde avant de réessayer, pour ne pas échanger deux fois.</string>
-    <string name="swap_failed_approvals">Une étape précédente est passée. Elle permet seulement au service d\'échange d\'utiliser ce montant, et elle prend fin toute seule en 30 minutes. Rien n\'a été échangé.</string>
+    <string name="swap_failed_approvals">Une étape précédente est passée. L\'autorisation d\'Uniswap d\'utiliser votre argent prend fin après 30 minutes, mais celle de Permit2, l\'assistant d\'Uniswap, reste jusqu\'à ce que vous la retiriez dans « Autorisations des applis ». Rien n\'a été échangé.</string>
     <string name="swap_try_again">Retour au portefeuille</string>
     <string name="swap_steps_title">Ce qui va se passer</string>
     <string name="swap_step_approve_permit2">Autoriser Permit2 (l\'assistant d\'Uniswap) à déplacer jusqu\'à %1$s</string>

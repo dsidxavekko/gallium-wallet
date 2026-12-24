@@ -14,9 +14,9 @@
     <string name="term_address">Adres</string>
     <string name="term_address_meaning">Numer Twojego portfela, jak numer konta bankowego. Podaj go, aby ludzie mogli wysłać Ci pieniądze. Zaczyna się od 0x i można go bezpiecznie pokazać każdemu.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Cyfrowy dolar wydany przez Circle. Jedno USDC zawsze jest warte jednego dolara amerykańskiego. Służy też do płacenia opłaty sieciowej.</string>
+    <string name="term_usdc_meaning">Cyfrowy dolar wydany przez Circle. Jedno USDC ma być warte jednego dolara amerykańskiego. Służy też do płacenia opłaty sieciowej.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Cyfrowe euro wydane przez Circle. Jedno EURC zawsze jest warte jedno euro.</string>
+    <string name="term_eurc_meaning">Cyfrowe euro wydane przez Circle. Jedno EURC ma być warte jedno euro.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">Token, który przynosi odsetki. Mogą go mieć tylko adresy zatwierdzone przez Circle. Nie wlicza się do Twojego łącznego salda.</string>
     <string name="term_arc">Arc</string>

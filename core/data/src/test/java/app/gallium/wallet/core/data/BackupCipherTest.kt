@@ -102,4 +102,26 @@ class BackupCipherTest {
         assertFalse(BackupCipher.isStrongEnough("short".toCharArray()))
         assertTrue(BackupCipher.isStrongEnough(password))
     }
+
+    // The same password typed on two keyboards: "é" as one code point, or as "e" and a combining accent.
+    private val composedPassword = "caf\u00e9 horse battery".toCharArray()
+    private val decomposedPassword = "cafe\u0301 horse battery".toCharArray()
+
+    @Test
+    fun aPasswordComposedDifferentlyStillOpensTheBackup() {
+        assertTrue(open(seal(pw = decomposedPassword), composedPassword) is BackupCipher.Opened.Phrase)
+        assertTrue(open(seal(pw = composedPassword), decomposedPassword) is BackupCipher.Opened.Phrase)
+    }
+
+    @Test
+    fun anOlderFileSealedWithTheRawFormStillOpens() {
+        val old = BackupCipher.sealExactly(phrase, decomposedPassword, iterations = 1000)
+        assertTrue(open(old, decomposedPassword) is BackupCipher.Opened.Phrase)
+    }
+
+    @Test
+    fun theLengthIsCountedAfterComposing() {
+        // Twelve chars as typed, eleven once composed.
+        assertFalse(BackupCipher.isLongEnough("cafe\u0301 horse!".toCharArray()))
+    }
 }

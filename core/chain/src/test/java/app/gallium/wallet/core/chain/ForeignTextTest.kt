@@ -36,6 +36,35 @@ class ForeignTextTest {
     }
 
     @Test
+    fun newerEndingsOtherDotsAndLookAlikeLettersDoNotHideALink() {
+        val links = listOf(
+            "claim-usdc.help", "usdc.support", "pay-usdc.bot",
+            "claim-usdc\u3002com", "claim-usdc\uFF61com", "claim-usdc\uFF0Ecom", "claim-usdc\u2024com",
+            "\u0441l\u0430im-usdc.\u0441\u043Em", // Cyrillic letters in "claim-usdc.com"
+            "\uFF43laim-usdc.com",
+            // Endings that are on no list.
+            "drain-wallet.quest", "REVOKE.QUEST", "usdc.xn--p1ai", "\u043F\u0440\u0438\u0437.\u0440\u0444",
+        )
+        for (text in links) {
+            assertNull(text, ForeignText.clean("Go to $text", 120))
+            assertTrue(text, ForeignText.hasLinkOrAddress(text))
+        }
+    }
+
+    @Test
+    fun ordinaryTextWithDotsStays() {
+        val texts = listOf(
+            "Router v1.2", "Send 10.50 USDC", "10.50USDC", "Use a token, e.g. USDC", "That is, i.e. this", "Thanks.See you",
+            "U.S. Dollar", "Dinner at 7 p.m. today", "SafeERC20.safeTransferFrom failed", "Wait... done", "No. 1 Vault",
+            "\u5B8C\u6210\u3002ok", // Chinese full stop followed by "ok"
+        )
+        for (text in texts) {
+            assertEquals(text, ForeignText.clean(text, 120))
+            assertFalse(text, ForeignText.hasLinkOrAddress(text))
+        }
+    }
+
+    @Test
     fun emptyOrInvisibleIsNull() {
         assertNull(ForeignText.clean(null, 40))
         assertNull(ForeignText.clean("   ", 40))

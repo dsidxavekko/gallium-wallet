@@ -75,4 +75,6 @@
     <string name="onboarding_phrase_lost_title">Je nieuwe zin is niet bewaard</string>
     <string name="onboarding_phrase_lost_body">Gallium werd gesloten terwijl je nieuwe herstelzin op het scherm stond, en voor je veiligheid is die nergens opgeslagen. Heb je een paar van die woorden opgeschreven, streep ze dan door. Je krijgt een nieuwe zin wanneer je de wallet aanmaakt.</string>
     <string name="onboarding_phrase_lost_ok">OK</string>
+    <string name="onboarding_import_next_word">Volgend woord</string>
+    <string name="onboarding_restore_ask_again">Opnieuw vragen</string>
 </resources>

@@ -19,6 +19,7 @@
     <string name="history_fees_hint">Невелика комісія, яку мережа бере за кожну транзакцію, сплачується в доларах. Отримання коштів безкоштовне.</string>
     <string name="history_fees_truncated">Пораховано лише за вашими останніми транзакціями. Старіших у цьому списку немає.</string>
     <string name="history_to">Кому</string>
+    <string name="history_taken_note">Ви цього не надсилали. Ці гроші забрав застосунок, якому ви дали дозвіл, або інша адреса. Перевірте «Дозволи застосунків» у налаштуваннях.</string>
     <string name="history_from">Від кого</string>
     <string name="history_app">Застосунок</string>
     <string name="history_contract">Контракт</string>
@@ -29,7 +30,7 @@
     <string name="history_status_failed">Не вдалося — кошти не надіслано, сплачено лише комісію</string>
     <string name="history_send_again">Надіслати ще раз</string>
     <string name="history_view_explorer">Дивитися в Arcscan</string>
-    <string name="history_unknown_token">Цей токен називає себе %1$s, але він не від Circle. Такі токени часто нічого не варті або є частиною шахрайства: не намагайтеся його продати чи надіслати й не переходьте за посиланнями від його імені.</string>
+    <string name="history_unknown_token">Цей токен називає себе %1$s, але він не від Circle. Такі токени часто нічого не варті або є частиною шахрайства: не намагайтеся його продати чи надіслати й не відкривайте посилання, написані в його назві.</string>
     <string name="history_note">Нотатка</string>
     <string name="history_note_locked">Торкніться, щоб прочитати нотатку</string>
     <string name="history_note_unreadable">Цю нотатку не вдалося відкрити.</string>
@@ -48,7 +49,7 @@
     <string name="history_explain_retry">Спробувати ще</string>
     <string name="history_report">Поскаржитися на адресу</string>
     <string name="history_report_title">Поскаржитися на цю адресу?</string>
-    <string name="history_report_text">Ми перевіримо її вручну. Якщо це шахраї, інших користувачів Gallium попередять, перш ніж вони заплатять на неї. Надсилається лише ця адреса.</string>
+    <string name="history_report_text">Ми перевіримо її вручну. Якщо це шахраї, інших користувачів Gallium попередять, перш ніж вони заплатять на неї. Надсилаються лише адреса, мережа та вибрана вами причина.</string>
     <string name="history_report_scam">Це шахраї</string>
     <string name="history_report_look_alike">Вона копіює знайому мені адресу</string>
     <string name="history_report_impersonation">Видає себе за когось іншого</string>

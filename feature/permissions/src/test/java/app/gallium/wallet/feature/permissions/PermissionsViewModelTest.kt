@@ -13,6 +13,7 @@ import app.gallium.wallet.core.chain.ExplorerTokenBalance
 import app.gallium.wallet.core.chain.ExplorerTokenTransfer
 import app.gallium.wallet.core.chain.ExplorerTx
 import app.gallium.wallet.core.chain.FeeSuggestion
+import app.gallium.wallet.core.chain.Hex
 import app.gallium.wallet.core.chain.ReceiptStatus
 import app.gallium.wallet.core.chain.RiskLevel
 import app.gallium.wallet.core.chain.TokenAmount
@@ -73,9 +74,11 @@ class PermissionsViewModelTest {
         tempFiles.forEach { it.delete() }
     }
 
-    private fun viewModel(riskApi: AddressRiskApi): PermissionsViewModel {
-        val rpc = AllowanceRpc(network)
-        val explorer = ApprovalsExplorer(listOf(router, bridge))
+    private fun viewModel(
+        riskApi: AddressRiskApi,
+        rpc: AllowanceRpc = AllowanceRpc(network),
+        explorer: ApprovalsExplorer = ApprovalsExplorer(listOf(router, bridge)),
+    ): PermissionsViewModel {
         val vault = FakeVault(owner)
         val cache = File.createTempFile("history", ".enc").also(tempFiles::add)
         val identity = object : Sealer {
@@ -83,7 +86,8 @@ class PermissionsViewModelTest {
             override fun open(sealed: ByteArray) = sealed
         }
         val signer = object : TransactionSigner {
-            override fun sign(phrase: SeedPhrase, expectedFrom: EvmAddress, tx: Eip1559Transaction): SignedTransaction = error("unused")
+            override fun sign(phrase: SeedPhrase, expectedFrom: EvmAddress, tx: Eip1559Transaction) =
+                SignedTransaction(byteArrayOf(1, 2, 3), "0x" + "ab".repeat(32))
         }
         val vm = PermissionsViewModel(
             seedVault = vault,
@@ -198,6 +202,61 @@ class PermissionsViewModelTest {
         assertEquals(AppCheck.Done(risk(RiskLevel.Red)), vm.appChecks.value[router])
         assertEquals(1, api.calls.size)
     }
+
+    @Test
+    fun aRefreshStillRunningDoesNotTakeTheConfirmationAway() = test {
+        val vm = viewModel(ControlledRiskApi())
+        val item = (vm.state.value as PermissionsState.Loaded).items.first()
+        vm.refresh()
+        vm.onRemove(item)
+        advanceUntilIdle()
+        assertEquals(item, (vm.state.value as PermissionsState.Confirm).item)
+    }
+
+    @Test
+    fun aListThatCouldNotBeCheckedAgainIsMarkedIncomplete() = test {
+        val explorer = ApprovalsExplorer(listOf(router))
+        val vm = viewModel(ControlledRiskApi(), explorer = explorer)
+        assertFalse((vm.state.value as PermissionsState.Loaded).incomplete)
+        explorer.offline = true
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue((vm.state.value as PermissionsState.Loaded).incomplete)
+    }
+
+    @Test
+    fun aRemovedPermissionStaysHiddenWhileTheNodeLagsAndComesBackWhenGivenAgain() = test {
+        val rpc = AllowanceRpc(network).apply { acceptsSends = true }
+        val vm = viewModel(ControlledRiskApi(), rpc = rpc)
+        val item = (vm.state.value as PermissionsState.Loaded).items.first { it.spender == router }
+        fun spenders() = (vm.state.value as PermissionsState.Loaded).items.map { it.spender }.toSet()
+
+        vm.onRemove(item)
+        advanceUntilIdle()
+        vm.approval.startPin()
+        "135790".forEach { vm.approval.onDigit(it) }
+        // The PIN is checked on a real background thread.
+        val deadline = System.currentTimeMillis() + 5_000
+        while ((vm.state.value as? PermissionsState.Loaded)?.notice != Notice.Removed) {
+            assertTrue("the removal never finished", System.currentTimeMillis() < deadline)
+            Thread.sleep(10)
+            advanceUntilIdle()
+        }
+        assertEquals(setOf(bridge), spenders())
+
+        // The node still answers with the old amount.
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(setOf(bridge), spenders())
+
+        rpc.removed += router
+        vm.refresh()
+        advanceUntilIdle()
+        rpc.removed -= router
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(setOf(router, bridge), spenders())
+    }
 }
 
 /** The server, under the test's control: each call is recorded and waits for the test to answer it. */
@@ -217,22 +276,30 @@ private class ControlledRiskApi(override val isAvailable: Boolean = true) : Addr
 /** Every contract call answers 1: each permission still allows one unit. Nothing may be sent. */
 private class AllowanceRpc(override val network: ArcNetwork) : ChainRpc {
     private val one = ByteArray(32).also { it[31] = 1 }
+    var acceptsSends = false
+    val removed = mutableSetOf<EvmAddress>()
 
     override suspend fun nativeBalance(address: EvmAddress): TokenAmount = TokenAmount(BigInteger.TEN.pow(20), 18)
     override suspend fun gasPrice(): BigInteger = BigInteger.TEN.pow(9)
     override suspend fun estimateGas(from: EvmAddress, to: EvmAddress, value: TokenAmount, data: ByteArray): BigInteger = BigInteger.valueOf(40_000)
-    override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray = one.copyOf()
+    override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray {
+        val asked = Hex.encode(data).lowercase()
+        return if (removed.any { asked.endsWith(it.checksummed.drop(2).lowercase()) }) ByteArray(32) else one.copyOf()
+    }
     override suspend fun code(address: EvmAddress): ByteArray = ByteArray(0)
     override suspend fun storageAt(address: EvmAddress, slot: ByteArray): ByteArray = ByteArray(32)
     override suspend fun feeSuggestion(): FeeSuggestion = FeeSuggestion(BigInteger.TEN.pow(9), BigInteger.TEN.pow(8))
     override suspend fun nonce(address: EvmAddress): BigInteger = BigInteger.ZERO
-    override suspend fun sendRawTransaction(raw: ByteArray): String = error("a test must not broadcast")
-    override suspend fun receiptStatus(hash: String): ReceiptStatus? = error("a test must not broadcast")
+    override suspend fun sendRawTransaction(raw: ByteArray): String = if (acceptsSends) "0x" + "ab".repeat(32) else error("a test must not broadcast")
+    override suspend fun receiptStatus(hash: String): ReceiptStatus? =
+        if (acceptsSends) ReceiptStatus.Success else error("a test must not broadcast")
 }
 
 /** One USDC approval per spender; nothing else is indexed. */
 private class ApprovalsExplorer(private val spenders: List<EvmAddress>) : ExplorerApi {
-    override suspend fun approvalEvents(owner: EvmAddress): List<ApprovalEvent> =
+    var offline = false
+
+    override suspend fun approvalEvents(owner: EvmAddress): List<ApprovalEvent> = if (offline) throw ChainException("offline") else
         spenders.mapIndexed { i, spender -> ApprovalEvent(Usdc.ERC20_ADDRESS, spender, blockNumber = 100L + i, timestamp = 1_793_448_000L + i) }
 
     override suspend fun contractName(address: EvmAddress): String? = null
@@ -248,7 +315,8 @@ private class FakeVault(private val address: EvmAddress?) : SeedVault {
     override fun address() = address
     override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) = error("unused")
     override fun verifyPin(pin: CharArray): PinCheck<Unit> = error("unused")
-    override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = error("unused")
+    override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> =
+        PinCheck.Ok(checkNotNull(SeedPhrase.parse("test test test test test test test test test test test junk")))
     override fun pinLockoutRemaining(): Long = error("unused")
     override fun isBiometricsEnabled(): Boolean = false
     override fun biometricCipherForEnroll(): Cipher = error("unused")

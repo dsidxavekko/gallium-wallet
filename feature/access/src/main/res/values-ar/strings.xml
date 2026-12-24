@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">ما الذي يمكن للتطبيق الوصول إليه</string>
-    <string name="access_intro">يسمح هاتفك لهذه المحفظة بالأمور أدناه فقط، ولا شيء غير ذلك.</string>
+    <string name="access_intro">لا يسمح هاتفك لهذه المحفظة إلا بما هو مذكور أدناه، إضافةً إلى بضعة أمور أساسية يمنحها Android دون سؤال: الفتح ببصمة الإصبع أو الوجه، وفحص الاتصال، وتشغيل تنبيهاتك وتذكيراتك في الخلفية، ومنع التطبيقات الأخرى من الظهور فوق شاشاتها.</string>
     <string name="access_internet">الإنترنت</string>
     <string name="access_internet_why">لعرض رصيدك وإرسال المدفوعات.</string>
     <string name="access_camera">الكاميرا</string>

@@ -55,6 +55,8 @@ fun TokenFinding.text(): Int = when (this) {
     TokenFinding.CanChangeFees -> R.string.token_finding_can_change_fees
     TokenFinding.Upgradeable -> R.string.token_finding_upgradeable
     TokenFinding.HasOwner -> R.string.token_finding_has_owner
+    TokenFinding.HiddenCode -> R.string.token_finding_hidden_code
+    TokenFinding.CheckIncomplete -> R.string.token_finding_check_incomplete
     TokenFinding.SourceNotPublished -> R.string.token_finding_source_not_published
     TokenFinding.TransferUnchecked -> R.string.token_finding_transfer_unchecked
 }

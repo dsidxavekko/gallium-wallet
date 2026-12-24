@@ -44,6 +44,7 @@ class ActiveProfile @Inject constructor() {
  */
 class DecoyStorage(private val nameOf: (String) -> String, blobKey: ByteArray, internal val slot: ProfileSettings) {
     private val key = blobKey.copyOf()
+    private var forgotten = false
 
     /** Tells two sessions of the same decoy apart from two decoys, without saying anything else. */
     internal val identity: String = nameOf("gallium/decoy")
@@ -56,12 +57,19 @@ class DecoyStorage(private val nameOf: (String) -> String, blobKey: ByteArray, i
     fun name(logical: String): String = nameOf(logical)
 
     /** A 256-bit key for the decoy's file [logical], derived from the decoy's blob key. */
+    @Synchronized
     fun keyFor(logical: String): ByteArray = Mac.getInstance("HmacSHA256").run {
+        // Never a key derived from the wiped one: a file sealed with it could not be opened again.
+        check(!forgotten) { "The decoy wallet is closed" }
         init(SecretKeySpec(key, "HmacSHA256"))
         doFinal("gallium/file/$logical".encodeToByteArray())
     }
 
-    internal fun forget() = key.fill(0)
+    @Synchronized
+    internal fun forget() {
+        forgotten = true
+        key.fill(0)
+    }
 }
 
 /**
@@ -96,6 +104,17 @@ class ProfilePaths @Inject constructor(
         }
         previous?.takeIf { it !== storage }?.forget()
         decoy = storage
+    }
+
+    /**
+     * Drops the decoy's keys, preferences and stores from memory, once the real wallet is open. Its files stay; the next
+     * unlock with the decoy's PIN makes them reachable again.
+     */
+    fun closeDecoy() {
+        val storage = decoy ?: return
+        wipeListeners.forEach { runCatching(it) }
+        storage.forget()
+        decoy = null
     }
 
     private fun decoyStorage(): DecoyStorage = checkNotNull(decoy) { "The decoy wallet's files are only reachable while it is open" }
@@ -162,7 +181,7 @@ class ProfilePaths @Inject constructor(
 
     private val wipeListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
-    /** [listener] runs at the start of [wipeDecoy], before anything is deleted. */
+    /** [listener] runs when the decoy is closed or wiped, before anything is deleted. */
     internal fun onDecoyWipe(listener: () -> Unit) {
         wipeListeners += listener
     }

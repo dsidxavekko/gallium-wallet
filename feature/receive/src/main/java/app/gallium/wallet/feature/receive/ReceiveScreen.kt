@@ -100,17 +100,17 @@ fun ReceiveScreen(onBack: () -> Unit, onSplit: () -> Unit, viewModel: ReceiveVie
     // NFC can be switched on or off while the screen is open, so it is read again every time the person comes back.
     var nfc by remember { mutableStateOf(NfcAvailability.state(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { nfc = NfcAvailability.state(context) }
-    // Leaving the app ends the tap step: nothing is shown to a reader while the wallet is not in front.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.stopTap() }
-    val link = state.tapLink
-    DisposableEffect(state.tap, nfc, link) {
-        val activity = context.findActivity()
-        if (state.tap && nfc == NfcState.READY && link != null && NfcPayload.offer(link)) activity?.let(NfcAvailability::prefer)
-        onDispose {
-            NfcPayload.withdraw()
-            activity?.let(NfcAvailability::release)
-        }
-    }
+    val activity = context.findActivity()
+    NfcTagEffect(
+        link = state.tapLink.takeIf { state.tap && nfc == NfcState.READY },
+        // Read at that moment: the wallet may have locked and ended the step while the app was away.
+        current = {
+            val now = viewModel.state.value
+            now.tapLink.takeIf { now.tap && NfcAvailability.state(context) == NfcState.READY }
+        },
+        onOffered = { activity?.let(NfcAvailability::prefer) },
+        onWithdrawn = { activity?.let(NfcAvailability::release) },
+    )
 
     ReceiveContent(
         state = state,
@@ -140,6 +140,28 @@ fun ReceiveScreen(onBack: () -> Unit, onSplit: () -> Unit, viewModel: ReceiveVie
         onStopTap = viewModel::stopTap,
         onOpenNfcSettings = { context.startActivity(Intent(Settings.ACTION_NFC_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
     )
+}
+
+/**
+ * Offers [link] as an NFC tag while it is there, and never while the app is out of sight: nothing is recomposed then,
+ * so the tag is taken back on stop directly, and [current] says what to offer again on the way back.
+ */
+@Composable
+internal fun NfcTagEffect(link: String?, current: () -> String?, onOffered: () -> Unit = {}, onWithdrawn: () -> Unit = {}) {
+    fun offer(uri: String) {
+        if (NfcPayload.offer(uri)) onOffered()
+    }
+
+    fun withdraw() {
+        NfcPayload.withdraw()
+        onWithdrawn()
+    }
+    DisposableEffect(link) {
+        link?.let(::offer)
+        onDispose { withdraw() }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { withdraw() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { current()?.let(::offer) }
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

@@ -46,8 +46,6 @@
     <string name="send_amount_network">Impossible de joindre le réseau. Vérifiez votre connexion et réessayez.</string>
 
     <string name="send_review_title">Vérifier et envoyer</string>
-    <string name="send_review_to">À</string>
-    <string name="send_review_amount">Montant</string>
     <string name="send_review_fee">Frais de réseau</string>
     <string name="send_review_network">Réseau</string>
     <string name="send_review_fee_paid">Payés en USDC sur votre solde</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Envoyer maintenant</string>
     <string name="scheduled_cancel_transfer">Annuler le transfert</string>
     <string name="scheduled_note">Nous vous le rappellerons à ce moment-là. Rien n\'est envoyé tant que vous ne confirmez pas avec votre PIN ou votre empreinte. Les téléphones peuvent avoir un peu de retard, par exemple en mode économie de batterie.</string>
-    <string name="scheduled_note_no_reminders">Les notifications sont désactivées, il n\'y aura donc pas de rappel. Rien n\'est envoyé tant que vous ne confirmez pas. Retrouvez-le dans Réglages → Transferts programmés.</string>
+    <string name="scheduled_note_no_reminders">Les notifications sont désactivées, il n\'y aura donc pas de rappel. Rien n\'est envoyé tant que vous ne confirmez pas. Retrouvez-le dans Outils → Transferts programmés.</string>
 
     <string name="send_done_title">%1$s envoyé</string>
     <string name="send_done_to">à %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Votre rappel d\'envoyer %1$s est toujours enregistré, car ce paiement était différent.</string>
     <string name="send_reminder_remove">Supprimer le rappel</string>
     <string name="send_from_link">Rempli à partir d\'un lien de paiement. N\'importe qui peut créer un lien : vérifiez l\'adresse et le montant avant de payer.</string>
+    <string name="send_note_failed">Impossible de vérifier si cette personne peut recevoir des notes. Vérifiez votre connexion.</string>
+    <string name="send_note_retry">Réessayer</string>
+    <string name="send_note_blocked">Votre note ne peut pas être envoyée avec ce paiement. Retirez-la pour continuer.</string>
+    <string name="send_unknown_title">Vérifiez avant de payer à nouveau</string>
+    <string name="send_interrupted">L\'application s\'est fermée pendant l\'envoi de ce paiement : on ne sait pas s\'il est passé. Consultez l\'Historique avant de réessayer, pour ne pas payer deux fois.</string>
 </resources>

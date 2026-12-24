@@ -23,7 +23,7 @@
     <string name="swap_fee">Taxă, cel mult</string>
     <string name="swap_fee_paid">Cel mult cât poate costa, luat din dolarii tăi. De obicei este mult mai puțin.</string>
     <string name="swap_network">Rețea</string>
-    <string name="swap_steps_note">Pentru schimb, portofelul face %1$d pași rapizi la rând. Îi aprobi pe toți odată, cu PIN-ul sau amprenta. Serviciul de schimb (Uniswap) poate folosi doar %2$s din banii tăi și doar în următoarele 30 de minute.</string>
+    <string name="swap_steps_note">Pentru schimb, portofelul face %1$d pași rapizi la rând. Îi aprobi pe toți odată, cu PIN-ul sau amprenta. Serviciul de schimb (Uniswap) poate folosi doar %2$s din banii tăi și doar în următoarele 30 de minute. Dacă schimbul se oprește la jumătate, permisiunea pentru Permit2, ajutorul Uniswap, nu expiră singură.</string>
     <string name="swap_slippage_note">Prețurile se pot schimba puțin în câteva secunde. Dacă ai primi cu mai mult de 0.2% mai puțin decât se arată aici (adică 20 de cenți la fiecare 100 de dolari), schimbul se anulează, iar banii tăi rămân unde sunt.</string>
     <string name="swap_confirm">Schimbă</string>
     <string name="swap_use_pin">Folosește PIN în schimb</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">Schimbul nu a avut loc, de exemplu pentru că prețul s-a schimbat. Banii tăi nu s-au mișcat.</string>
     <string name="swap_failed_reverted">Schimbul a eșuat. Ai plătit doar o taxă mică, iar banii tăi sunt în siguranță.</string>
     <string name="swap_failed_unknown">Conexiunea s-a întrerupt, așa că nu știm sigur ce s-a întâmplat. Verifică soldul înainte să încerci din nou, ca să nu schimbi de două ori.</string>
-    <string name="swap_failed_approvals">Un pas anterior a trecut. El doar lasă serviciul de schimb să folosească această sumă și expiră singur în 30 de minute. Nu s-a schimbat nimic.</string>
+    <string name="swap_failed_approvals">Un pas anterior a trecut. Permisiunea Uniswap de a-ți folosi banii expiră după 30 de minute, dar permisiunea pentru Permit2, ajutorul Uniswap, rămâne până o elimini din „Permisiunile aplicațiilor”. Nu s-a schimbat nimic.</string>
     <string name="swap_try_again">Înapoi la portofel</string>
     <string name="swap_steps_title">Ce se va întâmpla</string>
     <string name="swap_step_approve_permit2">Permite lui Permit2 (asistentul Uniswap) să mute până la %1$s</string>

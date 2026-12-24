@@ -16,6 +16,7 @@
     <string name="history_fees_hint">Khoản phí nhỏ mà mạng thu cho mỗi giao dịch, trả bằng đô la. Nhận tiền thì miễn phí.</string>
     <string name="history_fees_truncated">Chỉ tính từ các giao dịch gần nhất của bạn. Các giao dịch cũ hơn không có trong danh sách này.</string>
     <string name="history_to">Đến</string>
+    <string name="history_taken_note">Bạn không gửi khoản này. Một ứng dụng được bạn cấp quyền, hoặc một địa chỉ khác, đã lấy số tiền này. Hãy kiểm tra “Quyền của ứng dụng” trong Cài đặt.</string>
     <string name="history_from">Từ</string>
     <string name="history_app">Ứng dụng</string>
     <string name="history_contract">Hợp đồng</string>
@@ -26,7 +27,7 @@
     <string name="history_status_failed">Thất bại — không gửi gì, chỉ mất phí</string>
     <string name="history_send_again">Gửi lại</string>
     <string name="history_view_explorer">Xem trên Arcscan</string>
-    <string name="history_unknown_token">Token này tự nhận là %1$s, nhưng không phải của Circle. Token như vậy thường vô giá trị hoặc là lừa đảo: đừng cố bán hay gửi nó, và đừng truy cập liên kết mang tên nó.</string>
+    <string name="history_unknown_token">Token này tự nhận là %1$s, nhưng không phải của Circle. Token như vậy thường vô giá trị hoặc là lừa đảo: đừng cố bán hay gửi nó, và đừng truy cập liên kết ghi trong tên của nó.</string>
     <string name="history_note">Ghi chú</string>
     <string name="history_note_locked">Chạm để đọc ghi chú</string>
     <string name="history_note_unreadable">Không mở được ghi chú này.</string>
@@ -45,7 +46,7 @@
     <string name="history_explain_retry">Thử lại</string>
     <string name="history_report">Báo cáo địa chỉ này</string>
     <string name="history_report_title">Báo cáo địa chỉ này?</string>
-    <string name="history_report_text">Chúng tôi sẽ kiểm tra thủ công. Nếu là lừa đảo, những người dùng Gallium khác sẽ được cảnh báo trước khi thanh toán cho địa chỉ này. Chỉ địa chỉ này được gửi đi.</string>
+    <string name="history_report_text">Chúng tôi sẽ kiểm tra thủ công. Nếu là lừa đảo, những người dùng Gallium khác sẽ được cảnh báo trước khi thanh toán cho địa chỉ này. Chỉ địa chỉ, mạng và lý do của bạn được gửi đi.</string>
     <string name="history_report_scam">Đây là lừa đảo</string>
     <string name="history_report_look_alike">Nó sao chép một địa chỉ tôi biết</string>
     <string name="history_report_impersonation">Nó giả mạo người khác</string>

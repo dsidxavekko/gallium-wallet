@@ -23,12 +23,14 @@ import app.gallium.wallet.core.data.SendFailure
 import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.data.SwapExecutor
 import app.gallium.wallet.core.data.SwapOutcome
+import app.gallium.wallet.core.data.holdWhilePaying
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.math.BigDecimal
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -116,6 +118,7 @@ class SwapViewModel @Inject constructor(
     }
 
     init {
+        viewModelScope.holdWhilePaying(_step.map { it is SwapStep.Swapping })
         loadBalances()
     }
 

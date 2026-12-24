@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Impostazioni</string>
+    <string name="settings_unsaved">Non è stato possibile salvare alcune modifiche: andranno perse quando l\'app si chiude o si blocca.</string>
     <string name="settings_section_wallet">Portafoglio</string>
     <string name="settings_section_alerts">Notifiche</string>
     <string name="settings_incoming_alerts">Denaro ricevuto</string>
-    <string name="settings_incoming_alerts_hint">Ricevi una notifica quando arriva denaro. Controllo circa ogni 15 minuti; l\'importo è nascosto mentre il telefono è bloccato.</string>
+    <string name="settings_incoming_alerts_hint">Ricevi una notifica quando arriva denaro. Controllo circa ogni 15 minuti; la notifica non mostra mai l\'importo.</string>
     <string name="settings_suspicious_alerts">Attività sospetta</string>
     <string name="settings_suspicious_alerts_hint">Ricevi un avviso se il tuo portafoglio invia un pagamento da un altro posto, se esce denaro senza un pagamento o se una nuova app può spendere il tuo denaro. Controllo circa ogni 15 minuti; i dettagli sono nascosti mentre il telefono è bloccato.</string>
     <string name="settings_alerts_blocked_title">Le notifiche sono disattivate</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Sblocca con impronta o volto</string>
     <string name="security_biometrics_hint">Apri il portafoglio e approva i pagamenti senza digitare il PIN. Il PIN funziona sempre.</string>
     <string name="security_biometrics_unavailable">Prima aggiungi un\'impronta o un volto nelle impostazioni del telefono.</string>
+    <string name="security_biometrics_not_now">Non disponibile al momento.</string>
     <string name="security_change_pin">Cambia PIN</string>
     <string name="security_change_pin_hint">Ti serve il PIN attuale</string>
     <string name="security_current_pin">Inserisci il PIN attuale</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Digita il PIN esca nella schermata di blocco per aprirlo. Invia una piccola somma al suo indirizzo, così sembra reale.</string>
     <string name="decoy_done_button">Fatto</string>
     <string name="decoy_address">Indirizzo del portafoglio esca</string>
+    <string name="address_clip_label">Indirizzo del portafoglio</string>
     <string name="decoy_copy">Copia indirizzo</string>
     <string name="decoy_status_on">Il tuo portafoglio esca è configurato.</string>
     <string name="decoy_change_pin">Cambia PIN esca</string>

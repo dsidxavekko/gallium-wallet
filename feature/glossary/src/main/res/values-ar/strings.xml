@@ -14,9 +14,9 @@
     <string name="term_address">العنوان</string>
     <string name="term_address_meaning">رقم محفظتك، مثل رقم الحساب المصرفي. شاركه ليتمكن الناس من إرسال الأموال إليك. يبدأ بـ 0x ويمكن إظهاره لأي شخص بأمان.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">دولار رقمي تصدره Circle. قيمة كل USDC تساوي دولارًا أمريكيًا واحدًا دائمًا. ويُدفع به أيضًا رسوم الشبكة.</string>
+    <string name="term_usdc_meaning">دولار رقمي تصدره Circle. يُفترض أن تساوي قيمة كل USDC دولارًا أمريكيًا واحدًا. ويُدفع به أيضًا رسوم الشبكة.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">يورو رقمي تصدره Circle. قيمة كل EURC تساوي يورو واحدًا دائمًا.</string>
+    <string name="term_eurc_meaning">يورو رقمي تصدره Circle. يُفترض أن تساوي قيمة كل EURC يورو واحدًا.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">رمز مميز يدرّ فائدة. لا يحتفظ به سوى العناوين التي وافقت عليها Circle. ولا يُحتسب في رصيدك الإجمالي.</string>
     <string name="term_arc">Arc</string>

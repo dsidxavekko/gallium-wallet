@@ -46,8 +46,6 @@
     <string name="send_amount_network">नेटवर्क तक नहीं पहुँच सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।</string>
 
     <string name="send_review_title">जाँचें और भेजें</string>
-    <string name="send_review_to">किसे</string>
-    <string name="send_review_amount">राशि</string>
     <string name="send_review_fee">नेटवर्क शुल्क</string>
     <string name="send_review_network">नेटवर्क</string>
     <string name="send_review_fee_paid">आपके बैलेंस से USDC में चुकाया जाता है</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">अभी भेजें</string>
     <string name="scheduled_cancel_transfer">ट्रांसफ़र रद्द करें</string>
     <string name="scheduled_note">हम तब आपको याद दिलाएँगे। जब तक आप PIN या फ़िंगरप्रिंट से पक्का नहीं करते, कुछ नहीं भेजा जाता। फ़ोन थोड़ी देर कर सकते हैं, जैसे बैटरी सेवर में।</string>
-    <string name="scheduled_note_no_reminders">नोटिफ़िकेशन बंद हैं, इसलिए कोई याद दिलाना नहीं होगा। जब तक आप पक्का नहीं करते, कुछ नहीं भेजा जाता। इसे सेटिंग → तय किए गए ट्रांसफ़र में पाएँ।</string>
+    <string name="scheduled_note_no_reminders">नोटिफ़िकेशन बंद हैं, इसलिए कोई याद दिलाना नहीं होगा। जब तक आप पक्का नहीं करते, कुछ नहीं भेजा जाता। इसे टूल → तय किए गए ट्रांसफ़र में पाएँ।</string>
 
     <string name="send_done_title">%1$s भेज दिया</string>
     <string name="send_done_to">%1$s को</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">%1$s भेजने का आपका रिमाइंडर अभी भी सहेजा हुआ है, क्योंकि यह भुगतान अलग था।</string>
     <string name="send_reminder_remove">रिमाइंडर हटाएँ</string>
     <string name="send_from_link">यह भुगतान लिंक से भरा गया है। लिंक कोई भी बना सकता है, इसलिए भुगतान से पहले पता और राशि जाँच लें।</string>
+    <string name="send_note_failed">यह जाँचा नहीं जा सका कि इस व्यक्ति को नोट मिल सकते हैं या नहीं। अपना कनेक्शन देखें।</string>
+    <string name="send_note_retry">फिर कोशिश करें</string>
+    <string name="send_note_blocked">आपका नोट इस भुगतान के साथ नहीं भेजा जा सकता। आगे बढ़ने के लिए नोट हटाएँ।</string>
+    <string name="send_unknown_title">दोबारा भुगतान से पहले जाँच लें</string>
+    <string name="send_interrupted">यह भुगतान भेजते समय ऐप बंद हो गया, इसलिए पता नहीं कि उसका क्या हुआ। फिर कोशिश करने से पहले इतिहास देख लें, ताकि दो बार भुगतान न हो।</string>
 </resources>

@@ -17,6 +17,7 @@
     <string name="history_fees_hint">The small fee the network takes for every transaction, paid in dollars. Receiving money is free.</string>
     <string name="history_fees_truncated">Counted from your latest transactions only. Older ones aren\'t in this list.</string>
     <string name="history_to">To</string>
+    <string name="history_taken_note">You didn\'t send this. An app you gave permission to, or another address, took this money. Check App permissions in Settings.</string>
     <string name="history_from">From</string>
     <string name="history_app">App</string>
     <string name="history_contract">Contract</string>
@@ -46,7 +47,7 @@
     <string name="history_explain_retry">Try again</string>
     <string name="history_report">Report this address</string>
     <string name="history_report_title">Report this address?</string>
-    <string name="history_report_text">We\'ll check it by hand. If it is a scam, other Gallium users will be warned before they pay it. Only this address is sent.</string>
+    <string name="history_report_text">We\'ll check it by hand. If it is a scam, other Gallium users will be warned before they pay it. Only the address, the network and your reason are sent.</string>
     <string name="history_report_scam">It\'s a scam</string>
     <string name="history_report_look_alike">It copies an address I know</string>
     <string name="history_report_impersonation">It pretends to be someone else</string>

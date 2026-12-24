@@ -14,7 +14,10 @@ import javax.crypto.Cipher
 internal class FakeVault(var pin: String = "482915", var bio: Boolean = false) : SeedVault {
     val changes = mutableListOf<Pair<String, String>>()
     var enabledWith: String? = null
-    override fun verifyPin(pin: CharArray) = if (String(pin) == this.pin) PinCheck.Ok(Unit) else PinCheck.Wrong(freeAttemptsLeft = 4)
+    /** Set to answer every PIN with a pause. */
+    var lockedFor: Long? = null
+    override fun verifyPin(pin: CharArray): PinCheck<Unit> = lockedFor?.let { PinCheck.LockedOut(it) }
+        ?: if (String(pin) == this.pin) PinCheck.Ok(Unit) else PinCheck.Wrong(freeAttemptsLeft = 4)
     override fun changePin(oldPin: CharArray, newPin: CharArray): PinCheck<Unit> {
         if (String(oldPin) != pin) return PinCheck.Wrong(4)
         changes += String(oldPin) to String(newPin)
@@ -52,6 +55,10 @@ internal class FakeDecoy(private val vault: FakeVault, private val active: Activ
     var savedPhrase: SeedPhrase? = null
     var failWith: Exception? = null
     var removed = false
+    /** Runs while the vault is busy, before it reads the PINs it was given. */
+    var whileSaving: () -> Unit = {}
+    /** The arrays the last call was given, to see that they are wiped afterwards. */
+    var givenPins: List<CharArray> = emptyList()
 
     override fun hasDecoy() = exists && !active.isDecoy
     override fun decoyAddress() = if (hasDecoy()) address else null
@@ -68,6 +75,8 @@ internal class FakeDecoy(private val vault: FakeVault, private val active: Activ
 
     override fun createDecoy(phrase: SeedPhrase, address: EvmAddress, realPin: CharArray, decoyPin: CharArray): PinCheck<Unit> {
         failWith?.let { throw it }
+        whileSaving()
+        givenPins = listOf(realPin, decoyPin)
         val check = vault.verifyPin(realPin)
         if (check is PinCheck.Ok) {
             exists = true
@@ -80,6 +89,8 @@ internal class FakeDecoy(private val vault: FakeVault, private val active: Activ
     }
 
     override fun changeDecoyPin(realPin: CharArray, oldDecoyPin: CharArray, newDecoyPin: CharArray): PinCheck<Unit> {
+        whileSaving()
+        givenPins = listOf(realPin, oldDecoyPin, newDecoyPin)
         val check = vault.verifyPin(realPin)
         if (check !is PinCheck.Ok) return check
         if (String(oldDecoyPin) != decoyPin) return PinCheck.Wrong(freeAttemptsLeft = 3)

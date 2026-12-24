@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Ajustes</string>
+    <string name="settings_unsaved">Algunos cambios no se pudieron guardar y se perderán cuando la app se cierre o se bloquee.</string>
     <string name="settings_section_wallet">Billetera</string>
     <string name="settings_section_alerts">Notificaciones</string>
     <string name="settings_incoming_alerts">Dinero recibido</string>
-    <string name="settings_incoming_alerts_hint">Recibe una notificación cuando llegue dinero. Se comprueba cada 15 minutos más o menos; el importe se oculta mientras el teléfono está bloqueado.</string>
+    <string name="settings_incoming_alerts_hint">Recibe una notificación cuando llegue dinero. Se comprueba cada 15 minutos más o menos; la notificación nunca muestra el importe.</string>
     <string name="settings_suspicious_alerts">Actividad sospechosa</string>
     <string name="settings_suspicious_alerts_hint">Recibe un aviso si tu billetera envía un pago desde otro lugar, si sale dinero sin pago, o si una app nueva puede gastar tu dinero. Se comprueba cada 15 minutos más o menos; los detalles se ocultan mientras el teléfono está bloqueado.</string>
     <string name="settings_alerts_blocked_title">Las notificaciones están desactivadas</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Desbloquear con huella o rostro</string>
     <string name="security_biometrics_hint">Abre la billetera y aprueba pagos sin escribir el PIN. El PIN siempre funciona también.</string>
     <string name="security_biometrics_unavailable">Primero añade una huella o un rostro en los ajustes del teléfono.</string>
+    <string name="security_biometrics_not_now">No disponible en este momento.</string>
     <string name="security_change_pin">Cambiar PIN</string>
     <string name="security_change_pin_hint">Necesitarás tu PIN actual</string>
     <string name="security_current_pin">Escribe tu PIN actual</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Escribe el PIN señuelo en la pantalla de bloqueo para abrirla. Envía una pequeña cantidad a su dirección para que parezca auténtica.</string>
     <string name="decoy_done_button">Listo</string>
     <string name="decoy_address">Dirección de la billetera señuelo</string>
+    <string name="address_clip_label">Dirección de la billetera</string>
     <string name="decoy_copy">Copiar dirección</string>
     <string name="decoy_status_on">Tu billetera señuelo está configurada.</string>
     <string name="decoy_change_pin">Cambiar PIN señuelo</string>

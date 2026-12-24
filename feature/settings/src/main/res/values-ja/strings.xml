@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">設定</string>
+    <string name="settings_unsaved">一部の変更を保存できませんでした。アプリを終了またはロックすると失われます。</string>
     <string name="settings_section_wallet">ウォレット</string>
     <string name="settings_section_alerts">通知</string>
     <string name="settings_incoming_alerts">入金</string>
-    <string name="settings_incoming_alerts_hint">お金が届くと通知します。15分ごとを目安に確認します。スマホのロック中は金額を隠します。</string>
+    <string name="settings_incoming_alerts_hint">お金が届くと通知します。15分ごとを目安に確認します。通知に金額が表示されることはありません。</string>
     <string name="settings_suspicious_alerts">不審な動き</string>
     <string name="settings_suspicious_alerts_hint">別の場所からウォレットが送金したとき、送金なしでお金が出ていったとき、新しいアプリがお金を使えるようになったときに警告します。15分ごとを目安に確認します。スマホのロック中は詳細を隠します。</string>
     <string name="settings_alerts_blocked_title">通知がオフです</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">指紋または顔でロック解除</string>
     <string name="security_biometrics_hint">PINを入力せずに、ウォレットを開いて支払いを承認できます。PINもいつでも使えます。</string>
     <string name="security_biometrics_unavailable">先にスマホの設定で、指紋または顔を登録してください。</string>
+    <string name="security_biometrics_not_now">現在は利用できません。</string>
     <string name="security_change_pin">PINを変更</string>
     <string name="security_change_pin_hint">今のPINが必要です</string>
     <string name="security_current_pin">今のPINを入力</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">ロック画面でダミーPINを入力すると開きます。本物らしく見せるため、そのアドレスに少額を送っておきましょう。</string>
     <string name="decoy_done_button">完了</string>
     <string name="decoy_address">ダミーウォレットのアドレス</string>
+    <string name="address_clip_label">ウォレットアドレス</string>
     <string name="decoy_copy">アドレスをコピー</string>
     <string name="decoy_status_on">ダミーウォレットは設定済みです。</string>
     <string name="decoy_change_pin">ダミーPINを変更</string>

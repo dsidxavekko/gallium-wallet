@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">Ứng dụng có thể truy cập gì</string>
-    <string name="access_intro">Điện thoại chỉ cho phép ví này làm những việc dưới đây, không gì khác.</string>
+    <string name="access_intro">Điện thoại chỉ cho ví này dùng những thứ bên dưới, cùng vài chức năng cơ bản mà Android cấp không cần hỏi: mở khóa bằng vân tay hoặc khuôn mặt, kiểm tra kết nối, chạy cảnh báo và lời nhắc của bạn trong nền, và ngăn ứng dụng khác hiện đè lên màn hình của ví.</string>
     <string name="access_internet">Internet</string>
     <string name="access_internet_why">Để xem số dư và gửi thanh toán.</string>
     <string name="access_camera">Máy ảnh</string>

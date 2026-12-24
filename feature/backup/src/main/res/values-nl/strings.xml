@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Back-up niet opgeslagen</string>
     <string name="cloud_failed_google">Google gaf geen toegang. Probeer het opnieuw en sta de verborgen app-map toe.</string>
     <string name="cloud_failed_upload">We konden de kopie niet opslaan. Controleer je verbinding en probeer het opnieuw. Er is niets veranderd.</string>
+    <string name="cloud_replace_title">Er staat al een andere back-up</string>
+    <string name="cloud_replace_body">In je Google Drive staat een back-up die met dit wachtwoord niet deze wallet opent. Hij kan van een andere wallet zijn, of het is de back-up van deze wallet met een ander wachtwoord. Vervangen verwijdert hem voorgoed.</string>
+    <string name="cloud_replace_confirm">Vervangen en oude back-up wissen</string>
+    <string name="cloud_replace_keep">Oude back-up behouden</string>
 </resources>

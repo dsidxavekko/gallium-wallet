@@ -23,7 +23,7 @@
     <string name="swap_fee">Commissione, al massimo</string>
     <string name="swap_fee_paid">Il massimo che può costare, preso dai tuoi dollari. Di solito è molto meno.</string>
     <string name="swap_network">Rete</string>
-    <string name="swap_steps_note">Per scambiare, il portafoglio esegue %1$d rapidi passaggi di fila. Li approvi tutti insieme, una volta, con PIN o impronta. Il servizio di scambio (Uniswap) può usare solo %2$s del tuo denaro, e solo per i prossimi 30 minuti.</string>
+    <string name="swap_steps_note">Per scambiare, il portafoglio esegue %1$d rapidi passaggi di fila. Li approvi tutti insieme, una volta, con PIN o impronta. Il servizio di scambio (Uniswap) può usare solo %2$s del tuo denaro, e solo per i prossimi 30 minuti. Se lo scambio si ferma a metà, il permesso per Permit2, l\'assistente di Uniswap, non scade da solo.</string>
     <string name="swap_slippage_note">I prezzi possono cambiare un po\' in pochi secondi. Se ricevessi più dello 0.2% in meno di quanto mostrato qui (cioè 20 centesimi ogni 100 dollari), lo scambio viene annullato e il tuo denaro resta dov\'è.</string>
     <string name="swap_confirm">Scambia</string>
     <string name="swap_use_pin">Usa invece il PIN</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">Lo scambio non è avvenuto, per esempio perché il prezzo è cambiato. Il tuo denaro non si è mosso.</string>
     <string name="swap_failed_reverted">Lo scambio non è riuscito. Hai pagato solo una piccola commissione e il tuo denaro è al sicuro.</string>
     <string name="swap_failed_unknown">La connessione è caduta, quindi non siamo sicuri di cosa sia successo. Controlla il saldo prima di riprovare, per non scambiare due volte.</string>
-    <string name="swap_failed_approvals">Un passaggio precedente è andato a buon fine. Permette solo al servizio di scambio di usare questo importo e finisce da solo dopo 30 minuti. Non è stato scambiato nulla.</string>
+    <string name="swap_failed_approvals">Un passaggio precedente è andato a buon fine. Il permesso di Uniswap di usare il tuo denaro scade dopo 30 minuti, ma quello per Permit2, l\'assistente di Uniswap, resta finché non lo rimuovi in «Autorizzazioni delle app». Non è stato scambiato nulla.</string>
     <string name="swap_try_again">Torna al portafoglio</string>
     <string name="swap_steps_title">Cosa succederà</string>
     <string name="swap_step_approve_permit2">Consentire a Permit2 (l\'assistente di Uniswap) di spostare fino a %1$s</string>

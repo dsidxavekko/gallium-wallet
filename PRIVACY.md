@@ -3,14 +3,15 @@
 Gallium Wallet is a self-custody wallet. This page says plainly what stays on the phone, what leaves it, who can see it
 and what is public by nature. It describes the app in this repository.
 
-_Last updated: 2026-12-05. The optional Gallium server described below runs on a rented virtual server (Vultr); the
+_Last updated: 2026-12-24. The optional Gallium server described below runs on a rented virtual server (Vultr); the
 sections about it apply only to a build that is configured with a server address._
 
 ## The short version
 
 - **No account, no email, no phone number, no name.** The app never asks for any of them.
 - **No analytics, no crash reports, no ads, no trackers.** A test in the build fails if one is added.
-- **Your recovery phrase and keys never leave the phone.** Not to us, not to anyone.
+- **Your keys never leave the phone, and your recovery phrase never leaves it readable.** Not to us, not to anyone. The
+  one copy that can leave is the encrypted Google Drive backup, and only if you make it (see below).
 - **Your wallet address is not secret from the network.** Reading your balance means asking a node about your address,
   and payments are public by design (see [What the blockchain makes public](#what-the-blockchain-makes-public)).
 - **No automatic backups.** The app's files are not copied to any cloud. The only thing that can go to your own Google Drive
@@ -28,6 +29,7 @@ Everything is stored in the app's private storage and is removed when you uninst
 | History cache, scheduled transfers, split bills, payment notes you wrote | Encrypted with Android Keystore keys. |
 | Settings (theme, currency, hidden tokens, which tips you have seen) | Plain app preferences. They contain no keys or phrases. |
 | Home-screen widget | The balance text it shows, when it was updated and the network. No address, no keys. |
+| Alert bookkeeping (when alerts are used) | What the last background check saw, per network: balances, the number of transactions and the token permissions. **Not encrypted**; app-private storage only. No keys or phrase. |
 
 The app asks Android for three permissions: **Internet**, **Camera** (only to scan a QR code; no picture is stored or
 sent) and **Notifications** (only if you turn the alerts on). It also uses **NFC**, which Android grants without a
@@ -40,7 +42,7 @@ and the amount you asked for, the same as the QR code) to a phone held against i
 |---|---|---|
 | **Arc RPC node** (Circle: `rpc.testnet.arc.io`, `rpc.mainnet.arc.io`) | Whenever the app reads a balance, prepares a payment or sends one | Your IP address and your wallet address, the payments you send (as signed transactions) and what you ask about. Never your phrase or keys. |
 | **Backup Arc RPC nodes** (Blockdaemon: `rpc.blockdaemon.*.arc.io`; QuickNode: `rpc.quicknode.*.arc.io`) | Only while Circle's node can't be reached (no connection, a timeout, a server error); the app goes back to Circle's node on its own after a few minutes | The same as for the Arc RPC node above: your IP address, your wallet address, the payments you send and what you ask about. Never your phrase or keys. These companies are not run by Circle and have their own privacy policies. |
-| **Arc block explorer** (testnet: `explorer.testnet.arc.io`) | History, permissions, token checks, hidden junk tokens, look-alike address warnings, payment notes | Your IP address and your wallet address, or the address of a token or recipient you look up. |
+| **Arc block explorer** (testnet: `explorer.testnet.arc.io`) | Only in a build **without** a server, on Testnet: history, permissions, token checks, hidden junk tokens, look-alike address warnings, payment notes. In any build, when you open a transaction on the explorer's website in your browser | Your IP address and your wallet address, or the address of a token or recipient you look up. |
 | **Google** (only if you tap "Back up to Google Drive"; `accounts.google.com` / Play services, `www.googleapis.com`) | When you make or restore a backup | That your Google account uses the app, and a small encrypted file in a hidden app folder of your Drive. The file is encrypted on the phone with your backup password (AES-256-GCM, key from PBKDF2 with 600,000 rounds), so Google cannot read the phrase. We never see the file or the password. If you forget the password, the backup cannot be opened by anyone. |
 | **Exchange-rate service** (`api.frankfurter.dev`, central bank rates) | At most once a day, only when a total in another currency is needed | A request for the EUR/USD rate, or for the dollar's rate in the currency you chose (for example CZK). Nothing about you or your wallet. |
 | **Circle's faucet** (`faucet.circle.com`, testnet only) | When you tap "Open faucet" in the tutorial | The app copies your address to the clipboard and opens the site in your browser. What you do there is between you and the site. |
@@ -57,11 +59,14 @@ this applies and the features below are simply absent. It does these things:
 1. **"Check this address"**: only when you tap the button on the recipient step of Send. The server receives the
    **recipient's address and the chain ID**. It answers with a green, yellow or red advice card. It never receives your
    own address, a phrase or keys, and the advice never blocks or approves a payment.
-2. **The explorer window**: on Arc Mainnet the public explorer cannot be used by apps, so history, permissions, token
-   checks and look-alike warnings go through the server, which asks the explorer for you. This means the server sees
-   **your own wallet address** whenever those screens or the background alerts refresh, together with the connection it
-   arrives on. **If you do not want a server to know which address is yours, use a build without one** (on Arc Testnet
-   the app then asks the public explorer directly).
+2. **The explorer window**: in a build with a server (the published releases are such builds), everything the app reads
+   from the block explorer goes through the server, **on both Arc Testnet and Arc Mainnet**: history, permissions, token
+   checks, hidden junk tokens, look-alike warnings, the background alerts and payment notes. The server therefore sees
+   **your own wallet address** whenever those screens or checks refresh, and the address of a token you check, together
+   with the connection it arrives on. For a payment note it also sees the recipient's address, but the app looks up
+   their note key only after you tap "Add a note". **If you do not want a server to know which address is yours, use a
+   build without one** (on Arc Testnet the app then asks the public explorer directly; on Arc Mainnet there is then no
+   history or permission list).
 3. **"Check this app"** on the App permissions screen: only when you tap it. The server receives the **address of the
    app that holds the permission** (a contract) and the chain ID, and answers with an advice card. These checks are
    not recorded.
@@ -95,6 +100,9 @@ What the server does with it:
   makes for you, and GitHub is asked once an hour for the newest release. A language model writes the short advice
   sentence; it is given only the colour and fixed reason codes, never an address. For "Explain this" it is given the
   cleaned facts of that one transaction, never your address in full.
+- **Backups of the server's database.** The database (checked addresses, reports and feedback) is backed up regularly.
+  The copy is encrypted before it leaves the server and is kept off the server with a third-party service; the key that
+  opens it is not stored on the server.
 - The server is outside this repository. Its own notes are in its project documentation.
 
 ## What the blockchain makes public
@@ -104,8 +112,8 @@ the time of every payment, and this can never be erased. Payment notes are encry
 them, but the encrypted bytes are public. "Receive notes" in Settings sends one empty payment from your wallet to itself:
 it is public like any payment, and from then on your wallet's public key can be worked out from it (this is true of every
 signed transaction, and is exactly what lets people write you a note). To write a note to someone, the app asks the
-explorer for that person's recent transactions and the node for one of them, so the explorer and the node see the
-recipient's address, as in any look-up. An address is not a name, yet if someone learns which address is yours, they
+explorer for that person's recent transactions and the node for one of them, only after you tap "Add a note", so the
+explorer (or the server in front of it) and the node then see the recipient's address, as in any look-up. An address is not a name, yet if someone learns which address is yours, they
 can see everything it ever did. Do not post your address publicly if you want your payments to stay unlinked from you.
 
 ## Notifications and background checks

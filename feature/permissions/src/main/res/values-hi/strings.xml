@@ -4,7 +4,7 @@
     <string name="permissions_intro">जब आप किसी ऐप (एक्सचेंज, ब्रिज) का इस्तेमाल करते हैं, तो आप उसे बाद में अपने टोकन लेने की छूट दे सकते हैं। जो अनुमतियाँ अब ज़रूरी नहीं, उन्हें हटा दें — पुरानी अनुमति से ही वॉलेट खाली होते हैं।</string>
     <string name="permissions_loading">अनुमतियाँ ढूँढी जा रही हैं…</string>
     <string name="permissions_empty">कोई भी ऐप आपके टोकन नहीं ले सकता। सब ठीक है।</string>
-    <string name="permissions_incomplete">सब कुछ जाँचा नहीं जा सका: इस वॉलेट में पुरानी अनुमतियों की असामान्य रूप से लंबी सूची है। Circle के टोकन सबसे पहले जाँचे गए।</string>
+    <string name="permissions_incomplete">सब कुछ जाँचा नहीं जा सका, इसलिए कुछ अनुमतियाँ यहाँ छूट सकती हैं। दोबारा कोशिश करने के लिए नीचे खींचें।</string>
     <string name="permissions_error">अनुमतियाँ लोड नहीं हो सकीं। अपना कनेक्शन जाँचें।</string>
     <string name="permissions_unavailable">%1$s पर अनुमतियों की सूची अभी नहीं दिख सकती। इसके लिए नेटवर्क का एक्सप्लोरर चाहिए, जो अभी तक ऐप्स को इस्तेमाल की छूट नहीं देता।</string>
     <string name="permissions_retry">फिर कोशिश करें</string>
@@ -26,7 +26,6 @@
     <string name="permissions_failed_not_sent">नेटवर्क ने इसे मंज़ूर नहीं किया। कुछ नहीं बदला।</string>
     <string name="permissions_failed_reverted">नेटवर्क पर यह नाकाम रहा। सिर्फ़ छोटा सा शुल्क लगा।</string>
     <string name="permissions_failed_unknown">कनेक्शन टूट गया। देखने के लिए नीचे खींचकर रीफ़्रेश करें कि यह हुआ या नहीं।</string>
-    <string name="permissions_back">सूची पर वापस</string>
     <string name="permissions_check_button">इस ऐप की जाँच करें</string>
     <string name="permissions_check_checking">जाँच हो रही है…</string>
     <string name="permissions_check_failed">अभी जाँच नहीं हो सकी।</string>

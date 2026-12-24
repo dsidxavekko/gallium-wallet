@@ -46,8 +46,6 @@
     <string name="send_amount_network">Nie udało się połączyć z siecią. Sprawdź połączenie i spróbuj ponownie.</string>
 
     <string name="send_review_title">Sprawdź i wyślij</string>
-    <string name="send_review_to">Do</string>
-    <string name="send_review_amount">Kwota</string>
     <string name="send_review_fee">Opłata sieciowa</string>
     <string name="send_review_network">Sieć</string>
     <string name="send_review_fee_paid">Płatna w USDC z Twojego salda</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">Wyślij teraz</string>
     <string name="scheduled_cancel_transfer">Anuluj przelew</string>
     <string name="scheduled_note">Przypomnimy Ci o tym w tym czasie. Nic nie zostanie wysłane, dopóki nie potwierdzisz PIN-em lub odciskiem palca. Telefony mogą się trochę spóźniać, na przykład w trybie oszczędzania baterii.</string>
-    <string name="scheduled_note_no_reminders">Powiadomienia są wyłączone, więc nie będzie przypomnienia. Nic nie zostanie wysłane, dopóki nie potwierdzisz. Znajdziesz to w Ustawieniach → Zaplanowane przelewy.</string>
+    <string name="scheduled_note_no_reminders">Powiadomienia są wyłączone, więc nie będzie przypomnienia. Nic nie zostanie wysłane, dopóki nie potwierdzisz. Znajdziesz to w Narzędziach → Zaplanowane przelewy.</string>
 
     <string name="send_done_title">Wysłano %1$s</string>
     <string name="send_done_to">do %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">Twoje przypomnienie o wysłaniu %1$s jest nadal zapisane, bo ta płatność była inna.</string>
     <string name="send_reminder_remove">Usuń przypomnienie</string>
     <string name="send_from_link">Wypełniono z linku płatności. Każdy może utworzyć link, więc przed zapłatą sprawdź adres i kwotę.</string>
+    <string name="send_note_failed">Nie udało się sprawdzić, czy ta osoba może dostawać notatki. Sprawdź połączenie.</string>
+    <string name="send_note_retry">Spróbuj ponownie</string>
+    <string name="send_note_blocked">Notatki nie można wysłać z tą płatnością. Usuń ją, aby przejść dalej.</string>
+    <string name="send_unknown_title">Sprawdź, zanim zapłacisz ponownie</string>
+    <string name="send_interrupted">Aplikacja zamknęła się podczas wysyłania płatności, więc nie wiemy, jak się to skończyło. Zanim spróbujesz ponownie, sprawdź Historię, żeby nie zapłacić dwa razy.</string>
 </resources>

@@ -2,7 +2,7 @@ package app.gallium.wallet.core.chain
 
 import app.gallium.wallet.core.crypto.EvmAddress
 import java.math.BigInteger
-import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -19,7 +19,7 @@ class ArcRpcLiveTest {
     fun onlyWhenAsked() = assumeTrue(System.getProperty("arc.live") == "true")
 
     @Test
-    fun readsBalanceAndGasPrice() = runTest {
+    fun readsBalanceAndGasPrice() = runBlocking<Unit> {
         // The USDC system contract itself holds native USDC on testnet.
         val balance = rpc.nativeBalance(Usdc.ERC20_ADDRESS)
         assertEquals(Usdc.NATIVE_DECIMALS, balance.decimals)
@@ -28,7 +28,7 @@ class ArcRpcLiveTest {
 
     /** Token check on real contracts: Circle's EURC, a fake "USD Coin", and an upgradeable test token. */
     @Test
-    fun liveTokenCheck() = runTest {
+    fun liveTokenCheck() = runBlocking<Unit> {
         val inspector = TokenInspector(ArcNetwork.TESTNET, rpc, ArcscanApi(OkHttpClient(), ArcNetwork.TESTNET.explorerUrl))
         val eurc = inspector.inspect(ArcNetwork.TESTNET.eurc)
         val fake = inspector.inspect(EvmAddress("0x4F3b8005d6b3F4994a791D971bcD153E114D20c2"))
@@ -43,7 +43,7 @@ class ArcRpcLiveTest {
 
     /** A real wallet on testnet with a known unlimited USDC approval to XyloRouter. */
     @Test
-    fun liveAllowanceScan() = runTest {
+    fun liveAllowanceScan() = runBlocking<Unit> {
         val http = OkHttpClient()
         val scanner = AllowanceScanner(ArcscanApi(http, ArcNetwork.TESTNET.explorerUrl), rpc, TokenReader(rpc))
         val found = scanner.scan(EvmAddress("0xE8DF59a37373608a64E77b94B1979dacb8ff8A33"))
@@ -53,7 +53,7 @@ class ArcRpcLiveTest {
 
     /** Dry run of revoking that approval as its owner: decoded as a revoke, and the chain says it would succeed. */
     @Test
-    fun liveRevokeSimulation() = runTest {
+    fun liveRevokeSimulation() = runBlocking<Unit> {
         val owner = EvmAddress("0xE8DF59a37373608a64E77b94B1979dacb8ff8A33")
         val spender = EvmAddress("0x73742278c31a76dBb0D2587d03ef92E6E2141023")
         val result = TransactionSimulator(rpc).simulate(owner, Usdc.ERC20_ADDRESS, TokenAmount.zero(18), Erc20.approve(spender, BigInteger.ZERO))
@@ -66,7 +66,7 @@ class ArcRpcLiveTest {
      * (approve, then revoke in the app): the allowance is zero and the scan no longer lists it.
      */
     @Test
-    fun liveRevokedAllowanceIsGone() = runTest {
+    fun liveRevokedAllowanceIsGone() = runBlocking<Unit> {
         val owner = EvmAddress("0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc")
         val spender = EvmAddress("0x73742278c31a76dBb0D2587d03ef92E6E2141023")
         val allowance = Abi.uint(rpc.call(Usdc.ERC20_ADDRESS, Erc20.allowance(owner, spender)).copyOf(Abi.WORD))
@@ -78,7 +78,7 @@ class ArcRpcLiveTest {
 
     /** The token contracts in [ArcNetwork] are the real EURC and USYC: symbol and decimals match [Asset]. */
     @Test
-    fun liveAssetContracts() = runTest {
+    fun liveAssetContracts() = runBlocking<Unit> {
         val reader = TokenReader(rpc)
         for (asset in listOf(Asset.EURC, Asset.USYC)) {
             val info = reader.info(ArcNetwork.TESTNET.tokenOf(asset))
@@ -91,7 +91,7 @@ class ArcRpcLiveTest {
 
     /** Sending more USDC than the wallet has: the dry run must say it fails. */
     @Test
-    fun liveDryRunCatchesAnOverspend() = runTest {
+    fun liveDryRunCatchesAnOverspend() = runBlocking<Unit> {
         val poor = EvmAddress("0x000000000000000000000000000000000000dEaD")
         val tooMuch = Erc20.transfer(EvmAddress("0xE8DF59a37373608a64E77b94B1979dacb8ff8A33"), BigInteger.TEN.pow(30))
         val result = TransactionSimulator(rpc).simulate(poor, Usdc.ERC20_ADDRESS, TokenAmount.zero(18), tooMuch)
@@ -100,7 +100,7 @@ class ArcRpcLiveTest {
     }
 
     @Test
-    fun liveFeeSuggestionAndNonce() = runTest {
+    fun liveFeeSuggestionAndNonce() = runBlocking<Unit> {
         val fees = rpc.feeSuggestion()
         assertTrue(fees.baseFeePerGas > BigInteger.ZERO)
         assertTrue(fees.maxFeePerGas > fees.expectedFeePerGas)
@@ -108,7 +108,7 @@ class ArcRpcLiveTest {
     }
 
     @Test
-    fun plainTransferCostsUnderOneCent() = runTest {
+    fun plainTransferCostsUnderOneCent() = runBlocking<Unit> {
         val from = EvmAddress("0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
         val to = EvmAddress("0x000000000000000000000000000000000000dEaD")
         val gas = rpc.estimateGas(from, to, TokenAmount.zero(Usdc.NATIVE_DECIMALS))
@@ -119,7 +119,7 @@ class ArcRpcLiveTest {
 
     /** The key of a real wallet comes out of its real transactions, and a never-used address has none. */
     @Test
-    fun liveNoteKeyIsRecoveredFromARealTransaction() = runTest {
+    fun liveNoteKeyIsRecoveredFromARealTransaction() = runBlocking<Unit> {
         val finder = NoteRecipients(rpc, ArcscanApi(OkHttpClient(), ArcNetwork.TESTNET.explorerUrl), ArcNetwork.TESTNET)
         val testWallet = EvmAddress("0x862655293f07C9C4cf3B7eCbd33D4553D1E733C9")
         val found = finder.keyOf(testWallet)
@@ -133,7 +133,7 @@ class ArcRpcLiveTest {
      * transaction it ever signed: its key is readable from that payment alone.
      */
     @Test
-    fun liveKeyIsReadableAfterTheTurnOnNotesPayment() = runTest {
+    fun liveKeyIsReadableAfterTheTurnOnNotesPayment() = runBlocking<Unit> {
         val finder = NoteRecipients(rpc, ArcscanApi(OkHttpClient(), ArcNetwork.TESTNET.explorerUrl), ArcNetwork.TESTNET)
         val found = finder.keyOf(EvmAddress("0x07d3a24026149c710F402adFBC0E5C57d671D835"))
         println("Live note key after turning notes on: $found")

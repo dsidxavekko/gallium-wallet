@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_title">Do czego aplikacja ma dostęp</string>
-    <string name="access_intro">Telefon pozwala tej portmonetce tylko na to, co poniżej, i na nic więcej.</string>
+    <string name="access_intro">Telefon pozwala temu portfelowi tylko na to, co poniżej, oraz na kilka podstawowych rzeczy, które Android daje bez pytania: odblokowanie odciskiem lub twarzą, sprawdzanie połączenia, działanie Twoich powiadomień i przypomnień w tle oraz blokowanie innym aplikacjom wyświetlania się nad jego ekranami.</string>
     <string name="access_internet">Internet</string>
     <string name="access_internet_why">Aby pokazać saldo i wysyłać płatności.</string>
     <string name="access_camera">Aparat</string>

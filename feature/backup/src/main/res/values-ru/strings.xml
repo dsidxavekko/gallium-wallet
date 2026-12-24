@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Копия не сохранена</string>
     <string name="cloud_failed_google">Google не дал доступ. Повторите и разрешите скрытую папку приложения.</string>
     <string name="cloud_failed_upload">Не удалось сохранить копию. Проверьте соединение и повторите. Ничего не изменилось.</string>
+    <string name="cloud_replace_title">Там уже есть другая копия</string>
+    <string name="cloud_replace_body">В вашем Google Drive есть копия, которая с этим паролем не открывает этот кошелёк. Она может принадлежать другому кошельку или это копия этого кошелька с другим паролем. Если заменить её, она будет удалена навсегда.</string>
+    <string name="cloud_replace_confirm">Заменить и удалить старую копию</string>
+    <string name="cloud_replace_keep">Оставить старую копию</string>
 </resources>

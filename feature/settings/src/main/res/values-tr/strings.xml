@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Ayarlar</string>
+    <string name="settings_unsaved">Bazı değişiklikler kaydedilemedi ve uygulama kapandığında veya kilitlendiğinde kaybolacak.</string>
     <string name="settings_section_wallet">Cüzdan</string>
     <string name="settings_section_alerts">Bildirimler</string>
     <string name="settings_incoming_alerts">Gelen para</string>
-    <string name="settings_incoming_alerts_hint">Para geldiğinde bildirim alın. Yaklaşık 15 dakikada bir kontrol edilir; telefonunuz kilitliyken tutar gizlenir.</string>
+    <string name="settings_incoming_alerts_hint">Para geldiğinde bildirim alın. Yaklaşık 15 dakikada bir kontrol edilir; bildirimde tutar hiçbir zaman gösterilmez.</string>
     <string name="settings_suspicious_alerts">Şüpheli hareket</string>
     <string name="settings_suspicious_alerts_hint">Cüzdanınız başka bir yerden ödeme gönderirse, para ödemesiz çıkarsa veya yeni bir uygulama paranızı harcayabilirse uyarı alın. Yaklaşık 15 dakikada bir kontrol edilir; telefonunuz kilitliyken ayrıntılar gizlenir.</string>
     <string name="settings_alerts_blocked_title">Bildirimler kapalı</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Parmak izi veya yüzle kilit aç</string>
     <string name="security_biometrics_hint">PIN yazmadan cüzdanı açın ve ödemeleri onaylayın. PIN her zaman çalışır.</string>
     <string name="security_biometrics_unavailable">Önce telefonunuzun ayarlarında bir parmak izi veya yüz ekleyin.</string>
+    <string name="security_biometrics_not_now">Şu anda kullanılamıyor.</string>
     <string name="security_change_pin">PIN\'i değiştir</string>
     <string name="security_change_pin_hint">Mevcut PIN\'iniz gerekecek</string>
     <string name="security_current_pin">Mevcut PIN\'inizi girin</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Açmak için kilit ekranında yem PIN\'ini yazın. Gerçek görünmesi için adresine az miktarda para gönderin.</string>
     <string name="decoy_done_button">Bitti</string>
     <string name="decoy_address">Yem cüzdan adresi</string>
+    <string name="address_clip_label">Cüzdan adresi</string>
     <string name="decoy_copy">Adresi kopyala</string>
     <string name="decoy_status_on">Yem cüzdanınız kurulu.</string>
     <string name="decoy_change_pin">Yem PIN\'ini değiştir</string>

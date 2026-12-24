@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Setări</string>
+    <string name="settings_unsaved">Unele modificări nu au putut fi salvate și se vor pierde când aplicația se închide sau se blochează.</string>
     <string name="settings_section_wallet">Portofel</string>
     <string name="settings_section_alerts">Notificări</string>
     <string name="settings_incoming_alerts">Bani primiți</string>
-    <string name="settings_incoming_alerts_hint">Primești o notificare când ajung bani. Se verifică cam la 15 minute; suma este ascunsă cât timp telefonul e blocat.</string>
+    <string name="settings_incoming_alerts_hint">Primești o notificare când ajung bani. Se verifică cam la 15 minute; notificarea nu arată niciodată suma.</string>
     <string name="settings_suspicious_alerts">Activitate suspectă</string>
     <string name="settings_suspicious_alerts_hint">Primești un avertisment dacă portofelul tău trimite o plată din altă parte, ies bani fără una, sau o aplicație nouă îți poate cheltui banii. Se verifică cam la 15 minute; detaliile sunt ascunse cât timp telefonul e blocat.</string>
     <string name="settings_alerts_blocked_title">Notificările sunt oprite</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Deblochează cu amprenta sau fața</string>
     <string name="security_biometrics_hint">Deschide portofelul și aprobă plățile fără să tastezi PIN-ul. PIN-ul funcționează oricum.</string>
     <string name="security_biometrics_unavailable">Adaugă mai întâi o amprentă sau o față în setările telefonului.</string>
+    <string name="security_biometrics_not_now">Indisponibil momentan.</string>
     <string name="security_change_pin">Schimbă PIN-ul</string>
     <string name="security_change_pin_hint">Vei avea nevoie de PIN-ul actual</string>
     <string name="security_current_pin">Introdu PIN-ul actual</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Tastează PIN-ul portofelului momeală pe ecranul de blocare ca să-l deschizi. Trimite o sumă mică la adresa lui, ca să pară real.</string>
     <string name="decoy_done_button">Gata</string>
     <string name="decoy_address">Adresa portofelului momeală</string>
+    <string name="address_clip_label">Adresă de portofel</string>
     <string name="decoy_copy">Copiază adresa</string>
     <string name="decoy_status_on">Portofelul tău momeală este configurat.</string>
     <string name="decoy_change_pin">Schimbă PIN-ul portofelului momeală</string>

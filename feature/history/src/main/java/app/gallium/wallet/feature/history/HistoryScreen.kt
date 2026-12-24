@@ -144,7 +144,7 @@ internal fun HistoryScreen(
                     val feeSummary = remember(items, clock) { FeeSummary.of(items, clock) }
                     // Rows cascade in once, in list order across the day groups.
                     val cascade = rememberCascade()
-                    val position = items.withIndex().associate { (i, activity) -> activity.hash to i }
+                    val position = items.withIndex().associate { (i, activity) -> activity.id to i }
                     LazyColumn(
                         Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -155,7 +155,7 @@ internal fun HistoryScreen(
                             item(key = "fees") { FeeCard(summary, truncated = items.size >= ActivityRepository.CACHE_SIZE, clock = clock) }
                         }
                         days.forEach { (day, activities) ->
-                            val first = position[activities.first().hash] ?: 0
+                            val first = position[activities.first().id] ?: 0
                             item(key = "day:$day") { SectionHeader(dayLabel(day), Modifier.animateItem().cascade(cascade, first)) }
                             item(key = "group:$day") {
                                 ListGroup(Modifier.animateItem()) {
@@ -163,10 +163,10 @@ internal fun HistoryScreen(
                                         ActivityRow(
                                             activity,
                                             state.names,
-                                            onClick = { onActivity(activity.hash) },
+                                            onClick = { onActivity(activity.id) },
                                             timeOnly = true,
-                                            lookAlike = activity.hash in state.lookAlikes,
-                                            modifier = Modifier.cascade(cascade, position[activity.hash] ?: 0),
+                                            lookAlike = activity.id in state.lookAlikes,
+                                            modifier = Modifier.cascade(cascade, position[activity.id] ?: 0),
                                         )
                                     }
                                 }
@@ -343,7 +343,7 @@ internal fun ActivityDetailsScreen(
     /** For screenshots: the report dialog already open. */
     reportDialogOpen: Boolean = false,
 ) {
-    val lookAlike = state.lookAlikes[activity.hash]
+    val lookAlike = state.lookAlikes[activity.id]
     val context = LocalContext.current
     var naming by rememberSaveable { mutableStateOf(false) }
     if (naming && !saved) {
@@ -389,12 +389,12 @@ internal fun ActivityDetailsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // The row the person tapped flies up into this header (see ActivityRow).
-                ActivityIcon(activity, Modifier.sharedElementWith(SharedKeys.activityIcon(activity.hash)))
+                ActivityIcon(activity, Modifier.sharedElementWith(SharedKeys.activityIcon(activity.id)))
                 Text(
                     activityTitle(activity, state.names),
                     style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.sharedTextWith(SharedKeys.activityTitle(activity.hash)),
+                    modifier = Modifier.sharedTextWith(SharedKeys.activityTitle(activity.id)),
                 )
                 val (amount, color) = activityAmount(activity)
                 amount?.let {
@@ -402,12 +402,19 @@ internal fun ActivityDetailsScreen(
                         it,
                         style = MaterialTheme.typography.displaySmall,
                         color = color ?: MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.sharedTextWith(SharedKeys.activityAmount(activity.hash)),
+                        modifier = Modifier.sharedTextWith(SharedKeys.activityAmount(activity.id)),
                     )
                 }
             }
             // The bait of address poisoning: show both addresses with the different characters marked, and offer no way to reuse it.
             lookAlike?.let { LookAlikeCard(it) }
+            if (kind is Activity.Kind.Taken) {
+                Text(
+                    stringResource(R.string.history_taken_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             if (money != null && money.asset == null) {
                 Card(
                     shape = MaterialTheme.shapes.large,
@@ -430,17 +437,21 @@ internal fun ActivityDetailsScreen(
             val whoLabel = when (kind) {
                 is Activity.Kind.Sent -> R.string.history_to
                 is Activity.Kind.Received -> R.string.history_from
+                is Activity.Kind.Taken -> R.string.history_to
                 is Activity.Kind.Approved, is Activity.Kind.Revoked -> R.string.history_app
-                is Activity.Kind.Called -> R.string.history_contract
+                is Activity.Kind.Called, is Activity.Kind.Created -> R.string.history_contract
             }
             val name = state.names[activity.counterparty]
-            ListGroup {
-                GroupedItem(
-                    overline = { Text(stringResource(whoLabel)) },
-                    headline = { Text(name ?: groupedAddress(activity.counterparty), fontFamily = if (name == null) FontFamily.Monospace else null) },
-                    supporting = name?.let { { Text(groupedAddress(activity.counterparty), fontFamily = FontFamily.Monospace) } },
-                    leading = name?.let { { ContactAvatar(it) } },
-                )
+            // A deployment that failed made no contract: there is no address to show.
+            if (activity.counterparty != Activity.NO_CONTRACT) {
+                ListGroup {
+                    GroupedItem(
+                        overline = { Text(stringResource(whoLabel)) },
+                        headline = { Text(name ?: groupedAddress(activity.counterparty), fontFamily = if (name == null) FontFamily.Monospace else null) },
+                        supporting = name?.let { { Text(groupedAddress(activity.counterparty), fontFamily = FontFamily.Monospace) } },
+                        leading = name?.let { { ContactAvatar(it) } },
+                    )
+                }
             }
             ReportBlock(report, onReport, reportDialogOpen)
             NoteTile(note, onReadNote, onRevealNote)

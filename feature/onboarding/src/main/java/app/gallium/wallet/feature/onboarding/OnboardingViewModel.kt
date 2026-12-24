@@ -38,15 +38,17 @@ sealed interface OnboardingStep {
 
     data class Verify(val question: SeedQuiz.Question, val number: Int, val total: Int) : OnboardingStep
 
-    /** Import: [invalid] are slots with words outside the wordlist; [badChecksum] when all words are known but don't form a phrase. */
+    /**
+     * Import: [invalid] are slots with words outside the wordlist; [badChecksum] when all words are known but don't
+     * form a phrase. [canContinue] only when every word, the one being typed too, is known and the phrase is valid.
+     */
     data class Import(
         val entry: PhraseEntry,
         val suggestions: List<String>,
         val invalid: Set<Int>,
         val badChecksum: Boolean,
-    ) : OnboardingStep {
-        val canContinue: Boolean get() = entry.isComplete && invalid.isEmpty() && !badChecksum
-    }
+        val canContinue: Boolean = entry.isComplete && invalid.isEmpty() && !badChecksum,
+    ) : OnboardingStep
 
     /** Shows the derived address so the user can compare it with their other wallet. */
     data class ConfirmImport(val address: EvmAddress) : OnboardingStep
@@ -120,6 +122,9 @@ class OnboardingViewModel @Inject constructor(
     private var importing = false
     private var restored = false
     private var googleToken: String? = null
+
+    /** Kept here because the screen is built again after a rotation or an unlock, on the same step. */
+    private var googleAsked = false
     private var entry = PhraseEntry.empty()
     private val pinInput = PinBuffer(PinRules.LENGTH)
 
@@ -148,8 +153,11 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun onAnswer(word: String) {
+        // A second tap can land on a question that is still animating out, after the quiz has moved on.
+        val shown = _step.value as? OnboardingStep.Verify ?: return
+        if (word !in shown.question.options) return
         val currentQuiz = quiz ?: return
-        val question = currentQuiz.questions[questionIndex]
+        val question = currentQuiz.questions.getOrNull(questionIndex) ?: return
         if (word != question.answer) {
             _step.update { OnboardingStep.ShowPhrase(phrase!!.words, retry = true) }
             return
@@ -182,6 +190,7 @@ class OnboardingViewModel @Inject constructor(
         val current = _step.value as? OnboardingStep.Import ?: return
         if (!current.canContinue) return
         val parsed = SeedPhrase.parse(entry.words.joinToString(" ")) ?: return
+        if (!walletFactory.isValid(parsed)) return
         phrase = parsed
         _step.update { OnboardingStep.ConfirmImport(walletFactory.address(parsed)) }
     }
@@ -198,7 +207,16 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun onRestoreContinue() {
-        if (_step.value == OnboardingStep.RestoreIntro) _step.update { OnboardingStep.RestoreConnecting }
+        if (_step.value != OnboardingStep.RestoreIntro) return
+        googleAsked = false
+        _step.update { OnboardingStep.RestoreConnecting }
+    }
+
+    /** True once per visit to [OnboardingStep.RestoreConnecting]: the screen then opens Google's consent without a tap. */
+    fun takeGoogleRequest(): Boolean {
+        if (_step.value != OnboardingStep.RestoreConnecting || googleAsked) return false
+        googleAsked = true
+        return true
     }
 
     fun onGoogleToken(token: String) {
@@ -215,7 +233,7 @@ class OnboardingViewModel @Inject constructor(
     fun onRestorePassword(password: CharArray) {
         val token = googleToken
         if (token == null || _step.value !is OnboardingStep.RestorePassword) {
-            password.fill('0')
+            password.fill('\u0000')
             return
         }
         _step.update { OnboardingStep.Restoring }
@@ -260,17 +278,17 @@ class OnboardingViewModel @Inject constructor(
         pinInput.clear()
         when (current) {
             is OnboardingStep.CreatePin -> if (PinRules.isWeak(typed)) {
-                typed.fill('0')
+                typed.fill('\u0000')
                 _step.update { OnboardingStep.CreatePin(0, PinError.Weak) }
             } else {
                 chosenPin = typed
                 _step.update { OnboardingStep.ConfirmPin(0) }
             }
             else -> if (typed.contentEquals(chosenPin)) {
-                typed.fill('0')
+                typed.fill('\u0000')
                 saveWallet()
             } else {
-                typed.fill('0')
+                typed.fill('\u0000')
                 wipePin()
                 _step.update { OnboardingStep.CreatePin(0, PinError.Mismatch) }
             }
@@ -291,11 +309,16 @@ class OnboardingViewModel @Inject constructor(
         runCatching { seedVault.biometricCipherForEnroll() }.getOrNull().also { if (it == null) finish() }
 
     fun onBiometricAuthenticated(cipher: Cipher) {
-        val pin = chosenPin ?: return finish()
+        // A copy of its own, as in saveWallet().
+        val pin = chosenPin?.copyOf() ?: return finish()
         _step.update { OnboardingStep.EnableBiometrics(busy = true) }
         viewModelScope.launch {
-            // On failure the wallet still works with the PIN; biometrics can be turned on later in Settings.
-            withContext(Dispatchers.IO) { runCatching { seedVault.enableBiometrics(cipher, pin) } }
+            try {
+                // On failure the wallet still works with the PIN; biometrics can be turned on later in Settings.
+                withContext(Dispatchers.IO) { runCatching { seedVault.enableBiometrics(cipher, pin) } }
+            } finally {
+                pin.fill('\u0000')
+            }
             finish()
         }
     }
@@ -359,16 +382,22 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private fun publishEntry() {
-        val invalid = entry.invalidPositions(walletFactory::isValidWord)
+        val suggestions = walletFactory.suggest(entry.currentWord)
+        // The word being typed is flagged only once no word of the list can come out of it any more.
+        val deadEnd = entry.currentWord.isNotEmpty() && suggestions.isEmpty() &&
+            !walletFactory.isValidWord(entry.currentWord)
+        val invalid = entry.invalidPositions(walletFactory::isValidWord) +
+            if (deadEnd) setOf(entry.current) else emptySet()
         val allKnown = entry.isComplete && entry.words.all(walletFactory::isValidWord)
-        val badChecksum = allKnown &&
-            SeedPhrase.parse(entry.words.joinToString(" "))?.let { !walletFactory.isValid(it) } ?: true
+        val valid = allKnown &&
+            SeedPhrase.parse(entry.words.joinToString(" "))?.let(walletFactory::isValid) == true
         _step.update {
             OnboardingStep.Import(
                 entry = entry,
-                suggestions = walletFactory.suggest(entry.currentWord),
+                suggestions = suggestions,
                 invalid = invalid,
-                badChecksum = badChecksum,
+                badChecksum = allKnown && !valid,
+                canContinue = valid && invalid.isEmpty(),
             )
         }
     }
@@ -400,7 +429,7 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private fun wipePin() {
-        chosenPin?.fill('0')
+        chosenPin?.fill('\u0000')
         chosenPin = null
     }
 
@@ -411,11 +440,17 @@ class OnboardingViewModel @Inject constructor(
 
     private fun saveWallet() {
         val toSave = phrase ?: return
-        val pin = chosenPin ?: return
+        // The vault gets its own copy: clearing this ViewModel (a rotation is enough) wipes chosenPin while the
+        // blocking save may still be reading it, and the wallet would be locked with the wiped value.
+        val pin = chosenPin?.copyOf() ?: return
         _step.update { OnboardingStep.Saving }
         viewModelScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching { seedVault.save(toSave, walletFactory.address(toSave), pin) }.isSuccess
+            val ok = try {
+                withContext(Dispatchers.IO) {
+                    runCatching { seedVault.save(toSave, walletFactory.address(toSave), pin) }.isSuccess
+                }
+            } finally {
+                pin.fill('\u0000')
             }
             if (ok) {
                 savedState[PHRASE_SHOWN] = false

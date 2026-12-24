@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.chain.AddressRisk
 import app.gallium.wallet.core.chain.AddressRiskApi
 import app.gallium.wallet.core.chain.AddressRole
+import app.gallium.wallet.core.chain.AllowanceReport
 import app.gallium.wallet.core.chain.AllowanceScanner
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ChainRpc
@@ -26,6 +27,7 @@ import app.gallium.wallet.core.data.TransactionSender
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.math.BigInteger
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -62,7 +64,7 @@ sealed interface PermissionsState {
         val items: List<TokenAllowance>,
         val refreshing: Boolean = false,
         val notice: Notice? = null,
-        /** The scan had to stop early (very many old permissions); Circle's tokens were checked first. */
+        /** Some permission may be missing: the list was cut short, or something could not be read. */
         val incomplete: Boolean = false,
     ) : PermissionsState
 
@@ -109,6 +111,10 @@ class PermissionsViewModel @Inject constructor(
 
     private var items: List<TokenAllowance> = emptyList()
     private var incomplete = false
+    private var loading: Job? = null
+
+    /** Permissions removed (and confirmed) here that the node may still report, with the amount they allowed. */
+    private val revoked = mutableMapOf<Pair<EvmAddress, EvmAddress>, BigInteger>()
 
     val approval = SigningApproval(seedVault, viewModelScope) { phrase ->
         val confirm = _state.value as? PermissionsState.Confirm ?: return@SigningApproval
@@ -117,6 +123,7 @@ class PermissionsViewModel @Inject constructor(
         when (val result = sender.send(phrase, quote)) {
             // The node may still report the old allowance for a moment, so hide the removed one from this reload.
             is SendResult.Done -> {
+                if (result.confirmed) revoked[confirm.item.token to confirm.item.spender] = confirm.item.amount
                 history.invalidate()
                 load(Notice.Removed, removed = confirm.item)
             }
@@ -128,9 +135,15 @@ class PermissionsViewModel @Inject constructor(
         load(notice = null)
     }
 
-    fun refresh() = load(notice = null)
+    /** Only from the list: a reload must not take the confirmation away from under the person. */
+    fun refresh() {
+        if (_state.value is PermissionsState.Confirm || _state.value == PermissionsState.Working) return
+        load(notice = null)
+    }
 
     fun onRemove(item: TokenAllowance) {
+        // A refresh still running would replace the confirmation with the list, and "Remove" would then do nothing.
+        loading?.cancel()
         _state.value = PermissionsState.Confirm(item)
         viewModelScope.launch {
             try {
@@ -195,17 +208,37 @@ class PermissionsViewModel @Inject constructor(
             if (removed == null) this else filterNot { it.token == removed.token && it.spender == removed.spender }
 
         _state.update { if (it is PermissionsState.Loaded) it.copy(refreshing = true, notice = notice) else PermissionsState.Loading }
-        viewModelScope.launch {
+        loading?.cancel()
+        loading = viewModelScope.launch {
             _state.value = try {
                 val report = scanner.scanReport(owner)
-                items = report.allowances.withoutRemoved()
+                items = hideRevoked(report).withoutRemoved()
                 incomplete = !report.complete
                 PermissionsState.Loaded(items, notice = notice, incomplete = incomplete)
             } catch (_: ChainException) {
                 items = items.withoutRemoved()
+                // What is on screen wasn't checked again, so it must not read as "nothing else is there".
+                incomplete = true
                 if (items.isEmpty() && removed == null) PermissionsState.Error else PermissionsState.Loaded(items, notice = notice, incomplete = incomplete)
             }
         }
+    }
+
+    /**
+     * Leaves out what was just removed while the node still answers with the old amount. Once a scan no longer finds
+     * it, the node has caught up, and the same app showing up again is a new permission.
+     */
+    private fun hideRevoked(report: AllowanceReport): List<TokenAllowance> {
+        val found = report.allowances.associateBy { it.token to it.spender }
+        revoked.entries.removeAll { (key, amount) ->
+            val item = found[key]
+            if (item != null) {
+                item.amount != amount
+            } else {
+                report.complete || (report.circleComplete && rpc.network.assetOf(key.first) != null)
+            }
+        }
+        return report.allowances.filterNot { (it.token to it.spender) in revoked }
     }
 
     override fun onCleared() = approval.clear()

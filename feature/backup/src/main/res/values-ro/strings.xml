@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Copia nu a fost salvată</string>
     <string name="cloud_failed_google">Google nu a dat acces. Încearcă din nou și permite dosarul ascuns al aplicației.</string>
     <string name="cloud_failed_upload">Nu am putut salva copia. Verifică conexiunea și încearcă din nou. Nimic nu a fost schimbat.</string>
+    <string name="cloud_replace_title">Există deja o altă copie</string>
+    <string name="cloud_replace_body">În Google Drive există o copie care, cu această parolă, nu deschide acest portofel. Poate aparține altui portofel sau este copia acestui portofel cu altă parolă. Dacă o înlocuiți, este ștearsă definitiv.</string>
+    <string name="cloud_replace_confirm">Înlocuiește și șterge copia veche</string>
+    <string name="cloud_replace_keep">Păstrează copia veche</string>
 </resources>

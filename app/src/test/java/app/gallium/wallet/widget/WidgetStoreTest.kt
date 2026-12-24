@@ -50,6 +50,16 @@ class WidgetStoreTest {
         assertEquals(WidgetState(balance = null, updatedAt = 0, hidden = true), store.state(CHAIN).first())
     }
 
+    @Test
+    fun hidingTwiceStaysHiddenUntilTheEye() = runBlocking {
+        store.save(CHAIN, "$12.50", now = 1_000)
+        store.hide()
+        store.hide()
+        assertEquals(true, store.state(CHAIN).first().hidden)
+        store.toggleHidden()
+        assertEquals(false, store.state(CHAIN).first().hidden)
+    }
+
     private companion object {
         const val CHAIN = 5042002L
         const val OTHER_CHAIN = 5042L

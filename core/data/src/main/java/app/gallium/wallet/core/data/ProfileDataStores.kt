@@ -21,6 +21,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * Opens preference DataStores per wallet profile. The real wallet keeps the store name it always had (so existing
@@ -84,6 +85,17 @@ class ProfileDataStores @Inject constructor(
     /** Contents of the store named [base] for the active profile; switches stores when the profile changes. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun data(base: String): Flow<Preferences> = active.flow.flatMapLatest { store(base, it).data.emptyOnReadError() }
+
+    /**
+     * True while the open wallet has a change that only lives in memory because its storage refused it
+     * ([SlotSettings.unsaved]). The real wallet's DataStores have no such state.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val unsaved: Flow<Boolean> = active.flow.flatMapLatest { profile ->
+        // The decoy may have been closed again by the time this runs: then there is nothing left to report.
+        val decoy = if (profile == WalletProfile.DECOY) runCatching { paths.decoySettings() }.getOrNull() else null
+        decoy?.unsaved ?: flowOf(false)
+    }
 
     /** Edits the store named [base] of the active profile. */
     suspend fun edit(base: String, transform: suspend (MutablePreferences) -> Unit) {

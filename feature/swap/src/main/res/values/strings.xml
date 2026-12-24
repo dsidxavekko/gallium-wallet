@@ -23,7 +23,7 @@
     <string name="swap_fee">Fee, at most</string>
     <string name="swap_fee_paid">The most this can cost, taken from your dollars. Usually it is much less.</string>
     <string name="swap_network">Network</string>
-    <string name="swap_steps_note">To swap, the wallet does %1$d quick steps in a row. You approve them all once, with your PIN or fingerprint. The exchange service (Uniswap) can use only %2$s of your money, and only for the next 30 minutes.</string>
+    <string name="swap_steps_note">To swap, the wallet does %1$d quick steps in a row. You approve them all once, with your PIN or fingerprint. The exchange service (Uniswap) can use only %2$s of your money, and only for the next 30 minutes. If the swap stops halfway, the permission for Permit2, Uniswap\'s helper, does not end by itself.</string>
     <string name="swap_slippage_note">Prices can shift a little in a few seconds. If you would get more than 0.2% less than shown here (that is 20 cents on every 100 dollars), the swap is cancelled and your money stays where it is.</string>
     <string name="swap_confirm">Swap</string>
     <string name="swap_use_pin">Use PIN instead</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">The swap didn\'t happen, for example because the price changed. Your money didn\'t move.</string>
     <string name="swap_failed_reverted">The swap failed. You only paid a tiny fee, and your money is safe.</string>
     <string name="swap_failed_unknown">The connection dropped, so we\'re not sure what happened. Check your balance before trying again, so you don\'t swap twice.</string>
-    <string name="swap_failed_approvals">One earlier step went through. It only lets the exchange service use this amount, and it ends by itself in 30 minutes. Nothing was swapped.</string>
+    <string name="swap_failed_approvals">An earlier step went through. Uniswap\'s permission to use your money ends after 30 minutes, but the permission for Permit2, Uniswap\'s helper, stays until you remove it in App permissions. Nothing was swapped.</string>
     <string name="swap_try_again">Back to wallet</string>
     <string name="swap_steps_title">What will happen</string>
     <string name="swap_step_approve_permit2">Allow Permit2 (Uniswap\'s helper) to move up to %1$s</string>

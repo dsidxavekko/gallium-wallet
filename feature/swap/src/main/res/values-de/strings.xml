@@ -23,7 +23,7 @@
     <string name="swap_fee">Gebühr, höchstens</string>
     <string name="swap_fee_paid">Das Meiste, was das kosten kann, abgebucht von deinen Dollar. Meist ist es viel weniger.</string>
     <string name="swap_network">Netzwerk</string>
-    <string name="swap_steps_note">Zum Tauschen macht die Wallet %1$d schnelle Schritte nacheinander. Du gibst sie alle auf einmal mit PIN oder Fingerabdruck frei. Der Tauschdienst (Uniswap) kann nur %2$s deines Geldes nutzen, und nur für die nächsten 30 Minuten.</string>
+    <string name="swap_steps_note">Zum Tauschen macht die Wallet %1$d schnelle Schritte nacheinander. Du gibst sie alle auf einmal mit PIN oder Fingerabdruck frei. Der Tauschdienst (Uniswap) kann nur %2$s deines Geldes nutzen, und nur für die nächsten 30 Minuten. Bricht der Tausch mittendrin ab, endet die Berechtigung für Permit2, den Helfer von Uniswap, nicht von selbst.</string>
     <string name="swap_slippage_note">Preise können sich in wenigen Sekunden etwas verschieben. Wenn du mehr als 0,2 % weniger bekämst als hier gezeigt (das sind 20 Cent pro 100 Dollar), wird der Tausch abgebrochen und dein Geld bleibt, wo es ist.</string>
     <string name="swap_confirm">Tauschen</string>
     <string name="swap_use_pin">Stattdessen PIN nutzen</string>
@@ -52,7 +52,7 @@
     <string name="swap_failed_not_sent">Der Tausch hat nicht stattgefunden, zum Beispiel weil sich der Preis geändert hat. Dein Geld hat sich nicht bewegt.</string>
     <string name="swap_failed_reverted">Der Tausch ist fehlgeschlagen. Du hast nur eine winzige Gebühr bezahlt, und dein Geld ist sicher.</string>
     <string name="swap_failed_unknown">Die Verbindung ist abgebrochen, daher wissen wir nicht genau, was passiert ist. Prüfe dein Guthaben, bevor du es erneut versuchst, damit du nicht doppelt tauschst.</string>
-    <string name="swap_failed_approvals">Ein früherer Schritt ist durchgegangen. Er erlaubt dem Tauschdienst nur, diesen Betrag zu nutzen, und endet nach 30 Minuten von selbst. Es wurde nichts getauscht.</string>
+    <string name="swap_failed_approvals">Ein früherer Schritt ist durchgegangen. Die Berechtigung von Uniswap, dein Geld zu nutzen, endet nach 30 Minuten, aber die Berechtigung für Permit2, den Helfer von Uniswap, bleibt, bis du sie unter „App-Berechtigungen“ entfernst. Es wurde nichts getauscht.</string>
     <string name="swap_try_again">Zurück zur Wallet</string>
     <string name="swap_steps_title">Was passiert</string>
     <string name="swap_step_approve_permit2">Permit2 (Helfer von Uniswap) erlauben, bis zu %1$s zu bewegen</string>

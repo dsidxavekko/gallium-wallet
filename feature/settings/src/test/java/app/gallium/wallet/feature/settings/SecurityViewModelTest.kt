@@ -1,12 +1,15 @@
 package app.gallium.wallet.feature.settings
 
 import app.gallium.wallet.core.data.ActiveProfile
+import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.WalletProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -26,10 +29,11 @@ class SecurityViewModelTest {
         biometrics: Boolean = true,
         active: ActiveProfile = ActiveProfile(),
         decoy: FakeDecoy = FakeDecoy(vault, active),
+        lock: AppLock = AppLock(vault).apply { unlock() },
     ): SecurityViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
-        return SecurityViewModel(vault, decoy, active, biometrics, dispatcher)
+        return SecurityViewModel(vault, decoy, active, biometrics, dispatcher, lock.locked)
     }
 
     private fun SecurityViewModel.type(digits: String) = digits.forEach(::onDigit)
@@ -178,6 +182,8 @@ class SecurityViewModelTest {
         assertFalse(overview.decoyExists)
         // Biometrics can't be turned on from inside the decoy either.
         assertFalse(overview.biometricsAvailable)
+        // ... without telling the person to add a fingerprint the phone already has.
+        assertTrue(overview.biometricsBlocked)
         vm.onBiometricsSwitch(true)
         assertTrue(vm.step.value is SecurityStep.Overview)
     }
@@ -199,5 +205,41 @@ class SecurityViewModelTest {
         vm.type("613947")
         advanceUntilIdle()
         assertEquals(SecurityStep.ConfirmNewPin(), vm.step.value)
+    }
+
+    @Test
+    fun aCheckThatFinishesAfterBackChangesNothing() = runTest {
+        val vault = FakeVault()
+        val vm = viewModel(vault)
+        vm.onChangePin()
+        vm.type("482915")
+        vm.onBack()
+        advanceUntilIdle()
+        assertTrue(vm.step.value is SecurityStep.Overview)
+    }
+
+    @Test
+    fun lockingTheAppForgetsTheCheckedPin() = runTest {
+        val vault = FakeVault()
+        val lock = AppLock(vault).apply { unlock() }
+        val vm = viewModel(vault, lock = lock)
+        vm.onChangePin()
+        vm.type("482915")
+        advanceUntilIdle()
+        lock.lock()
+        runCurrent()
+        assertTrue(vm.step.value is SecurityStep.Overview)
+    }
+
+    @Test
+    fun thePadComesBackWhenThePauseIsOver() = runTest {
+        val vault = FakeVault().apply { lockedFor = 30_000 }
+        val vm = viewModel(vault)
+        vm.onChangePin()
+        vm.type("000001")
+        runCurrent()
+        assertTrue((vm.step.value as SecurityStep.CurrentPin).lockedOut)
+        advanceTimeBy(30_001)
+        assertFalse((vm.step.value as SecurityStep.CurrentPin).lockedOut)
     }
 }

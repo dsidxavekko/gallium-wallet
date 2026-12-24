@@ -70,6 +70,12 @@ enum class TokenFinding(val severity: Severity) {
     /** It has an owner or admin with special powers. */
     HasOwner(Severity.Caution),
 
+    /** It hands its work to other code that the check couldn't find, so what that code can do is unknown. */
+    HiddenCode(Severity.Caution),
+
+    /** The node failed to answer some questions about the token, so their red flags may be missing. */
+    CheckIncomplete(Severity.Caution),
+
     /** The source code isn't published on the explorer, so few people can review it. */
     SourceNotPublished(Severity.Info),
 
@@ -94,6 +100,10 @@ data class TokenFacts(
     /** Null when the explorer didn't answer. */
     val sourceVerified: Boolean?,
     val transferTest: TransferTest,
+    /** False when the code that really runs behind a proxy couldn't be found. */
+    val codeResolved: Boolean = true,
+    /** False when the node answered some question with an error other than a revert. */
+    val complete: Boolean = true,
 )
 
 enum class TokenPower { Mint, Blacklist, Pause, Fees, Roles }
@@ -123,6 +133,9 @@ object TokenRisk {
             if (TokenPower.Fees in facts.powers) add(TokenFinding.CanChangeFees)
             if (facts.upgradeable) add(TokenFinding.Upgradeable)
             if (facts.hasOwner || TokenPower.Roles in facts.powers) add(TokenFinding.HasOwner)
+            // Circle's tokens are known by their address: nothing about them hangs on these answers.
+            if (facts.official == null && !facts.codeResolved) add(TokenFinding.HiddenCode)
+            if (facts.official == null && !facts.complete) add(TokenFinding.CheckIncomplete)
             if (facts.sourceVerified == false) add(TokenFinding.SourceNotPublished)
             if (facts.transferTest == TransferTest.Unchecked && facts.answersLikeToken) add(TokenFinding.TransferUnchecked)
         }.sortedBy { it.severity }
@@ -163,20 +176,34 @@ object TokenRisk {
         }
     }
 
-    /** Upper-case letters and digits only, with common look-alike letters (Cyrillic, Greek, full-width) mapped to Latin. */
+    /**
+     * [text] reduced to what it reads as: upper-case letters and digits, with accents removed and look-alike letters
+     * (Cyrillic, Greek, small capitals, struck-through ones) mapped to Latin. A letter with no Latin look-alike stays
+     * as it is, so that dropping it can't turn another name into one of Circle's.
+     */
     fun fold(text: String): String = buildString {
-        // NFKC first: mathematical (𝐔𝐒𝐃𝐂), circled (Ⓤ), full-width and other compatibility letters become plain ones.
-        for (c in Normalizer.normalize(text, Normalizer.Form.NFKC)) {
-            val mapped = LOOK_ALIKES[c] ?: c
-            val upper = mapped.uppercaseChar()
+        // NFKD: mathematical, circled and full-width letters become plain ones, and accents come apart from their
+        // letters. NFD first would not do the former, NFKC would glue the accents back on.
+        val plain = Normalizer.normalize(text, Normalizer.Form.NFKD)
+        var i = 0
+        while (i < plain.length) {
+            val cp = plain.codePointAt(i)
+            i += Character.charCount(cp)
+            val alike = if (Character.isBmpCodePoint(cp)) LOOK_ALIKES[cp.toChar()] ?: DRAWN_ALIKE[cp.toChar()] else boxedLetter(cp)
             when {
-                upper in 'A'..'Z' || upper in '0'..'9' -> append(upper)
-                // Full-width Ａ..Ｚ / ０..９.
-                upper in 'Ａ'..'Ｚ' -> append('A' + (upper - 'Ａ'))
-                upper in '０'..'９' -> append('0' + (upper - '０'))
+                alike != null -> append(alike.uppercaseChar())
+                cp in INVISIBLE_LETTERS -> Unit
+                // Accents are marks, not letters, and go here with punctuation, spaces and symbols.
+                Character.isLetterOrDigit(cp) -> appendCodePoint(Character.toUpperCase(cp))
             }
         }
     }
+
+    /** Letters on a dark circle or square: they read as letters, have no compatibility form and count as symbols. */
+    private fun boxedLetter(cp: Int): Char? = listOf(0x1F150, 0x1F170).firstOrNull { cp in it..it + 25 }?.let { 'A' + (cp - it) }
+
+    /** [text] with letters of other alphabets that imitate Latin ones replaced, and everything else untouched. */
+    internal fun latinLookAlikes(text: String): String = String(CharArray(text.length) { LOOK_ALIKES[text[it]] ?: text[it] })
 
     // Also the names the app itself shows for Circle's tokens ("US Dollar", "Euro"): a stranger's token called that
     // would look like the real thing on Home.
@@ -185,7 +212,7 @@ object TokenRisk {
         "USDOLLAR", "USDOLLARS", "DOLLAR", "DOLLARS", "USD", "EURO", "EUROS", "EUR",
     )
     private val CIRCLE_WORDS = listOf("USDC", "EURC", "USYC", "CIRCLE")
-    private val LINK = Regex("""https?:|www\.|t\.me/|\.(com|io|xyz|org|net|app|finance|site|online|top|vip|club|cc|gift|to|me|ly|link|claims?)\b""")
+    private val LINK = Regex("""https?:|www\.|t\.me/|\.(com|io|xyz|org|net|app|finance|site|online|top|vip|club|cc|gift|to|me|ly|link|claims?|help|support|bot)\b""")
     private val SCAM_WORDS = listOf("claim", "reward", "airdrop", "visit", "voucher", "bonus", "gift", "free ")
     private val LOOK_ALIKES: Map<Char, Char> = mapOf(
         // Cyrillic
@@ -198,6 +225,27 @@ object TokenRisk {
         // Latin look-alikes
         'ı' to 'i', 'ℂ' to 'C', 'Ⅽ' to 'C', 'ⅽ' to 'c', 'ꓴ' to 'U', 'ꓢ' to 'S', 'ꓓ' to 'D', 'Ꭰ' to 'D', 'Ꮯ' to 'C',
     )
+
+    /**
+     * Further look-alikes, for [fold] only: in [lookAlikeKey] they would make honest names such as "Łukasz" and
+     * "Lukasz" count as one.
+     */
+    private val DRAWN_ALIKE: Map<Char, Char> = mapOf(
+        // Small capitals.
+        'ᴀ' to 'A', 'ʙ' to 'B', 'ᴄ' to 'C', 'ᴅ' to 'D', 'ᴇ' to 'E', 'ꜰ' to 'F', 'ɢ' to 'G', 'ʜ' to 'H', 'ɪ' to 'I',
+        'ᴊ' to 'J', 'ᴋ' to 'K', 'ʟ' to 'L', 'ᴍ' to 'M', 'ɴ' to 'N', 'ᴏ' to 'O', 'ᴘ' to 'P', 'ʀ' to 'R', 'ꜱ' to 'S',
+        'ᴛ' to 'T', 'ᴜ' to 'U', 'ᴠ' to 'V', 'ᴡ' to 'W', 'ʏ' to 'Y', 'ᴢ' to 'Z',
+        // Struck-through and barred letters, which don't decompose.
+        'Đ' to 'D', 'đ' to 'd', 'Ɖ' to 'D', 'Ø' to 'O', 'ø' to 'o', 'Ł' to 'L', 'ł' to 'l', 'Ħ' to 'H', 'ħ' to 'h',
+        'Ŧ' to 'T', 'ŧ' to 't', 'Ʉ' to 'U', 'ʉ' to 'u', 'Ȼ' to 'C', 'ȼ' to 'c', 'Ɇ' to 'E', 'ɇ' to 'e', 'Ɍ' to 'R',
+        // Other alphabets.
+        'ꓚ' to 'C', 'ꓰ' to 'E', 'ꓳ' to 'O', 'ꓣ' to 'R', 'Ꭼ' to 'E', 'Ꮪ' to 'S', 'Ꮢ' to 'R', 'ᑌ' to 'U', 'ᑕ' to 'C',
+        'ᗞ' to 'D', 'ᔕ' to 'S', 'Օ' to 'O', 'օ' to 'o', 'Ⲥ' to 'C', 'ⲥ' to 'c', 'Ⲟ' to 'O', 'ⲟ' to 'o',
+        'м' to 'M', 'т' to 'T', 'н' to 'H', 'к' to 'K', 'в' to 'B',
+    )
+
+    /** Fillers that count as letters but draw nothing: keeping them would let them hide inside a name. */
+    private val INVISIBLE_LETTERS = setOf(0x115F, 0x1160, 0x3164, 0xFFA0)
 }
 
 /** Reading a contract's abilities from its bytecode. */
@@ -225,6 +273,21 @@ object Bytecode {
         val suffix = Hex.encode(code.copyOfRange(MINIMAL_PREFIX.size + 20, code.size))
         if (prefix != Hex.encode(MINIMAL_PREFIX) || suffix != Hex.encode(MINIMAL_SUFFIX)) return null
         return Abi.address(ByteArray(12) + code.copyOfRange(MINIMAL_PREFIX.size, MINIMAL_PREFIX.size + 20))
+    }
+
+    /**
+     * Whether [code] passes calls on (DELEGATECALL) and doesn't handle transfer() itself: then what a token does is
+     * written somewhere else.
+     */
+    fun delegatesTransfer(code: ByteArray): Boolean {
+        var i = 0
+        var delegates = false
+        while (i < code.size && !delegates) {
+            val op = code[i].toInt() and 0xFF
+            delegates = op == DELEGATECALL
+            i += if (op in PUSH1..PUSH32) op - PUSH1 + 2 else 1
+        }
+        return delegates && Erc20.TRANSFER !in pushedSelectors(code)
     }
 
     /** "0x40c10f19" for "mint(address,uint256)". */
@@ -255,6 +318,7 @@ object Bytecode {
     private const val PUSH1 = 0x60
     private const val PUSH4 = 0x63
     private const val PUSH32 = 0x7f
+    private const val DELEGATECALL = 0xf4
     private const val MINIMAL_PROXY_SIZE = 45
     private val MINIMAL_PREFIX = Hex.decode("0x363d3d373d3d3d363d73")
     private val MINIMAL_SUFFIX = Hex.decode("0x5af43d82803e903d91602b57fd5bf3")
@@ -263,7 +327,8 @@ object Bytecode {
 /**
  * Gathers [TokenFacts] from the chain and the explorer and judges them with [TokenRisk].
  * Explorer failures (it limits requests per IP) only make the report less complete, never fail it.
- * Reports are kept for a few minutes: the same token shows up in history, Send and the asset list.
+ * Reports are kept for a few minutes: the same token shows up in history, Send and the asset list. A report made
+ * while the node failed to answer something is not kept, so the next look asks again.
  */
 @Singleton
 class TokenInspector @Inject constructor(
@@ -278,46 +343,90 @@ class TokenInspector @Inject constructor(
     suspend fun inspect(token: EvmAddress, holder: EvmAddress? = null, nowMillis: Long = System.currentTimeMillis()): TokenReport {
         val key = token to holder
         cache[key]?.let { (at, report) -> if (nowMillis - at < CACHE_MILLIS) return report }
-        return TokenRisk.assess(facts(token, holder)).also { cache[key] = nowMillis to it }
+        val unknown = Unanswered()
+        val report = TokenRisk.assess(facts(token, holder, unknown))
+        if (unknown.calls == 0 && !unknown.transfer) cache[key] = nowMillis to report
+        return report
     }
 
-    private suspend fun facts(token: EvmAddress, holder: EvmAddress?): TokenFacts {
+    /** What the node didn't answer: neither a "yes" nor a "no" may be read into these. */
+    private class Unanswered {
+        var calls = 0
+        var transfer = false
+    }
+
+    /** The code behind a token: every contract it passes its calls through. */
+    private class Logic(val code: List<ByteArray>, val upgradeable: Boolean, val resolved: Boolean)
+
+    private suspend fun facts(token: EvmAddress, holder: EvmAddress?, unknown: Unanswered): TokenFacts {
         val official = network.assetOf(token)
         val code = rpc.code(token)
         if (code.isEmpty()) {
             return TokenFacts(token, official, false, false, null, null, emptySet(), false, false, null, TransferTest.Unchecked)
         }
-        val (logic, upgradeable) = logicCode(token, code)
-        val selectors = Bytecode.pushedSelectors(code) + logic.flatMap(Bytecode::pushedSelectors)
-        val totalSupply = callOrNull(token, Hex.decode(TOTAL_SUPPLY))?.takeIf { it.size >= Abi.WORD }
-        val probeBalance = callOrNull(token, Erc20.balanceOf(PROBE))?.takeIf { it.size >= Abi.WORD }
-        val answersLikeToken = totalSupply != null && probeBalance != null
+        val logic = logicCode(token, code, unknown)
+        val selectors = Bytecode.pushedSelectors(code) + logic.code.flatMap(Bytecode::pushedSelectors)
+        val before = unknown.calls
+        val totalSupply = callOrNull(token, Hex.decode(TOTAL_SUPPLY), unknown)?.takeIf { it.size >= Abi.WORD }
+        val probeBalance = callOrNull(token, Erc20.balanceOf(PROBE), unknown)?.takeIf { it.size >= Abi.WORD }
+        val answered = totalSupply != null && probeBalance != null
+        // A node that failed to answer doesn't show that this isn't a token.
+        val answersLikeToken = answered || unknown.calls > before
+        val name = callOrNull(token, Hex.decode(NAME), unknown)?.let { runCatching { Abi.string(it) }.getOrNull() }?.let(::clean)
+        val symbol = callOrNull(token, Hex.decode(Erc20.SYMBOL), unknown)?.let { runCatching { Abi.string(it) }.getOrNull() }?.let(::clean)
+        val hasOwner = hasOwner(token, unknown)
+        val sourceVerified = runCatching { explorer.isVerified(token) }.getOrNull()
+        val transferTest = if (answered) transferTest(token, holder, unknown) else TransferTest.Unchecked
         return TokenFacts(
             token = token,
             official = official,
             hasCode = true,
             answersLikeToken = answersLikeToken,
-            name = callOrNull(token, Hex.decode(NAME))?.let { runCatching { Abi.string(it) }.getOrNull() }?.let(::clean),
-            symbol = callOrNull(token, Hex.decode(Erc20.SYMBOL))?.let { runCatching { Abi.string(it) }.getOrNull() }?.let(::clean),
+            name = name,
+            symbol = symbol,
             powers = Bytecode.powers(selectors),
-            upgradeable = upgradeable,
-            hasOwner = hasOwner(token),
-            sourceVerified = runCatching { explorer.isVerified(token) }.getOrNull(),
-            transferTest = if (answersLikeToken) transferTest(token, holder) else TransferTest.Unchecked,
+            upgradeable = logic.upgradeable,
+            hasOwner = hasOwner,
+            sourceVerified = sourceVerified,
+            transferTest = transferTest,
+            codeResolved = logic.resolved,
+            complete = unknown.calls == 0,
         )
     }
 
-    /** The code that actually runs behind [token]: for a proxy, its implementation (and whether it can be swapped). */
-    private suspend fun logicCode(token: EvmAddress, code: ByteArray): Pair<List<ByteArray>, Boolean> {
-        Bytecode.minimalProxyTarget(code)?.let { target -> return listOf(rpc.code(target)) to false }
-        for (slot in IMPLEMENTATION_SLOTS) {
-            val implementation = slotAddress(token, slot) ?: continue
-            return listOf(rpc.code(implementation)) to true
+    /**
+     * The code that actually runs behind [token]: for a proxy its implementation, for a proxy of a proxy the next one
+     * too, up to [MAX_PROXY_HOPS]. All of it runs on the token's own storage, so that is where the slots are read.
+     */
+    private suspend fun logicCode(token: EvmAddress, code: ByteArray, unknown: Unanswered): Logic {
+        val found = ArrayList<ByteArray>()
+        val seen = hashSetOf(token)
+        var current = code
+        var upgradeable = false
+        for (hop in 0..MAX_PROXY_HOPS) {
+            val clone = Bytecode.minimalProxyTarget(current)
+            var target = clone
+            // Past the first hop, only code that doesn't do the work itself is looked at as one more proxy.
+            if (clone == null && (hop == 0 || Bytecode.delegatesTransfer(current))) {
+                target = IMPLEMENTATION_SLOTS.firstNotNullOfOrNull { slot -> slotAddress(token, slot)?.takeIf { it !in seen } }
+                if (target != null) upgradeable = true
+                if (target == null) {
+                    val beacon = slotAddress(token, BEACON_SLOT)
+                    if (beacon != null) {
+                        upgradeable = true
+                        target = callOrNull(beacon, Hex.decode(IMPLEMENTATION), unknown)?.takeIf { it.size >= Abi.WORD }
+                            ?.let { runCatching { Abi.address(it.copyOf(Abi.WORD)) }.getOrNull() }
+                            ?: return Logic(found, upgradeable, resolved = false)
+                    }
+                }
+            }
+            if (target == null) return Logic(found, upgradeable, resolved = !Bytecode.delegatesTransfer(current))
+            if (hop == MAX_PROXY_HOPS || !seen.add(target)) break
+            current = rpc.code(target)
+            if (current.isEmpty()) break
+            found += current
         }
-        val beacon = slotAddress(token, BEACON_SLOT) ?: return emptyList<ByteArray>() to false
-        val implementation = callOrNull(beacon, Hex.decode(IMPLEMENTATION))?.takeIf { it.size >= Abi.WORD }
-            ?.let { runCatching { Abi.address(it.copyOf(Abi.WORD)) }.getOrNull() }
-        return listOfNotNull(implementation?.let { rpc.code(it) }) to true
+        return Logic(found, upgradeable, resolved = false)
     }
 
     private suspend fun slotAddress(contract: EvmAddress, slot: String): EvmAddress? {
@@ -326,9 +435,9 @@ class TokenInspector @Inject constructor(
         return runCatching { Abi.address(word) }.getOrNull()
     }
 
-    private suspend fun hasOwner(token: EvmAddress): Boolean {
+    private suspend fun hasOwner(token: EvmAddress, unknown: Unanswered): Boolean {
         for (selector in listOf(OWNER, GET_OWNER)) {
-            val result = callOrNull(token, Hex.decode(selector))?.takeIf { it.size >= Abi.WORD } ?: continue
+            val result = callOrNull(token, Hex.decode(selector), unknown)?.takeIf { it.size >= Abi.WORD } ?: continue
             return Abi.uint(result.copyOf(Abi.WORD)).signum() != 0
         }
         return false
@@ -339,9 +448,9 @@ class TokenInspector @Inject constructor(
      * otherwise the largest ordinary-wallet holders. Contracts (pools, the token's own minter) are skipped:
      * scam tokens usually let those move freely and block everyone else.
      */
-    private suspend fun transferTest(token: EvmAddress, holder: EvmAddress?): TransferTest {
+    private suspend fun transferTest(token: EvmAddress, holder: EvmAddress?, unknown: Unanswered): TransferTest {
         val candidates = buildList {
-            if (holder != null && balanceOf(token, holder).signum() > 0) add(holder)
+            if (holder != null && balanceOf(token, holder, unknown).signum() > 0) add(holder)
             if (size < MAX_TEST_HOLDERS) {
                 runCatching { explorer.tokenHolders(token) }.getOrNull().orEmpty()
                     .filter { !it.isContract && it.units.signum() > 0 && it.address != holder }
@@ -356,6 +465,7 @@ class TokenInspector @Inject constructor(
             } catch (e: ChainException) {
                 // Only a revert says the token refused; other node errors (e.g. Arc's "Blocked address") prove nothing.
                 val reverted = e.revertData != null || (e.rejectedByNode && e.message.orEmpty().contains("revert", ignoreCase = true))
+                if (!reverted) unknown.transfer = true
                 return if (reverted) TransferTest.Blocked else TransferTest.Unchecked
             }
             // Tokens may return nothing (old USDT style) or a bool; an explicit false means it refused.
@@ -364,14 +474,21 @@ class TokenInspector @Inject constructor(
         return TransferTest.Works
     }
 
-    private suspend fun balanceOf(token: EvmAddress, owner: EvmAddress): BigInteger =
-        callOrNull(token, Erc20.balanceOf(owner))?.takeIf { it.size >= Abi.WORD }?.let { Abi.uint(it.copyOf(Abi.WORD)) } ?: BigInteger.ZERO
+    private suspend fun balanceOf(token: EvmAddress, owner: EvmAddress, unknown: Unanswered): BigInteger =
+        callOrNull(token, Erc20.balanceOf(owner), unknown)?.takeIf { it.size >= Abi.WORD }?.let { Abi.uint(it.copyOf(Abi.WORD)) } ?: BigInteger.ZERO
 
-    /** A call the token may not support: a revert means "no", only a dead network is an error. */
-    private suspend fun callOrNull(to: EvmAddress, data: ByteArray): ByteArray? = try {
+    /**
+     * A call the token may not support: a revert means "no". Any other error from the node means "not known" and is
+     * counted in [unknown]; only a dead network is an error.
+     */
+    private suspend fun callOrNull(to: EvmAddress, data: ByteArray, unknown: Unanswered): ByteArray? = try {
         rpc.call(to, data)
     } catch (e: ChainException) {
-        if (e.revertData != null || e.rejectedByNode) null else throw e
+        if (e.revertData == null) {
+            if (!e.rejectedByNode) throw e
+            if (!EXECUTION_FAILED.containsMatchIn(e.message.orEmpty())) unknown.calls++
+        }
+        null
     }
 
     /** Hidden and direction-changing characters out, length cut; a link stays, since a link in a name is a red flag ([TokenRisk]). */
@@ -380,6 +497,8 @@ class TokenInspector @Inject constructor(
     private companion object {
         const val CACHE_MILLIS = 10 * 60 * 1000L
         const val MAX_TEST_HOLDERS = 2
+        const val MAX_PROXY_HOPS = 3
+        val EXECUTION_FAILED = Regex("revert|invalid opcode|invalid jump", RegexOption.IGNORE_CASE)
         const val MAX_NAME_LENGTH = 40
         const val NAME = "0x06fdde03"
         const val TOTAL_SUPPLY = "0x18160ddd"

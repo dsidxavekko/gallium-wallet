@@ -14,9 +14,9 @@
     <string name="term_address">アドレス</string>
     <string name="term_address_meaning">ウォレットの番号で、銀行の口座番号のようなものです。お金を送ってもらうときに教えます。0xで始まり、誰に見せても安全です。</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Circleが発行するデジタルドルです。1 USDCは常に1米ドルの価値です。ネットワーク手数料の支払いにも使います。</string>
+    <string name="term_usdc_meaning">Circleが発行するデジタルドルです。1 USDCは1米ドルの価値を保つように作られています。ネットワーク手数料の支払いにも使います。</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Circleが発行するデジタルユーロです。1 EURCは常に1ユーロの価値です。</string>
+    <string name="term_eurc_meaning">Circleが発行するデジタルユーロです。1 EURCは1ユーロの価値を保つように作られています。</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">利息がつくトークンです。Circleが承認したアドレスだけが持てます。合計残高には含まれません。</string>
     <string name="term_arc">Arc</string>

@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Pengaturan</string>
+    <string name="settings_unsaved">Beberapa perubahan tidak dapat disimpan dan akan hilang saat aplikasi ditutup atau dikunci.</string>
     <string name="settings_section_wallet">Dompet</string>
     <string name="settings_section_alerts">Notifikasi</string>
     <string name="settings_incoming_alerts">Uang diterima</string>
-    <string name="settings_incoming_alerts_hint">Dapatkan notifikasi saat uang masuk. Diperiksa sekitar setiap 15 menit; jumlahnya disembunyikan saat ponsel Anda terkunci.</string>
+    <string name="settings_incoming_alerts_hint">Dapatkan notifikasi saat uang masuk. Diperiksa sekitar setiap 15 menit; notifikasi tidak pernah menampilkan jumlahnya.</string>
     <string name="settings_suspicious_alerts">Aktivitas mencurigakan</string>
     <string name="settings_suspicious_alerts_hint">Dapatkan peringatan jika dompet Anda mengirim pembayaran dari tempat lain, uang keluar tanpa pembayaran, atau aplikasi baru dapat membelanjakan uang Anda. Diperiksa sekitar setiap 15 menit; detailnya disembunyikan saat ponsel Anda terkunci.</string>
     <string name="settings_alerts_blocked_title">Notifikasi mati</string>
@@ -34,6 +35,7 @@
     <string name="security_biometrics">Buka dengan sidik jari atau wajah</string>
     <string name="security_biometrics_hint">Buka dompet dan setujui pembayaran tanpa mengetik PIN. PIN tetap selalu berfungsi.</string>
     <string name="security_biometrics_unavailable">Tambahkan sidik jari atau wajah di pengaturan ponsel Anda terlebih dahulu.</string>
+    <string name="security_biometrics_not_now">Tidak tersedia saat ini.</string>
     <string name="security_change_pin">Ubah PIN</string>
     <string name="security_change_pin_hint">Anda memerlukan PIN Anda saat ini</string>
     <string name="security_current_pin">Masukkan PIN Anda saat ini</string>
@@ -110,6 +112,7 @@
     <string name="decoy_done_body">Ketik PIN umpan di layar kunci untuk membukanya. Kirim sedikit uang ke alamatnya agar terlihat nyata.</string>
     <string name="decoy_done_button">Selesai</string>
     <string name="decoy_address">Alamat dompet umpan</string>
+    <string name="address_clip_label">Alamat dompet</string>
     <string name="decoy_copy">Salin alamat</string>
     <string name="decoy_status_on">Dompet umpan Anda sudah diatur.</string>
     <string name="decoy_change_pin">Ubah PIN umpan</string>

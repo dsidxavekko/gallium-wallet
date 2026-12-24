@@ -70,6 +70,8 @@ class TestTransferTest {
 
     @Test fun `without history only contacts and the own address count`() {
         assertFalse(TestTransfer.isKnown(anna, own, emptyList(), null))
+        // A payment that newer entries pushed out of the list still counts.
+        assertTrue(TestTransfer.isKnown(anna, own, emptyList(), emptyList(), recipients = listOf(anna)))
         assertTrue(TestTransfer.isKnown(anna, own, listOf(anna), null))
     }
 }

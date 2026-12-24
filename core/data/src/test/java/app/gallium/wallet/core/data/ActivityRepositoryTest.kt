@@ -4,7 +4,9 @@ import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.ApprovalEvent
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.ChainException
+import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.ExplorerApi
+import app.gallium.wallet.core.chain.KnownAddress
 import app.gallium.wallet.core.chain.ExplorerTokenTransfer
 import app.gallium.wallet.core.chain.ExplorerTx
 import app.gallium.wallet.core.chain.Usdc
@@ -42,10 +44,18 @@ class ActivityRepositoryTest {
         var calls = 0
         var busy = false
         val transfers = ArrayList<ExplorerTokenTransfer>()
+        val sent = ArrayList<ExplorerTx>()
+        var sentFails = false
+        var whileLoading: (() -> Unit)? = null
+        override suspend fun sentTransactions(address: EvmAddress): List<ExplorerTx> {
+            if (sentFails) throw ChainException("429", rateLimited = true)
+            return sent.toList()
+        }
         override suspend fun approvalEvents(owner: EvmAddress) = emptyList<ApprovalEvent>()
         override suspend fun contractName(address: EvmAddress): String? = null
         override suspend fun transactions(address: EvmAddress): List<ExplorerTx> {
             calls++
+            whileLoading?.invoke()
             if (busy) throw ChainException("429", rateLimited = true)
             return emptyList()
         }
@@ -77,6 +87,70 @@ class ActivityRepositoryTest {
         repo.invalidate()
         repo.refresh()
         assertEquals(4, explorer.calls)
+    }
+
+    private fun payment(hash: String, to: EvmAddress) = ExplorerTx(
+        hash, owner, to, TokenAmount(BigInteger.ONE, 18), ByteArray(0), TokenAmount.zero(18), false, clock / 1000, null,
+    )
+
+    @Test
+    fun somethingSentWhileTheExplorerAnswersIsAskedForAgain() = runTest {
+        val explorer = Explorer()
+        val repo = repository(explorer)
+        explorer.whileLoading = { repo.invalidate() }
+        repo.refresh()
+        explorer.whileLoading = null
+        repo.refresh()
+        assertEquals(2, explorer.calls)
+    }
+
+    @Test
+    fun aPastRecipientStaysKnownAfterNewerEntriesPushThePaymentOut() = runTest {
+        val explorer = Explorer().apply { sent += payment("0x01", friend) }
+        val repo = repository(explorer)
+        repo.refresh()
+        assertEquals(setOf(friend), repo.state.value.recipients)
+        explorer.sent.clear()
+        explorer.transfers += incoming("0x02", 1)
+        repo.refresh(force = true)
+        assertEquals(listOf("0x02"), repo.state.value.items!!.map { it.hash })
+        assertEquals(setOf(friend), repo.state.value.recipients)
+        assertTrue(repo.state.value.knownFromHistory().any { it.address == friend && it.source == KnownAddress.Source.SentTo })
+
+        // Kept in the file too: a new process knows it before the explorer answers.
+        explorer.busy = true
+        val restarted = repository(explorer)
+        restarted.refresh()
+        assertEquals(setOf(friend), restarted.state.value.recipients)
+    }
+
+    @Test
+    fun theHistoryStandsWithoutTheListOfOwnTransactions() = runTest {
+        val explorer = Explorer().apply {
+            sentFails = true
+            transfers += incoming("0x01", 150)
+        }
+        val repo = repository(explorer)
+        repo.refresh()
+        assertEquals(1, repo.state.value.items!!.size)
+        assertNull(repo.state.value.problem)
+    }
+
+    @Test
+    fun theNoteOfAReceivedTokenIsKeptOnceRead() = runTest {
+        val note = "0x474e01" + "00".repeat(125)
+        val explorer = Explorer().apply { transfers += incoming("0x01", 150) }
+        val repo = repository(explorer)
+        repo.refresh()
+        repo.keepNote("0x01", note)
+        assertEquals(note, repo.state.value.items!!.single().note)
+        repo.refresh(force = true)
+        assertEquals(note, repo.state.value.items!!.single().note)
+
+        explorer.busy = true
+        val restarted = repository(explorer)
+        restarted.refresh()
+        assertEquals(note, restarted.state.value.items!!.single().note)
     }
 
     @Test

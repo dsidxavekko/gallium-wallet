@@ -41,4 +41,8 @@
     <string name="cloud_failed_title">Záloha se neuložila</string>
     <string name="cloud_failed_google">Google nepovolil přístup. Zkuste to znovu a povolte skrytou složku aplikace.</string>
     <string name="cloud_failed_upload">Kopii se nepodařilo uložit. Zkontrolujte připojení a zkuste to znovu. Nic se nezměnilo.</string>
+    <string name="cloud_replace_title">Už je tam jiná záloha</string>
+    <string name="cloud_replace_body">Na vašem Google Disku je záloha, která se s tímto heslem neotevře jako tato peněženka. Může patřit jiné peněžence, nebo je to záloha této peněženky s jiným heslem. Nahrazením ji navždy smažete.</string>
+    <string name="cloud_replace_confirm">Nahradit a smazat starou zálohu</string>
+    <string name="cloud_replace_keep">Ponechat starou zálohu</string>
 </resources>

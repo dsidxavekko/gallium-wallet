@@ -51,4 +51,11 @@ class DeviceCheckTest {
         assertFalse(verdict.lost)
         assertArrayEquals(current, verdict.save)
     }
+
+    @Test
+    fun keysNeedAnUnlockedDeviceFromAndroid13WithAScreenLock() {
+        assertTrue(keysNeedUnlockedDevice(sdk = 33, deviceSecure = true))
+        assertFalse(keysNeedUnlockedDevice(sdk = 32, deviceSecure = true))
+        assertFalse(keysNeedUnlockedDevice(sdk = 36, deviceSecure = false))
+    }
 }

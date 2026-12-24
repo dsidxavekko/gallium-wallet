@@ -14,9 +14,9 @@
     <string name="term_address">Adresse</string>
     <string name="term_address_meaning">Die Nummer deiner Wallet, wie eine Kontonummer. Teile sie, damit dir Leute Geld senden können. Sie beginnt mit 0x und kann bedenkenlos jedem gezeigt werden.</string>
     <string name="term_usdc">USDC</string>
-    <string name="term_usdc_meaning">Ein digitaler Dollar von Circle. Ein USDC ist immer einen US-Dollar wert. Er bezahlt auch die Netzwerkgebühr.</string>
+    <string name="term_usdc_meaning">Ein digitaler Dollar von Circle. Ein USDC soll immer einen US-Dollar wert sein. Er bezahlt auch die Netzwerkgebühr.</string>
     <string name="term_eurc">EURC</string>
-    <string name="term_eurc_meaning">Ein digitaler Euro von Circle. Ein EURC ist immer einen Euro wert.</string>
+    <string name="term_eurc_meaning">Ein digitaler Euro von Circle. Ein EURC soll immer einen Euro wert sein.</string>
     <string name="term_usyc">USYC</string>
     <string name="term_usyc_meaning">Ein Token, der Zinsen bringt. Nur von Circle zugelassene Adressen können ihn halten. Er wird nicht in dein Gesamtguthaben eingerechnet.</string>
     <string name="term_arc">Arc</string>

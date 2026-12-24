@@ -32,9 +32,17 @@ object TestTransfer {
      * The user knows [recipient] if it is their own address, a saved contact or someone they already sent to.
      * Senders don't count: anyone can send you something, which says nothing about this address being right.
      */
-    fun isKnown(recipient: EvmAddress, own: EvmAddress?, contacts: Collection<EvmAddress>, history: List<Activity>?): Boolean =
+    fun isKnown(
+        recipient: EvmAddress,
+        own: EvmAddress?,
+        contacts: Collection<EvmAddress>,
+        history: List<Activity>?,
+        /** Addresses sent to in the past, also those no longer in [history]. */
+        recipients: Collection<EvmAddress> = emptyList(),
+    ): Boolean =
         recipient == own ||
             recipient in contacts ||
+            recipient in recipients ||
             history.orEmpty().any { item ->
                 val kind = item.kind
                 !item.failed && kind is Activity.Kind.Sent && kind.to == recipient

@@ -36,6 +36,9 @@ sealed interface CloudStep {
 
     data object Working : CloudStep
 
+    /** Drive already holds a backup this password does not open for this wallet: replace it or leave it. */
+    data object Replace : CloudStep
+
     data object Saved : CloudStep
 
     data class Failed(val reason: CloudFailure) : CloudStep
@@ -43,7 +46,8 @@ sealed interface CloudStep {
 
 /**
  * "Back up to Google Drive". Order: Google access, then the PIN or fingerprint, then a backup password, then upload.
- * The phrase is held only between the unlock and the end of the upload. The Google token lives in memory only.
+ * The phrase is held only between the unlock and the end of the upload, and is dropped when the app goes to the
+ * background before that. The Google token lives in memory only.
  */
 @HiltViewModel
 class CloudBackupViewModel internal constructor(
@@ -65,6 +69,15 @@ class CloudBackupViewModel internal constructor(
     private var token: String? = null
     private var phrase: SeedPhrase? = null
 
+    /** Kept only while [CloudStep.Replace] asks, so the password is not typed a third time. */
+    private var heldPassword: CharArray? = null
+
+    private var stopped = false
+
+    // The screen is built again after a rotation or an unlock, on the same step: what it has asked for is kept here.
+    private var googleAsked = false
+    private var unlockAsked = false
+
     val approval = SigningApproval(seedVault, viewModelScope, io) { unlocked ->
         phrase = unlocked
         _step.value = CloudStep.Password()
@@ -72,13 +85,29 @@ class CloudBackupViewModel internal constructor(
 
     fun onContinue() {
         if (isDecoy()) return
+        googleAsked = false
         _step.value = CloudStep.Connecting
     }
 
     fun onGoogleToken(accessToken: String) {
         if (_step.value != CloudStep.Connecting) return
         token = accessToken
+        unlockAsked = false
         _step.value = CloudStep.Unlock
+    }
+
+    /** True once per visit to [CloudStep.Connecting]: the screen then opens Google's consent without a tap. */
+    fun takeGoogleRequest(): Boolean {
+        if (_step.value != CloudStep.Connecting || googleAsked) return false
+        googleAsked = true
+        return true
+    }
+
+    /** True once per visit to [CloudStep.Unlock]: the screen then asks for the fingerprint or PIN without a tap. */
+    fun takeUnlockRequest(): Boolean {
+        if (_step.value != CloudStep.Unlock || unlockAsked) return false
+        unlockAsked = true
+        return true
     }
 
     fun onGoogleFailed() {
@@ -87,8 +116,6 @@ class CloudBackupViewModel internal constructor(
 
     /** Wipes both arrays. */
     fun onSubmit(password: CharArray, repeat: CharArray) {
-        val unlocked = phrase
-        val accessToken = token
         val error = when {
             !backup.isLongEnough(password) -> PasswordError.TooShort
             !backup.isStrongEnough(password) -> PasswordError.Weak
@@ -96,7 +123,7 @@ class CloudBackupViewModel internal constructor(
             else -> null
         }
         repeat.fill('0')
-        if (unlocked == null || accessToken == null || _step.value !is CloudStep.Password) {
+        if (phrase == null || token == null || _step.value !is CloudStep.Password) {
             password.fill('0')
             return
         }
@@ -105,17 +132,59 @@ class CloudBackupViewModel internal constructor(
             _step.value = CloudStep.Password(error)
             return
         }
+        upload(password, replace = false)
+    }
+
+    /** The person chose to delete the backup that is there and put this wallet's in its place. */
+    fun onReplace() {
+        if (_step.value != CloudStep.Replace) return
+        val password = heldPassword ?: return
+        heldPassword = null
+        upload(password, replace = true)
+    }
+
+    /** Takes ownership of [password]. */
+    private fun upload(password: CharArray, replace: Boolean) {
+        val unlocked = phrase ?: return
+        val accessToken = token ?: return
         _step.value = CloudStep.Working
         viewModelScope.launch {
-            val result = backup.backUp(unlocked, password, accessToken)
-            forget()
-            if (result == BackupResult.Saved) markBackedUp(now())
-            _step.value = when (result) {
-                BackupResult.Saved -> CloudStep.Saved
-                BackupResult.NeedsGoogle -> CloudStep.Failed(CloudFailure.Google)
-                BackupResult.Failed -> CloudStep.Failed(CloudFailure.Upload)
+            var held = false
+            try {
+                val result = backup.backUp(unlocked, password.copyOf(), accessToken, replace)
+                // Nobody is there to answer the question: don't keep the phrase waiting in the background for it.
+                if (result == BackupResult.OtherBackup && !stopped) {
+                    heldPassword = password
+                    held = true
+                    _step.value = CloudStep.Replace
+                    return@launch
+                }
+                forget()
+                if (result == BackupResult.Saved) markBackedUp(now())
+                _step.value = when (result) {
+                    BackupResult.Saved -> CloudStep.Saved
+                    BackupResult.OtherBackup -> CloudStep.Intro
+                    BackupResult.NeedsGoogle -> CloudStep.Failed(CloudFailure.Google)
+                    BackupResult.Failed -> CloudStep.Failed(CloudFailure.Upload)
+                }
+            } finally {
+                if (!held) password.fill('0')
             }
         }
+    }
+
+    /**
+     * The app went to the background: the PIN pad closes and a phrase that is only waiting for the person is dropped.
+     * An upload that is running finishes.
+     */
+    fun onStop() {
+        stopped = true
+        approval.cancel()
+        if (_step.value is CloudStep.Password || _step.value == CloudStep.Replace) onTryAgain()
+    }
+
+    fun onStart() {
+        stopped = false
     }
 
     fun onTryAgain() {
@@ -131,7 +200,7 @@ class CloudBackupViewModel internal constructor(
         }
         return when (_step.value) {
             CloudStep.Working -> true
-            CloudStep.Connecting, CloudStep.Unlock, is CloudStep.Password -> {
+            CloudStep.Connecting, CloudStep.Unlock, is CloudStep.Password, CloudStep.Replace -> {
                 onTryAgain()
                 true
             }
@@ -142,6 +211,8 @@ class CloudBackupViewModel internal constructor(
     private fun forget() {
         phrase = null
         token = null
+        heldPassword?.fill('0')
+        heldPassword = null
     }
 
     override fun onCleared() {

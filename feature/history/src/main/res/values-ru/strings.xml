@@ -19,6 +19,7 @@
     <string name="history_fees_hint">Небольшая плата, которую сеть берёт за каждую транзакцию, в долларах. Получать деньги бесплатно.</string>
     <string name="history_fees_truncated">Посчитано только по последним транзакциям. Более старых в списке нет.</string>
     <string name="history_to">Кому</string>
+    <string name="history_taken_note">Вы этого не отправляли. Эти деньги забрало приложение, которому вы выдали разрешение, или другой адрес. Проверьте «Разрешения приложений» в настройках.</string>
     <string name="history_from">От кого</string>
     <string name="history_app">Приложение</string>
     <string name="history_contract">Контракт</string>
@@ -48,7 +49,7 @@
     <string name="history_explain_retry">Попробовать снова</string>
     <string name="history_report">Пожаловаться на адрес</string>
     <string name="history_report_title">Пожаловаться на этот адрес?</string>
-    <string name="history_report_text">Мы проверим его вручную. Если это мошенники, других пользователей Gallium предупредят, прежде чем они заплатят на него. Отправляется только этот адрес.</string>
+    <string name="history_report_text">Мы проверим его вручную. Если это мошенники, других пользователей Gallium предупредят, прежде чем они заплатят на него. Отправляются только адрес, сеть и выбранная вами причина.</string>
     <string name="history_report_scam">Это мошенники</string>
     <string name="history_report_look_alike">Он копирует знакомый мне адрес</string>
     <string name="history_report_impersonation">Выдаёт себя за кого-то другого</string>

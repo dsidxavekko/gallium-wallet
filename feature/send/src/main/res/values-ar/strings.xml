@@ -46,8 +46,6 @@
     <string name="send_amount_network">تعذّر الوصول إلى الشبكة. تحقق من اتصالك وحاول مرة أخرى.</string>
 
     <string name="send_review_title">راجع ثم أرسل</string>
-    <string name="send_review_to">إلى</string>
-    <string name="send_review_amount">المبلغ</string>
     <string name="send_review_fee">رسوم الشبكة</string>
     <string name="send_review_network">الشبكة</string>
     <string name="send_review_fee_paid">تُدفع بـ USDC من رصيدك</string>
@@ -82,7 +80,7 @@
     <string name="scheduled_send_now">أرسل الآن</string>
     <string name="scheduled_cancel_transfer">إلغاء التحويل</string>
     <string name="scheduled_note">سنذكّرك في ذلك الوقت. لا يُرسل شيء حتى تؤكد برمز PIN أو بصمتك. قد تتأخر الهواتف قليلًا، مثلًا في وضع توفير البطارية.</string>
-    <string name="scheduled_note_no_reminders">الإشعارات متوقفة، فلن يصلك تذكير. لا يُرسل شيء حتى تؤكد. ستجده في الإعدادات ← التحويلات المجدولة.</string>
+    <string name="scheduled_note_no_reminders">الإشعارات متوقفة، فلن يصلك تذكير. لا يُرسل شيء حتى تؤكد. ستجده في الأدوات ← التحويلات المجدولة.</string>
 
     <string name="send_done_title">تم إرسال %1$s</string>
     <string name="send_done_to">إلى %1$s</string>
@@ -118,4 +116,9 @@
     <string name="send_reminder_left">لا يزال تذكيرك بإرسال %1$s محفوظًا، لأن هذه الدفعة كانت مختلفة.</string>
     <string name="send_reminder_remove">إزالة التذكير</string>
     <string name="send_from_link">تمت التعبئة من رابط دفع. يمكن لأي شخص إنشاء رابط، لذا تحقق من العنوان والمبلغ قبل الدفع.</string>
+    <string name="send_note_failed">تعذر التحقق مما إذا كان هذا الشخص يستطيع استلام الملاحظات. تحقق من اتصالك.</string>
+    <string name="send_note_retry">حاول مرة أخرى</string>
+    <string name="send_note_blocked">لا يمكن إرسال ملاحظتك مع هذه الدفعة. أزل الملاحظة للمتابعة.</string>
+    <string name="send_unknown_title">تحقق قبل الدفع مرة أخرى</string>
+    <string name="send_interrupted">أُغلق التطبيق أثناء إرسال هذه الدفعة، لذلك لا نعرف كيف انتهت. تحقق من السجل قبل المحاولة مرة أخرى، حتى لا تدفع مرتين.</string>
 </resources>
