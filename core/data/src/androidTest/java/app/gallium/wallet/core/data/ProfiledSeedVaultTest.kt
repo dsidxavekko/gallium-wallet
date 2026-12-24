@@ -17,6 +17,11 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import uniffi.duress_ffi.Admin
+import uniffi.duress_ffi.Profile
+import uniffi.duress_ffi.ProfileKind
+import uniffi.duress_ffi.Vault
+import uniffi.duress_ffi.VaultConfig
 
 @RunWith(AndroidJUnit4::class)
 class ProfiledSeedVaultTest {
@@ -174,7 +179,7 @@ class ProfiledSeedVaultTest {
         assertFalse(vault.isBiometricsEnabled())
         assertTrue(vault.hasWallet())
         try {
-            vault.createDecoy(decoyPhrase, decoyAddress, decoyPin.toCharArray(), "111222".toCharArray())
+            vault.createDecoy(decoyPhrase, decoyAddress, decoyPin.toCharArray(), "958372".toCharArray())
             fail("The decoy cannot create a decoy")
         } catch (_: IllegalStateException) {
         }
@@ -213,10 +218,10 @@ class ProfiledSeedVaultTest {
         vault.removeDecoy(realPin.toCharArray())
         assertEquals(
             PinCheck.Ok(Unit),
-            vault.createDecoy(decoyPhrase, decoyAddress, realPin.toCharArray(), "111222".toCharArray()),
+            vault.createDecoy(decoyPhrase, decoyAddress, realPin.toCharArray(), "958372".toCharArray()),
         )
         val afterRestart = vault()
-        assertEquals(PinCheck.Ok(WalletProfile.DECOY), afterRestart.unlock("111222".toCharArray()))
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), afterRestart.unlock("958372".toCharArray()))
     }
 
     @Test
@@ -225,13 +230,13 @@ class ProfiledSeedVaultTest {
         vault.unlock(realPin.toCharArray())
         assertEquals(
             PinCheck.Ok(Unit),
-            vault.changeDecoyPin(realPin.toCharArray(), decoyPin.toCharArray(), "111222".toCharArray()),
+            vault.changeDecoyPin(realPin.toCharArray(), decoyPin.toCharArray(), "958372".toCharArray()),
         )
 
         val afterRestart = vault()
         assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), afterRestart.unlock(decoyPin.toCharArray()))
-        assertEquals(PinCheck.Ok(WalletProfile.DECOY), afterRestart.unlock("111222".toCharArray()))
-        assertEquals(PinCheck.Ok(decoyPhrase), afterRestart.readPhrase("111222".toCharArray()))
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), afterRestart.unlock("958372".toCharArray()))
+        assertEquals(PinCheck.Ok(decoyPhrase), afterRestart.readPhrase("958372".toCharArray()))
     }
 
     @Test
@@ -240,12 +245,12 @@ class ProfiledSeedVaultTest {
         vault.unlock(realPin.toCharArray())
         assertEquals(
             PinCheck.Wrong(freeAttemptsLeft = 4),
-            vault.changeDecoyPin(wrongPin.toCharArray(), decoyPin.toCharArray(), "111222".toCharArray()),
+            vault.changeDecoyPin(wrongPin.toCharArray(), decoyPin.toCharArray(), "958372".toCharArray()),
         )
         // A right real PIN clears the count, so the wrong decoy PIN is the first failure again.
         assertEquals(
             PinCheck.Wrong(freeAttemptsLeft = 4),
-            vault.changeDecoyPin(realPin.toCharArray(), wrongPin.toCharArray(), "111222".toCharArray()),
+            vault.changeDecoyPin(realPin.toCharArray(), wrongPin.toCharArray(), "958372".toCharArray()),
         )
         // The decoy still has its old PIN.
         assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault().unlock(decoyPin.toCharArray()))
@@ -269,14 +274,14 @@ class ProfiledSeedVaultTest {
         vault.unlock(realPin.toCharArray())
         // From the real wallet: is this the decoy's PIN?
         assertEquals(NewPinCheck.Taken, vault.checkNewPin(decoyPin.toCharArray()))
-        assertEquals(NewPinCheck.Free, vault.checkNewPin("111222".toCharArray()))
+        assertEquals(NewPinCheck.Free, vault.checkNewPin("958372".toCharArray()))
         assertEquals(NewPinCheck.Free, vault.checkNewPin(realPin.toCharArray()))
 
         // From the decoy: is this the real PIN?
         val inDecoy = vault()
         inDecoy.unlock(decoyPin.toCharArray())
         assertEquals(NewPinCheck.Taken, inDecoy.checkNewPin(realPin.toCharArray()))
-        assertEquals(NewPinCheck.Free, inDecoy.checkNewPin("111222".toCharArray()))
+        assertEquals(NewPinCheck.Free, inDecoy.checkNewPin("958372".toCharArray()))
     }
 
     @Test
@@ -342,7 +347,7 @@ class ProfiledSeedVaultTest {
         val vault = both()
         assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault.unlock(decoyPin.toCharArray()))
         try {
-            vault.changePin(decoyPin.toCharArray(), "111222".toCharArray())
+            vault.changePin(decoyPin.toCharArray(), "958372".toCharArray())
             fail("Only the real PIN can change a slot's PIN")
         } catch (_: UnsupportedOperationException) {
         }
@@ -353,10 +358,10 @@ class ProfiledSeedVaultTest {
     fun theRealPinCanBeChanged() {
         val vault = both()
         vault.unlock(realPin.toCharArray())
-        assertEquals(PinCheck.Ok(Unit), vault.changePin(realPin.toCharArray(), "111222".toCharArray()))
+        assertEquals(PinCheck.Ok(Unit), vault.changePin(realPin.toCharArray(), "958372".toCharArray()))
         val afterRestart = vault()
         assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), afterRestart.unlock(realPin.toCharArray()))
-        assertEquals(PinCheck.Ok(WalletProfile.REAL), afterRestart.unlock("111222".toCharArray()))
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), afterRestart.unlock("958372".toCharArray()))
         assertTrue(afterRestart.hasDecoy())
         assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault().unlock(decoyPin.toCharArray()))
     }
@@ -456,5 +461,86 @@ class ProfiledSeedVaultTest {
             }
         }
         assertEquals(0L, restarted.pinLockoutRemaining())
+    }
+
+    @Test
+    fun weakPinsAreRefusedForEveryNewPin() {
+        fun refused(block: () -> Unit) {
+            try {
+                block()
+                fail("A weak PIN must be refused")
+            } catch (_: IllegalArgumentException) {
+            }
+        }
+        val weak = "000000"
+        refused { vault().save(realPhrase, realAddress, weak.toCharArray()) }
+        assertFalse(vault().hasWallet())
+        val vault = realOnly()
+        refused { vault.createDecoy(decoyPhrase, decoyAddress, realPin.toCharArray(), weak.toCharArray()) }
+        refused { vault.changePin(realPin.toCharArray(), weak.toCharArray()) }
+        vault.createDecoy(decoyPhrase, decoyAddress, realPin.toCharArray(), decoyPin.toCharArray())
+        refused { vault.changeDecoyPin(realPin.toCharArray(), decoyPin.toCharArray(), weak.toCharArray()) }
+        assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault().unlock(decoyPin.toCharArray()))
+    }
+
+    /** The count of all wrong tries since the real wallet was last opened: the last field of the counter file. */
+    private fun totalWrongTries(): Int {
+        val bytes = File(context.noBackupFilesDir, "${ProfilePaths.REAL_DIR}/attempts").readBytes()
+        return java.nio.ByteBuffer.wrap(bytes, bytes.size - 4, 4).int
+    }
+
+    @Test
+    fun onlyTheRealWalletForgetsTheTotalOfWrongTries() {
+        val vault = both()
+        vault.unlock(wrongPin.toCharArray())
+        vault.unlock(decoyPin.toCharArray())
+        assertEquals(1, totalWrongTries())
+        vault().unlock(realPin.toCharArray())
+        assertEquals(0, totalWrongTries())
+    }
+
+    private fun <T> admin(block: (Admin) -> T): T {
+        val config = VaultConfig(deviceSecret = DeviceSecret.get(context, vaultExists = true))
+        return Vault.withFile(paths.vaultFile().path, config).openAdmin(realPin.toByteArray()).use(block)
+    }
+
+    @Test
+    fun aDecoySlotLeftByACutShortSetupIsFreedAtTheNextRealUnlock() {
+        realOnly()
+        // As if the app had been killed between taking the slot and recording it.
+        val orphanPin = "958372"
+        admin { admin ->
+            admin.addDecoy(
+                orphanPin.toByteArray(),
+                Profile(
+                    decoyPhrase.reveal().encodeToByteArray(),
+                    """{"k":"d","a":"${decoyAddress.checksummed}"}""".encodeToByteArray(),
+                ),
+            )
+            admin.save(Profile(admin.profile().secret, """{"k":"r","u":true}""".encodeToByteArray()))
+        }
+
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), vault().unlock(realPin.toCharArray()))
+
+        assertTrue(admin { admin -> admin.profiles().none { it.kind == ProfileKind.DECOY } })
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), vault().unlock(orphanPin.toCharArray()))
+    }
+
+    @Test
+    fun whatACutShortMoveLeftBehindIsRemovedAtTheNextRealUnlock() {
+        KeystoreSeedVault(context, { KeystoreSeedVault.deviceTime(context) }, WalletProfile.REAL)
+            .save(realPhrase, realAddress, realPin.toCharArray())
+        val pinSlot = File(context.noBackupFilesDir, "${ProfilePaths.REAL_DIR}/pin.slot")
+        val saved = pinSlot.readBytes()
+        vault().unlock(realPin.toCharArray())
+        // As if the app had been killed right after the vault was made.
+        pinSlot.writeBytes(saved)
+        val legacyDecoy = File(context.noBackupFilesDir, ProfilePaths.LEGACY_DECOY_DIR).apply { mkdirs() }
+
+        assertEquals(PinCheck.Ok(WalletProfile.REAL), vault().unlock(realPin.toCharArray()))
+
+        assertFalse(pinSlot.exists())
+        assertFalse(legacyDecoy.exists())
+        assertEquals(PinCheck.Ok(realPhrase), vault().readPhrase(realPin.toCharArray()))
     }
 }

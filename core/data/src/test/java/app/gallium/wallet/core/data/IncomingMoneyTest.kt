@@ -57,6 +57,24 @@ class IncomingMoneyTest {
         assertEquals(Asset.EURC, found.single().asset)
     }
 
+    @Test
+    fun aNetworkFeeAloneDoesNotMakeIncomingEurosLookLikeASwap() {
+        val look = IncomingMoney.look(balances(usdc = "50", eurc = "0"), appSentSince = true, balances(usdc = "49.999", eurc = "20"))
+        assertEquals(Asset.EURC, look.received.single().asset)
+    }
+
+    @Test
+    fun aPaymentOfAnotherSizeDoesNotExplainIncomingDollarsAsASwap() {
+        val look = IncomingMoney.look(balances(usdc = "50", eurc = "20"), appSentSince = true, balances(usdc = "150", eurc = "10"))
+        assertEquals(Asset.USDC, look.received.single().asset)
+    }
+
+    @Test
+    fun aSwapIntoDollarsStaysQuiet() {
+        val look = IncomingMoney.look(balances(usdc = "1", eurc = "20"), appSentSince = true, balances(usdc = "12.5", eurc = "10"))
+        assertTrue(look.received.isEmpty())
+    }
+
     // The watcher that applies these rules is tested in WalletWatcherTest.
 
     // --- storage format ---

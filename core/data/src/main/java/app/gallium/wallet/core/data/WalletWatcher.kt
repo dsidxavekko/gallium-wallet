@@ -12,6 +12,7 @@ import java.math.BigInteger
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -110,7 +111,7 @@ class WalletWatcher internal constructor(
 
     /**
      * Throws [ChainException] when balances or the transaction count can't be read; nothing is saved then.
-     * A permission scan that fails only skips the permission check this time.
+     * A permission scan that fails, or misses part of Circle's tokens, only skips the permission check this time.
      *
      * [deliver] shows the report and says which parts reached the person. What could not be shown is not taken as
      * told: the next look finds it again.
@@ -125,15 +126,25 @@ class WalletWatcher internal constructor(
         // The address must be the real wallet's: the decoy may have been opened while it was read.
         if (openWallet() != WATCHED) return WatchReport.NOTHING
         looksStarted++
-        // Read before the chain: a payment sent in between then looks like "the app sent more" (quiet),
-        // never like "someone else sent it" (a false alarm).
-        val ownSent = watchStore.ownSent(WATCHED)
-        val balances = readBalances(owner)
-        val nonce = readNonce(owner)
+        val memory = watchStore.read(WATCHED)
+        // Our count is read before the chain's, so a payment counted here is certainly in the chain's count too.
+        var ownSent = watchStore.ownSent(WATCHED)
+        var balances = readBalances(owner)
+        var nonce = readNonce(owner)
+        // The other way round is not certain: a payment being sent right now is in the chain's count before the app
+        // has counted it (that happens once its receipt is in). So a surplus is looked at again before it is believed.
+        // Both are read anew each time: a payment sent meanwhile adds to both and can't explain away someone else's.
+        var waits = 0
+        while (waits < SETTLE_ATTEMPTS && sentElsewhere(memory, nonce, ownSent)) {
+            delay(SETTLE_MILLIS)
+            ownSent = watchStore.ownSent(WATCHED)
+            balances = readBalances(owner)
+            nonce = readNonce(owner)
+            waits++
+        }
         val permissions = if (suspicious) readPermissions?.let { read -> permissionsOrNull(read, owner) } else null
 
         val snapshot = balanceStore.read(WATCHED)
-        val memory = watchStore.read(WATCHED)
         // An older version made the previous look: assume the app was used, so nothing it did is called suspicious.
         val appUsed = snapshot.usesAtLook == null || snapshot.uses != snapshot.usesAtLook
 
@@ -200,6 +211,12 @@ class WalletWatcher internal constructor(
         watchStore.clear(WATCHED)
     }
 
+    /** Whether the wallet's count grew by more than the app sent since [memory] was taken. */
+    private fun sentElsewhere(memory: WatchMemory, nonce: BigInteger, ownSent: Long): Boolean {
+        val before = memory.nonce ?: return false
+        return nonce - before > BigInteger.valueOf((ownSent - memory.ownSent).coerceAtLeast(0))
+    }
+
     private suspend fun permissionsOrNull(read: suspend (EvmAddress) -> Set<PermissionKey>, owner: EvmAddress): Set<PermissionKey>? =
         try {
             read(owner)
@@ -207,14 +224,23 @@ class WalletWatcher internal constructor(
             null
         }
 
-    private companion object {
+    internal companion object {
         /** The decoy wallet has no alerts, so only the real one is ever watched. */
-        val WATCHED = WalletProfile.REAL
+        private val WATCHED = WalletProfile.REAL
 
+        /** A payment is counted when its receipt is in (at most 5 s after sending): wait a little longer than that. */
+        private const val SETTLE_ATTEMPTS = 3
+        private const val SETTLE_MILLIS = 5_000L
+
+        /**
+         * Only Circle's tokens: any contract can emit an Approval naming this wallet, and an alert for it would be a
+         * free way to scare the person into "fixing" it on a phishing site. A scan that may have missed one of
+         * Circle's counts as not having looked.
+         */
         fun permissionReader(scanner: AllowanceScanner): suspend (EvmAddress) -> Set<PermissionKey> = { owner ->
-            // Only Circle's tokens: any contract can emit an Approval naming this wallet, and an alert for it would
-            // be a free way to scare the person into "fixing" it on a phishing site.
-            scanner.scan(owner).filter { it.official != null }.map { PermissionKey(it.token, it.spender, it.unlimited) }.toSet()
+            val report = scanner.scanReport(owner)
+            if (!report.circleComplete) throw ChainException("Permissions could only be read in part")
+            report.allowances.filter { it.official != null }.map { PermissionKey(it.token, it.spender, it.unlimited) }.toSet()
         }
     }
 }

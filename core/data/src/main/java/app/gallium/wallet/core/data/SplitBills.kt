@@ -61,6 +61,12 @@ interface SplitBills {
     /** Returns once the file has been read, so an empty [bills] can be told from "not loaded yet". */
     suspend fun awaitLoaded()
 
+    /**
+     * Payments that were counted for a bill and no longer are (the bill was deleted, or the person said the match was
+     * wrong). One payment pays for one thing: they are never matched automatically again.
+     */
+    val spent: Set<String> get() = emptySet()
+
     /** Changes the list in one step: [change] always sees the latest saved bills. Nothing is written if it returns them unchanged. */
     suspend fun update(change: (List<SplitBill>) -> List<SplitBill>)
 }
@@ -89,10 +95,10 @@ object BillSettlement {
      * Marks a share as paid when [history] has a transfer of exactly that amount of the bill's asset from the
      * friend's address, made after the bill. One transfer pays one share: if a friend owes the same amount on
      * two bills, the older bill is settled first. Shares ticked by hand, bills of other networks and tokens that
-     * only look like Circle's are left alone.
+     * only look like Circle's are left alone, as are the payments in [spent].
      */
-    fun settle(bills: List<SplitBill>, history: List<Activity>, chainId: Long): List<SplitBill> {
-        val used = bills.flatMapTo(HashSet()) { bill -> bill.shares.mapNotNull { (it.paid as? SharePaid.Transfer)?.hash } }
+    fun settle(bills: List<SplitBill>, history: List<Activity>, chainId: Long, spent: Set<String> = emptySet()): List<SplitBill> {
+        val used = HashSet(spent).apply { addAll(transferHashes(bills)) }
         val incoming = history
             .filter { !it.failed && it.kind is Activity.Kind.Received }
             .sortedWith(compareBy<Activity> { it.timestamp }.thenBy { it.hash })
@@ -119,23 +125,32 @@ object BillSettlement {
         }
         return if (settled.isEmpty()) bills else bills.map { settled[it.id] ?: it }
     }
+
+    /** The payments that shares of [bills] are ticked off with. */
+    internal fun transferHashes(bills: List<SplitBill>): List<String> =
+        bills.flatMap { bill -> bill.shares.mapNotNull { (it.paid as? SharePaid.Transfer)?.hash } }
 }
 
 /**
  * One bill per block of lines: `B id asset totalUnits chainId createdAt`, then one `S address base64(name) units paid`
- * per share, where `paid` is `-`, `hand` or the transaction hash. Plain tokens, so a damaged line can only be skipped.
+ * per share, where `paid` is `-`, `hand` or the transaction hash. Before the bills, one `U hash` line per spent payment
+ * (see [SplitBills.spent]); files from before there were any have none. Plain tokens, so a damaged line can only be skipped.
  */
 internal object SplitBillCodec {
     /** More than this is a damaged file, not a person's bills. */
     const val MAX_BILLS = 100
     const val MAX_SHARES = 50
-    private const val MAX_LINES = MAX_BILLS * (MAX_SHARES + 1)
+
+    /** Far more than history reaches back, so a payment old enough to be forgotten can't be matched anyway. */
+    const val MAX_SPENT = 500
+    private const val MAX_LINES = MAX_BILLS * (MAX_SHARES + 1) + MAX_SPENT
 
     private val ID = Regex("^[A-Za-z0-9-]{1,64}$")
     private val DIGITS = Regex("^[0-9]{1,78}$")
     private val HASH = Regex("^0x[0-9a-fA-F]{64}$")
 
-    fun encode(bills: List<SplitBill>): ByteArray = buildString {
+    fun encode(bills: List<SplitBill>, spent: Collection<String> = emptyList()): ByteArray = buildString {
+        for (hash in spent) append("U $hash\n")
         for (bill in bills) {
             append("B ${bill.id} ${bill.asset.name} ${bill.total.units} ${bill.chainId} ${bill.createdAt}\n")
             for (share in bill.shares) {
@@ -163,6 +178,14 @@ internal object SplitBillCodec {
         if (kept.size > MAX_BILLS) throw IOException("Too many bills")
         return kept
     }
+
+    fun decodeSpent(bytes: ByteArray): List<String> =
+        bytes.decodeToString().lineSequence().take(MAX_LINES)
+            .filter { it.startsWith("U ") }
+            .map { it.substring(2) }
+            .filter(HASH::matches)
+            .toList()
+            .takeLast(MAX_SPENT)
 
     /** Skips what it can't read rather than losing every bill. A bill left without shares is dropped. */
     fun decode(bytes: ByteArray): List<SplitBill> {
@@ -243,6 +266,11 @@ class FileSplitBills(
     private val _bills = MutableStateFlow<List<SplitBill>>(emptyList())
     override val bills: StateFlow<List<SplitBill>> = _bills.asStateFlow()
 
+    /** Oldest first, so the newest are the ones kept. */
+    @Volatile
+    private var spentNow: LinkedHashSet<String> = LinkedHashSet()
+    override val spent: Set<String> get() = spentNow
+
     /** The wallet whose bills are in [_bills] now; the file and key are resolved for the active wallet on every access. */
     private var loadedFor: WalletProfile? = null
 
@@ -261,9 +289,10 @@ class FileSplitBills(
         val active = profile.value
         if (loadedFor == active) return
         _bills.value = emptyList()
-        val list = read()
-        unreadable = list == null
-        _bills.value = sorted(list.orEmpty())
+        spentNow = LinkedHashSet()
+        val saved = read()
+        unreadable = saved == null
+        if (saved != null) show(saved)
         loadedFor = active
     }
 
@@ -282,8 +311,15 @@ class FileSplitBills(
         if (!unreadable) return
         val again = read() ?: throw IOException("Saved file can't be read; not overwriting it")
         unreadable = false
-        _bills.value = sorted(again)
+        show(again)
     }
+
+    private fun show(saved: Saved) {
+        spentNow = LinkedHashSet(saved.spent)
+        _bills.value = sorted(saved.bills)
+    }
+
+    private class Saved(val bills: List<SplitBill>, val spent: List<String>)
 
     override suspend fun awaitLoaded() = mutex.withLock { sync() }
 
@@ -298,10 +334,13 @@ class FileSplitBills(
     }
 
     /** Null when the file exists but can't be opened. */
-    private suspend fun read(): List<SplitBill>? = withContext(io) {
+    private suspend fun read(): Saved? = withContext(io) {
         val file = AtomicFile(fileOf())
-        if (!file.baseFile.exists()) return@withContext emptyList()
-        runCatching { SplitBillCodec.decode(sealer.open(file.readBounded())) }.getOrNull()
+        if (!file.baseFile.exists()) return@withContext Saved(emptyList(), emptyList())
+        runCatching {
+            val plain = sealer.open(file.readBounded())
+            Saved(SplitBillCodec.decode(plain), SplitBillCodec.decodeSpent(plain))
+        }.getOrNull()
     }
 
     private suspend fun write(list: List<SplitBill>) {
@@ -309,11 +348,16 @@ class FileSplitBills(
         // The file and the key are picked for the wallet that is open now; the check after sealing makes sure it
         // is still the same one, so one wallet's data is never written into the other wallet's file.
         val target = fileOf()
+        // Whatever was counted before and no longer is becomes spent.
+        val stillCounted = BillSettlement.transferHashes(list).toSet()
+        val nowSpent = (spentNow + BillSettlement.transferHashes(_bills.value).filter { it !in stillCounted })
+            .filter { it !in stillCounted }
+            .takeLast(SplitBillCodec.MAX_SPENT)
         withContext(io) {
             val file = AtomicFile(target)
             val out = file.startWrite()
             try {
-                val sealed = sealer.seal(SplitBillCodec.encode(list))
+                val sealed = sealer.seal(SplitBillCodec.encode(list, nowSpent))
                 checkProfile()
                 out.write(sealed)
                 file.finishWrite(out)
@@ -322,6 +366,7 @@ class FileSplitBills(
                 throw e
             }
         }
+        spentNow = LinkedHashSet(nowSpent)
         _bills.value = list
     }
 
@@ -338,7 +383,10 @@ class SplitBillChecker @Inject constructor(
     /** False on a network whose history the wallet can't read: shares can only be ticked by hand there. */
     val automatic: Boolean get() = network.explorerApiAvailable
 
-    /** [force] (pull-to-refresh) asks the explorer even if it was asked a moment ago. */
+    /**
+     * [force] (pull-to-refresh) asks the explorer even if it was asked a moment ago. A file that can't be read or
+     * written leaves the shares as they are: the next check tries again.
+     */
     suspend fun check(force: Boolean = false) {
         if (!automatic) return
         bills.awaitLoaded()
@@ -346,6 +394,6 @@ class SplitBillChecker @Inject constructor(
         if (bills.bills.value.none { it.chainId == network.chainId && !it.settled }) return
         history.refresh(force)
         val items = history.state.value.items ?: return
-        bills.update { BillSettlement.settle(it, items, network.chainId) }
+        savingOrNull { bills.update { BillSettlement.settle(it, items, network.chainId, bills.spent) } }
     }
 }

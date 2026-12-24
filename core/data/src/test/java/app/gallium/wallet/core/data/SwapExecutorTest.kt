@@ -33,13 +33,18 @@ class SwapExecutorTest {
     private val plan = SwapPlan(
         quote,
         listOf(SwapStep.ApprovePermit2(usdcToken, units), SwapStep.ApproveRouter(usdcToken, units), SwapStep.Swap),
-        TokenAmount.zero(18),
+        TokenAmount(BigInteger.TEN.pow(18), 18),
     )
+
+    /** The most one step costs with the fake node's prices: 100,000 gas plus headroom at 2 gwei (and 1 wei of tip). */
+    private val stepFee = BigInteger.valueOf(120_000) * BigInteger.valueOf(2_000_000_001)
 
     private class Signer : TransactionSigner {
         var count = 0
+        val nonces = ArrayList<BigInteger>()
         override fun sign(phrase: SeedPhrase, expectedFrom: EvmAddress, tx: Eip1559Transaction): SignedTransaction {
             count++
+            nonces += tx.nonce
             return SignedTransaction(byteArrayOf(0x02), "0x" + count.toString(16).padStart(64, '0'))
         }
     }
@@ -51,6 +56,8 @@ class SwapExecutorTest {
         /** What the pool answers (6-decimal units) when the swap is priced again; null = the pool can't be reached. */
         val poolAnswer: BigInteger? = BigInteger.valueOf(4_480_000),
         val blockTime: Long? = null,
+        /** A node that keeps reporting this nonce, as one lagging behind does. */
+        val staleNonce: BigInteger? = null,
     ) : ChainRpc {
         override val network = ArcNetwork.TESTNET
         val sentTo = ArrayList<EvmAddress>()
@@ -65,7 +72,7 @@ class SwapExecutorTest {
             return BigInteger.valueOf(100_000)
         }
         override suspend fun latestBlockTime(): Long? = blockTime
-        override suspend fun nonce(address: EvmAddress): BigInteger = BigInteger.valueOf(sentTo.size.toLong())
+        override suspend fun nonce(address: EvmAddress): BigInteger = staleNonce ?: BigInteger.valueOf(sentTo.size.toLong())
         override suspend fun feeSuggestion() = FeeSuggestion(BigInteger.TEN.pow(9), BigInteger.ONE)
         override suspend fun sendRawTransaction(raw: ByteArray) = "0x" + "00".repeat(32)
         override suspend fun receiptStatus(hash: String) = receipt(hash)
@@ -109,7 +116,7 @@ class SwapExecutorTest {
 
     @Test fun `a swap that can't be priced sends nothing and says the approvals are done`() = runTest {
         // Step 2 (the swap) reverts in the estimate, e.g. the price moved past the minimum.
-        val (executor, signer) = executor(Rpc(estimateFails = setOf(2)))
+        val (executor, signer) = executor(Rpc(estimateFails = (2..20).toSet()))
         val outcome = executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L })
         assertEquals(SwapOutcome.Failed(SendFailure.NotSent, null, step = 2, approvalsDone = true), outcome)
         assertEquals(2, signer.count)
@@ -185,5 +192,47 @@ class SwapExecutorTest {
         val (executor, _) = executor(rpc)
         assertTrue(executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L }) is SwapOutcome.Done)
         assertTrue(containsWord(rpc.swapData.single(), hexOf(4_491_000)))
+    }
+
+    @Test fun `no step is signed once the fees would pass the fee shown on review`() = runTest {
+        val (executor, signer) = executor(Rpc())
+        val shown = plan.copy(feeCeiling = TokenAmount(stepFee * BigInteger.valueOf(2), 18))
+        val outcome = executor.execute(phrase, owner, shown, nowSeconds = { 1_800_000_000L })
+        assertEquals(SwapOutcome.Failed(SendFailure.NotSent, null, step = 2, approvalsDone = true), outcome)
+        assertEquals(2, signer.count)
+    }
+
+    @Test fun `fees that add up to exactly the fee shown are fine`() = runTest {
+        val (executor, _) = executor(Rpc())
+        val shown = plan.copy(feeCeiling = TokenAmount(stepFee * BigInteger.valueOf(3), 18))
+        assertTrue(executor.execute(phrase, owner, shown, nowSeconds = { 1_800_000_000L }) is SwapOutcome.Done)
+    }
+
+    @Test fun `a step a lagging node can't price yet is tried again`() = runTest {
+        // The second estimate comes from a node that hasn't seen the first approval.
+        val (executor, signer) = executor(Rpc(estimateFails = setOf(1)))
+        assertTrue(executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L }) is SwapOutcome.Done)
+        assertEquals(3, signer.count)
+    }
+
+    @Test fun `a nonce an earlier step spent is not used again`() = runTest {
+        val (executor, signer) = executor(Rpc(staleNonce = BigInteger.valueOf(7)))
+        assertTrue(executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L }) is SwapOutcome.Done)
+        assertEquals(listOf(7L, 8L, 9L).map(BigInteger::valueOf), signer.nonces)
+    }
+
+    @Test fun `an approval that reverts after the first wait is reported as reverted`() = runTest {
+        val rpc = Rpc(receipt = { if (testScheduler.currentTime < 5_200) null else ReceiptStatus.Failed })
+        val (executor, signer) = executor(rpc)
+        val outcome = executor.execute(phrase, owner, plan, nowSeconds = { 1_800_000_000L }) as SwapOutcome.Failed
+        assertEquals(SendFailure.Reverted, outcome.reason)
+        assertEquals(1, signer.count)
+    }
+
+    @Test fun `a node whose clock is far ahead gets nothing signed`() = runTest {
+        val (executor, signer) = executor(Rpc(blockTime = System.currentTimeMillis() / 1000 + 24 * 3600))
+        val outcome = executor.execute(phrase, owner, plan)
+        assertEquals(SwapOutcome.Failed(SendFailure.NotSent, null, step = 0, approvalsDone = false), outcome)
+        assertEquals(0, signer.count)
     }
 }

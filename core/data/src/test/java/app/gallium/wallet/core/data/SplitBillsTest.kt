@@ -6,6 +6,14 @@ import app.gallium.wallet.core.chain.Money
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.chain.Usdc
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.chain.ArcNetwork
+import app.gallium.wallet.core.chain.ExplorerApi
+import app.gallium.wallet.core.chain.ExplorerTx
+import app.gallium.wallet.core.chain.ExplorerTokenTransfer
+import app.gallium.wallet.core.chain.UnavailableExplorerApi
+import java.io.IOException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import java.io.File
 import java.math.BigInteger
 import java.nio.file.Files
@@ -63,6 +71,67 @@ class SplitBillsTest {
     private fun paid(bills: List<SplitBill>, id: String = "b1") = bills.first { it.id == id }.shares.map { it.paid }
 
     // --- Settlement ---
+
+    @Test
+    fun aPaymentCountedForADeletedBillPaysNoOtherBill() = runTest {
+        val store = store()
+        val history = listOf(received(1, anna, "10"))
+        store.add(bill())
+        store.update { BillSettlement.settle(it, history, TESTNET, store.spent) }
+        store.remove("b1")
+        store.add(bill("b2"))
+
+        // Read back by a new process: what was spent is in the file.
+        val reopened = store()
+        reopened.update { BillSettlement.settle(it, history, TESTNET, reopened.spent) }
+
+        assertEquals(setOf(hash(1)), reopened.spent)
+        assertEquals(listOf(null, null), paid(reopened.bills.value, "b2"))
+    }
+
+    @Test
+    fun aMatchThePersonUndidIsNotMadeAgain() = runTest {
+        val store = store()
+        val history = listOf(received(1, anna, "10"))
+        store.add(bill())
+        store.update { BillSettlement.settle(it, history, TESTNET, store.spent) }
+
+        store.markPaid("b1", anna, paid = false)
+        store.update { BillSettlement.settle(it, history, TESTNET, store.spent) }
+
+        assertEquals(listOf(null, null), paid(store.bills.value))
+    }
+
+    @Test
+    fun onlyTheNewestSpentPaymentsAreKept() {
+        val many = (1..SplitBillCodec.MAX_SPENT + 3).map(::hash)
+        val read = SplitBillCodec.decodeSpent(SplitBillCodec.encode(listOf(bill()), many))
+        assertEquals(many.takeLast(SplitBillCodec.MAX_SPENT), read)
+        assertEquals(emptyList<String>(), SplitBillCodec.decodeSpent(SplitBillCodec.encode(listOf(bill()))))
+    }
+
+    @Test
+    fun aCheckThatCannotSaveDoesNotFail() = runTest {
+        val failing = object : SplitBills {
+            override val bills: StateFlow<List<SplitBill>> = MutableStateFlow(listOf(bill()))
+            override suspend fun awaitLoaded() = Unit
+            override suspend fun update(change: (List<SplitBill>) -> List<SplitBill>) = throw IOException("disk full")
+        }
+        val explorer = object : ExplorerApi by UnavailableExplorerApi {
+            override suspend fun transactions(address: EvmAddress) = emptyList<ExplorerTx>()
+            override suspend fun tokenTransfers(address: EvmAddress) = emptyList<ExplorerTokenTransfer>()
+            override suspend fun contractName(address: EvmAddress): String? = null
+        }
+        val network = ArcNetwork.TESTNET.copy(explorerApiAvailable = true)
+        val history = ActivityRepository(
+            ActivityRepositoryTest.Vault(stranger), explorer, network,
+            File(file.parentFile, "history.enc"), XorSealer, { 1_000_000L }, StandardTestDispatcher(testScheduler),
+        )
+
+        SplitBillChecker(failing, history, network).check()
+
+        assertEquals(emptyList<Activity>(), history.state.value.items)
+    }
 
     @Test
     fun anExactPaymentFromTheFriendSettlesTheirShare() {

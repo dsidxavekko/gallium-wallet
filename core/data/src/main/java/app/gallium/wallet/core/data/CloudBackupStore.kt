@@ -12,7 +12,13 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 /** The cloud failed or refused. The message never contains the access token. */
-class CloudBackupException(message: String, val unauthorized: Boolean = false, val code: Int? = null) : Exception(message)
+class CloudBackupException(
+    message: String,
+    val unauthorized: Boolean = false,
+    val code: Int? = null,
+    /** The file there is larger than any backup this version writes. */
+    val oversized: Boolean = false,
+) : Exception(message)
 
 /** Where the encrypted backup file lives. It holds one file per Google account. */
 interface CloudBackupStore {
@@ -92,7 +98,7 @@ class DriveBackupStore(
                 if (!response.isSuccessful) throw CloudBackupException("Drive error ${response.code}", code = response.code)
                 val source = response.body.source()
                 source.request(MAX_BYTES + 1)
-                if (source.buffer.size > MAX_BYTES) throw CloudBackupException("Unexpected reply from Drive")
+                if (source.buffer.size > MAX_BYTES) throw CloudBackupException("Unexpected reply from Drive", oversized = true)
                 return read(source.readByteArray())
             }
         } catch (e: IOException) {

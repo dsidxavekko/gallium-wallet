@@ -40,7 +40,10 @@ interface ScheduledTransfers {
     /** Returns once the file has been read, so an empty [transfers] can be told from "not loaded yet". */
     suspend fun awaitLoaded()
 
-    /** The transfer with this id, or null if it was cancelled or sent. Waits until the file has been read. */
+    /**
+     * The transfer with this id, or null if it was cancelled or sent. Waits until the file has been read, and throws
+     * [java.io.IOException] when it can't be: that says nothing about the transfer, which must not be given up.
+     */
     suspend fun get(id: String): ScheduledTransfer?
 
     suspend fun add(transfer: ScheduledTransfer)
@@ -146,6 +149,7 @@ class FileScheduledTransfers(
 
     override suspend fun get(id: String): ScheduledTransfer? {
         awaitLoaded()
+        mutex.withLock { ensureReadable() }
         return _transfers.value.firstOrNull { it.id == id }
     }
 

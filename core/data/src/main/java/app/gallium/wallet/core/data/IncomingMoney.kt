@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.TokenAmount
+import java.math.BigDecimal
 import java.math.BigInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -50,15 +51,11 @@ object IncomingMoney {
      * Compares [current] with what the person already knows about ([previous]: what Home showed them or what was
      * announced last). [appSentSince] says the app sent a transaction after [previous] was taken: balances then also
      * moved because of the person's own payment, swap or fee. An asset that grew while the other swapped asset fell
-     * is taken for the app's own swap and stays quiet; any other growth is still announced, as [Received.exact] false.
+     * by a comparable amount is taken for the app's own swap and stays quiet; any other growth is still announced, as
+     * [Received.exact] false. (A network fee alone makes USDC fall a little after any payment, which is no swap.)
      */
     fun look(previous: Map<Asset, TokenAmount>?, appSentSince: Boolean, current: Map<Asset, TokenAmount>): IncomingLook {
         if (previous == null) return IncomingLook(emptyList(), current, current)
-        val fell = Asset.entries.filter { asset ->
-            val before = previous[asset]?.units
-            val now = current[asset]?.units
-            before != null && now != null && now < before
-        }
         val received = mutableListOf<Received>()
         val undelivered = current.toMutableMap()
         for (asset in Asset.entries) {
@@ -67,13 +64,35 @@ object IncomingMoney {
             val grew = now.units - before
             val min = checkNotNull(asset.parse(MIN_AMOUNT)).units
             if (grew < min) continue
-            if (appSentSince && asset in SWAPPED && fell.any { it != asset && it in SWAPPED }) continue
-            received += Received(asset, TokenAmount(grew, asset.decimals), exact = !appSentSince)
+            val amount = TokenAmount(grew, asset.decimals)
+            if (appSentSince && asset in SWAPPED && swapExplains(asset, amount, previous, current)) continue
+            received += Received(asset, amount, exact = !appSentSince)
             val kept = previous[asset]
             if (kept != null) undelivered[asset] = kept else undelivered.remove(asset)
         }
         return IncomingLook(received, current, undelivered)
     }
+
+    /**
+     * Whether the other swapped asset fell by about what [bought] grew: the dollar and the euro are close enough that
+     * neither side of a swap is more than half as much again as the other.
+     */
+    private fun swapExplains(
+        asset: Asset,
+        bought: TokenAmount,
+        previous: Map<Asset, TokenAmount>,
+        current: Map<Asset, TokenAmount>,
+    ): Boolean = SWAPPED.any { other ->
+        val before = previous[other]
+        val now = current[other]
+        if (other == asset || before == null || now == null) return@any false
+        val paid = before.toBigDecimal() - now.toBigDecimal()
+        val got = bought.toBigDecimal()
+        paid * TWO <= got * THREE && got * TWO <= paid * THREE
+    }
+
+    private val TWO = BigDecimal(2)
+    private val THREE = BigDecimal(3)
 }
 
 /**

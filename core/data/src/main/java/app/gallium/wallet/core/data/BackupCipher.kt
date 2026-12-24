@@ -5,8 +5,10 @@ import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.EOFException
+import java.nio.CharBuffer
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
+import java.text.Normalizer
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
@@ -19,6 +21,9 @@ import javax.crypto.spec.SecretKeySpec
  * another way to unlock it (a passkey, say) can be added later without changing the format.
  * Slot: `type(1) | length(2) | payload`. Unknown slot types are skipped when reading.
  * Everything before the body is authenticated as AAD, so a changed header fails to decrypt.
+ *
+ * The password is taken in Unicode NFC: keyboards differ in how they compose the same letters ("é" as one code
+ * point or two), and a backup must open on the next phone.
  *
  * Pure JVM crypto, no Android classes, so it runs in unit tests.
  */
@@ -45,14 +50,32 @@ internal object BackupCipher {
         data object NoPasswordSlot : Opened
     }
 
-    fun isLongEnough(password: CharArray): Boolean = password.size >= MIN_PASSWORD_LENGTH
+    fun isLongEnough(password: CharArray): Boolean = withComposed(password) { it.size >= MIN_PASSWORD_LENGTH }
 
     /**
      * Long enough, and not one of the passwords an attacker tries first: digits only ("123456789012") or a few
      * characters repeated ("aaaaaaaaaaaa", "abababababab"). The file sits in the cloud, so it can be attacked offline.
      */
-    fun isStrongEnough(password: CharArray): Boolean =
-        isLongEnough(password) && !password.all { it in '0'..'9' } && password.toSet().size >= MIN_DISTINCT_CHARS
+    fun isStrongEnough(password: CharArray): Boolean = withComposed(password) { composed ->
+        composed.size >= MIN_PASSWORD_LENGTH && !composed.all { it in '0'..'9' } &&
+            composed.toSet().size >= MIN_DISTINCT_CHARS
+    }
+
+    /** [password] itself when it already is in NFC, otherwise a new array the caller has to wipe. */
+    private fun composed(password: CharArray): CharArray {
+        val text = CharBuffer.wrap(password)
+        if (Normalizer.isNormalized(text, Normalizer.Form.NFC)) return password
+        return Normalizer.normalize(text, Normalizer.Form.NFC).toCharArray()
+    }
+
+    private inline fun <T> withComposed(password: CharArray, use: (CharArray) -> T): T {
+        val composed = composed(password)
+        try {
+            return use(composed)
+        } finally {
+            if (composed !== password) composed.fill('\u0000')
+        }
+    }
 
     fun seal(
         phrase: ByteArray,
@@ -61,6 +84,16 @@ internal object BackupCipher {
         iterations: Int = ITERATIONS,
     ): ByteArray {
         require(isStrongEnough(password)) { "Password too short" }
+        return withComposed(password) { sealExactly(phrase, it, random, iterations) }
+    }
+
+    /** [seal] with the password taken code point for code point, as files made before NFC were. */
+    internal fun sealExactly(
+        phrase: ByteArray,
+        password: CharArray,
+        random: SecureRandom = SecureRandom(),
+        iterations: Int = ITERATIONS,
+    ): ByteArray {
         require(phrase.size < PADDED_BYTES) { "Phrase too long" }
 
         val backupKey = ByteArray(KEY_BYTES).also(random::nextBytes)
@@ -136,14 +169,20 @@ internal object BackupCipher {
             val wrapped = ByteArray(slotIn.available()).also(slotIn::readFully)
             val slotHeader = slot.copyOfRange(0, slot.size - wrapped.size)
 
-            val kek = PinKdf.derive(password, salt, iterations)
-            val backupKey = try {
-                gcm(Cipher.DECRYPT_MODE, kek, wrapNonce, MAGIC + VERSION + slotHeader, wrapped)
-            } catch (_: GeneralSecurityException) {
-                return Opened.WrongPassword
-            } finally {
-                kek.fill(0)
+            fun unwrap(candidate: CharArray): ByteArray? {
+                val kek = PinKdf.derive(candidate, salt, iterations)
+                return try {
+                    gcm(Cipher.DECRYPT_MODE, kek, wrapNonce, MAGIC + VERSION + slotHeader, wrapped)
+                } catch (_: GeneralSecurityException) {
+                    null
+                } finally {
+                    kek.fill(0)
+                }
             }
+            // NFC first; then as typed, for older files. The second (slow) derivation only when the two differ.
+            val backupKey = withComposed(password) { composed ->
+                unwrap(composed) ?: if (composed !== password) unwrap(password) else null
+            } ?: return Opened.WrongPassword
             val padded = try {
                 gcm(Cipher.DECRYPT_MODE, backupKey, bodyNonce, headerBytes, body)
             } catch (_: GeneralSecurityException) {

@@ -3,6 +3,7 @@ package app.gallium.wallet.core.data
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.ExplorerApi
 import app.gallium.wallet.core.chain.FxApi
+import app.gallium.wallet.core.chain.NoteKeys
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -84,6 +85,16 @@ internal abstract class DataModule {
         fun paymentNotes(paths: ProfilePaths, active: ActiveProfile): PaymentNotes = FilePaymentNotes(
             fileOf = { paths.file("notes.enc") },
             sealer = paths.sealer("gallium_notes"),
+            io = Dispatchers.IO,
+            profile = active.flow,
+        )
+
+        /** Public keys found for payment notes, so a key once read doesn't depend on the chain still serving it. */
+        @Provides
+        @Singleton
+        fun noteKeys(paths: ProfilePaths, active: ActiveProfile): NoteKeys = FileNoteKeys(
+            fileOf = { paths.file("notekeys.enc") },
+            sealer = paths.sealer("gallium_notekeys"),
             io = Dispatchers.IO,
             profile = active.flow,
         )

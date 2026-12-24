@@ -1,7 +1,9 @@
 package app.gallium.wallet.core.data
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
@@ -66,29 +68,40 @@ internal object DeviceSecret {
 
     private fun create(context: Context, keyStore: KeyStore): SecretKey {
         val strongBox = context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
+        val deviceSecure = context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
         return try {
-            generate(strongBox)
+            generate(strongBox, deviceSecure)
         } catch (_: StrongBoxUnavailableException) {
             // A failed first try can leave a half-made entry behind: start clean.
             if (keyStore.containsAlias(ALIAS)) keyStore.deleteEntry(ALIAS)
-            generate(strongBox = false)
+            generate(strongBox = false, deviceSecure)
         } catch (_: ProviderException) {
             // Some StrongBox chips have no HMAC-SHA256, or report a broken StrongBox this way.
             if (keyStore.containsAlias(ALIAS)) keyStore.deleteEntry(ALIAS)
-            generate(strongBox = false)
+            generate(strongBox = false, deviceSecure)
         }
     }
 
-    private fun generate(strongBox: Boolean): SecretKey = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore")
+    private fun generate(strongBox: Boolean, deviceSecure: Boolean): SecretKey = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore")
         .apply {
             init(
                 KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN)
                     .setIsStrongBoxBacked(strongBox)
+                    // Only a new key gets this: the one an existing vault was made with must stay as it is.
+                    .apply { if (keysNeedUnlockedDevice(Build.VERSION.SDK_INT, deviceSecure)) setUnlockedDeviceRequired(true) }
                     .build(),
             )
         }
         .generateKey()
 }
+
+/**
+ * Whether a PIN key is made to work only while the phone is unlocked, so that with the phone locked even someone who
+ * can run code as the app can't try PINs. Only when the phone has a screen lock, and from Android 13 (checked on 16;
+ * Keystore on 12 is less predictable here).
+ */
+internal fun keysNeedUnlockedDevice(sdk: Int, deviceSecure: Boolean): Boolean =
+    sdk >= Build.VERSION_CODES.TIRAMISU && deviceSecure
 
 /** Decides, without the Keystore, whether the device key still is the one the vault was made with. */
 internal object DeviceCheck {

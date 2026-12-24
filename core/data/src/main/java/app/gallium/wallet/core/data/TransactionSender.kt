@@ -69,19 +69,24 @@ class TransactionSender @Inject constructor(
         } catch (e: ChainException) {
             e
         }
-        // A plain refusal ("insufficient funds", "fee too low"): the node never took it, nothing left the wallet.
-        if (failure != null && failure.rejectedByNode && !mayAlreadyBeKnown(failure)) {
-            return@withContext SendResult.Failed(SendFailure.NotSent, explorerUrl = null)
-        }
-        // "Nonce too low": that nonce is spent. If it was spent by this very transaction the node knows its hash; if it
-        // doesn't, another transaction took the nonce, and this one can never go out.
-        if (failure != null && failure.rejectedByNode && nonceTaken(failure) && knows(signed.hash) == false) {
+        // A plain refusal ("insufficient funds", "fee too low"): the node never took it, nothing left the wallet. Not so
+        // when an earlier attempt went unanswered: that one may have been taken, whatever a later one is told.
+        if (failure != null && failure.rejectedByNode && !failure.maybeDelivered && !mayAlreadyBeKnown(failure)) {
             return@withContext SendResult.Failed(SendFailure.NotSent, explorerUrl = null)
         }
         // The hash is known before sending, so the receipt tells the truth even when the reply was lost, or a
         // retried request found the transaction already there ("already known", "nonce too low").
         val status = waitForReceipt(signed.hash)
-        if (failure != null && status == null) return@withContext SendResult.Failed(SendFailure.Unknown, explorerUrl)
+        if (failure != null && status == null) {
+            // "Nonce too low": that nonce is spent. If the node still has no transaction with this hash after the wait,
+            // another one took the nonce, and this one can never go out.
+            val neverGoesOut = !failure.maybeDelivered && failure.rejectedByNode && nonceTaken(failure) && knows(signed.hash) == false
+            return@withContext if (neverGoesOut) {
+                SendResult.Failed(SendFailure.NotSent, explorerUrl = null)
+            } else {
+                SendResult.Failed(SendFailure.Unknown, explorerUrl)
+            }
+        }
         // Counted so the background watch can tell this payment from one made by someone else. A payment whose
         // fate is unknown is not counted: better a false alarm than a hidden one.
         try {

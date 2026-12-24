@@ -240,4 +240,47 @@ class TransactionSenderTest {
         own = Own(fail = true)
         assertEquals(SendResult.Done(hash, explorer, confirmed = true), TransactionSender(Signer(), Rpc()).send(phrase, quote))
     }
+
+    // --- an earlier attempt went unanswered ---
+
+    private fun refusedAfterALostReply(message: String = "rate limit exceeded") =
+        ChainException("RPC error in eth_sendRawTransaction: $message", rejectedByNode = true, maybeDelivered = true)
+
+    @Test
+    fun aRefusalAfterALostReplyWithAReceiptIsDone() = runTest {
+        val rpc = Rpc(send = { throw refusedAfterALostReply() }, receipts = mutableListOf(null, ReceiptStatus.Success))
+        assertEquals(SendResult.Done(hash, explorer, confirmed = true), TransactionSender(Signer(), rpc).send(phrase, quote))
+        assertEquals(1, own.count)
+    }
+
+    @Test
+    fun aRefusalAfterALostReplyWithoutAReceiptIsUnknown() = runTest {
+        val base = Rpc(send = { throw refusedAfterALostReply() }, receipts = mutableListOf(null))
+        val rpc = object : ChainRpc by base {
+            override suspend fun knowsTransaction(hash: String): Boolean = false
+        }
+        assertEquals(SendResult.Failed(SendFailure.Unknown, explorer), TransactionSender(Signer(), rpc).send(phrase, quote))
+    }
+
+    @Test
+    fun nonceTooLowAfterALostReplyIsNeverNotSent() = runTest {
+        val base = Rpc(send = { throw refusedAfterALostReply("nonce too low") }, receipts = mutableListOf(null))
+        val rpc = object : ChainRpc by base {
+            override suspend fun knowsTransaction(hash: String): Boolean = false
+        }
+        assertEquals(SendResult.Failed(SendFailure.Unknown, explorer), TransactionSender(Signer(), rpc).send(phrase, quote))
+    }
+
+    @Test
+    fun nonceTooLowWithALateReceiptIsDone() = runTest {
+        // The node asked about the hash is a block behind: it doesn't have the transaction yet.
+        val base = Rpc(
+            send = { throw ChainException("RPC error in eth_sendRawTransaction: nonce too low", rejectedByNode = true) },
+            receipts = mutableListOf(null, null, ReceiptStatus.Success),
+        )
+        val rpc = object : ChainRpc by base {
+            override suspend fun knowsTransaction(hash: String): Boolean = false
+        }
+        assertEquals(SendResult.Done(hash, explorer, confirmed = true), TransactionSender(Signer(), rpc).send(phrase, quote))
+    }
 }

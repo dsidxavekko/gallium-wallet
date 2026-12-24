@@ -103,7 +103,7 @@ class SigningApproval(
                         // A Keystore or storage failure: leave PIN entry as if cancelled instead of crashing.
                         null
                     } finally {
-                        typed.fill('0')
+                        typed.fill('\u0000')
                     }
                 }
                 // Cancelled (or started over) while the PIN was being checked: nothing is approved, and the screen

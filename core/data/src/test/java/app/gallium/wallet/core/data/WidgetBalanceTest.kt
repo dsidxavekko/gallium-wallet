@@ -2,9 +2,11 @@ package app.gallium.wallet.core.data
 
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.Fiat
-import java.math.BigDecimal
+import app.gallium.wallet.core.crypto.EvmAddress
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
+import java.math.BigDecimal
 
 class WidgetBalanceTest {
 
@@ -15,6 +17,17 @@ class WidgetBalanceTest {
     )
 
     private val rate = BigDecimal("1.10")
+
+    @Test
+    fun onlyTheRealWalletsAddressReachesTheWidget() {
+        val active = ActiveProfile()
+        val address = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
+        assertEquals(address, WidgetBalance.realOwner(active) { address })
+
+        // The decoy is opened while the address is being read: the answer is the decoy's.
+        assertNull(WidgetBalance.realOwner(active) { address.also { active.set(WalletProfile.DECOY) } })
+        assertNull(WidgetBalance.realOwner(active) { address })
+    }
 
     @Test
     fun dollarsOnlyNeedNoRate() {
