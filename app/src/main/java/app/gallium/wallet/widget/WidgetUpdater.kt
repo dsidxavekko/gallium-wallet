@@ -72,6 +72,14 @@ class WidgetUpdater @Inject constructor(
         scope.launch { refresh() }
     }
 
+    /** Puts dots in place of the number on every widget, until the person taps the eye. */
+    fun hideBalance() {
+        scope.launch {
+            store.hide()
+            BalanceWidget().updateAll(context)
+        }
+    }
+
     /** The first widget was placed. */
     fun start() {
         val request = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(INTERVAL_MINUTES, TimeUnit.MINUTES)

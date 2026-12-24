@@ -30,9 +30,9 @@ class Repo(val root: File) {
 
     private fun read(file: File) = SourceFile(relative(file), file.readText())
 
-    /** Code and resources that ship in the app: every `src/main` file. */
+    /** Code and resources that ship in the app: every source set except tests and the debug build type. */
     fun production(vararg extensions: String): List<SourceFile> =
-        all.filter { "/src/main/" in "/" + relative(it) && it.extension in extensions }.map(::read)
+        all.filter { Rules.isShippedSource(relative(it)) && it.extension in extensions }.map(::read)
 
     /** Files of the debug build type only: they never ship in a release build. */
     fun debugOnly(vararg extensions: String): List<SourceFile> =
@@ -41,11 +41,12 @@ class Repo(val root: File) {
     /** Build scripts, the version catalog and CI workflows. */
     fun buildFiles(): List<SourceFile> = all.filter {
         val path = relative(it)
-        it.name.endsWith(".gradle.kts") || path == "gradle/libs.versions.toml" || path == "gradle.properties" ||
+        Rules.isBuildScript(it.name) || path == "gradle/libs.versions.toml" || path == "gradle.properties" ||
             (path.startsWith(".github/") && it.extension in setOf("yml", "yaml"))
     }.map(::read)
 
-    fun manifests(): List<SourceFile> = all.filter { it.name == "AndroidManifest.xml" && "/src/main/" in "/" + relative(it) }.map(::read)
+    fun manifests(): List<SourceFile> =
+        all.filter { it.name == "AndroidManifest.xml" && Rules.isShippedSource(relative(it)) }.map(::read)
 
     /** Every text file of the repository: sources, tests, scripts, the site, documentation and configuration. */
     fun everything(): List<SourceFile> = all.filter { it.extension.lowercase() !in notText && it.name !in notCommitted }.map(::read)
@@ -134,6 +135,42 @@ object Rules {
 
     /** A line that names something stored on the device. */
     val STORAGE_NAMING = Regex("""(?i)\bFile\(|alias|datastore|storeName|preferences|keystore|\.enc\b|\.slot\b""")
+
+    /**
+     * Whether a file is in a source set that can reach users: `src/main`, `src/release` or any flavour. Only test sets
+     * (`test…`, `androidTest…`) and `debug` never ship.
+     */
+    fun isShippedSource(path: String): Boolean {
+        val set = SOURCE_SET.find(path)?.groupValues?.get(1) ?: return false
+        return set != "debug" && !set.startsWith("test") && !set.startsWith("androidTest")
+    }
+
+    private val SOURCE_SET = Regex("""(?:^|/)src/([^/]+)/""")
+
+    /** Kotlin and Groovy build scripts alike: both can add code to the app. */
+    fun isBuildScript(name: String): Boolean = name.endsWith(".gradle.kts") || name.endsWith(".gradle")
+
+    /** A dependency on an archive by its path, in either quoting style. */
+    val FILE_DEPENDENCY = Regex("""files?\(\s*["']([^"']+\.(?:aar|jar))["']\s*\)""")
+
+    /**
+     * Whether a `dependencies` block of [script] takes a whole folder (`fileTree`): whatever lands there would ship
+     * without anyone having named it. Outside that block `fileTree` only lists files for a task.
+     */
+    fun hasFileTreeDependency(script: String): Boolean {
+        val code = script.lineSequence().filterNot(::isComment).joinToString("\n")
+        return DEPENDENCIES_BLOCK.findAll(code).any { block ->
+            var depth = 1
+            var end = block.range.last + 1
+            while (end < code.length && depth > 0) {
+                if (code[end] == '{') depth++ else if (code[end] == '}') depth--
+                end++
+            }
+            "fileTree" in code.substring(block.range.last + 1, end)
+        }
+    }
+
+    private val DEPENDENCIES_BLOCK = Regex("""\bdependencies\s*\{""")
 
     fun isComment(line: String): Boolean = line.trim().let { it.startsWith("//") || it.startsWith("*") || it.startsWith("/*") }
 

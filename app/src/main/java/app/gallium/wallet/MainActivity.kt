@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewTreeObserver
 import androidx.activity.SystemBarStyle
+import androidx.activity.viewModels
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -22,11 +23,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.ActiveProfile
@@ -56,7 +59,11 @@ class MainActivity : FragmentActivity() {
     @Inject lateinit var settings: AppSettings
     @Inject lateinit var activeProfile: ActiveProfile
 
-    private val profileSession by lazy { ProfileSession(activeProfile.current) }
+    @Inject lateinit var decoyPrivacy: DecoyPrivacy
+
+    private val profileSession: ProfileSession by viewModels {
+        viewModelFactory { initializer { ProfileSession(createSavedStateHandle()) } }
+    }
 
     /** An `ethereum:` payment link waiting for the app to be unlocked; Send opens with it, then it is cleared. */
     private val paymentLink = MutableStateFlow<String?>(null)
@@ -80,14 +87,15 @@ class MainActivity : FragmentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         // No other app's overlay can sit over the wallet and trick a tap (tapjacking).
         window.setHideOverlayWindows(true)
-        // Not again after the system recreates the activity: the link was handled the first time. What was still
-        // waiting for the PIN (a rotation on the lock screen, say) comes back from the saved state instead.
-        if (savedInstanceState == null) {
+        // Not again after the system recreates the activity or replays its intent from Recents: the link was handled
+        // the first time. What was still waiting for the PIN (a rotation on the lock screen, say) comes back from the
+        // saved state instead.
+        if (savedInstanceState != null) {
+            restorePending(savedInstanceState)
+        } else if (!LaunchRules.replayedFromRecents(intent?.flags ?: 0)) {
             readPaymentLink(intent)
             readScheduledId(intent)
             readShortcut(intent)
-        } else {
-            restorePending(savedInstanceState)
         }
         // The splash must never stay forever: if the saved theme cannot be read, the defaults are used.
         lifecycleScope.launch {
@@ -129,44 +137,50 @@ class MainActivity : FragmentActivity() {
                 val open by shortcut.collectAsStateWithLifecycle()
                 val focusManager = LocalFocusManager.current
                 val profile by activeProfile.flow.collectAsStateWithLifecycle()
-                // The wallet changed (the other PIN was typed): a new UI generation, with new ViewModels and a new
-                // back stack, so nothing of the previous wallet is shown or reused. Same wallet: nothing changes.
-                val generation = remember(profile) { profileSession.generationFor(profile) }
-                // Widget buttons and reminders belong to the real wallet only.
-                LaunchedEffect(profile) {
-                    if (profile != WalletProfile.REAL) {
+                val saveable = rememberSaveableStateHolder()
+                LaunchedEffect(locked) { if (locked) focusManager.clearFocus(force = true) }
+                LaunchedEffect(locked, profile) {
+                    // Widget buttons and reminders belong to the real wallet: the decoy's PIN drops them.
+                    if (!appLock.locked.value && activeProfile.isDecoy) {
                         scheduledId.value = null
                         shortcut.value = null
                     }
+                    decoyPrivacy.check()
                 }
-                LaunchedEffect(locked) { if (locked) focusManager.clearFocus(force = true) }
                 Box(Modifier.fillMaxSize()) {
-                    // The app stays composed under the lock so navigation state survives. While locked it is
-                    // hidden from accessibility services and takes no keys: the lock's own window has the focus,
-                    // this is a second line of defence.
-                    Box(
-                        if (locked) {
-                            Modifier.clearAndSetSemantics { }.onPreviewKeyEvent { true }
-                        } else {
-                            Modifier
-                        },
-                    ) {
-                        key(generation.number) {
-                            DisposableEffect(generation) { onDispose { profileSession.release(generation) } }
-                            CompositionLocalProvider(LocalViewModelStoreOwner provides generation) {
-                                GalliumNavHost(
-                                    // Asked again for every UI generation: a wallet made in this very session (onboarding)
-                                    // must not send the next generation back to the welcome screen.
-                                    // A cheap file-existence check, fine on the main thread.
-                                    hasWallet = remember(generation.number) { seedVault.hasWallet() },
-                                    paymentLink = link,
-                                    locked = locked,
-                                    onPaymentLinkOpened = { paymentLink.value = null },
-                                    scheduledId = reminder.takeIf { profile == WalletProfile.REAL },
-                                    onScheduledOpened = { scheduledId.value = null },
-                                    shortcut = open.takeIf { profile == WalletProfile.REAL },
-                                    onShortcutOpened = { shortcut.value = null },
-                                )
+                    // Nothing of the wallet is composed while it is locked: a dialog whose data arrives late would
+                    // otherwise open in a window above the lock. The back stack and the ViewModels are kept, so the
+                    // screens come back as they were.
+                    if (!locked) {
+                        // The wallet changed (the other PIN was typed): a new UI generation, with new ViewModels and a
+                        // new back stack, so nothing of the previous wallet is shown or reused. Read directly: the
+                        // collected value may still be the previous wallet's when the lock opens.
+                        val generation = profileSession.generationFor(activeProfile.current) { seedVault.hasWallet() }
+                        // Before anything of this wallet is on screen.
+                        remember(generation.id) { decoyPrivacy.also { it.walletOpened(generation.profile) } }
+                        // Runs after the previous screens have left the composition.
+                        SideEffect {
+                            profileSession.releaseReplaced()
+                            profileSession.droppedIds().forEach(saveable::removeState)
+                        }
+                        key(generation.id) {
+                            saveable.SaveableStateProvider(generation.id) {
+                                CompositionLocalProvider(LocalViewModelStoreOwner provides generation) {
+                                    GalliumNavHost(
+                                        // Asked again whenever the screens are built: a wallet made in this very
+                                        // session (onboarding) must not lead back to the welcome screen.
+                                        // A cheap file-existence check, fine on the main thread.
+                                        hasWallet = remember { seedVault.hasWallet() },
+                                        startedWithWallet = generation.startedWithWallet,
+                                        externalOpens = generation.externalOpens,
+                                        paymentLink = link,
+                                        onPaymentLinkOpened = { paymentLink.value = null },
+                                        scheduledId = reminder.takeIf { generation.profile == WalletProfile.REAL },
+                                        onScheduledOpened = { scheduledId.value = null },
+                                        shortcut = open.takeIf { generation.profile == WalletProfile.REAL },
+                                        onShortcutOpened = { shortcut.value = null },
+                                    )
+                                }
                             }
                         }
                     }
@@ -174,6 +188,17 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    /** A decoy created a moment ago is noticed at the next touch, or when the app is left. */
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        decoyPrivacy.check()
+    }
+
+    override fun onStop() {
+        decoyPrivacy.check()
+        super.onStop()
     }
 
     /**
@@ -210,7 +235,7 @@ class MainActivity : FragmentActivity() {
     private fun restorePending(state: Bundle) {
         if (!seedVault.hasWallet()) return
         state.getString(STATE_PAYMENT_LINK)?.let(PaymentLink::accept)?.let { paymentLink.value = it }
-        if (activeProfile.isDecoy) return
+        if (!keepsWalletTaps()) return
         state.getString(STATE_SCHEDULED_ID)?.takeIf { SCHEDULED_ID.matches(it) }?.let { scheduledId.value = it }
         state.getString(STATE_SHORTCUT)?.takeIf { it == OPEN_SEND || it == OPEN_RECEIVE }?.let { shortcut.value = it }
     }
@@ -223,9 +248,11 @@ class MainActivity : FragmentActivity() {
         readShortcut(intent)
     }
 
+    private fun keepsWalletTaps() = LaunchRules.keepsWalletTap(activeProfile.isDecoy, appLock.locked.value)
+
     /** A tapped Send / Receive button of the home-screen widget. Only the two known screens, and only when there is a wallet. */
     private fun readShortcut(intent: Intent?) {
-        if (!seedVault.hasWallet() || activeProfile.isDecoy) return
+        if (!seedVault.hasWallet() || !keepsWalletTaps()) return
         when (IntentReading.action(intent)) {
             ACTION_OPEN_SEND -> shortcut.value = OPEN_SEND
             ACTION_OPEN_RECEIVE -> shortcut.value = OPEN_RECEIVE
@@ -234,7 +261,7 @@ class MainActivity : FragmentActivity() {
 
     /** A tapped "time to send" reminder. Only a well-formed id, and only when there is a wallet; Send looks it up. */
     private fun readScheduledId(intent: Intent?) {
-        if (!seedVault.hasWallet() || activeProfile.isDecoy) return
+        if (!seedVault.hasWallet() || !keepsWalletTaps()) return
         IntentReading.stringExtra(intent, EXTRA_SCHEDULED_ID)
             ?.takeIf { SCHEDULED_ID.matches(it) }
             ?.let { scheduledId.value = it }

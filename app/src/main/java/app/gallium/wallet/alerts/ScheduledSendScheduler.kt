@@ -11,12 +11,15 @@ import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ScheduledTransfer
 import app.gallium.wallet.core.data.ScheduledTransfers
+import app.gallium.wallet.core.data.WalletProfile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import app.gallium.wallet.core.data.backgroundScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -36,22 +39,7 @@ class ScheduledSendScheduler @Inject constructor(
 
     fun start() {
         scope.launch {
-            transfers.awaitLoaded()
-            var known: Set<String>? = null
-            var seenProfile = profile.current
-            transfers.transfers.collect { list ->
-                // The decoy wallet's list is another one: reacting to it would cancel the real wallet's reminders.
-                if (profile.isDecoy) {
-                    seenProfile = profile.current
-                    return@collect
-                }
-                // Back from the decoy wallet: the list is empty for a moment while the real one is read again. That is
-                // not "everything was cancelled", so nothing is dropped; the next look starts from scratch.
-                if (profile.current != seenProfile) {
-                    seenProfile = profile.current
-                    known = null
-                    return@collect
-                }
+            followScheduled(profile.flow, transfers) { known, list ->
                 val work = WorkManager.getInstance(context)
                 val now = System.currentTimeMillis()
                 // First look after a start or after the decoy wallet: reminders held back meanwhile run now.
@@ -60,7 +48,6 @@ class ScheduledSendScheduler @Inject constructor(
                 step.enqueue.forEach { enqueue(work, it, now) }
                 // Cancelled or sent: its reminder must not fire.
                 step.cancel.forEach { work.cancelUniqueWork(workName(it)) }
-                known = list.map { it.id }.toSet()
             }
         }
     }
@@ -96,5 +83,32 @@ class ScheduledSendScheduler @Inject constructor(
 
     private companion object {
         const val RETRY_MINUTES = 30L
+    }
+}
+
+/**
+ * Calls [onList] with the real wallet's scheduled transfers, now and on every change, until cancelled. `known` holds
+ * the ids of the call before, or null on the first look, which is also the first one after the decoy wallet was open.
+ *
+ * The decoy's list is another one: reacting to it would cancel the real wallet's reminders. Every value is taken only
+ * after the store has read the open wallet's file, so the moment it is empty between two wallets never looks like
+ * "everything was cancelled".
+ */
+internal suspend fun followScheduled(
+    profile: StateFlow<WalletProfile>,
+    transfers: ScheduledTransfers,
+    onList: suspend (known: Set<String>?, list: List<ScheduledTransfer>) -> Unit,
+) {
+    profile.collectLatest { open ->
+        if (open != WalletProfile.REAL) return@collectLatest
+        transfers.awaitLoaded()
+        var known: Set<String>? = null
+        transfers.transfers.collect {
+            transfers.awaitLoaded()
+            if (profile.value != WalletProfile.REAL) return@collect
+            val list = transfers.transfers.value
+            onList(known, list)
+            known = list.map { it.id }.toSet()
+        }
     }
 }

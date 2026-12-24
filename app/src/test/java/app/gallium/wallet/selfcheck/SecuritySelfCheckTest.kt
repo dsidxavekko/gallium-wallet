@@ -40,6 +40,20 @@ class SecuritySelfCheckTest {
     }
 
     @Test
+    fun theScanCoversEverySourceSetAndScriptThatCanShip() {
+        listOf("app/src/main/java/A.kt", "app/src/release/java/A.kt", "core/data/src/play/res/values/a.xml", "src/main/A.kt")
+            .forEach { assertTrue("ships: $it", Rules.isShippedSource(it)) }
+        listOf("app/src/test/java/A.kt", "app/src/androidTest/java/A.kt", "app/src/testRelease/A.kt", "app/src/debug/AndroidManifest.xml", "site/index.html")
+            .forEach { assertTrue("never ships: $it", !Rules.isShippedSource(it)) }
+        listOf("build.gradle.kts", "build.gradle", "extra.gradle").forEach { assertTrue("a build script: $it", Rules.isBuildScript(it)) }
+        assertTrue(!Rules.isBuildScript("gradle.properties"))
+        assertTrue(Rules.FILE_DEPENDENCY.containsMatchIn("implementation(files('libs/x.jar'))"))
+        assertTrue(Rules.hasFileTreeDependency("dependencies {\n    implementation(fileTree(\"libs\") { include(\"*.jar\") })\n}"))
+        assertTrue(Rules.hasFileTreeDependency("dependencies {\n    implementation fileTree(dir: 'libs', include: ['*.aar'])\n}"))
+        assertTrue(!Rules.hasFileTreeDependency("val pins = fileTree(libs)\ndependencies {\n    implementation(libs.okhttp)\n}"))
+    }
+
+    @Test
     fun theRulesRecognizeWhatTheyAreMeantToCatch() {
         fun bad(pattern: Regex, line: String) = assertTrue("should catch: $line", pattern.containsMatchIn(line))
         fun fine(pattern: Regex, line: String) = assertTrue("should allow: $line", !pattern.containsMatchIn(line))
@@ -570,7 +584,7 @@ class SecuritySelfCheckTest {
 
     @Test
     fun dependenciesComeOnlyFromTheCatalogOrPinnedArchives() {
-        val scripts = repo.buildFiles().filter { it.path.endsWith(".gradle.kts") }
+        val scripts = repo.buildFiles().filter { Rules.isBuildScript(it.path) }
         // An inline "group:name:version" or a plugin id outside the catalog skips the review above.
         val inline = Regex("""\b(implementation|api|compileOnly|runtimeOnly|ksp|kapt|annotationProcessor|\w+Implementation|\w+Api|classpath)\s*\(\s*"[^"]*:[^"]*"""")
         val pluginById = Regex("""^\s*id\s*\(\s*"|^\s*kotlin\s*\(\s*"""")
@@ -579,13 +593,16 @@ class SecuritySelfCheckTest {
             scripts.flatMap { Rules.hits(it, inline, "inline coordinate") + Rules.hits(it, pluginById, "plugin outside the catalog") },
         )
         // File dependencies: only reviewed archives, each pinned by its SHA-256.
-        val fileDep = Regex("""files?\(\s*"([^"]+\.(?:aar|jar))"\s*\)""")
         val used = scripts.flatMap { script ->
             val dir = script.path.substringBeforeLast('/', "")
-            fileDep.findAll(script.text).map { java.io.File(if (dir.isEmpty()) it.groupValues[1] else "$dir/${it.groupValues[1]}").normalize().invariantSeparatorsPath }.toList()
+            Rules.FILE_DEPENDENCY.findAll(script.text).map { java.io.File(if (dir.isEmpty()) it.groupValues[1] else "$dir/${it.groupValues[1]}").normalize().invariantSeparatorsPath }.toList()
         }.toSet()
         assertTrue("the duress-vault AAR is a file dependency", used.isNotEmpty())
         assertNone("a file dependency nobody reviewed", (used - reviewedLocalArchives).map { Finding("build scripts", it) })
+        assertNone(
+            "a fileTree dependency ships whatever is in the folder: name each reviewed archive with files(\"…\")",
+            scripts.filter { Rules.hasFileTreeDependency(it.text) }.map { Finding(it.path, "fileTree in dependencies") },
+        )
         // Every committed archive (except the Gradle wrapper, which setup-gradle validates) is reviewed and pinned.
         val archives = repo.allPaths().filter { (it.endsWith(".aar") || it.endsWith(".jar")) && it != "gradle/wrapper/gradle-wrapper.jar" }
         assertNone("a committed archive nobody reviewed", (archives.toSet() - reviewedLocalArchives).map { Finding(it, "not in reviewedLocalArchives") })
@@ -650,6 +667,7 @@ class SecuritySelfCheckTest {
             "-keep class * extends com.google.protobuf.GeneratedMessageLite { <fields>; }",
             "-keep class com.sun.jna.** { *; }",
             "-keep class uniffi.duress_ffi.** { *; }",
+            "-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }",
         )) {
             assertTrue("app/proguard-rules.pro lost: $keep", keep in rules)
         }
