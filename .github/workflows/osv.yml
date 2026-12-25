@@ -19,7 +19,8 @@ permissions:
   packages: read # Trust Wallet Core is resolved from GitHub Packages
 
 jobs:
-  check:
+  # Not "check": that is the name main requires, and it has to mean the CI workflow only.
+  osv:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
