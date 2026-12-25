@@ -22,10 +22,10 @@ Never send a real recovery phrase or private key, even to prove a point: a throw
 | Amounts | `BigInteger` / `BigDecimal` only. USDC has 18 decimals natively and 6 as ERC-20; one function converts between them. |
 | Addresses | EIP-55 checksum check; a bad checksum blocks sending. Look-alike (address poisoning) warning before sending. |
 | Network | The node's `eth_chainId` is checked before the first request; a mismatch is an error. |
-| Decoy wallet (optional) | A second, separate wallet with its own phrase, address and PIN, opened by typing its PIN on the lock screen. Its PIN, phrase and address live in a slot of the same vault file, which has the same size with or without a decoy; every unlock takes the same time for the real, decoy and a wrong PIN. The decoy's other files (contacts, history, notes, per-wallet settings) are named and encrypted with keys from its vault session, so they cannot be tied to it without its PIN. One wrong-PIN counter is shared. Either PIN clears the counter the user sees, but a second count of wrong tries since the real wallet was last unlocked keeps running and forces pauses from 20 on, so knowing one PIN does not buy unlimited guesses at the other. Opening the decoy removes the notifications the app had posted; creating a decoy hides the widget's balance until the user shows it again. The decoy cannot change its own PIN (only the real PIN can). Fingerprint unlock is off while a decoy exists. In the decoy the setting itself, the widget, alerts, Google Drive backup and scheduled sends are off (the widget always belongs to the real wallet). A payment link opens in whichever wallet the PIN unlocks, the decoy included. The decoy is never part of the Drive backup. |
+| Decoy wallet (optional) | A second, separate wallet with its own phrase, address and PIN, opened by typing its PIN on the lock screen. Its PIN, phrase and address live in a slot of the same vault file, which has the same size with or without a decoy; every unlock takes the same time for the real, decoy and a wrong PIN. The decoy's other files (contacts, history, notes, per-wallet settings) are named and encrypted with keys from its vault session, so they cannot be tied to it without its PIN. One wrong-PIN counter is shared. Either PIN clears the counter the user sees, but a second count of wrong tries since the real wallet was last unlocked keeps running and forces pauses from 20 on, so knowing one PIN does not buy unlimited guesses at the other. Opening the decoy removes the notifications the app had posted; creating a decoy hides the widget's balance until the user shows it again (for a decoy made by an older version, this happens once after the update; the mark that it was done is written on every install, with or without a decoy). The decoy cannot change its own PIN (only the real PIN can). Fingerprint unlock is off while a decoy exists. In the decoy the setting itself, the widget, alerts, Google Drive backup and scheduled sends are off (the widget always belongs to the real wallet). A payment link opens in whichever wallet the PIN unlocks, the decoy included. The decoy is never part of the Drive backup. |
 | Other local data | Contacts, history cache, payment notes, split bills and scheduled transfers are encrypted (AES-256-GCM) with Android Keystore keys of their own (the decoy's with keys from its vault session). Unlike the PIN and biometric slots, these keys are not bound to the PIN or to an unlocked device (they are needed by background work), so they protect the files from being copied off the phone, not from someone who controls the unlocked phone itself. None of them holds the phrase or a key that can move money. |
 | Moving to a new phone | Android backups and device-to-device transfer are both switched off (`allowBackup=false`, `data_extraction_rules.xml`), so the encrypted wallet never leaves the phone that way. A wallet moves to a new phone only with its recovery phrase or the optional Google Drive backup; contacts, notes and history stay behind. |
-| Payment notes | A note is encrypted for the recipient with ECDH on secp256k1 (BouncyCastle, as Android has no such curve), HKDF-SHA256 and AES-256-GCM, with a fresh ephemeral key for every note; the text is padded to a multiple of 64 bytes, so its exact length is not visible. The recipient's key is looked up only after the user taps to add a note, and is never taken on trust: it is recovered from the signature of one of their own transactions and used only if its address matches the recipient's. The text a sender wrote is kept only in an encrypted file on their phone (it cannot be read back from the chain). A received note is shown only after PIN or fingerprint, and text with links or hidden characters is not shown. "Receive notes" signs one empty payment to the wallet itself after the usual PIN or fingerprint approval; nothing else is sent. A note does not prove who wrote it: it carries no signature of its author, and its encrypted bytes can be copied into another payment. |
+| Payment notes | A note is encrypted for the recipient with ECDH on secp256k1 (BouncyCastle, as Android has no such curve), HKDF-SHA256 and AES-256-GCM, with a fresh ephemeral key for every note; the text is padded to a multiple of 64 bytes, so its exact length is not visible. The recipient's key is looked up only after the user taps to add a note, and is never taken on trust: it is recovered from the signature of one of their own transactions (up to 20 recent ones are tried) and used only if its address matches the recipient's. The text a sender wrote is kept only in an encrypted file on their phone (it cannot be read back from the chain). A received note is shown only after PIN or fingerprint, and text with links or hidden characters is not shown. "Receive notes" signs one empty payment to the wallet itself after the usual PIN or fingerprint approval; nothing else is sent. A note does not prove who wrote it: it carries no signature of its author, and its encrypted bytes can be copied into another payment. |
 | Optional address check | Only if the build has a server configured, and only when the user taps "Check this address". Sends the recipient's address and the chain ID, never a phrase, keys or the wallet's own address. The answer is advisory, cannot block or approve a payment, and its text is treated as untrusted. Release builds accept HTTPS only. |
 | Optional explorer window | In a build with a server, everything read from the block explorer goes through it, on Testnet and Mainnet alike: history, permissions, token checks, junk tokens, look-alike warnings, background alerts and payment notes (it holds the explorer key; the app holds none). The server therefore sees the wallet's own address, the tokens checked and a note recipient's address on those requests, never a phrase or keys. Without a server the testnet uses the public explorer and mainnet has no history. See [PRIVACY.md](PRIVACY.md). |
 | Optional Google Drive backup | Only when the user taps "Back up to Google Drive". The phrase is encrypted on the phone (AES-256-GCM) under a random backup key, which is wrapped by a passphrase (at least 12 characters, PBKDF2-HMAC-SHA256, 600k iterations). The file goes to the app's hidden Drive folder; a backup counts as saved only after it is read back and opened. Google sees an opaque file, never the phrase or the passphrase. The Google token is kept in memory only. |
@@ -34,8 +34,8 @@ Never send a real recovery phrase or private key, even to prove a point: a throw
 ## Audit scope
 
 The parts that matter most, smallest and most critical first. Paths are relative to the repository root;
-the Kotlin sources are under `src/main/java/app/gallium/wallet/`. The files named below come to about 5,000 lines of
-Kotlin, out of about 31,000 lines of app code (the rest is UI, networking and storage of non-secret data).
+the Kotlin sources are under `src/main/java/app/gallium/wallet/`. The files named below come to about 5,800 lines of
+Kotlin, out of about 33,000 lines of app code (the rest is UI, networking and storage of non-secret data).
 
 ### Threat model
 
@@ -52,7 +52,7 @@ Kotlin, out of about 31,000 lines of app code (the rest is UI, networking and st
 
 | Area | Files | What to check |
 |---|---|---|
-| Key derivation and signing | `core/crypto/**` (about 750 lines): `TrustWalletCoreHdWalletFactory`, `TrustWalletCoreSigner`, `TransactionSigner`, `Eip55`, `Keccak256`, `SeedPhrase` | BIP-39 (12 / 24 words, no passphrase), path `m/44'/60'/0'/0/0`, EIP-1559 signing, that the phrase belongs to the expected address, phrase handling in memory |
+| Key derivation and signing | `core/crypto/**` (about 800 lines): `TrustWalletCoreHdWalletFactory`, `TrustWalletCoreSigner`, `TransactionSigner`, `Eip55`, `Keccak256`, `SeedPhrase` | BIP-39 (12 / 24 words, no passphrase), path `m/44'/60'/0'/0/0`, EIP-1559 signing, that the phrase belongs to the expected address, phrase handling in memory |
 | Payment notes | `core/crypto/**`: `NoteCipher`, `SenderKey`, `Secp256k1`, `NoteReader`; `core/chain/**`: `NoteRecipients` | The note format (`GN` 0x01, ephemeral key, nonce, AES-256-GCM, padding), the ECDH and HKDF construction, public-key recovery from a signed transaction and the check that the key matches the address, and that a malformed or hostile note or transaction never crashes or leaks anything |
 | Key storage and unlock | `core/data/**`: `KeystoreSeedVault`, `ProfiledSeedVault`, `DeviceSecret`, `PinAttemptTracker`, `WalletProfile`, `PinKdf`, `PinAttemptPolicy`, `AppLock`, `SeedVault` | Slot format, Keystore key parameters, PIN brute-force limits (5 tries, then pauses from 30 s to 1 h, one counter for both wallets plus a second count, from 20 wrong tries, that only a real unlock resets), biometric invalidation, auto-lock after 1 minute in the background, that the decoy wallet cannot be told apart through timing, errors or files that the real wallet would not show, and that no data of one wallet can be read while the other is open |
 | Approval and sending | `core/data/**`: `SigningApproval`, `TransactionSender` | Nothing is signed without a fresh PIN or biometric check; PIN buffers are wiped |
@@ -72,7 +72,7 @@ Kotlin, out of about 31,000 lines of app code (the rest is UI, networking and st
 Third party: [Trust Wallet Core](https://github.com/trustwallet/wallet-core) (native library for BIP-39, derivation and
 signing). It is wrapped in `core:crypto` and is part of the trust base; its own audit status is Trust Wallet's.
 [duress-vault](https://github.com/dsidxavekko/duress-vault) 0.1.0-alpha.10 (the PIN vault, a native library called
-through JNA; the release AAR is checked against its `SHA256SUMS` and build attestation) is part of the trust base too.
+through JNA; the release AAR is pinned by SHA-256, and CI verifies its build attestation against the release tag) is part of the trust base too.
 It is an alpha and has not been audited.
 
 ## How to check the tests yourself
@@ -99,8 +99,16 @@ Two kinds of automatic checks run on every change (they are part of `testDebugUn
   permissions), a short list of permissions, no cleartext URLs, no credentials, no analytics or ad libraries, and every
   dependency reviewed by name. It is a safety net, not a substitute for the audit.
 
-A scheduled GitHub workflow (`.github/workflows/osv.yml`) also asks [OSV](https://osv.dev) about every library the
-release ships and fails when one has a known vulnerability.
+A GitHub workflow (`.github/workflows/osv.yml`) also asks [OSV](https://osv.dev) about every library the release ships and
+fails when one has a known vulnerability. It runs every day and on pull requests that change dependencies.
+
+The supply chain is checked too:
+
+- every dependency is pinned by SHA-256, and key ones must also carry their publisher's PGP signature
+  ([gradle/signatures](gradle/signatures/README.md)); CI and every signed release build run that check. Trust Wallet Core
+  has no signature to check, only the SHA-256;
+- a signed release is refused if it comes from a dirty tree, uses a non-https server, or is signed with another
+  certificate than the published APKs (`checkReleaseBuild` in `app/build.gradle.kts`).
 
 ## Known limitations
 
@@ -127,6 +135,8 @@ release ships and fails when one has a known vulnerability.
   habits may notice. A decoy is only believable with a small real balance on its own address. Money on it is
   recoverable only with its recovery phrase, which is shown once when it is created.
 - **The permissions screen lists ERC-20 approvals only.** NFT approvals and the sub-permissions an app holds inside
-  Permit2 are not listed (an approval given to Permit2 itself is).
+  Permit2 are not listed (an approval given to Permit2 itself is). If a token that isn't Circle's fails to say how much
+  is approved, the screen warns that the list may be incomplete only when the wallet itself signed the approval; one given
+  through a signed permit is then missed without a warning.
 - **One recovery phrase gives one address** in v1 (not counting the optional decoy wallet, which has its own).
 - **Android only.** The app is not distributed through F-Droid because Trust Wallet Core ships prebuilt native binaries.

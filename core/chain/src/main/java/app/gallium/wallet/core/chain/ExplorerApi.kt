@@ -23,6 +23,11 @@ data class ApprovalEvent(
     val blockNumber: Long,
     /** Unix seconds, if the explorer reported it. */
     val timestamp: Long?,
+    /** The amount the event names, or null if unknown. The token wrote it, so it is no proof of a permission. */
+    val amount: BigInteger? = null,
+    /** The transaction the event is from, by hash and by place in its block, if the explorer reported them. */
+    val transactionHash: String? = null,
+    val transactionIndex: Int? = null,
 )
 
 /** One holder of a token, as the explorer indexed it. */
@@ -142,7 +147,9 @@ class ArcscanApi(
                 val log = item as? JsonObject ?: continue
                 // The position moves on even for an event seen before, or a full page of repeats would end the scan.
                 lastBlock = maxOf(lastBlock, log.quantity("blockNumber")?.toLong() ?: lastBlock)
-                val key = "${log.text("transactionHash")}:${log.text("logIndex")}"
+                // Without a log index, what tells two events of one transaction apart is the token and what it says.
+                val place = log.text("logIndex") ?: "${log.text("address")}:${log["topics"]}:${log.text("data")}"
+                val key = "${log.text("transactionHash")}:$place"
                 if (!seen.add(key)) continue
                 parseApproval(log)?.let(events::add)
             }
@@ -180,7 +187,7 @@ class ArcscanApi(
     private suspend fun transactionPage(address: EvmAddress, query: String): List<ExplorerTx> {
         val page = getJson("$baseUrl/api/v2/addresses/${address.checksummed}/transactions$query") as? JsonObject
             ?: throw ChainException("Malformed explorer reply")
-        return (page["items"] as? JsonArray).orEmpty().mapNotNull { item ->
+        return items(page).mapNotNull { item ->
             val tx = item as? JsonObject ?: return@mapNotNull null
             runCatching {
                 val to = tx["to"] as? JsonObject
@@ -206,7 +213,7 @@ class ArcscanApi(
     override suspend fun tokenTransfers(address: EvmAddress): List<ExplorerTokenTransfer> {
         val page = getJson("$baseUrl/api/v2/addresses/${address.checksummed}/token-transfers?type=ERC-20") as? JsonObject
             ?: throw ChainException("Malformed explorer reply")
-        return (page["items"] as? JsonArray).orEmpty().mapNotNull { item ->
+        return items(page).mapNotNull { item ->
             val t = item as? JsonObject ?: return@mapNotNull null
             runCatching {
                 val token = t["token"] as JsonObject
@@ -227,7 +234,7 @@ class ArcscanApi(
     override suspend fun tokenHolders(token: EvmAddress): List<TokenHolder> {
         val page = getJson("$baseUrl/api/v2/tokens/${token.checksummed}/holders") as? JsonObject
             ?: throw ChainException("Malformed explorer reply")
-        return (page["items"] as? JsonArray).orEmpty().mapNotNull { item ->
+        return items(page).mapNotNull { item ->
             val h = item as? JsonObject ?: return@mapNotNull null
             runCatching {
                 val address = h["address"] as JsonObject
@@ -297,9 +304,16 @@ class ArcscanApi(
                 spender = Abi.address(Hex.decode(topics[2])),
                 blockNumber = log.quantity("blockNumber")?.toLong() ?: 0,
                 timestamp = log.quantity("timeStamp")?.toLong(),
+                amount = Abi.uint(data),
+                transactionHash = log.text("transactionHash")?.takeIf(TX_HASH::matches),
+                transactionIndex = log.quantity("transactionIndex")?.takeIf { it.signum() >= 0 && it.bitLength() < 32 }?.toInt(),
             )
         }.getOrNull()
     }
+
+    /** The list of a v2 page. A reply without one is an error, not an empty history: `{}` says nothing about the wallet. */
+    private fun items(page: JsonObject): JsonArray =
+        page["items"] as? JsonArray ?: throw ChainException("Malformed explorer reply")
 
     private suspend fun getJson(url: String): JsonElement {
         val request = Request.Builder().url(url).get().build()

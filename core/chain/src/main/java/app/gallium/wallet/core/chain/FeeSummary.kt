@@ -22,7 +22,8 @@ data class FeeSummary(
     val since: Long?,
 ) {
     companion object {
-        private val ZERO = TokenAmount(BigInteger.ZERO, Usdc.NATIVE_DECIMALS)
+        /** Each fee fits in uint256, but a broken explorer's fees may not add up to one: then the sum stops at the top. */
+        private fun amount(sum: BigInteger) = TokenAmount(sum.min(Abi.MAX_UINT256), Usdc.NATIVE_DECIMALS)
 
         /** Null when the wallet has paid no fee in [items] (nothing to show). */
         fun of(items: List<Activity>, clock: Clock): FeeSummary? {
@@ -41,9 +42,9 @@ data class FeeSummary(
                 }
             }
             return FeeSummary(
-                thisMonth = ZERO.copy(units = monthSum),
+                thisMonth = amount(monthSum),
                 thisMonthCount = monthCount,
-                total = ZERO.copy(units = totalSum),
+                total = amount(totalSum),
                 totalCount = paid.size,
                 since = paid.minOf { it.timestamp },
             )

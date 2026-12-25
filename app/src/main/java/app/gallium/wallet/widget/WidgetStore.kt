@@ -59,6 +59,18 @@ class WidgetStore internal constructor(private val store: () -> DataStore<Prefer
         store().edit { it[HIDDEN] = true }
     }
 
+    /**
+     * Once in the life of the store, [hide]s the balance if [hide] says so. The mark that it was asked is written
+     * whatever the answer: it must not tell whether there is a decoy.
+     */
+    suspend fun hideOnce(hide: Boolean) {
+        store().edit {
+            if (it[ASKED] == true) return@edit
+            if (hide) it[HIDDEN] = true
+            it[ASKED] = true
+        }
+    }
+
     /** The last widget was removed: nothing about the balance stays behind. The hide switch is kept. */
     suspend fun forgetBalance() {
         store().edit {
@@ -74,5 +86,6 @@ class WidgetStore internal constructor(private val store: () -> DataStore<Prefer
         val BALANCE = stringPreferencesKey("balance")
         val UPDATED_AT = longPreferencesKey("updated_at")
         val HIDDEN = booleanPreferencesKey("hidden")
+        val ASKED = booleanPreferencesKey("asked")
     }
 }

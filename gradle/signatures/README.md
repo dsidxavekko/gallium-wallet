@@ -3,7 +3,7 @@
 Run `./gradlew -p gradle/signatures verifySignatures` from the repository root.
 This standalone Gradle build runs before CI loads the Android plugins. The main
 build continues to require SHA-256 pins, including for unsigned dependencies.
-Running the app build alone does not run this additional check.
+A signed release build runs this check too; debug and unsigned builds do not.
 
 The standalone build requires a trusted OpenPGP signature with no checksum fallback.
 It also compares the signed bytes to the main build's SHA-256 pin. It checks the
@@ -14,7 +14,7 @@ The Kotlin plugin classifier tracks the variant pinned in the main build.
 
 Trust Wallet Core 4.8.7 has no AAR signature at its GitHub Packages URL.
 Its SHA-256 remains pinned. The local duress-vault AAR is checked separately
-by `:core:data:verifyLocalLibraries`. Neither is covered by this PGP check.
+by `:core:data:verifyLocalLibraries` and, in CI, against its build attestation. Neither is covered by this PGP check.
 
 ## Reviewing updates
 

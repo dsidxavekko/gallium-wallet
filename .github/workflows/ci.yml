@@ -39,6 +39,18 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Verify publisher signatures against pinned dependency hashes
         run: ./gradlew -p gradle/signatures verifySignatures --console=plain
+      # The .sha256 next to the AAR could be changed together with it. The attestation can't: it proves the file was built by
+      # duress-vault's release workflow from the tag of the version in its name.
+      - name: Verify the origin of the duress-vault AAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for aar in core/data/libs/*.aar; do
+            version=$(basename "$aar" .aar) && version=${version#duress-android-}
+            gh attestation verify "$aar" --repo dsidxavekko/duress-vault \
+              --signer-workflow dsidxavekko/duress-vault/.github/workflows/release.yml \
+              --source-ref "refs/tags/v$version"
+          done
       # The platform the app compiles against (compileSdk 37.1), installed explicitly instead of trusting the runner image.
       - name: Android SDK platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" > /dev/null

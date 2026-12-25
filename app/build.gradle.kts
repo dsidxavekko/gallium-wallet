@@ -5,6 +5,8 @@ import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.process.CommandLineArgumentProvider
+import java.security.KeyStore
+import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.android.application)
@@ -20,6 +22,9 @@ val appVersionCode = 20
 
 // APK files are named gallium-wallet-<version>-<buildType>.apk, so two builds are never mixed up.
 base.archivesName = "gallium-wallet-$appVersionName"
+
+// SHA-256 of the certificate every published APK is signed with. Android only installs an update signed with the same one.
+val releaseCertificateSha256 = "1eab412abb45789cd7ee89ca7db661a505a966a522d3b31fe34096e21abe6368"
 
 val releaseKeystore: String? = providers.gradleProperty("gallium.keystore").orNull
 
@@ -155,13 +160,26 @@ androidComponents {
     }
 }
 
-// A release must be signed, come from a clean tree and talk to its server over https. Checked when the APK or bundle
+// Publisher (PGP) signatures of the key dependencies, checked by the standalone build in gradle/signatures. A signed
+// release runs it by itself; CI runs it as its own step, before the Android plugins are loaded.
+val verifyPublisherSignatures by tasks.registering(Exec::class) {
+    description = "Runs the publisher signature check of gradle/signatures."
+    workingDir = rootDir
+    commandLine(listOf("./gradlew", "-p", "gradle/signatures", "verifySignatures", "--console=plain") + if (gradle.startParameter.isOffline) listOf("--offline") else emptyList())
+}
+
+// A release must be signed with the published key, come from a clean tree and talk to its server over https. Checked when the APK or bundle
 // is packaged, so lint and unit tests of the release variant still work without the signing key.
 // -Pgallium.unsignedRelease=true: allow an unsigned release (CI, to build the R8 output without the key).
 // -Pgallium.allowDirtyRelease=true: allow uncommitted or untracked files (BuildConfig.GIT_COMMIT then ends in -dirty).
 val checkReleaseBuild by tasks.registering {
-    description = "Refuses a release build that would be unsigned, from a dirty tree, or with a non-https server."
+    description = "Refuses a release build that would be unsigned or signed with another key, from a dirty tree, or with a non-https server."
     val signed = releaseKeystore != null
+    if (signed) dependsOn(verifyPublisherSignatures)
+    val keystoreFile = releaseKeystore?.let { file(it) }
+    val keystorePassword = providers.gradleProperty("gallium.keystore.password")
+    val keyAlias = providers.gradleProperty("gallium.key.alias")
+    val expectedCertificate = releaseCertificateSha256
     val allowUnsigned = providers.gradleProperty("gallium.unsignedRelease").map { it.toBoolean() }.orElse(false)
     val allowDirty = providers.gradleProperty("gallium.allowDirtyRelease").map { it.toBoolean() }.orElse(false)
     val server = providers.gradleProperty("gallium.server").orElse(providers.environmentVariable("GALLIUM_SERVER")).orElse("")
@@ -169,6 +187,14 @@ val checkReleaseBuild by tasks.registering {
     doLast {
         if (!signed && !allowUnsigned.get()) {
             throw GradleException("gallium.keystore is not set, so this release would be unsigned (pass -Pgallium.unsignedRelease=true if that is intended)")
+        }
+        if (keystoreFile != null) {
+            val certificate = KeyStore.getInstance(keystoreFile, keystorePassword.get().toCharArray()).getCertificate(keyAlias.get())
+                ?: throw GradleException("gallium.keystore has no certificate named by gallium.key.alias")
+            val actual = MessageDigest.getInstance("SHA-256").digest(certificate.encoded).joinToString("") { "%02x".format(it) }
+            if (actual != expectedCertificate) {
+                throw GradleException("gallium.keystore holds another key than the published APKs are signed with: expected certificate $expectedCertificate, found $actual")
+            }
         }
         if (dirty.get() && !allowDirty.get()) {
             throw GradleException("the working tree has uncommitted or untracked files (git status), or git is unavailable: commit or remove them, or pass -Pgallium.allowDirtyRelease=true")

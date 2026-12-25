@@ -80,6 +80,14 @@ class WidgetUpdater @Inject constructor(
         }
     }
 
+    /** [hideBalance], but only if [hide] and only the first time this is ever asked: see [WidgetStore.hideOnce]. */
+    fun hideBalanceOnce(hide: Boolean) {
+        scope.launch {
+            store.hideOnce(hide)
+            if (hide) BalanceWidget().updateAll(context)
+        }
+    }
+
     /** The first widget was placed. */
     fun start() {
         val request = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(INTERVAL_MINUTES, TimeUnit.MINUTES)

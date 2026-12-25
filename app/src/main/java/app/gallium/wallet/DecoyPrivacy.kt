@@ -15,7 +15,8 @@ import javax.inject.Singleton
  * Keeps what is outside the app from showing the real wallet to someone looking at the decoy.
  *
  * Nothing about it is written down: that a decoy was created is noticed only as a change seen within this run of the
- * app, and the only thing left behind is the widget's ordinary hide switch.
+ * app, and the only things left behind are the widget's ordinary hide switch and a mark that every install gets, with
+ * or without a decoy ([hideWidgetOnce], for a decoy made before the widget was hidden by itself).
  */
 @Singleton
 class DecoyPrivacy internal constructor(
@@ -23,6 +24,7 @@ class DecoyPrivacy internal constructor(
     private val realWalletOpen: () -> Boolean,
     private val decoyExists: () -> Boolean,
     private val hideWidget: () -> Unit,
+    private val hideWidgetOnce: (Boolean) -> Unit,
 ) {
     @Inject constructor(
         @ApplicationContext context: Context,
@@ -35,6 +37,7 @@ class DecoyPrivacy internal constructor(
         { !lock.locked.value && !active.isDecoy },
         wallet::hasDecoy,
         widget::hideBalance,
+        widget::hideBalanceOnce,
     )
 
     private var existed: Boolean? = null
@@ -46,12 +49,17 @@ class DecoyPrivacy internal constructor(
 
     /**
      * Looks whether a decoy has just been created, and if so hides the balance on the widget, once: the person can
-     * show it again with the eye. Cheap enough to call on every touch. Only the open real wallet can tell.
+     * show it again with the eye. The first look of a run also passes on whether there is a decoy already, which counts
+     * once per install. Cheap enough to call on every touch. Only the open real wallet can tell.
      */
     fun check() {
         if (!realWalletOpen()) return
         val exists = decoyExists()
-        if (existed == false && exists) hideWidget()
+        when (existed) {
+            null -> hideWidgetOnce(exists)
+            false -> if (exists) hideWidget()
+            true -> Unit
+        }
         existed = exists
     }
 }

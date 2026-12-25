@@ -5,6 +5,13 @@ name: OSV
 on:
   schedule:
     - cron: '23 5 * * *'
+  # Also before a dependency change is merged.
+  pull_request:
+    paths:
+      - 'gradle/**'
+      - '**/*.gradle.kts'
+      - 'scripts/osv-check.py'
+      - '.github/workflows/osv.yml'
   workflow_dispatch:
 
 permissions:
@@ -12,7 +19,8 @@ permissions:
   packages: read # Trust Wallet Core is resolved from GitHub Packages
 
 jobs:
-  check:
+  # Not "check": that is the name main requires, and it has to mean the CI workflow only.
+  osv:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
