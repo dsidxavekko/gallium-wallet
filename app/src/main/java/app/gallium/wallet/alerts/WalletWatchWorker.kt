@@ -7,6 +7,7 @@ import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.Delivery
+import app.gallium.wallet.core.data.SplitBillChecker
 import app.gallium.wallet.core.data.WalletWatcher
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -28,6 +29,8 @@ class WalletWatchWorker(context: Context, params: WorkerParameters) : CoroutineW
         fun suspiciousNotifier(): SuspiciousActivityNotifier
         fun settings(): AppSettings
         fun activeProfile(): ActiveProfile
+        fun billChecker(): SplitBillChecker
+        fun billNotifier(): BillPaidNotifier
     }
 
     override suspend fun doWork(): Result {
@@ -51,10 +54,18 @@ class WalletWatchWorker(context: Context, params: WorkerParameters) : CoroutineW
                     )
                 }
             }
+            if (incoming) tellAboutPaidBills(deps)
             Result.success()
         } catch (_: ChainException) {
             // Offline or the node is busy: the memory stays as it was, so the next run still sees the change.
             Result.success()
         }
+    }
+
+    /** Only asks the explorer while somebody still owes a share. A share is ticked off once, so it is told once. */
+    private suspend fun tellAboutPaidBills(deps: Dependencies) {
+        if (deps.activeProfile().isDecoy) return
+        val paid = deps.billChecker().check()
+        if (paid > 0 && !deps.activeProfile().isDecoy) deps.billNotifier().show()
     }
 }

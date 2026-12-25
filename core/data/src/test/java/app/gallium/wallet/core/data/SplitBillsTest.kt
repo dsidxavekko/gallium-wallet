@@ -1,5 +1,6 @@
 package app.gallium.wallet.core.data
 
+import app.gallium.wallet.core.chain.ExplorerPage
 import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.Money
@@ -120,6 +121,8 @@ class SplitBillsTest {
         val explorer = object : ExplorerApi by UnavailableExplorerApi {
             override suspend fun transactions(address: EvmAddress) = emptyList<ExplorerTx>()
             override suspend fun tokenTransfers(address: EvmAddress) = emptyList<ExplorerTokenTransfer>()
+            override suspend fun transactionsPage(address: EvmAddress, sentOnly: Boolean, cursor: String?) = ExplorerPage(transactions(address), next = null)
+            override suspend fun tokenTransfersPage(address: EvmAddress, cursor: String?) = ExplorerPage(tokenTransfers(address), next = null)
             override suspend fun contractName(address: EvmAddress): String? = null
         }
         val network = ArcNetwork.TESTNET.copy(explorerApiAvailable = true)

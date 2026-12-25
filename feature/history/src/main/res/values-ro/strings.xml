@@ -57,4 +57,21 @@
     <string name="history_report_sending">Se trimite raportul…</string>
     <string name="history_report_done">Mulțumim. Ne vom uita.</string>
     <string name="history_report_failed">Raportul nu a putut fi trimis</string>
+    <string name="history_search">Caută</string>
+    <string name="history_search_close">Închide căutarea</string>
+    <string name="history_search_hint">Nume, adresă sau sumă</string>
+    <string name="history_search_empty">Nu s-a găsit nimic. Poate că plățile mai vechi nu sunt încă încărcate.</string>
+    <string name="history_filter_all">Toate</string>
+    <string name="history_filter_sent">Trimise</string>
+    <string name="history_filter_received">Primite</string>
+    <string name="history_older">Arată mai vechi</string>
+    <string name="history_older_failed">Plățile mai vechi nu au putut fi încărcate. Încearcă puțin mai târziu.</string>
+    <string name="history_export">Salvează într-un fișier</string>
+    <string name="history_export_working">Se salvează…</string>
+    <string name="history_export_text">Se creează un tabel (CSV) cu toate plățile tale: nume, adrese și sume. Fișierul nu este protejat: oricine îl deschide îl poate citi.</string>
+    <string name="history_export_confirm">Alege locul</string>
+    <string name="history_export_saved">Salvat. Fișierul conține tot istoricul tău.</string>
+    <string name="history_export_part">Salvat, dar cele mai vechi plăți nu au putut fi încărcate și nu sunt în fișier.</string>
+    <string name="history_export_failed">Fișierul nu a putut fi salvat. Încearcă din nou.</string>
+    <string name="history_export_close">OK</string>
 </resources>

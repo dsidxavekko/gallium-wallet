@@ -32,4 +32,9 @@
     <string name="tab_home">الرئيسية</string>
     <string name="tab_history">السجل</string>
     <string name="tab_tools">الأدوات</string>
+    <string name="shortcut_send">إرسال</string>
+    <string name="shortcut_receive">استلام</string>
+    <string name="shortcut_scan">مسح رمز QR</string>
+    <string name="alert_bill_title">دفع أحدهم حصته</string>
+    <string name="alert_bill_text">دفع صديق حصته من فاتورة قسمتها. افتح التطبيق لمعرفة من هو.</string>
 </resources>

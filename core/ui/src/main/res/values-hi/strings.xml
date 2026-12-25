@@ -92,4 +92,15 @@
     <string name="amount_label_eurc">यूरो में राशि</string>
     <string name="amount_label_usyc">USYC में राशि</string>
     <string name="fee_at_most">%1$s (अधिकतम %2$s)</string>
+    <string name="receipt_share">रसीद शेयर करें</string>
+    <string name="receipt_sent">भुगतान भेजा गया</string>
+    <string name="receipt_received">भुगतान मिला</string>
+    <string name="receipt_to">किसे</string>
+    <string name="receipt_from">किससे</string>
+    <string name="receipt_date">तारीख</string>
+    <string name="receipt_network">नेटवर्क</string>
+    <string name="receipt_show_name">नाम दिखाएँ</string>
+    <string name="receipt_hint">तस्वीर के साथ भुगतान जाँचने का लिंक जाता है। जिसके पास यह लिंक हो, वह भुगतान और दोनों पते देख सकता है।</string>
+    <string name="receipt_confirm">शेयर करें</string>
+    <string name="receipt_cancel">रद्द करें</string>
 </resources>

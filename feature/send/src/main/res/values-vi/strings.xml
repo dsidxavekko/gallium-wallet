@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Không thể gửi ghi chú cùng khoản thanh toán này. Hãy xóa ghi chú để tiếp tục.</string>
     <string name="send_unknown_title">Kiểm tra trước khi trả lại</string>
     <string name="send_interrupted">Ứng dụng đã đóng khi đang gửi khoản thanh toán này nên chưa biết kết quả. Hãy kiểm tra Lịch sử trước khi thử lại, để không trả hai lần.</string>
+    <string name="schedule_repeat_title">Bao lâu một lần?</string>
+    <string name="schedule_repeat_once">Chỉ một lần</string>
+    <string name="schedule_repeat_weekly">Hằng tuần</string>
+    <string name="schedule_repeat_monthly">Hằng tháng</string>
+    <string name="schedule_repeat_hint">Mỗi lần bạn sẽ nhận được lời nhắc. Không có gì được gửi cho đến khi bạn xác nhận.</string>
+    <string name="scheduled_skip">Bỏ qua lần này</string>
+    <string name="send_big_title">Gửi %1$s?</string>
+    <string name="send_big_text">Đây là khoản thanh toán lớn và không thể lấy lại. Hãy kiểm tra địa chỉ và số tiền một lần nữa.</string>
+    <string name="send_big_confirm">Có, gửi</string>
+    <string name="send_big_back">Quay lại</string>
 </resources>

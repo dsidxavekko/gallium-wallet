@@ -56,4 +56,5 @@
     <string name="split_message_all_header">Rozdelil som náš účet na %1$s. Pošlite mi prosím svoj diel cez %2$s.</string>
     <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
     <string name="split_message_all_footer">Moja adresa: %1$s</string>
+    <string name="split_bill_name">Za čo bol účet? (nepovinné)</string>
 </resources>

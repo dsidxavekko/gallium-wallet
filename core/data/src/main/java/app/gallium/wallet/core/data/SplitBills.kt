@@ -48,6 +48,8 @@ data class SplitBill(
     /** Epoch milliseconds. Payments older than this can't be for this bill. */
     val createdAt: Long,
     val shares: List<BillShare>,
+    /** What the bill was for ("Pizza"), if the person said. */
+    val title: String? = null,
 ) {
     val paidCount: Int get() = shares.count { it.paid != null }
     val settled: Boolean get() = paidCount == shares.size
@@ -132,7 +134,7 @@ object BillSettlement {
 }
 
 /**
- * One bill per block of lines: `B id asset totalUnits chainId createdAt`, then one `S address base64(name) units paid`
+ * One bill per block of lines: `B id asset totalUnits chainId createdAt [base64(title)]`, then one `S address base64(name) units paid`
  * per share, where `paid` is `-`, `hand` or the transaction hash. Before the bills, one `U hash` line per spent payment
  * (see [SplitBills.spent]); files from before there were any have none. Plain tokens, so a damaged line can only be skipped.
  */
@@ -152,9 +154,9 @@ internal object SplitBillCodec {
     fun encode(bills: List<SplitBill>, spent: Collection<String> = emptyList()): ByteArray = buildString {
         for (hash in spent) append("U $hash\n")
         for (bill in bills) {
-            append("B ${bill.id} ${bill.asset.name} ${bill.total.units} ${bill.chainId} ${bill.createdAt}\n")
+            append("B ${bill.id} ${bill.asset.name} ${bill.total.units} ${bill.chainId} ${bill.createdAt}${bill.title?.let { " " + base64(it) }.orEmpty()}\n")
             for (share in bill.shares) {
-                val name = Base64.getUrlEncoder().withoutPadding().encodeToString(share.name.encodeToByteArray())
+                val name = base64(share.name)
                 val paid = when (val p = share.paid) {
                     null -> "-"
                     SharePaid.ByHand -> "hand"
@@ -164,6 +166,10 @@ internal object SplitBillCodec {
             }
         }
     }.encodeToByteArray()
+
+    private fun base64(text: String): String = Base64.getUrlEncoder().withoutPadding().encodeToString(text.encodeToByteArray())
+
+    private fun text(base64: String): String? = ContactRules.clean(Base64.getUrlDecoder().decode(base64).decodeToString())
 
     /**
      * What [bills] (newest first) can be written as so that [decode] reads all of it back: beyond [MAX_BILLS], the
@@ -217,7 +223,7 @@ internal object SplitBillCodec {
     }
 
     private fun bill(parts: List<String>): SplitBill? {
-        if (parts.size != 6) return null
+        if (parts.size !in 6..7) return null
         return runCatching {
             val asset = Asset.entries.first { it.name == parts[2] }
             SplitBill(
@@ -228,6 +234,8 @@ internal object SplitBillCodec {
                 total = TokenAmount(parts[3].also { require(DIGITS.matches(it)) }.let(::BigInteger), asset.decimals),
                 createdAt = parts[5].toLong().also { require(it >= 0) },
                 shares = emptyList(),
+                // A damaged title costs the title, not the bill.
+                title = parts.getOrNull(6)?.let { runCatching { text(it) }.getOrNull() },
             )
         }.getOrNull()
     }
@@ -240,7 +248,7 @@ internal object SplitBillCodec {
             BillShare(
                 person = EvmAddress.fromAnyCase(parts[1]),
                 // The same rules as contact names: a damaged file can't bring in an empty, huge or control-character name.
-                name = ContactRules.clean(Base64.getUrlDecoder().decode(parts[2]).decodeToString())!!,
+                name = text(parts[2])!!,
                 amount = amount,
                 paid = when (val paid = parts[4]) {
                     "-" -> null
@@ -385,15 +393,22 @@ class SplitBillChecker @Inject constructor(
 
     /**
      * [force] (pull-to-refresh) asks the explorer even if it was asked a moment ago. A file that can't be read or
-     * written leaves the shares as they are: the next check tries again.
+     * written leaves the shares as they are: the next check tries again. Returns how many shares were ticked off now.
      */
-    suspend fun check(force: Boolean = false) {
-        if (!automatic) return
+    suspend fun check(force: Boolean = false): Int {
+        if (!automatic) return 0
         bills.awaitLoaded()
         // Nothing waiting: don't spend the explorer's small request allowance.
-        if (bills.bills.value.none { it.chainId == network.chainId && !it.settled }) return
+        if (bills.bills.value.none { it.chainId == network.chainId && !it.settled }) return 0
         history.refresh(force)
-        val items = history.state.value.items ?: return
-        savingOrNull { bills.update { BillSettlement.settle(it, items, network.chainId, bills.spent) } }
+        val items = history.state.value.items ?: return 0
+        var paid = 0
+        val saved = savingOrNull {
+            bills.update { before ->
+                BillSettlement.settle(before, items, network.chainId, bills.spent)
+                    .also { after -> paid = after.sumOf { it.paidCount } - before.sumOf { it.paidCount } }
+            }
+        }
+        return if (saved == null) 0 else paid
     }
 }

@@ -95,4 +95,15 @@
     <string name="amount_label_eurc">Amount in euros</string>
     <string name="amount_label_usyc">Amount in USYC</string>
     <string name="fee_at_most">%1$s (at most %2$s)</string>
+    <string name="receipt_share">Share receipt</string>
+    <string name="receipt_sent">Payment sent</string>
+    <string name="receipt_received">Payment received</string>
+    <string name="receipt_to">To</string>
+    <string name="receipt_from">From</string>
+    <string name="receipt_date">Date</string>
+    <string name="receipt_network">Network</string>
+    <string name="receipt_show_name">Show the name</string>
+    <string name="receipt_hint">A link to check the payment goes with the picture. Whoever has it can see the payment and both addresses.</string>
+    <string name="receipt_confirm">Share</string>
+    <string name="receipt_cancel">Cancel</string>
 </resources>

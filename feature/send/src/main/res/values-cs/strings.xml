@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Poznámku nelze s touto platbou odeslat. Chcete-li pokračovat, odeberte ji.</string>
     <string name="send_unknown_title">Než zaplatíte znovu, zkontrolujte to</string>
     <string name="send_interrupted">Aplikace se zavřela během odesílání platby, takže nevíme, jak to dopadlo. Než to zkusíte znovu, zkontrolujte Historii, abyste neplatili dvakrát.</string>
+    <string name="schedule_repeat_title">Jak často?</string>
+    <string name="schedule_repeat_once">Jen jednou</string>
+    <string name="schedule_repeat_weekly">Každý týden</string>
+    <string name="schedule_repeat_monthly">Každý měsíc</string>
+    <string name="schedule_repeat_hint">Pokaždé dostanete připomenutí. Nic se neodešle, dokud to nepotvrdíte.</string>
+    <string name="scheduled_skip">Tentokrát přeskočit</string>
+    <string name="send_big_title">Odeslat %1$s?</string>
+    <string name="send_big_text">Je to velká platba a nejde vzít zpět. Zkontrolujte adresu a částku ještě jednou.</string>
+    <string name="send_big_confirm">Ano, odeslat</string>
+    <string name="send_big_back">Zpět</string>
 </resources>

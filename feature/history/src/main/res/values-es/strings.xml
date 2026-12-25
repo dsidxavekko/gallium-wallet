@@ -57,4 +57,21 @@
     <string name="history_report_sending">Enviando la denuncia…</string>
     <string name="history_report_done">Gracias. Lo revisaremos.</string>
     <string name="history_report_failed">No se pudo enviar la denuncia</string>
+    <string name="history_search">Buscar</string>
+    <string name="history_search_close">Cerrar búsqueda</string>
+    <string name="history_search_hint">Nombre, dirección o importe</string>
+    <string name="history_search_empty">No se encontró nada. Puede que los pagos más antiguos aún no se hayan cargado.</string>
+    <string name="history_filter_all">Todos</string>
+    <string name="history_filter_sent">Enviados</string>
+    <string name="history_filter_received">Recibidos</string>
+    <string name="history_older">Mostrar más antiguos</string>
+    <string name="history_older_failed">No se pudieron cargar los pagos más antiguos. Inténtalo un poco más tarde.</string>
+    <string name="history_export">Guardar en un archivo</string>
+    <string name="history_export_working">Guardando…</string>
+    <string name="history_export_text">Se creará una tabla (CSV) con todos tus pagos: nombres, direcciones e importes. El archivo no está protegido: cualquiera que lo abra puede leerlo.</string>
+    <string name="history_export_confirm">Elegir dónde</string>
+    <string name="history_export_saved">Guardado. El archivo tiene todo tu historial.</string>
+    <string name="history_export_part">Guardado, pero los pagos más antiguos no se pudieron cargar y no están en el archivo.</string>
+    <string name="history_export_failed">No se pudo guardar el archivo. Inténtalo de nuevo.</string>
+    <string name="history_export_close">OK</string>
 </resources>

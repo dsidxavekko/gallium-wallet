@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.history
 
+import app.gallium.wallet.core.chain.ExplorerPage
 import androidx.lifecycle.SavedStateHandle
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.Erc20
@@ -38,6 +39,12 @@ class DetailsNoteTest : DetailsViewModelTestBase() {
 
             override suspend fun tokenTransfers(address: app.gallium.wallet.core.crypto.EvmAddress) =
                 listOf(ExplorerTokenTransfer(hash, friend, owner, eurc, "EURC", 6, BigInteger.ONE, 1_000))
+
+            override suspend fun transactionsPage(address: app.gallium.wallet.core.crypto.EvmAddress, sentOnly: Boolean, cursor: String?) =
+                ExplorerPage(if (sentOnly) sentTransactions(address) else transactions(address), next = null)
+
+            override suspend fun tokenTransfersPage(address: app.gallium.wallet.core.crypto.EvmAddress, cursor: String?) =
+                ExplorerPage(tokenTransfers(address), next = null)
         }
         val identity = object : Sealer {
             override fun seal(plain: ByteArray) = plain

@@ -6,6 +6,7 @@ import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.BillShare
 import app.gallium.wallet.core.data.Contact
+import app.gallium.wallet.core.data.ContactRules
 import app.gallium.wallet.core.data.SplitBill
 import app.gallium.wallet.core.ui.amount.AmountKeys
 
@@ -34,6 +35,8 @@ data class NewSplitState(
     val custom: Map<EvmAddress, TokenAmount> = emptyMap(),
     val includeMe: Boolean = true,
     val saving: Boolean = false,
+    /** What the bill was for, as typed; optional. */
+    val title: String = "",
 ) {
     /** The bill's amount, or null while it is empty, zero or not a number. A trailing "." ("40.") counts as "40". */
     val total: TokenAmount? get() = asset.parse(amountText.removeSuffix("."))?.takeIf { !it.isZero }
@@ -84,6 +87,8 @@ internal object NewSplit {
             state.copy(chosen = state.chosen + person)
         }
 
+    fun title(state: NewSplitState, text: String): NewSplitState = state.copy(title = text.take(ContactRules.MAX_NAME))
+
     fun includeMe(state: NewSplitState, include: Boolean): NewSplitState = state.copy(includeMe = include)
 
     /** Opens the amount step for one chosen friend, starting from what they would pay now. */
@@ -126,7 +131,7 @@ internal object NewSplit {
         val shares = state.chosen.mapIndexed { index, person ->
             BillShare(person, names[person] ?: return null, parts.friends[index])
         }
-        return SplitBill(id, chainId, state.asset, total, now, shares)
+        return SplitBill(id, chainId, state.asset, total, now, shares, title = ContactRules.clean(state.title))
     }
 
     const val MAX_PEOPLE = 20

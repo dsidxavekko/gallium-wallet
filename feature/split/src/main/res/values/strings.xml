@@ -56,4 +56,5 @@
     <string name="split_message_all_header">I split our bill of %1$s. Please send me your part on %2$s.</string>
     <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
     <string name="split_message_all_footer">My address: %1$s</string>
+    <string name="split_bill_name">What was it for? (optional)</string>
 </resources>

@@ -56,4 +56,5 @@
     <string name="split_message_all_header">Mình đã chia hóa đơn %1$s của chúng ta. Vui lòng gửi cho mình phần của bạn trên %2$s.</string>
     <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
     <string name="split_message_all_footer">Địa chỉ của mình: %1$s</string>
+    <string name="split_bill_name">Hóa đơn cho việc gì? (không bắt buộc)</string>
 </resources>

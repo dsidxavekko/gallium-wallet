@@ -168,6 +168,7 @@ class NewSplitViewModel @Inject constructor(
     fun onContinue() = _state.update { NewSplit.toPeople(it) }
     fun onToggle(person: EvmAddress) = _state.update { NewSplit.toggle(it, person) }
     fun onIncludeMe(include: Boolean) = _state.update { NewSplit.includeMe(it, include) }
+    fun onTitle(text: String) = _state.update { NewSplit.title(it, text) }
     fun onEditShare(person: EvmAddress) = _state.update { NewSplit.editShare(it, person) }
     fun onConfirmShare() = _state.update { NewSplit.confirmShare(it) }
     fun onClearShare() = _state.update { NewSplit.clearShare(it) }

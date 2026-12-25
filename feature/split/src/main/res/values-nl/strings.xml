@@ -56,4 +56,5 @@
     <string name="split_message_all_header">Ik heb onze rekening van %1$s gesplitst. Stuur me alsjeblieft je deel op %2$s.</string>
     <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
     <string name="split_message_all_footer">Mijn adres: %1$s</string>
+    <string name="split_bill_name">Waar was de rekening voor? (optioneel)</string>
 </resources>

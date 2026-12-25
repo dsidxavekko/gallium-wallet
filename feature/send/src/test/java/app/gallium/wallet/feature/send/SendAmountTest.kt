@@ -91,6 +91,7 @@ class SendAmountTest {
             paymentNotes = FakeNotes(),
             addressRiskApi = ControlledRiskApi(isAvailable = false),
             profile = ActiveProfile(),
+            settings = FakeSettings(),
         )
         dispatcher.scheduler.runCurrent()
         return vm

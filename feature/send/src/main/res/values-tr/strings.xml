@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Notunuz bu ödemeyle gönderilemiyor. Devam etmek için notu kaldırın.</string>
     <string name="send_unknown_title">Tekrar ödemeden önce kontrol edin</string>
     <string name="send_interrupted">Bu ödeme gönderilirken uygulama kapandı, bu yüzden sonucu bilmiyoruz. İki kez ödememek için tekrar denemeden önce Geçmiş\'i kontrol edin.</string>
+    <string name="schedule_repeat_title">Ne sıklıkla?</string>
+    <string name="schedule_repeat_once">Yalnızca bir kez</string>
+    <string name="schedule_repeat_weekly">Her hafta</string>
+    <string name="schedule_repeat_monthly">Her ay</string>
+    <string name="schedule_repeat_hint">Her seferinde bir hatırlatma alırsınız. Siz onaylayana kadar hiçbir şey gönderilmez.</string>
+    <string name="scheduled_skip">Bu seferlik atla</string>
+    <string name="send_big_title">%1$s gönderilsin mi?</string>
+    <string name="send_big_text">Bu büyük bir ödeme ve geri alınamaz. Adresi ve tutarı bir kez daha kontrol edin.</string>
+    <string name="send_big_confirm">Evet, gönder</string>
+    <string name="send_big_back">Geri dön</string>
 </resources>

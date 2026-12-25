@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Nota nu poate fi trimisă cu această plată. Elimină nota ca să continui.</string>
     <string name="send_unknown_title">Verifică înainte să plătești din nou</string>
     <string name="send_interrupted">Aplicația s-a închis în timp ce se trimitea această plată, așa că nu știm cum s-a încheiat. Verifică Istoricul înainte să încerci din nou, ca să nu plătești de două ori.</string>
+    <string name="schedule_repeat_title">Cât de des?</string>
+    <string name="schedule_repeat_once">O singură dată</string>
+    <string name="schedule_repeat_weekly">În fiecare săptămână</string>
+    <string name="schedule_repeat_monthly">În fiecare lună</string>
+    <string name="schedule_repeat_hint">Primești un memento de fiecare dată. Nu se trimite nimic până nu confirmi.</string>
+    <string name="scheduled_skip">Sari peste de data asta</string>
+    <string name="send_big_title">Trimiți %1$s?</string>
+    <string name="send_big_text">Este o plată mare și nu poate fi anulată. Verifică încă o dată adresa și suma.</string>
+    <string name="send_big_confirm">Da, trimite</string>
+    <string name="send_big_back">Înapoi</string>
 </resources>

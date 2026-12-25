@@ -27,6 +27,10 @@ import app.gallium.wallet.core.crypto.NoteCipher
 import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.data.savingOrNull
 import app.gallium.wallet.core.data.ActiveProfile
+import app.gallium.wallet.core.data.AppSettings
+import app.gallium.wallet.core.data.Repeat
+import app.gallium.wallet.core.data.finish
+import app.gallium.wallet.core.ui.receipt.Receipt
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.ContactBook
@@ -43,6 +47,7 @@ import app.gallium.wallet.core.data.SigningApproval
 import app.gallium.wallet.core.data.TransactionSender
 import app.gallium.wallet.core.data.holdWhilePaying
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
@@ -206,6 +211,8 @@ sealed interface SendStep {
         val note: String? = null,
         /** The scanned code's warning, shown again: the last look before signing. */
         val scanNote: ScanNote? = null,
+        /** At least as much as the person asked to be warned about: "Send" asks once more. */
+        val big: Boolean = false,
     ) : SendStep
 
     /**
@@ -252,6 +259,7 @@ sealed interface SendStep {
         val recipientName: String?,
         val at: Long,
         val remindersOn: Boolean,
+        val repeat: Repeat? = null,
     ) : SendStep
 }
 
@@ -275,6 +283,7 @@ class SendViewModel @Inject constructor(
     private val paymentNotes: PaymentNotes,
     private val addressRiskApi: AddressRiskApi,
     private val profile: ActiveProfile,
+    private val settings: AppSettings,
 ) : ViewModel() {
 
     /** "Send later" saves a reminder that the background worker shows; the decoy wallet has none of those. */
@@ -290,6 +299,9 @@ class SendViewModel @Inject constructor(
     val step: StateFlow<SendStep> = _step.asStateFlow()
 
     val networkName: String get() = rpc.network.name
+
+    /** Opened to scan a code: the scanner is up first, and closing it leaves the ordinary first step. */
+    val startsWithScanner: Boolean = savedState.get<Boolean>(SCAN_ARG) == true
 
     /** Opened from an `ethereum:` link in another app (not scanned by the person): the screens say so. */
     val fromLink: Boolean = savedState.get<String>(REQUEST_ARG) != null
@@ -353,10 +365,11 @@ class SendViewModel @Inject constructor(
 
     /**
      * The "Send" button: remembers what is being approved. False (and nothing should be asked) while the review
-     * isn't ready to sign.
+     * isn't ready to sign, or while a [SendStep.Review.big] payment wasn't [confirmed] in its own question.
      */
-    fun onApprove(): Boolean {
+    fun onApprove(confirmed: Boolean = false): Boolean {
         val review = _step.value as? SendStep.Review ?: return false
+        if (review.big && !confirmed) return false
         if (review.quoting || review.preview == null) return false
         // What is signed must be exactly what the screen says: read back from the transaction's own bytes.
         if (!TransferCheck.matches(review.quote, rpc.network, review.asset, review.recipient, review.amount)) return false
@@ -367,6 +380,7 @@ class SendViewModel @Inject constructor(
     private suspend fun finish(review: SendStep.Review, result: SendResult) {
         _step.value = when (result) {
             is SendResult.Done -> {
+                sentAt = System.currentTimeMillis() / 1_000
                 // The money is gone: a storage hiccup in the bookkeeping must not hide "Done" (the person might pay again).
                 quietly { contactBook.markUsed(review.recipient) }
                 quietly { history.invalidate() }
@@ -379,7 +393,7 @@ class SendViewModel @Inject constructor(
                 var reminderLeft: ScheduledTransfer? = null
                 scheduled?.takeIf { !review.isTest }?.let {
                     if (it.isFor(review.recipient, review.asset, whole)) {
-                        quietly { scheduledTransfers.remove(it.id) }
+                        quietly { finishReminder(it) }
                         scheduled = null
                     } else {
                         reminderLeft = it
@@ -415,6 +429,10 @@ class SendViewModel @Inject constructor(
         }
     }
 
+    /** This one is paid; a repeating reminder comes back at its next time. */
+    private suspend fun finishReminder(reminder: ScheduledTransfer) =
+        scheduledTransfers.finish(reminder, UUID.randomUUID().toString(), System.currentTimeMillis(), ZoneId.systemDefault())
+
     private fun ScheduledTransfer.isFor(recipient: EvmAddress, token: Asset, sum: TokenAmount): Boolean =
         to == recipient && asset == token && amount == sum
 
@@ -429,7 +447,7 @@ class SendViewModel @Inject constructor(
         val done = _step.value as? SendStep.Done ?: return
         val reminder = done.reminderLeft ?: return
         viewModelScope.launch {
-            savingOrNull { scheduledTransfers.remove(reminder.id) } ?: return@launch
+            savingOrNull { finishReminder(reminder) } ?: return@launch
             if (scheduled?.id == reminder.id) scheduled = null
             _step.update { if (it is SendStep.Done && it.reminderLeft?.id == reminder.id) it.copy(reminderLeft = null) else it }
         }
@@ -439,13 +457,13 @@ class SendViewModel @Inject constructor(
      * "Send later": saves the reviewed transfer as a reminder for [at]. Nothing is signed now; at that time the person
      * confirms it in Send like any other payment (fresh fee, checks, PIN or fingerprint, the countdown).
      */
-    fun onSchedule(at: Long, remindersOn: Boolean) {
+    fun onSchedule(at: Long, remindersOn: Boolean, repeat: Repeat? = null) {
         val review = _step.value as? SendStep.Review ?: return
         if (review.isTest || review.quoting || !scheduleAvailable) return
         viewModelScope.launch {
             val saved = savingOrNull {
                 scheduledTransfers.add(
-                    ScheduledTransfer(UUID.randomUUID().toString(), rpc.network.chainId, review.asset, review.recipient, review.amount, at),
+                    ScheduledTransfer(UUID.randomUUID().toString(), rpc.network.chainId, review.asset, review.recipient, review.amount, at, repeat),
                 )
             }
             // Not saved: stay on the review, nothing is promised.
@@ -457,7 +475,7 @@ class SendViewModel @Inject constructor(
                 ?.let { old -> savingOrNull { scheduledTransfers.remove(old.id) } }
             scheduled = null
             pendingTest = null
-            _step.value = SendStep.Scheduled(review.amount, review.asset, review.recipient, review.recipientName, at, remindersOn)
+            _step.value = SendStep.Scheduled(review.amount, review.asset, review.recipient, review.recipientName, at, remindersOn, repeat)
         }
     }
 
@@ -929,7 +947,7 @@ class SendViewModel @Inject constructor(
      */
     private fun showReview(review: SendStep.Review, stillThere: (SendStep) -> Boolean): Boolean {
         if (!stillThere(_step.value)) return false
-        _step.value = review
+        _step.value = review.copy(big = isBig(review))
         viewModelScope.launch {
             // The user's own names win over explorer names: "You send €25 to Anna".
             val names = contactBook.contacts.value.associate { it.address to it.name }
@@ -938,6 +956,25 @@ class SendViewModel @Inject constructor(
         }
         return true
     }
+
+    /** Read before the first review: the amount step is always there first. Null until then, and while it is off. */
+    private var bigPayment: Int? = null
+
+    /** The same number for every asset: 500 means $500, €500 or 500 USYC. */
+    private fun isBig(review: SendStep.Review): Boolean =
+        bigPayment?.let { review.amount.toBigDecimal() >= it.toBigDecimal() } == true
+
+    /** What "Share receipt" shows, once the payment is in a block. The test transfer gets one too: it is a payment. */
+    fun receipt(done: SendStep.Done): Receipt? {
+        if (!done.result.confirmed || tutorial) return null
+        return Receipt(
+            asset = done.asset, amount = done.amount, sent = true, person = done.to, name = done.recipientName,
+            timestamp = sentAt ?: return null, network = networkName, explorerUrl = done.result.explorerUrl,
+        )
+    }
+
+    /** When the last payment of this screen was sent, Unix seconds. */
+    private var sentAt: Long? = null
 
     private fun loadBalances() {
         viewModelScope.launch {
@@ -1041,6 +1078,7 @@ class SendViewModel @Inject constructor(
             _step.value = SendStep.Failed(SendResult.Failed(SendFailure.Unknown, url), interrupted = true)
         }
         viewModelScope.launch { _step.collect(::saveDraft) }
+        viewModelScope.launch { settings.bigPayment.collect { bigPayment = it } }
         viewModelScope.holdWhilePaying(_step.map { it is SendStep.Countdown || it == SendStep.Sending })
         // History is the main source of look-alikes; contacts load a few ms after start. Re-check as they arrive,
         // keeping the tick only if the warning is about the same known address.
@@ -1120,6 +1158,9 @@ class SendViewModel @Inject constructor(
 
         /** Navigation argument: the id of a scheduled transfer to send now. */
         const val SCHEDULED_ARG = "scheduled"
+
+        /** Navigation argument: true to open with the QR scanner on (the icon's "Scan" shortcut). */
+        const val SCAN_ARG = "scan"
 
         // Saved-state keys for an interrupted Send (see saveDraft). Text the person typed, never anything signed.
         private const val DRAFT_TO = "draft_to"

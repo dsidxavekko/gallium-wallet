@@ -56,4 +56,5 @@
     <string name="split_message_all_header">Dividi a nossa conta de %1$s. Por favor, me enviem a sua parte na %2$s.</string>
     <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
     <string name="split_message_all_footer">Meu endereço: %1$s</string>
+    <string name="split_bill_name">A conta foi de quê? (opcional)</string>
 </resources>

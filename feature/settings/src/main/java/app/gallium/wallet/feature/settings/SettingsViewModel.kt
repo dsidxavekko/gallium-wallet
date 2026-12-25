@@ -79,6 +79,14 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settings.setIncomingAlerts(enabled) }
     }
 
+    /** The sum from which Send asks once more; null while that is off (or not read yet). */
+    val bigPayment: StateFlow<Int?> = settings.bigPayment
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
+
+    fun setBigPayment(amount: Int?) {
+        viewModelScope.launch { settings.setBigPayment(amount) }
+    }
+
     /** Null until read, like [incomingAlerts]. */
     val suspiciousAlerts: StateFlow<Boolean?> = settings.suspiciousAlerts
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)

@@ -119,7 +119,7 @@ internal fun SplitListScreen(bills: List<BillView>?, onBack: () -> Unit, onNew: 
                     GroupedItem(
                         modifier = Modifier.cascade(cascade, index),
                         leading = { AssetIcon(bill.asset) },
-                        headline = { Text(AssetFormat.amount(bill.asset, bill.total)) },
+                        headline = { Text(listOfNotNull(bill.title, AssetFormat.amount(bill.asset, bill.total)).joinToString(" · ")) },
                         overline = { Text(activityDate(bill.createdAt / 1_000)) },
                         supporting = { Text(view.people.joinToString { it.name }, maxLines = 1) },
                         trailing = {
@@ -206,7 +206,7 @@ internal fun SplitBillScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.split_bill_title)) },
+                title = { Text(view?.bill?.title ?: stringResource(R.string.split_bill_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(painterResource(CoreUiR.drawable.ic_arrow_back), stringResource(CoreUiR.string.navigate_back))
@@ -374,7 +374,7 @@ private fun PersonDialog(
 internal fun messageFor(resources: Resources, state: SplitBillUiState, person: BillPerson): String? {
     val bill = state.bill?.bill ?: return null
     val me = state.myAddress ?: return null
-    return resources.getString(
+    return titleLine(bill) + resources.getString(
         R.string.split_message_one,
         person.name, AssetFormat.amount(bill.asset, person.share.amount), state.networkName, me.checksummed, person.link,
     )
@@ -387,6 +387,7 @@ internal fun messageForAll(resources: Resources, state: SplitBillUiState): Strin
     val waiting = view.people.filter { it.share.paid == null }
     if (waiting.isEmpty()) return null
     return buildString {
+        append(titleLine(view.bill))
         append(resources.getString(R.string.split_message_all_header, AssetFormat.amount(view.bill.asset, view.bill.total), state.networkName))
         for (person in waiting) {
             append("\n\n")
@@ -396,6 +397,9 @@ internal fun messageForAll(resources: Resources, state: SplitBillUiState): Strin
         append(resources.getString(R.string.split_message_all_footer, me.checksummed))
     }
 }
+
+/** "Pizza" on a line of its own above the message, if the bill has a name. */
+private fun titleLine(bill: SplitBill): String = bill.title?.let { "$it\n" }.orEmpty()
 
 /** Share of the friends who paid, 0 to 1. A bill without shares (only from a damaged file) counts as done, not NaN. */
 internal fun paidProgress(bill: SplitBill): Float =

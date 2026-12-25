@@ -55,4 +55,21 @@
     <string name="history_report_sending">Đang gửi báo cáo…</string>
     <string name="history_report_done">Cảm ơn. Chúng tôi sẽ xem xét.</string>
     <string name="history_report_failed">Không gửi được báo cáo</string>
+    <string name="history_search">Tìm kiếm</string>
+    <string name="history_search_close">Đóng tìm kiếm</string>
+    <string name="history_search_hint">Tên, địa chỉ hoặc số tiền</string>
+    <string name="history_search_empty">Không tìm thấy gì. Có thể các khoản thanh toán cũ hơn chưa được tải.</string>
+    <string name="history_filter_all">Tất cả</string>
+    <string name="history_filter_sent">Đã gửi</string>
+    <string name="history_filter_received">Đã nhận</string>
+    <string name="history_older">Hiện cũ hơn</string>
+    <string name="history_older_failed">Không tải được các khoản thanh toán cũ hơn. Hãy thử lại sau ít phút.</string>
+    <string name="history_export">Lưu thành tệp</string>
+    <string name="history_export_working">Đang lưu…</string>
+    <string name="history_export_text">Ứng dụng sẽ tạo một bảng (CSV) gồm mọi khoản thanh toán của bạn với tên, địa chỉ và số tiền. Tệp không được khóa: ai mở cũng đọc được.</string>
+    <string name="history_export_confirm">Chọn nơi lưu</string>
+    <string name="history_export_saved">Đã lưu. Tệp có toàn bộ lịch sử của bạn.</string>
+    <string name="history_export_part">Đã lưu, nhưng không tải được các khoản thanh toán cũ nhất nên chúng không có trong tệp.</string>
+    <string name="history_export_failed">Không lưu được tệp. Hãy thử lại.</string>
+    <string name="history_export_close">OK</string>
 </resources>

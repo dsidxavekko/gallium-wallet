@@ -58,4 +58,21 @@
     <string name="history_report_sending">Wysyłanie zgłoszenia…</string>
     <string name="history_report_done">Dziękujemy. Sprawdzimy to.</string>
     <string name="history_report_failed">Nie udało się wysłać zgłoszenia</string>
+    <string name="history_search">Szukaj</string>
+    <string name="history_search_close">Zamknij wyszukiwanie</string>
+    <string name="history_search_hint">Imię, adres lub kwota</string>
+    <string name="history_search_empty">Nic nie znaleziono. Starsze płatności mogły się jeszcze nie wczytać.</string>
+    <string name="history_filter_all">Wszystkie</string>
+    <string name="history_filter_sent">Wysłane</string>
+    <string name="history_filter_received">Otrzymane</string>
+    <string name="history_older">Pokaż starsze</string>
+    <string name="history_older_failed">Nie udało się wczytać starszych płatności. Spróbuj trochę później.</string>
+    <string name="history_export">Zapisz do pliku</string>
+    <string name="history_export_working">Zapisywanie…</string>
+    <string name="history_export_text">Powstanie tabela (CSV) ze wszystkimi płatnościami: imiona, adresy i kwoty. Plik nie jest zabezpieczony: przeczyta go każdy, kto go otworzy.</string>
+    <string name="history_export_confirm">Wybierz miejsce</string>
+    <string name="history_export_saved">Zapisano. W pliku jest cała twoja historia.</string>
+    <string name="history_export_part">Zapisano, ale najstarszych płatności nie udało się wczytać i nie ma ich w pliku.</string>
+    <string name="history_export_failed">Nie udało się zapisać pliku. Spróbuj ponownie.</string>
+    <string name="history_export_close">OK</string>
 </resources>

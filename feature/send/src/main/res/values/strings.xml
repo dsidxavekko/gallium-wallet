@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Your note can\'t be sent with this payment. Remove the note to continue.</string>
     <string name="send_unknown_title">Check before paying again</string>
     <string name="send_interrupted">The app closed while this payment was being sent, so we don\'t know how it ended. Check History before trying again, so you don\'t pay twice.</string>
+    <string name="schedule_repeat_title">How often?</string>
+    <string name="schedule_repeat_once">Just once</string>
+    <string name="schedule_repeat_weekly">Every week</string>
+    <string name="schedule_repeat_monthly">Every month</string>
+    <string name="schedule_repeat_hint">You get a reminder each time. Nothing is sent until you confirm it.</string>
+    <string name="scheduled_skip">Skip this time</string>
+    <string name="send_big_title">Send %1$s?</string>
+    <string name="send_big_text">This is a big payment, and it can\'t be taken back. Check the address and the amount once more.</string>
+    <string name="send_big_confirm">Yes, send</string>
+    <string name="send_big_back">Go back</string>
 </resources>

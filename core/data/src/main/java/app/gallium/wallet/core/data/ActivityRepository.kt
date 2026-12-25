@@ -6,6 +6,8 @@ import app.gallium.wallet.core.chain.ActivityCodec
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.ChainException
 import app.gallium.wallet.core.chain.ExplorerApi
+import app.gallium.wallet.core.chain.ExplorerPage
+import app.gallium.wallet.core.chain.ExplorerTokenTransfer
 import app.gallium.wallet.core.chain.ExplorerTx
 import app.gallium.wallet.core.chain.HistoryBuilder
 import app.gallium.wallet.core.chain.KnownAddress
@@ -17,6 +19,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,10 +44,27 @@ data class ActivityState(
     val owner: EvmAddress? = null,
     /** Addresses the wallet has sent to, oldest first: kept when newer entries have pushed the payment out of [items]. */
     val recipients: Set<EvmAddress> = emptySet(),
+    /** Whether older entries than the ones in [items] can be asked for ([ActivityRepository.loadOlder]). */
+    val older: Older = Older.Unknown,
 ) {
     /** What history says about which addresses the person knows, for the look-alike check. */
     fun knownFromHistory(): List<KnownAddress> =
         recipients.map { KnownAddress(it, KnownAddress.Source.SentTo) } + LookAlikes.fromHistory(items.orEmpty())
+
+    enum class Older {
+        /** The explorer hasn't answered yet (the saved list is shown). */
+        Unknown,
+
+        /** There is more. */
+        More,
+        Loading,
+
+        /** The last try didn't work. */
+        Failed,
+
+        /** [items] goes back to the wallet's first payment. */
+        None,
+    }
 
     enum class Problem {
         /** No connection: the cached list is shown. */
@@ -91,6 +111,9 @@ class ActivityRepository(
     /** Sealed notes of received tokens by transaction hash, oldest first: a node stops serving them after some days. */
     private val notes = LinkedHashMap<String, String>()
 
+    /** What the explorer has said so far, for as long as the app runs: older pages are added to it. */
+    private var pages = Pages()
+
     /** Counts [invalidate] calls, so one that arrives while the explorer is answering isn't lost. */
     private val invalidations = AtomicInteger()
 
@@ -115,6 +138,7 @@ class ActivityRepository(
         lastLoad = 0
         cacheRead = false
         notes.clear()
+        pages = Pages()
         loadedFor = active
     }
 
@@ -182,7 +206,7 @@ class ActivityRepository(
                 lastLoad = if (asked == invalidations.get()) now() else 0
                 val shown = withNotes(items)
                 val recipients = remembered(_state.value.recipients, shown)
-                _state.value = ActivityState(shown, names, owner = owner, recipients = recipients)
+                _state.value = ActivityState(shown, names, owner = owner, recipients = recipients, older = olderNow())
                 writeCache(shown, names, recipients)
             } catch (e: ChainException) {
                 val problem = if (e.rateLimited) ActivityState.Problem.Busy else ActivityState.Problem.Offline
@@ -199,14 +223,76 @@ class ActivityRepository(
         }
     }
 
+    /**
+     * Adds the next older page of each list to the history. Does nothing before the first [refresh] or when there is no
+     * more. A failure leaves the list as it is ([ActivityState.Older.Failed]), and the next call tries again.
+     */
+    suspend fun loadOlder() = loadOlder(maxPages = 1)
+
+    /**
+     * Everything back to the first payment, for an export, at most [MAX_PAGES] pages at a time. True when the whole
+     * history is in [state] then.
+     */
+    suspend fun loadAll(): Boolean {
+        refresh()
+        loadOlder(MAX_PAGES)
+        return _state.value.older == ActivityState.Older.None
+    }
+
+    /** What was read before a failure is kept. The list is only put together once, after the last page. */
+    private suspend fun loadOlder(maxPages: Int) {
+        mutex.withLock {
+            sync()
+            val owner = _state.value.owner ?: return
+            if (!pages.hasMore) return
+            _state.update { it.copy(older = ActivityState.Older.Loading) }
+            var read = pages
+            var failed = false
+            try {
+                for (page in 1..maxPages) {
+                    if (!read.hasMore) break
+                    if (page > 1) delay(PAGE_PAUSE_MS)
+                    read = nextPages(read, owner)
+                }
+            } catch (e: CancellationException) {
+                _state.update { it.copy(older = ActivityState.Older.More) }
+                throw e
+            } catch (_: Exception) {
+                failed = true
+            }
+            if (loadedFor != profile.value) return
+            if (read !== pages) {
+                pages = read
+                val (items, names) = build(owner)
+                val shown = withNotes(items)
+                val recipients = remembered(_state.value.recipients, shown)
+                _state.update { it.copy(items = shown, names = names, recipients = recipients) }
+            }
+            _state.update { it.copy(older = if (failed) ActivityState.Older.Failed else olderNow()) }
+        }
+    }
+
+    private fun olderNow() = if (pages.hasMore) ActivityState.Older.More else ActivityState.Older.None
+
+    private suspend fun nextPages(known: Pages, owner: EvmAddress): Pages = coroutineScope {
+        val transfers = async { known.transfers.next?.let { explorer.tokenTransfersPage(owner, it) } }
+        val txs = async { known.txs.next?.let { explorer.transactionsPage(owner, sentOnly = false, cursor = it) } }
+        val sent = async { known.sent?.next?.let { explorer.transactionsPage(owner, sentOnly = true, cursor = it) } }
+        Pages(
+            transfers = known.transfers.plusOlder(transfers.await()),
+            txs = known.txs.plusOlder(txs.await()),
+            sent = known.sent?.plusOlder(sent.await()),
+        )
+    }
+
     private suspend fun load(owner: EvmAddress): Pair<List<Activity>, Map<EvmAddress, String>> = coroutineScope {
         // Transfers first: the transaction lists asked for afterwards then hold everything the transfers refer to, so a
         // payment made meanwhile can't look like money somebody else took.
-        val transfers = explorer.tokenTransfers(owner)
-        val txs = async { explorer.transactions(owner) }
+        val transfers = explorer.tokenTransfersPage(owner, cursor = null)
+        val txs = async { explorer.transactionsPage(owner, sentOnly = false, cursor = null) }
         val sent = async {
             try {
-                explorer.sentTransactions(owner)
+                explorer.transactionsPage(owner, sentOnly = true, cursor = null)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -215,9 +301,22 @@ class ActivityRepository(
         }
         val all = txs.await()
         val own = sent.await()
-        val txList = (all + own.orEmpty()).distinctBy { it.hash }
-        val since = minOf(coveredSince(all), own?.let(::coveredSince) ?: Long.MAX_VALUE)
-        val items = HistoryBuilder.build(owner, network, txList, transfers, ownSentSince = since)
+        val known = pages
+        pages = Pages(
+            transfers = known.transfers.withNewest(transfers),
+            txs = known.txs.withNewest(all),
+            sent = own?.let { (known.sent ?: Listed({ tx: ExplorerTx -> tx.hash }, { it.timestamp })).withNewest(it) },
+        )
+        build(owner)
+    }
+
+    /** The history as [pages] tells it, with the names of the contracts in it. */
+    private suspend fun build(owner: EvmAddress): Pair<List<Activity>, Map<EvmAddress, String>> {
+        val (transfers, all, own) = pages
+        val txList = (all.items + own?.items.orEmpty()).distinctBy { it.hash }
+        val since = minOf(all.coveredSince, own?.coveredSince ?: Long.MAX_VALUE)
+        // Thousands of entries are work for a background thread.
+        val items = withContext(io) { HistoryBuilder.build(owner, network, txList, transfers.items, ownSentSince = since) }
         // Contract names: the explorer already named the called contracts; spenders need their own lookup.
         val names = HashMap(_state.value.names)
         txList.forEach { tx -> if (tx.to != null && tx.toName != null) names[tx.to!!] = tx.toName!! }
@@ -225,12 +324,48 @@ class ActivityRepository(
         for (spender in spenders - names.keys) {
             runCatching { explorer.contractName(spender) }.getOrNull()?.let { names[spender] = it }
         }
-        items to names
+        return items to names
     }
 
-    /** The time after which one explorer page lists everything: all of it, unless the page is full. */
-    private fun coveredSince(page: List<ExplorerTx>): Long =
-        if (page.size < EXPLORER_PAGE) 0 else page.minOf { it.timestamp }
+    /** The explorer's three lists as far as they were read. [sent] is a second source only: null when it didn't answer. */
+    private data class Pages(
+        // Several transfers can share a transaction, and even be alike: they are told apart by everything they say.
+        val transfers: Listed<ExplorerTokenTransfer> = Listed({ it }, { it.timestamp }),
+        val txs: Listed<ExplorerTx> = Listed({ it.hash }, { it.timestamp }),
+        val sent: Listed<ExplorerTx>? = null,
+    ) {
+        val hasMore: Boolean get() = transfers.next != null || txs.next != null || sent?.next != null
+    }
+
+    /** One list read page by page, newest first. */
+    private class Listed<T>(
+        private val keyOf: (T) -> Any,
+        private val timeOf: (T) -> Long,
+        val items: List<T> = emptyList(),
+        val next: String? = null,
+        /** The time after which the list is known to be complete: 0 when it was read to the end. */
+        val coveredSince: Long = 0,
+    ) {
+        /** A fresh first page. Older pages stay when it reaches back to them; otherwise there is a gap, and it starts over. */
+        fun withNewest(page: ExplorerPage<T>): Listed<T> {
+            val fresh = Listed(keyOf, timeOf, page.items, page.next, covered(page))
+            if (items.isEmpty() || page.next == null) return fresh
+            val seen = page.items.mapTo(HashSet(), keyOf)
+            val rest = items.filter { keyOf(it) !in seen }
+            if (rest.size == items.size) return fresh
+            return Listed(keyOf, timeOf, page.items + rest, next, coveredSince)
+        }
+
+        fun plusOlder(page: ExplorerPage<T>?): Listed<T> {
+            if (page == null) return this
+            val seen = items.mapTo(HashSet(), keyOf)
+            return Listed(keyOf, timeOf, items + page.items.filter { keyOf(it) !in seen }, page.next, covered(page))
+        }
+
+        /** A full page without a next one is a source that can't page: more may be behind it. */
+        private fun covered(page: ExplorerPage<T>): Long =
+            if (page.next == null && page.items.size < EXPLORER_PAGE) 0 else page.items.minOfOrNull(timeOf) ?: coveredSince
+    }
 
     /** [known] with the recipients of the successful payments in [items], newest last and at most [MAX_RECIPIENTS]. */
     private fun remembered(known: Collection<EvmAddress>, items: List<Activity>): Set<EvmAddress> {
@@ -317,5 +452,11 @@ class ActivityRepository(
         /** How many transactions the explorer puts on one page. */
         private const val EXPLORER_PAGE = 50
         const val MIN_INTERVAL_MS = 30_000L
+
+        /** An export stops here: 100 pages are thousands of payments. */
+        const val MAX_PAGES = 100
+
+        /** Between the pages of an export, so the explorer isn't flooded. */
+        private const val PAGE_PAUSE_MS = 300L
     }
 }

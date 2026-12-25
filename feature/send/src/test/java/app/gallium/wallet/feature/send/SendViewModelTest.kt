@@ -90,6 +90,7 @@ class SendViewModelTest {
             paymentNotes = FakeNotes(),
             addressRiskApi = riskApi,
             profile = ActiveProfile(),
+            settings = FakeSettings(),
         )
         // Lets the init coroutines (history refresh, contact watch) settle before the test starts.
         dispatcher.scheduler.runCurrent()

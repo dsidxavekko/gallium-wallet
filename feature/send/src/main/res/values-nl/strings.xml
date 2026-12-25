@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Je notitie kan niet met deze betaling worden verstuurd. Verwijder de notitie om door te gaan.</string>
     <string name="send_unknown_title">Controleer eerst voordat je opnieuw betaalt</string>
     <string name="send_interrupted">De app is gesloten terwijl deze betaling werd verstuurd, dus we weten niet hoe het is afgelopen. Kijk in Geschiedenis voordat je het opnieuw probeert, zodat je niet twee keer betaalt.</string>
+    <string name="schedule_repeat_title">Hoe vaak?</string>
+    <string name="schedule_repeat_once">Eén keer</string>
+    <string name="schedule_repeat_weekly">Elke week</string>
+    <string name="schedule_repeat_monthly">Elke maand</string>
+    <string name="schedule_repeat_hint">Je krijgt elke keer een herinnering. Er wordt niets verstuurd tot je het bevestigt.</string>
+    <string name="scheduled_skip">Deze keer overslaan</string>
+    <string name="send_big_title">%1$s versturen?</string>
+    <string name="send_big_text">Dit is een grote betaling en die kan niet worden teruggedraaid. Controleer het adres en het bedrag nog een keer.</string>
+    <string name="send_big_confirm">Ja, versturen</string>
+    <string name="send_big_back">Terug</string>
 </resources>

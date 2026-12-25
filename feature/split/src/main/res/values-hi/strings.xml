@@ -56,4 +56,5 @@
     <string name="split_message_all_header">मैंने हमारा %1$s का बिल बाँटा है। कृपया अपना हिस्सा %2$s पर मुझे भेज दें।</string>
     <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
     <string name="split_message_all_footer">मेरा पता: %1$s</string>
+    <string name="split_bill_name">बिल किस चीज़ का था? (वैकल्पिक)</string>
 </resources>

@@ -82,6 +82,7 @@ import app.gallium.wallet.feature.settings.SecurityRoute
 import app.gallium.wallet.feature.settings.RecoveryPhraseRoute
 import app.gallium.wallet.feature.settings.FeedbackScreen
 import app.gallium.wallet.feature.settings.NotesScreen
+import app.gallium.wallet.feature.settings.SafetyRoute
 import app.gallium.wallet.feature.settings.SettingsRoute
 import app.gallium.wallet.feature.split.NewSplitRoute
 import app.gallium.wallet.feature.split.SplitBillRoute
@@ -118,7 +119,8 @@ private object Routes {
     const val RECEIVE = "receive"
     const val SEND = "send?${SendViewModel.ASSET_ARG}={${SendViewModel.ASSET_ARG}}&${SendViewModel.TO_ARG}={${SendViewModel.TO_ARG}}" +
         "&${SendViewModel.AMOUNT_ARG}={${SendViewModel.AMOUNT_ARG}}&${SendViewModel.TUTORIAL_ARG}={${SendViewModel.TUTORIAL_ARG}}" +
-        "&${SendViewModel.REQUEST_ARG}={${SendViewModel.REQUEST_ARG}}&${SendViewModel.SCHEDULED_ARG}={${SendViewModel.SCHEDULED_ARG}}"
+        "&${SendViewModel.REQUEST_ARG}={${SendViewModel.REQUEST_ARG}}&${SendViewModel.SCHEDULED_ARG}={${SendViewModel.SCHEDULED_ARG}}" +
+        "&${SendViewModel.SCAN_ARG}={${SendViewModel.SCAN_ARG}}"
     const val SWAP = "swap"
     const val HISTORY = "history"
     const val TOOLS = "tools"
@@ -131,6 +133,7 @@ private object Routes {
         tutorial: Boolean = false,
         request: String? = null,
         scheduled: String? = null,
+        scan: Boolean = false,
     ): String {
         val args = listOfNotNull(
             asset?.let { "${SendViewModel.ASSET_ARG}=${it.name}" },
@@ -139,6 +142,7 @@ private object Routes {
             "${SendViewModel.TUTORIAL_ARG}=true".takeIf { tutorial },
             request?.let { "${SendViewModel.REQUEST_ARG}=${PaymentLink.toArg(it)}" },
             scheduled?.let { "${SendViewModel.SCHEDULED_ARG}=$it" },
+            "${SendViewModel.SCAN_ARG}=true".takeIf { scan },
         )
         return if (args.isEmpty()) "send" else "send?" + args.joinToString("&")
     }
@@ -146,6 +150,7 @@ private object Routes {
     fun activity(hash: String) = "activity/$hash"
     const val SETTINGS = "settings"
     const val SECURITY = "security"
+    const val SAFETY = "safety"
     const val ACCESS = "access"
     const val NOTES = "notes"
     const val FEEDBACK = "feedback"
@@ -195,7 +200,7 @@ internal fun GalliumNavHost(
     /** The id of a scheduled transfer whose reminder was tapped; Send opens with it. */
     scheduledId: String? = null,
     onScheduledOpened: () -> Unit = {},
-    /** A widget shortcut (`MainActivity.OPEN_SEND` / `OPEN_RECEIVE`) whose screen is to be opened. */
+    /** A screen asked for by a widget button, a notification or an icon shortcut (`MainActivity.OPEN_…`). */
     shortcut: String? = null,
     onShortcutOpened: () -> Unit = {},
 ) {
@@ -324,6 +329,18 @@ private fun GalliumNavGraph(
                 onAccess = { navController.navigate(Routes.ACCESS) { launchSingleTop = true } },
                 onNotes = { navController.navigate(Routes.NOTES) { launchSingleTop = true } },
                 onFeedback = { navController.navigate(Routes.FEEDBACK) { launchSingleTop = true } },
+                onSafety = { navController.navigate(Routes.SAFETY) { launchSingleTop = true } },
+            )
+        }
+        screen(Routes.SAFETY) { entry ->
+            SafetyRoute(
+                onBack = { navController.close(entry) },
+                onPhraseCheck = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
+                onPermissions = { navController.navigate(Routes.PERMISSIONS) { launchSingleTop = true } },
+                onDriveCopy = { navController.navigate(Routes.CLOUD_BACKUP) { launchSingleTop = true } },
+                onSecurity = { navController.navigate(Routes.SECURITY) { launchSingleTop = true } },
+                // The alert switches are on the settings screen underneath.
+                onAlerts = { navController.close(entry) },
             )
         }
         screen(
@@ -418,6 +435,7 @@ private fun GalliumNavGraph(
                 navArgument(SendViewModel.TUTORIAL_ARG) { type = NavType.BoolType; defaultValue = false },
                 navArgument(SendViewModel.REQUEST_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument(SendViewModel.SCHEDULED_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument(SendViewModel.SCAN_ARG) { type = NavType.BoolType; defaultValue = false },
             ),
         ) { entry ->
             HomeButtonContainer(entry, SharedKeys.SEND) { SendScreen(onClose = { navController.close(entry) }) }
@@ -506,12 +524,18 @@ private fun ExternalScreens(
         navController.navigate(Routes.send(asset = null, scheduled = scheduledId)) { replaceOpenScreens() }
         onScheduledOpened()
     }
-    // A widget button opens its screen the same way.
+    // A widget button, a notification or an icon shortcut opens its screen the same way.
     LaunchedEffect(shortcut, paying, screen) {
         if (shortcut == null || !mayOpen()) return@LaunchedEffect
-        val route = if (shortcut == MainActivity.OPEN_RECEIVE) Routes.RECEIVE else Routes.send(asset = null)
         // Tapping Send, then Receive, then Send again must not pile the screens up: Back always leads home.
-        navController.navigate(route) { replaceOpenScreens() }
+        when (shortcut) {
+            MainActivity.OPEN_SEND -> navController.navigate(Routes.send(asset = null)) { replaceOpenScreens() }
+            MainActivity.OPEN_SCAN -> navController.navigate(Routes.send(asset = null, scan = true)) { replaceOpenScreens() }
+            MainActivity.OPEN_RECEIVE -> navController.navigate(Routes.RECEIVE) { replaceOpenScreens() }
+            MainActivity.OPEN_HISTORY -> navController.navigate(Routes.HISTORY) { replaceOpenScreens() }
+            MainActivity.OPEN_PERMISSIONS -> navController.navigate(Routes.PERMISSIONS) { replaceOpenScreens() }
+            MainActivity.OPEN_BILLS -> navController.navigate(Routes.SPLIT) { replaceOpenScreens() }
+        }
         onShortcutOpened()
     }
 }
@@ -570,6 +594,7 @@ private fun NavBackStackEntry.fromHomeButton(): Boolean = when (destination.rout
                 args.getString(SendViewModel.TO_ARG) == null &&
                 args.getString(SendViewModel.REQUEST_ARG) == null &&
                 args.getString(SendViewModel.SCHEDULED_ARG) == null &&
+                !args.getBoolean(SendViewModel.SCAN_ARG) &&
                 !args.getBoolean(SendViewModel.TUTORIAL_ARG)
             )
     }

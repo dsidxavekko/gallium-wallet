@@ -91,4 +91,15 @@
     <string name="amount_label_eurc">Jumlah dalam euro</string>
     <string name="amount_label_usyc">Jumlah dalam USYC</string>
     <string name="fee_at_most">%1$s (paling banyak %2$s)</string>
+    <string name="receipt_share">Bagikan tanda terima</string>
+    <string name="receipt_sent">Pembayaran terkirim</string>
+    <string name="receipt_received">Pembayaran diterima</string>
+    <string name="receipt_to">Kepada</string>
+    <string name="receipt_from">Dari</string>
+    <string name="receipt_date">Tanggal</string>
+    <string name="receipt_network">Jaringan</string>
+    <string name="receipt_show_name">Tampilkan nama</string>
+    <string name="receipt_hint">Tautan untuk memeriksa pembayaran disertakan bersama gambar. Siapa pun yang memilikinya dapat melihat pembayaran dan kedua alamat.</string>
+    <string name="receipt_confirm">Bagikan</string>
+    <string name="receipt_cancel">Batal</string>
 </resources>

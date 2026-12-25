@@ -93,4 +93,15 @@
     <string name="amount_label_eurc">Suma în euro</string>
     <string name="amount_label_usyc">Suma în USYC</string>
     <string name="fee_at_most">%1$s (cel mult %2$s)</string>
+    <string name="receipt_share">Distribuie chitanța</string>
+    <string name="receipt_sent">Plată trimisă</string>
+    <string name="receipt_received">Plată primită</string>
+    <string name="receipt_to">Către</string>
+    <string name="receipt_from">De la</string>
+    <string name="receipt_date">Data</string>
+    <string name="receipt_network">Rețea</string>
+    <string name="receipt_show_name">Arată numele</string>
+    <string name="receipt_hint">Odată cu imaginea se trimite un link pentru verificarea plății. Cine îl are poate vedea plata și ambele adrese.</string>
+    <string name="receipt_confirm">Distribuie</string>
+    <string name="receipt_cancel">Anulează</string>
 </resources>

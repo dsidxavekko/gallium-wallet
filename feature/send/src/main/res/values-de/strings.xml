@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Deine Notiz kann mit dieser Zahlung nicht gesendet werden. Entferne sie, um fortzufahren.</string>
     <string name="send_unknown_title">Erst prüfen, dann erneut zahlen</string>
     <string name="send_interrupted">Die App wurde beim Senden dieser Zahlung geschlossen, daher ist offen, wie es ausgegangen ist. Sieh im Verlauf nach, bevor du es erneut versuchst, damit du nicht doppelt zahlst.</string>
+    <string name="schedule_repeat_title">Wie oft?</string>
+    <string name="schedule_repeat_once">Nur einmal</string>
+    <string name="schedule_repeat_weekly">Jede Woche</string>
+    <string name="schedule_repeat_monthly">Jeden Monat</string>
+    <string name="schedule_repeat_hint">Du wirst jedes Mal erinnert. Es wird nichts gesendet, bis du es bestätigst.</string>
+    <string name="scheduled_skip">Dieses Mal auslassen</string>
+    <string name="send_big_title">%1$s senden?</string>
+    <string name="send_big_text">Das ist eine große Zahlung, und sie lässt sich nicht zurückholen. Prüfe Adresse und Betrag noch einmal.</string>
+    <string name="send_big_confirm">Ja, senden</string>
+    <string name="send_big_back">Zurück</string>
 </resources>

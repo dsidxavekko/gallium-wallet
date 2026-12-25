@@ -31,4 +31,9 @@
     <string name="tab_home">Home</string>
     <string name="tab_history">Cronologia</string>
     <string name="tab_tools">Strumenti</string>
+    <string name="shortcut_send">Invia</string>
+    <string name="shortcut_receive">Ricevi</string>
+    <string name="shortcut_scan">Scansiona codice QR</string>
+    <string name="alert_bill_title">Qualcuno ha pagato la sua parte</string>
+    <string name="alert_bill_text">Un amico ha pagato la sua parte di un conto che hai diviso. Apri l\'app per vedere chi.</string>
 </resources>

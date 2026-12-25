@@ -30,6 +30,9 @@ data class ApprovalEvent(
     val transactionIndex: Int? = null,
 )
 
+/** One page of a long list. [next] asks for the page after it; null when this is the last one. */
+data class ExplorerPage<out T>(val items: List<T>, val next: String?)
+
 /** One holder of a token, as the explorer indexed it. */
 data class TokenHolder(val address: EvmAddress, val isContract: Boolean, val units: BigInteger)
 
@@ -75,6 +78,17 @@ interface ExplorerApi {
 
     /** The latest ERC-20 transfers from or to [address] (one page, newest first). */
     suspend fun tokenTransfers(address: EvmAddress): List<ExplorerTokenTransfer>
+
+    /**
+     * One page of [transactions] ([sentOnly]: of [sentTransactions]): the newest for a null [cursor], older ones for the
+     * [ExplorerPage.next] of the page before. A source that can't page only has the first one.
+     */
+    suspend fun transactionsPage(address: EvmAddress, sentOnly: Boolean, cursor: String?): ExplorerPage<ExplorerTx> =
+        ExplorerPage(if (cursor != null) emptyList() else if (sentOnly) sentTransactions(address) else transactions(address), next = null)
+
+    /** One page of [tokenTransfers], like [transactionsPage]. */
+    suspend fun tokenTransfersPage(address: EvmAddress, cursor: String?): ExplorerPage<ExplorerTokenTransfer> =
+        ExplorerPage(if (cursor != null) emptyList() else tokenTransfers(address), next = null)
 
     /** The largest holders of [token] (one page, biggest first). */
     suspend fun tokenHolders(token: EvmAddress): List<TokenHolder>
@@ -179,15 +193,14 @@ class ArcscanApi(
         return ForeignText.clean(implementation ?: info.text("name"), ForeignText.NAME_LENGTH)
     }
 
-    override suspend fun transactions(address: EvmAddress): List<ExplorerTx> = transactionPage(address, "")
+    override suspend fun transactions(address: EvmAddress): List<ExplorerTx> = transactionsPage(address, sentOnly = false, cursor = null).items
 
     override suspend fun sentTransactions(address: EvmAddress): List<ExplorerTx> =
-        transactionPage(address, "?filter=from").filter { it.from == address }
+        transactionsPage(address, sentOnly = true, cursor = null).items
 
-    private suspend fun transactionPage(address: EvmAddress, query: String): List<ExplorerTx> {
-        val page = getJson("$baseUrl/api/v2/addresses/${address.checksummed}/transactions$query") as? JsonObject
-            ?: throw ChainException("Malformed explorer reply")
-        return items(page).mapNotNull { item ->
+    override suspend fun transactionsPage(address: EvmAddress, sentOnly: Boolean, cursor: String?): ExplorerPage<ExplorerTx> {
+        val page = getPage("transactions", address, if (sentOnly) "filter=from" else null, cursor)
+        val found = items(page).mapNotNull { item ->
             val tx = item as? JsonObject ?: return@mapNotNull null
             runCatching {
                 val to = tx["to"] as? JsonObject
@@ -208,12 +221,14 @@ class ArcscanApi(
                 )
             }.getOrNull()
         }
+        return ExplorerPage(if (sentOnly) found.filter { it.from == address } else found, nextOf(page))
     }
 
-    override suspend fun tokenTransfers(address: EvmAddress): List<ExplorerTokenTransfer> {
-        val page = getJson("$baseUrl/api/v2/addresses/${address.checksummed}/token-transfers?type=ERC-20") as? JsonObject
-            ?: throw ChainException("Malformed explorer reply")
-        return items(page).mapNotNull { item ->
+    override suspend fun tokenTransfers(address: EvmAddress): List<ExplorerTokenTransfer> = tokenTransfersPage(address, cursor = null).items
+
+    override suspend fun tokenTransfersPage(address: EvmAddress, cursor: String?): ExplorerPage<ExplorerTokenTransfer> {
+        val page = getPage("token-transfers", address, "type=ERC-20", cursor)
+        val found = items(page).mapNotNull { item ->
             val t = item as? JsonObject ?: return@mapNotNull null
             runCatching {
                 val token = t["token"] as JsonObject
@@ -229,6 +244,29 @@ class ArcscanApi(
                 )
             }.getOrNull()
         }
+        return ExplorerPage(found, nextOf(page))
+    }
+
+    private suspend fun getPage(list: String, address: EvmAddress, filter: String?, cursor: String?): JsonObject {
+        val query = listOfNotNull(filter, cursor).joinToString("&")
+        val url = "$baseUrl/api/v2/addresses/${address.checksummed}/$list" + if (query.isEmpty()) "" else "?$query"
+        return getJson(url) as? JsonObject ?: throw ChainException("Malformed explorer reply")
+    }
+
+    /**
+     * The explorer says how to ask for the next page as a handful of names and values, which go back to it as they are.
+     * They come from outside, so only plain ones are taken; anything else counts as the end of the list.
+     */
+    private fun nextOf(page: JsonObject): String? {
+        val params = page["next_page_params"] as? JsonObject ?: return null
+        if (params.isEmpty() || params.size > MAX_CURSOR_PARAMS) return null
+        val query = "https://cursor.invalid/".toHttpUrl().newBuilder()
+        for ((name, value) in params) {
+            val plain = (value as? JsonPrimitive)?.contentOrNull ?: continue
+            if (!CURSOR_NAME.matches(name) || plain.length > MAX_CURSOR_VALUE) return null
+            query.addQueryParameter(name, plain)
+        }
+        return query.build().encodedQuery
     }
 
     override suspend fun tokenHolders(token: EvmAddress): List<TokenHolder> {
@@ -353,6 +391,9 @@ class ArcscanApi(
         const val PAGE_SIZE = 1000
         const val HTTP_TOO_MANY_REQUESTS = 429
         const val MAX_PAGES = 20
+        const val MAX_CURSOR_PARAMS = 12
+        const val MAX_CURSOR_VALUE = 80
+        val CURSOR_NAME = Regex("^[a-z_]{1,40}$")
         val TX_HASH = Regex("^0x[0-9a-fA-F]{64}$")
     }
 }

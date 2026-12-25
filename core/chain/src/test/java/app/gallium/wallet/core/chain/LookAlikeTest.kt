@@ -5,6 +5,7 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import java.math.BigInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LookAlikeTest {
@@ -121,5 +122,27 @@ class LookAlikeTest {
             Activity("0x2", 2, Activity.Kind.Received(realUsdc, anna)),
         )
         assertEquals(emptySet<String>(), HistoryLookAlikes.find(items, null, emptyMap()).keys)
+    }
+
+    /** The quick search over a whole history says exactly what comparing with every address would. */
+    @Test
+    fun theHistorySearchAgreesWithComparingEveryone() {
+        val random = kotlin.random.Random(7)
+        // Few different ends, so many addresses are alike in one way or another.
+        fun address(): EvmAddress {
+            fun part(length: Int) = (1..length).map { "01"[random.nextInt(2)] }.joinToString("")
+            return EvmAddress.fromAnyCase("0x" + part(6) + (1..28).map { "0123456789abcdef"[random.nextInt(16)] }.joinToString("") + part(6))
+        }
+        val people = List(40) { address() }
+        val items = List(300) { i ->
+            val money = Money(Usdc.ERC20_ADDRESS, Asset.USDC.takeIf { random.nextInt(4) > 0 }, "USDC", null)
+            val who = people[random.nextInt(people.size)]
+            Activity("0x$i", i.toLong(), if (random.nextBoolean()) Activity.Kind.Sent(money, who) else Activity.Kind.Received(money, who), failed = random.nextInt(5) == 0)
+        }
+        val contacts = people.take(4).associateWith { it.checksummed.take(8) }
+        val known = contacts.map { KnownAddress(it.key, KnownAddress.Source.Contact(it.value)) } + KnownAddress(people[5], KnownAddress.Source.Own) + LookAlikes.fromHistory(items)
+        val expected = items.mapNotNull { item -> LookAlikes.find(item.counterparty, known)?.let { item.id to it } }.toMap()
+        assertTrue(expected.size > 20)
+        assertEquals(expected, HistoryLookAlikes.find(items, people[5], contacts))
     }
 }

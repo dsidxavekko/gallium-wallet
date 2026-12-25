@@ -57,4 +57,21 @@
     <string name="history_report_sending">Envoi du signalement…</string>
     <string name="history_report_done">Merci. Nous allons vérifier.</string>
     <string name="history_report_failed">Impossible d\'envoyer le signalement</string>
+    <string name="history_search">Rechercher</string>
+    <string name="history_search_close">Fermer la recherche</string>
+    <string name="history_search_hint">Nom, adresse ou montant</string>
+    <string name="history_search_empty">Rien trouvé. Les paiements plus anciens ne sont peut-être pas encore chargés.</string>
+    <string name="history_filter_all">Tous</string>
+    <string name="history_filter_sent">Envoyés</string>
+    <string name="history_filter_received">Reçus</string>
+    <string name="history_older">Afficher les plus anciens</string>
+    <string name="history_older_failed">Impossible de charger les paiements plus anciens. Réessayez un peu plus tard.</string>
+    <string name="history_export">Enregistrer dans un fichier</string>
+    <string name="history_export_working">Enregistrement…</string>
+    <string name="history_export_text">Un tableau (CSV) de tous vos paiements sera créé, avec les noms, adresses et montants. Le fichier n\'est pas protégé : toute personne qui l\'ouvre peut le lire.</string>
+    <string name="history_export_confirm">Choisir l\'emplacement</string>
+    <string name="history_export_saved">Enregistré. Le fichier contient tout votre historique.</string>
+    <string name="history_export_part">Enregistré, mais les paiements les plus anciens n\'ont pas pu être chargés et ne sont pas dans le fichier.</string>
+    <string name="history_export_failed">Impossible d\'enregistrer le fichier. Réessayez.</string>
+    <string name="history_export_close">OK</string>
 </resources>

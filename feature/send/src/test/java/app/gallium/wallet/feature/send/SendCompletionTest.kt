@@ -1,5 +1,7 @@
 package app.gallium.wallet.feature.send
 
+import org.junit.Assert.assertFalse
+import app.gallium.wallet.core.data.Repeat
 import androidx.lifecycle.SavedStateHandle
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
@@ -102,6 +104,7 @@ class SendCompletionTest {
         schedule: FakeScheduled = FakeScheduled(listOf(planned())),
         savedState: SavedStateHandle = SavedStateHandle(mapOf(SendViewModel.SCHEDULED_ARG to "plan-1")),
         onSign: () -> Unit = {},
+        big: Int? = null,
     ): Flow {
         val vault = object : SeedVault by FakeVault(owner) {
             override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> =
@@ -137,6 +140,7 @@ class SendCompletionTest {
             paymentNotes = FakeNotes(),
             addressRiskApi = ControlledRiskApi(isAvailable = false),
             profile = ActiveProfile(),
+            settings = FakeSettings(big),
         )
         dispatcher.scheduler.runCurrent()
         return Flow(vm, node, schedule, signed, savedState)
@@ -366,5 +370,61 @@ class SendCompletionTest {
 
     private companion object {
         val HASH = "0x" + "ab".repeat(32)
+    }
+
+    @Test
+    fun aMonthlyReminderComesBackAfterThePayment() = test {
+        val f = flow(schedule = FakeScheduled(listOf(planned().copy(repeat = Repeat.Monthly(1)))))
+        approve(f)
+        await("the countdown") { f.vm.step.value is SendStep.Countdown }
+        advanceTimeBy(5_000)
+        runCurrent()
+
+        assertTrue(f.vm.step.value is SendStep.Done)
+        val next = f.schedule.transfers.value.single()
+        assertTrue("a new reminder, so it is announced again", next.id != "plan-1")
+        assertTrue(next.at > System.currentTimeMillis())
+        assertEquals(Repeat.Monthly(1), next.repeat)
+        assertEquals(five, next.amount)
+    }
+
+    @Test
+    fun aBigPaymentIsNotApprovedWithoutItsOwnYes() = test {
+        val f = flow(big = 5)
+        runCurrent()
+        f.vm.onRecipientContinue()
+        runCurrent()
+        f.vm.onAmountContinue()
+        runCurrent()
+        assertTrue((f.vm.step.value as SendStep.Review).big)
+        assertFalse(f.vm.onApprove())
+        assertTrue(f.vm.onApprove(confirmed = true))
+    }
+
+    @Test
+    fun aSmallerPaymentIsNotAskedAboutTwice() = test {
+        val f = flow(big = 6)
+        runCurrent()
+        f.vm.onRecipientContinue()
+        runCurrent()
+        f.vm.onAmountContinue()
+        runCurrent()
+        assertFalse((f.vm.step.value as SendStep.Review).big)
+        assertTrue(f.vm.onApprove())
+    }
+
+    @Test
+    fun aConfirmedPaymentHasAReceiptWithoutTheOwnAddress() = test {
+        val f = flow()
+        approve(f)
+        await("the countdown") { f.vm.step.value is SendStep.Countdown }
+        advanceTimeBy(5_000)
+        runCurrent()
+        val done = f.vm.step.value as SendStep.Done
+        val receipt = f.vm.receipt(done)!!
+        assertEquals(alice, receipt.person)
+        assertEquals(five, receipt.amount)
+        assertTrue(receipt.sent)
+        assertEquals(null, f.vm.receipt(done.copy(result = done.result.copy(confirmed = false))))
     }
 }

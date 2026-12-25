@@ -92,4 +92,15 @@
     <string name="amount_label_eurc">Euro cinsinden tutar</string>
     <string name="amount_label_usyc">USYC cinsinden tutar</string>
     <string name="fee_at_most">%1$s (en fazla %2$s)</string>
+    <string name="receipt_share">Makbuzu paylaş</string>
+    <string name="receipt_sent">Ödeme gönderildi</string>
+    <string name="receipt_received">Ödeme alındı</string>
+    <string name="receipt_to">Kime</string>
+    <string name="receipt_from">Kimden</string>
+    <string name="receipt_date">Tarih</string>
+    <string name="receipt_network">Ağ</string>
+    <string name="receipt_show_name">Adı göster</string>
+    <string name="receipt_hint">Resimle birlikte ödemeyi kontrol etmek için bir bağlantı gider. Bağlantıya sahip olan herkes ödemeyi ve iki adresi de görebilir.</string>
+    <string name="receipt_confirm">Paylaş</string>
+    <string name="receipt_cancel">İptal</string>
 </resources>

@@ -32,4 +32,9 @@
     <string name="tab_home">Acasă</string>
     <string name="tab_history">Istoric</string>
     <string name="tab_tools">Instrumente</string>
+    <string name="shortcut_send">Trimite</string>
+    <string name="shortcut_receive">Primește</string>
+    <string name="shortcut_scan">Scanează codul QR</string>
+    <string name="alert_bill_title">Cineva și-a plătit partea</string>
+    <string name="alert_bill_text">Un prieten și-a plătit partea dintr-o notă pe care ai împărțit-o. Deschide aplicația ca să vezi cine.</string>
 </resources>

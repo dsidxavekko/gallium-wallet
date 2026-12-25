@@ -172,8 +172,14 @@ object HistoryBuilder {
             return Money(token, asset, symbol ?: asset?.symbol, amount)
         }
 
-        fun tokenInfo(hash: String, token: EvmAddress) = transfers.firstOrNull { it.hash == hash && it.token == token }
-            ?: transfers.firstOrNull { it.token == token }
+        // Looked up by key: a long history has thousands of both.
+        val byHashAndToken = HashMap<Pair<String, EvmAddress>, ExplorerTokenTransfer>()
+        val byToken = HashMap<EvmAddress, ExplorerTokenTransfer>()
+        for (t in transfers) {
+            byHashAndToken.putIfAbsent(t.hash to t.token, t)
+            byToken.putIfAbsent(t.token, t)
+        }
+        fun tokenInfo(hash: String, token: EvmAddress) = byHashAndToken[hash to token] ?: byToken[token]
 
         val activities = ArrayList<Activity>()
         val sent = txs.filter { it.from == owner }
@@ -216,12 +222,13 @@ object HistoryBuilder {
 
         val sentHashes = sent.map { it.hash }.toSet()
         val receivedHashes = HashSet<String>()
+        val txsByHash = txs.groupBy { it.hash }
         for (t in transfers) {
             // Zero-value transfers are the usual address-poisoning trick: never shown.
             if (t.to != owner || t.from == owner || t.hash in sentHashes || t.units.signum() == 0) continue
             receivedHashes += t.hash
             // The note, if any, rides in the transaction itself; only from the sender of this very transfer.
-            val note = noteOf(txs.firstOrNull { it.hash == t.hash && it.from == t.from })
+            val note = noteOf(txsByHash[t.hash]?.firstOrNull { it.from == t.from })
             activities += Activity(t.hash, t.timestamp, Activity.Kind.Received(money(t.token, t.units, t.decimals, t.symbol), t.from), note = note)
         }
         // Circle's money only, by contract address: any other token can emit a transfer "from" anyone at all.

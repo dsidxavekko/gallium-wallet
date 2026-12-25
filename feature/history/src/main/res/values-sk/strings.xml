@@ -58,4 +58,21 @@
     <string name="history_report_sending">Odosielame hlásenie…</string>
     <string name="history_report_done">Ďakujeme. Pozrieme sa na to.</string>
     <string name="history_report_failed">Hlásenie sa nepodarilo odoslať</string>
+    <string name="history_search">Hľadať</string>
+    <string name="history_search_close">Zavrieť hľadanie</string>
+    <string name="history_search_hint">Meno, adresa alebo suma</string>
+    <string name="history_search_empty">Nič sa nenašlo. Staršie platby sa možno ešte nenačítali.</string>
+    <string name="history_filter_all">Všetko</string>
+    <string name="history_filter_sent">Odoslané</string>
+    <string name="history_filter_received">Prijaté</string>
+    <string name="history_older">Zobraziť staršie</string>
+    <string name="history_older_failed">Staršie platby sa nepodarilo načítať. Skúste to o niečo neskôr.</string>
+    <string name="history_export">Uložiť do súboru</string>
+    <string name="history_export_working">Ukladá sa…</string>
+    <string name="history_export_text">Vytvorí sa tabuľka (CSV) so všetkými vašimi platbami: mená, adresy a sumy. Súbor nie je zamknutý: prečíta si ho každý, kto ho otvorí.</string>
+    <string name="history_export_confirm">Vybrať miesto</string>
+    <string name="history_export_saved">Uložené. V súbore je celá vaša história.</string>
+    <string name="history_export_part">Uložené, ale najstaršie platby sa nepodarilo načítať a v súbore nie sú.</string>
+    <string name="history_export_failed">Súbor sa nepodarilo uložiť. Skúste to znova.</string>
+    <string name="history_export_close">OK</string>
 </resources>

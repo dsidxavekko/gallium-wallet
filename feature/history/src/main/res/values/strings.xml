@@ -56,4 +56,21 @@
     <string name="history_report_sending">Sending the report…</string>
     <string name="history_report_done">Thanks. We\'ll look at it.</string>
     <string name="history_report_failed">Couldn\'t send the report</string>
+    <string name="history_search">Search</string>
+    <string name="history_search_close">Close search</string>
+    <string name="history_search_hint">Name, address or amount</string>
+    <string name="history_search_empty">Nothing found. Older payments may not be loaded yet.</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_sent">Sent</string>
+    <string name="history_filter_received">Received</string>
+    <string name="history_older">Show older</string>
+    <string name="history_older_failed">Older payments could not be loaded. Try again a little later.</string>
+    <string name="history_export">Save as a file</string>
+    <string name="history_export_working">Saving…</string>
+    <string name="history_export_text">This makes a table (CSV) of all your payments with names, addresses and amounts. The file is not locked: anyone who opens it can read it.</string>
+    <string name="history_export_confirm">Choose where</string>
+    <string name="history_export_saved">Saved. The file has your whole history.</string>
+    <string name="history_export_part">Saved, but the oldest payments could not be loaded and are not in the file.</string>
+    <string name="history_export_failed">The file could not be saved. Try again.</string>
+    <string name="history_export_close">OK</string>
 </resources>

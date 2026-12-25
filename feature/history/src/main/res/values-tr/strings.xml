@@ -56,4 +56,21 @@
     <string name="history_report_sending">Bildirim gönderiliyor…</string>
     <string name="history_report_done">Teşekkürler. İnceleyeceğiz.</string>
     <string name="history_report_failed">Bildirim gönderilemedi</string>
+    <string name="history_search">Ara</string>
+    <string name="history_search_close">Aramayı kapat</string>
+    <string name="history_search_hint">Ad, adres veya tutar</string>
+    <string name="history_search_empty">Hiçbir şey bulunamadı. Eski ödemeler henüz yüklenmemiş olabilir.</string>
+    <string name="history_filter_all">Tümü</string>
+    <string name="history_filter_sent">Gönderilen</string>
+    <string name="history_filter_received">Alınan</string>
+    <string name="history_older">Daha eskileri göster</string>
+    <string name="history_older_failed">Eski ödemeler yüklenemedi. Biraz sonra tekrar deneyin.</string>
+    <string name="history_export">Dosya olarak kaydet</string>
+    <string name="history_export_working">Kaydediliyor…</string>
+    <string name="history_export_text">Tüm ödemelerinizin adları, adresleri ve tutarlarıyla bir tablo (CSV) oluşturulur. Dosya korumalı değildir: açan herkes okuyabilir.</string>
+    <string name="history_export_confirm">Yer seç</string>
+    <string name="history_export_saved">Kaydedildi. Dosyada tüm geçmişiniz var.</string>
+    <string name="history_export_part">Kaydedildi, ancak en eski ödemeler yüklenemedi ve dosyada yok.</string>
+    <string name="history_export_failed">Dosya kaydedilemedi. Tekrar deneyin.</string>
+    <string name="history_export_close">Tamam</string>
 </resources>

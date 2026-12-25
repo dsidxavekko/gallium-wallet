@@ -93,4 +93,15 @@
     <string name="amount_label_eurc">Valor em euros</string>
     <string name="amount_label_usyc">Valor em USYC</string>
     <string name="fee_at_most">%1$s (no máximo %2$s)</string>
+    <string name="receipt_share">Compartilhar comprovante</string>
+    <string name="receipt_sent">Pagamento enviado</string>
+    <string name="receipt_received">Pagamento recebido</string>
+    <string name="receipt_to">Para</string>
+    <string name="receipt_from">De</string>
+    <string name="receipt_date">Data</string>
+    <string name="receipt_network">Rede</string>
+    <string name="receipt_show_name">Mostrar o nome</string>
+    <string name="receipt_hint">Um link para conferir o pagamento vai junto com a imagem. Quem tiver o link pode ver o pagamento e os dois endereços.</string>
+    <string name="receipt_confirm">Compartilhar</string>
+    <string name="receipt_cancel">Cancelar</string>
 </resources>

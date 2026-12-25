@@ -31,4 +31,9 @@
     <string name="tab_home">Головна</string>
     <string name="tab_history">Історія</string>
     <string name="tab_tools">Інструменти</string>
+    <string name="shortcut_send">Надіслати</string>
+    <string name="shortcut_receive">Отримати</string>
+    <string name="shortcut_scan">Сканувати QR-код</string>
+    <string name="alert_bill_title">Хтось заплатив свою частку</string>
+    <string name="alert_bill_text">Друг заплатив свою частку рахунку, який ви розділили. Відкрийте застосунок, щоб побачити хто.</string>
 </resources>

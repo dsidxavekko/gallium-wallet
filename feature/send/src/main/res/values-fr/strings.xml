@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Votre note ne peut pas être envoyée avec ce paiement. Retirez-la pour continuer.</string>
     <string name="send_unknown_title">Vérifiez avant de payer à nouveau</string>
     <string name="send_interrupted">L\'application s\'est fermée pendant l\'envoi de ce paiement : on ne sait pas s\'il est passé. Consultez l\'Historique avant de réessayer, pour ne pas payer deux fois.</string>
+    <string name="schedule_repeat_title">À quelle fréquence ?</string>
+    <string name="schedule_repeat_once">Une seule fois</string>
+    <string name="schedule_repeat_weekly">Chaque semaine</string>
+    <string name="schedule_repeat_monthly">Chaque mois</string>
+    <string name="schedule_repeat_hint">Vous recevez un rappel à chaque fois. Rien n\'est envoyé tant que vous n\'avez pas confirmé.</string>
+    <string name="scheduled_skip">Passer cette fois</string>
+    <string name="send_big_title">Envoyer %1$s ?</string>
+    <string name="send_big_text">C\'est un gros paiement et il ne peut pas être annulé. Vérifiez encore une fois l\'adresse et le montant.</string>
+    <string name="send_big_confirm">Oui, envoyer</string>
+    <string name="send_big_back">Retour</string>
 </resources>

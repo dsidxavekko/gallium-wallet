@@ -124,6 +124,16 @@ described above). The result is compared and shown on the phone only. Notificati
 addresses, not even when the phone shows full notification content on the lock screen: they only say what kind of thing
 happened, and the app shows the details once opened. Scheduled transfers are only reminders on your phone: nothing is signed ahead of time.
 
+## Files and pictures you share
+
+- **Receipt**: "Share receipt" makes a picture of one payment and hands it to the app you pick, with a link to the payment on
+  the explorer. The picture is kept in memory, not in a file. It holds the amount, the date, the network and the other
+  side's address; the contact's name only if you switch it on; never your own address or a note. The link, though, leads to
+  the public record of the payment, which shows both addresses.
+- **History as a file**: "Save as a file" writes a table of your payments, with names, addresses and amounts, where you
+  choose. It is **not encrypted**, and Gallium has no control over it afterwards. To make it, the app reads your history from
+  the explorer (or the server in front of it) back to the first payment.
+
 ## Clipboard
 
 "Copy address" and "Copy link" put what you asked for on the clipboard. When you paste a recovery phrase to import a

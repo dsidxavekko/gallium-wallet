@@ -11,6 +11,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,7 +60,7 @@ fun ScheduledRoute(
             now = System.currentTimeMillis()
         }
     }
-    ScheduledScreen(items, nowMillis = now, onBack = onBack, onSendNow = onSendNow, onCancel = viewModel::cancel)
+    ScheduledScreen(items, nowMillis = now, onBack = onBack, onSendNow = onSendNow, onCancel = viewModel::cancel, onSkip = viewModel::skip)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,6 +71,7 @@ internal fun ScheduledScreen(
     onBack: () -> Unit,
     onSendNow: (String) -> Unit,
     onCancel: (String) -> Unit,
+    onSkip: (String) -> Unit = {},
 ) {
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     // The row may disappear (cancelled or sent) while its dialog is open.
@@ -84,6 +86,10 @@ internal fun ScheduledScreen(
             onCancelTransfer = {
                 chosen = null
                 onCancel(open.transfer.id)
+            },
+            onSkip = {
+                chosen = null
+                onSkip(open.transfer.id)
             },
             onDismiss = { chosen = null },
         )
@@ -127,13 +133,16 @@ internal fun ScheduledScreen(
                                 leading = { item.name?.let { ContactAvatar(it) } ?: AssetIcon(t.asset) },
                                 headline = { Text(stringResource(R.string.scheduled_what, AssetFormat.amount(t.asset, t.amount), item.name ?: shortAddress(t.to))) },
                                 supporting = {
-                                    Text(
-                                        if (t.at <= nowMillis) {
-                                            stringResource(R.string.scheduled_due, activityDate(t.at / 1_000))
-                                        } else {
-                                            activityDate(t.at / 1_000)
-                                        },
-                                    )
+                                    Column {
+                                        Text(
+                                            if (t.at <= nowMillis) {
+                                                stringResource(R.string.scheduled_due, activityDate(t.at / 1_000))
+                                            } else {
+                                                activityDate(t.at / 1_000)
+                                            },
+                                        )
+                                        t.repeat?.let { Text(repeatText(it)) }
+                                    }
                                 },
                                 onClick = { chosen = t.id },
                             )
@@ -146,12 +155,27 @@ internal fun ScheduledScreen(
 }
 
 @Composable
-private fun ScheduledDialog(item: ScheduledItem, onSendNow: () -> Unit, onCancelTransfer: () -> Unit, onDismiss: () -> Unit) {
+private fun ScheduledDialog(
+    item: ScheduledItem,
+    onSendNow: () -> Unit,
+    onCancelTransfer: () -> Unit,
+    onSkip: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val t = item.transfer
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scheduled_what, AssetFormat.amount(t.asset, t.amount), item.name ?: shortAddress(t.to))) },
-        text = { Text(activityDate(t.at / 1_000)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(activityDate(t.at / 1_000))
+                t.repeat?.let {
+                    Text(repeatText(it))
+                    // Paid another way, or not needed this time: the next one still comes.
+                    OutlinedButton(onClick = onSkip) { Text(stringResource(R.string.scheduled_skip)) }
+                }
+            }
+        },
         confirmButton = { TextButton(onClick = onSendNow) { Text(stringResource(R.string.scheduled_send_now)) } },
         dismissButton = {
             TextButton(onClick = onCancelTransfer) {

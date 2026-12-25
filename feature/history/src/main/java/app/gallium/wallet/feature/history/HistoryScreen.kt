@@ -4,27 +4,34 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -88,6 +95,8 @@ import app.gallium.wallet.core.ui.activityTitle
 import app.gallium.wallet.core.ui.dayLabel
 import app.gallium.wallet.core.ui.groupedAddress
 import app.gallium.wallet.core.ui.pin.PinApproval
+import app.gallium.wallet.core.ui.receipt.Receipt
+import app.gallium.wallet.core.ui.receipt.ReceiptDialog
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 import app.gallium.wallet.core.ui.motion.SharedKeys
 import app.gallium.wallet.core.ui.motion.cascade
@@ -102,11 +111,30 @@ import app.gallium.wallet.core.ui.theme.GalliumTheme
 fun HistoryRoute(onActivity: (String) -> Unit, onBack: (() -> Unit)? = null, viewModel: HistoryViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val manual by viewModel.manualRefresh.collectAsStateWithLifecycle()
+    val export by viewModel.export.collectAsStateWithLifecycle()
+    val resolver = LocalContext.current.applicationContext.contentResolver
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) {
+            viewModel.exportTo { bytes -> checkNotNull(resolver.openOutputStream(uri, "wt")).use { it.write(bytes) } }
+        }
+    }
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
         onPauseOrDispose { }
     }
-    HistoryScreen(state, refreshing = manual, onRefresh = viewModel::pullToRefresh, onBack = onBack, onActivity = onActivity)
+    HistoryScreen(
+        state, refreshing = manual, onRefresh = viewModel::pullToRefresh, onBack = onBack, onActivity = onActivity,
+        onOlder = viewModel::loadOlder,
+        export = export,
+        onExport = {
+            try {
+                pickFile.launch("gallium-history.csv")
+            } catch (_: ActivityNotFoundException) {
+                // No app to pick a place with: nothing to do.
+            }
+        },
+        onExportClosed = viewModel::closeExport,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -118,8 +146,42 @@ internal fun HistoryScreen(
     /** Null when History is a tab of its own: nothing to go back to. */
     onBack: (() -> Unit)?,
     onActivity: (String) -> Unit,
+    onOlder: () -> Unit = {},
+    export: ExportState = ExportState.None,
+    onExport: () -> Unit = {},
+    onExportClosed: () -> Unit = {},
+    /** For screenshots: the search field already open, with this in it. */
+    initialFilter: HistoryFilter? = null,
 ) {
-    Scaffold(topBar = { BackBar(stringResource(R.string.history_title), onBack) }) { padding ->
+    var searching by rememberSaveable { mutableStateOf(initialFilter != null) }
+    var query by rememberSaveable { mutableStateOf(initialFilter?.query.orEmpty()) }
+    var direction by rememberSaveable { mutableStateOf(initialFilter?.direction ?: HistoryFilter.Direction.All) }
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val filter = if (searching) HistoryFilter(query, direction) else HistoryFilter()
+    val closeSearch = {
+        searching = false
+        query = ""
+        direction = HistoryFilter.Direction.All
+    }
+    BackHandler(enabled = searching, onBack = closeSearch)
+    if (asking) ExportDialog(onConfirm = { asking = false; onExport() }, onDismiss = { asking = false })
+    ExportResult(export, onExportClosed)
+    val searchable = !state.items.isNullOrEmpty()
+    Scaffold(
+        topBar = {
+            BackBar(stringResource(R.string.history_title), onBack) {
+                if (searchable) {
+                    IconButton(onClick = { if (searching) closeSearch() else searching = true }) {
+                        Icon(
+                            painterResource(CoreUiR.drawable.ic_search),
+                            stringResource(if (searching) R.string.history_search_close else R.string.history_search),
+                            tint = if (searching) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                        )
+                    }
+                }
+            }
+        },
+    ) { padding ->
         PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize().padding(padding)) {
             val items = state.items
             when {
@@ -140,26 +202,47 @@ internal fun HistoryScreen(
                 else -> {
                     // Newest first, one tile group per day under a "Today" / "Yesterday" / "Oct 29" header.
                     val clock = LocalClock.current
-                    val days = items.groupBy { ActivityDates.day(it.timestamp, clock) }
+                    val shown = remember(items, state.names, filter) { filter.apply(items, state.names) }
+                    val days = remember(shown, clock) { shown.groupBy { ActivityDates.day(it.timestamp, clock) } }
                     val feeSummary = remember(items, clock) { FeeSummary.of(items, clock) }
                     // Rows cascade in once, in list order across the day groups.
                     val cascade = rememberCascade()
-                    val position = items.withIndex().associate { (i, activity) -> activity.id to i }
+                    val position = remember(items) { items.withIndex().associate { (i, activity) -> activity.id to i } }
                     LazyColumn(
                         Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         state.problem?.let { problem -> item { ProblemText(problem, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) } }
-                        feeSummary?.let { summary ->
-                            item(key = "fees") { FeeCard(summary, truncated = items.size >= ActivityRepository.CACHE_SIZE, clock = clock) }
+                        if (searching) {
+                            item(key = "search") { SearchFields(query, { query = it }, direction, { direction = it }) }
+                        }
+                        // The sum is about the whole list, not about what was searched for.
+                        feeSummary?.takeUnless { searching }?.let { summary ->
+                            val truncated = when (state.older) {
+                                ActivityState.Older.None -> false
+                                ActivityState.Older.Unknown -> items.size >= ActivityRepository.CACHE_SIZE
+                                else -> true
+                            }
+                            item(key = "fees") { FeeCard(summary, truncated, clock) }
+                        }
+                        if (shown.isEmpty()) {
+                            item(key = "nothing") {
+                                Text(
+                                    stringResource(R.string.history_search_empty),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(16.dp),
+                                )
+                            }
                         }
                         days.forEach { (day, activities) ->
                             val first = position[activities.first().id] ?: 0
                             item(key = "day:$day") { SectionHeader(dayLabel(day), Modifier.animateItem().cascade(cascade, first)) }
-                            item(key = "group:$day") {
+                            // A very busy day comes in several groups: a group is drawn whole, even the part off the screen.
+                            itemsIndexed(activities.chunked(GROUP_ROWS), key = { index, _ -> "group:$day:$index" }) { _, rows ->
                                 ListGroup(Modifier.animateItem()) {
-                                    activities.forEach { activity ->
+                                    rows.forEach { activity ->
                                         ActivityRow(
                                             activity,
                                             state.names,
@@ -172,11 +255,108 @@ internal fun HistoryScreen(
                                 }
                             }
                         }
+                        item(key = "end") { ListEnd(state.older, onOlder, onExport = { asking = true }, exporting = export == ExportState.Working) }
                     }
                 }
             }
         }
     }
+}
+
+/** Words to look for, and which way the money went. */
+@Composable
+private fun SearchFields(
+    query: String,
+    onQuery: (String) -> Unit,
+    direction: HistoryFilter.Direction,
+    onDirection: (HistoryFilter.Direction) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQuery,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.history_search_hint)) },
+            leadingIcon = { Icon(painterResource(CoreUiR.drawable.ic_search), contentDescription = null) },
+            singleLine = true,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HistoryFilter.Direction.entries.forEach { choice ->
+                FilterChip(
+                    selected = choice == direction,
+                    onClick = { onDirection(choice) },
+                    label = {
+                        Text(
+                            stringResource(
+                                when (choice) {
+                                    HistoryFilter.Direction.All -> R.string.history_filter_all
+                                    HistoryFilter.Direction.Sent -> R.string.history_filter_sent
+                                    HistoryFilter.Direction.Received -> R.string.history_filter_received
+                                },
+                            ),
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** Below the last entry: older ones, if there are any, and saving the history as a file. */
+@Composable
+private fun ListEnd(older: ActivityState.Older, onOlder: () -> Unit, onExport: () -> Unit, exporting: Boolean) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (older == ActivityState.Older.Failed) {
+            Text(
+                stringResource(R.string.history_older_failed),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        when (older) {
+            ActivityState.Older.Unknown, ActivityState.Older.None -> Unit
+            ActivityState.Older.Loading -> CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
+            ActivityState.Older.More, ActivityState.Older.Failed ->
+                OutlinedButton(onClick = onOlder, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.history_older))
+                }
+        }
+        TextButton(onClick = onExport, enabled = !exporting) {
+            Text(stringResource(if (exporting) R.string.history_export_working else R.string.history_export))
+        }
+    }
+}
+
+/** Said before the file is made: outside the app nothing protects it. */
+@Composable
+private fun ExportDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.history_export)) },
+        text = { Text(stringResource(R.string.history_export_text)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.history_export_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.history_report_cancel)) } },
+    )
+}
+
+@Composable
+private fun ExportResult(export: ExportState, onClose: () -> Unit) {
+    val text = when (export) {
+        ExportState.None, ExportState.Working -> return
+        ExportState.Saved -> R.string.history_export_saved
+        ExportState.SavedPart -> R.string.history_export_part
+        ExportState.Failed -> R.string.history_export_failed
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        text = { Text(stringResource(text)) },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.history_export_close)) } },
+    )
 }
 
 /** What the wallet has paid in network fees: this month and since the oldest transaction in the list. */
@@ -225,12 +405,14 @@ fun ProblemText(problem: ActivityState.Problem, modifier: Modifier = Modifier) {
 }
 
 private const val LOADING_ROWS = 5
+private const val GROUP_ROWS = 25
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BackBar(title: String, onBack: (() -> Unit)?) {
+private fun BackBar(title: String, onBack: (() -> Unit)?, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
         title = { Text(title) },
+        actions = actions,
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
@@ -318,6 +500,7 @@ fun ActivityDetailsRoute(
         onDialogClosed = viewModel::clearSaveState,
         onSendAgain = onSendAgain,
         onCheckToken = onCheckToken,
+        receipt = remember(state) { viewModel.receipt(state) },
     )
 }
 
@@ -342,7 +525,11 @@ internal fun ActivityDetailsScreen(
     onReport: (ReportReason) -> Unit = {},
     /** For screenshots: the report dialog already open. */
     reportDialogOpen: Boolean = false,
+    /** Null when there is nothing to make a receipt of. */
+    receipt: Receipt? = null,
 ) {
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing && receipt != null) ReceiptDialog(receipt, onDismiss = { sharing = false })
     val lookAlike = state.lookAlikes[activity.id]
     val context = LocalContext.current
     var naming by rememberSaveable { mutableStateOf(false) }
@@ -374,6 +561,11 @@ internal fun ActivityDetailsScreen(
                 if (person && lookAlike == null && activity.counterparty !in state.contacts) {
                     OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                         Text(stringResource(CoreUiR.string.contact_save_title))
+                    }
+                }
+                if (receipt != null) {
+                    OutlinedButton(onClick = { sharing = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(CoreUiR.string.receipt_share))
                     }
                 }
                 explorerUrl?.let { url ->
