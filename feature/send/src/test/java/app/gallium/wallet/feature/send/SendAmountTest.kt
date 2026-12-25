@@ -122,6 +122,14 @@ class SendAmountTest {
     }
 
     @Test
+    fun aWalletLinkForAnotherCoinIsWarnedAbout() = test {
+        val vm = viewModel()
+        vm.onScanned("https://link.trustwallet.com/send?asset=c60&address=${alice.checksummed}&amount=1")
+        assertEquals(ScanNote.OtherToken, (vm.step.value as SendStep.Recipient).scanNote)
+    }
+
+
+    @Test
     fun aCodeForAnotherNetworkIsStillWarnedAboutOnTheReview() = test {
         val vm = viewModel()
         vm.onScanned("ethereum:${alice.checksummed}@5042")

@@ -1,6 +1,7 @@
 package app.gallium.wallet.core.chain
 
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.SenderKey
 import java.math.BigInteger
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -84,8 +85,8 @@ class AllowanceScanner @Inject constructor(
         // Either way of listing is enough to know all of Circle's.
         val circleLogged = circleListed || general?.complete == true
 
-        val all = (circleEvents + general?.events.orEmpty())
-            .groupBy { it.token to it.spender }
+        val eventsOf = (circleEvents + general?.events.orEmpty()).groupBy { it.token to it.spender }
+        val all = eventsOf
             .map { (pair, events) -> Triple(pair.first, pair.second, events.mapNotNull { it.timestamp }.maxOrNull()) }
             // Circle's tokens first, then the most recent: what is cut off is the oldest noise.
             .sortedWith(
@@ -104,8 +105,9 @@ class AllowanceScanner @Inject constructor(
                     limit.withPermit {
                         val official = rpc.network.assetOf(token)
                         // The explorer only says a permission existed; the token contract says what's left of it now.
-                        val amount = readAllowance(token, owner, spender)
-                            ?: (if (official != null) readAllowance(token, owner, spender) else null)
+                        val events = eventsOf.getValue(token to spender)
+                        val amount = readAllowance(token, owner, spender, events)
+                            ?: (if (official != null) readAllowance(token, owner, spender, events) else null)
                             ?: return@withPermit
                         if (amount.signum() != 0) {
                             found += TokenAllowance(
@@ -139,18 +141,45 @@ class AllowanceScanner @Inject constructor(
 
     /**
      * Null when the amount couldn't be read. A stranger's contract that answers with something else than one word, or
-     * fails by its own doing, has no permission to show: counted as unread, one airdropped contract would leave every
-     * list incomplete for good. Circle's tokens never do that, so theirs stays unread.
+     * fails by its own doing, has no permission to show unless the wallet itself gave one: counted as unread, one
+     * airdropped contract would leave every list incomplete for good. Circle's tokens never do that, so theirs stays
+     * unread.
      */
-    private suspend fun readAllowance(token: EvmAddress, owner: EvmAddress, spender: EvmAddress): BigInteger? {
-        val nothing = BigInteger.ZERO.takeIf { rpc.network.assetOf(token) == null }
-        return try {
+    private suspend fun readAllowance(
+        token: EvmAddress,
+        owner: EvmAddress,
+        spender: EvmAddress,
+        events: List<ApprovalEvent>,
+    ): BigInteger? {
+        try {
             val reply = rpc.call(token, Erc20.allowance(owner, spender))
-            if (reply.size == Abi.WORD) Abi.uint(reply) else nothing
+            if (reply.size == Abi.WORD) return Abi.uint(reply)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            nothing.takeIf { isContractFailure(e) }
+            if (!isContractFailure(e)) return null
+        }
+        if (rpc.network.assetOf(token) != null) return null
+        return try {
+            BigInteger.ZERO.takeUnless { approvedByOwner(owner, events) }
+        } catch (_: ChainException) {
+            null
+        }
+    }
+
+    /**
+     * Whether the wallet itself signed a transaction behind [events] and the last of them left a permission. Any contract
+     * can emit an Approval naming any wallet, but it can't sign for it. A permission given by a signed permit is not
+     * recognized: somebody else sent that transaction.
+     */
+    private suspend fun approvedByOwner(owner: EvmAddress, events: List<ApprovalEvent>): Boolean {
+        val newestFirst = events.asReversed().sortedByDescending { it.blockNumber }
+        if (newestFirst.firstOrNull()?.amount?.signum() == 0) return false
+        return newestFirst.distinctBy { it.transactionHash }.take(MAX_ORIGINS).any { event ->
+            val hash = event.transactionHash ?: return@any false
+            val signed = rpc.signedTransaction(hash)
+                ?: event.transactionIndex?.let { rpc.signedTransactionAt(event.blockNumber, it) }
+            signed != null && SenderKey.recover(signed, owner) != null
         }
     }
 
@@ -168,6 +197,9 @@ class AllowanceScanner @Inject constructor(
 
     companion object {
         private const val PARALLEL_CALLS = 6
+
+        /** Most transactions looked at to tell whether the wallet itself approved a token that doesn't answer. */
+        private const val MAX_ORIGINS = 3
 
         /** The JSON-RPC code of a reverted `eth_call`; some nodes send only the words. */
         private const val EXECUTION_ERROR = 3L

@@ -83,6 +83,82 @@ class ExplorerAndScannerTest {
         assertNull(api.contractName(owner))
     }
 
+    @Test
+    fun aPageWithoutItemsIsAnErrorNotAnEmptyHistory() = runTest {
+        val calls = listOf<suspend () -> Any>(
+            { api.transactions(owner) }, { api.sentTransactions(owner) }, { api.tokenTransfers(owner) }, { api.tokenHolders(other) },
+        )
+        for (call in calls) for (body in listOf("{}", """{"items":null}""")) {
+            reply(body)
+            assertThrows(ChainException::class.java) { kotlinx.coroutines.runBlocking { call() } }
+        }
+        reply("""{"items":[]}""")
+        assertTrue(api.transactions(owner).isEmpty())
+    }
+
+    @Test
+    fun approvalsOfOneTransactionWithoutALogIndexAreAllKept() = runTest {
+        val a = log(spender, "0xaa", "0x10").replace("\"logIndex\":\"0x1\",", "")
+        val b = log(other, "0xaa", "0x10").replace("\"logIndex\":\"0x1\",", "")
+        reply("""{"status":"1","message":"OK","result":[$a,$b,$a]}""")
+        assertEquals(listOf(spender, other), api.approvalLog(owner).events.map { it.spender })
+    }
+
+    @Test
+    fun anApprovalSaysWhereItCameFrom() = runTest {
+        val hash = "0x" + "aa".repeat(32)
+        reply("""{"status":"1","message":"OK","result":[${log(spender, hash, "0x10").replace("\"logIndex\"", "\"transactionIndex\":\"0x2\",\"logIndex\"")}]}""")
+        val event = api.approvalLog(owner).events.single()
+        assertEquals(hash, event.transactionHash)
+        assertEquals(2, event.transactionIndex)
+        assertEquals(BigInteger.valueOf(5), event.amount)
+    }
+
+    /** A signed ethers.js transaction (NoteRecipientsTest has the same one) of the wallet [signer]. */
+    private val signer = EvmAddress("0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A")
+    private val signedBySigner = app.gallium.wallet.core.crypto.SignedTransactionFields(
+        type = 2, chainId = BigInteger.valueOf(5042002), nonce = BigInteger.valueOf(7),
+        maxPriorityFeePerGas = BigInteger.valueOf(5_000_000_000), maxFeePerGas = BigInteger.valueOf(45_000_000_000), gasPrice = null,
+        gasLimit = BigInteger.valueOf(25000), to = Hex.decode("0x1563915e194d8cfba1943570603f7606a3115508"),
+        value = BigInteger("500000000000000000"), data = Hex.decode("0x474e01deadbeef"), hasAccessList = false, v = BigInteger.ZERO,
+        r = BigInteger("dbee9f91dca70d20e0087560e0dd49210736817814348915d69a331f512ccc51", 16),
+        s = BigInteger("342391ed57bdc585ecd7c25a457416181b39cd76198e630ee0c570325854ba56", 16),
+    )
+
+    /** Whether the report on [wallet] is complete when a stranger's token with [event] reverts `allowance()`. */
+    private suspend fun completeWithReverting(
+        wallet: EvmAddress,
+        event: ApprovalEvent,
+        byHash: () -> app.gallium.wallet.core.crypto.SignedTransactionFields? = { signedBySigner },
+        byPlace: app.gallium.wallet.core.crypto.SignedTransactionFields? = null,
+    ): Boolean {
+        val rpc = object : FakeChainRpc() {
+            override suspend fun call(to: EvmAddress, data: ByteArray, from: EvmAddress?, value: TokenAmount?): ByteArray =
+                throw ChainException("RPC error in eth_call: execution reverted", rejectedByNode = true, rpcCode = 3)
+            override suspend fun signedTransaction(hash: String) = byHash()
+            override suspend fun signedTransactionAt(block: Long, index: Int) = byPlace
+        }
+        val report = AllowanceScanner(explorerOf(listOf(event)), rpc, TokenReader(rpc)).scanReport(wallet)
+        assertTrue(report.allowances.isEmpty())
+        assertTrue(report.circleComplete)
+        return report.complete
+    }
+
+    @Test
+    fun aRevertingTokenTheWalletItselfApprovedIsNotTakenForNoPermission() = runTest {
+        val approval = ApprovalEvent(other, spender, 1, 1, BigInteger.TEN, "0x" + "aa".repeat(32), 2)
+        assertFalse(completeWithReverting(signer, approval))
+        // The node forgot the hash but still has the block.
+        assertFalse(completeWithReverting(signer, approval, byHash = { null }, byPlace = signedBySigner))
+        // It couldn't be asked: unknown is not "no permission".
+        assertFalse(completeWithReverting(signer, approval, byHash = { throw ChainException("offline") }))
+        // An airdropped contract names the wallet, but the wallet didn't sign that transaction.
+        assertTrue(completeWithReverting(owner, approval))
+        // The wallet took the permission back.
+        assertTrue(completeWithReverting(signer, approval.copy(amount = BigInteger.ZERO)))
+    }
+
+
     /** Explorer says two permissions existed; the token says only one is still live. */
     @Test
     fun scannerKeepsOnlyLivePermissions() = runTest {

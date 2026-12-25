@@ -142,4 +142,18 @@ class NoteRecipientsTest {
         assertNotNull(NoteCipher.encrypt("hi", key))
         assertNull(NoteCipher.decrypt(NoteCipher.encrypt("hi", key), ByteArray(32) { 1 }.also { it[31] = 2 }))
     }
+
+    @Test
+    fun anOlderTransactionGivesTheKeyWhenTheNewestCannot() = runTest {
+        // Type 4 (EIP-7702) isn't a shape whose signer can be recovered here.
+        val unsupported = SignedTransactionFields(
+            type = 4, chainId = BigInteger.valueOf(5042002), nonce = BigInteger.ONE, maxPriorityFeePerGas = null, maxFeePerGas = null,
+            gasPrice = null, gasLimit = BigInteger.ONE, to = ByteArray(20), value = BigInteger.ZERO, data = ByteArray(0),
+            hasAccessList = false, v = BigInteger.ZERO, r = BigInteger.ONE, s = BigInteger.ONE,
+        )
+        val newest = (1..5).map { "0x" + "0$it".repeat(32) }
+        val rpc = Rpc(newest.associateWith { unsupported } + (hashA to signed))
+        val finder = NoteRecipients(rpc, Explorer((newest + hashA).map { tx(it, alice) }), ArcNetwork.TESTNET)
+        assertTrue(finder.keyOf(alice) is NoteKey.Ready)
+    }
 }

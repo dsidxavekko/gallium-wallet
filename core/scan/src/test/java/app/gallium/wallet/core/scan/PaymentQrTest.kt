@@ -269,4 +269,23 @@ class PaymentQrTest {
     }
 
     private val usdc20 = "0x3600000000000000000000000000000000000000"
+
+    /** The amount is dropped, and Send warns: the link wasn't made for Arc's dollars. */
+    @Test
+    fun aWalletLinkForAnotherCoinIsMarked() {
+        val token = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+        for (asset in listOf("asset=c60", "asset=c60_t$token", "token=$token", "currency=ETH")) {
+            val payment = PaymentQr.parse("https://link.trustwallet.com/send?$asset&address=$to&amount=1")!!
+            assertEquals(asset, true, payment.otherToken)
+            assertNull(asset, payment.amount)
+        }
+        assertEquals(token, PaymentQr.parse("trust://send?asset=c60_t$token&address=$to")!!.token)
+    }
+
+    @Test
+    fun aWalletLinkForDollarsOrEurosIsNot() {
+        for (asset in listOf("", "asset=USDC&", "currency=usd&", "token=0x3600000000000000000000000000000000000000&")) {
+            assertEquals(asset, false, PaymentQr.parse("https://pay.example/send?${asset}address=$to")!!.otherToken)
+        }
+    }
 }

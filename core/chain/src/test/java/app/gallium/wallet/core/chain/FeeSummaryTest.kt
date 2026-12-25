@@ -53,4 +53,11 @@ class FeeSummaryTest {
     @Test fun `fees in other decimals are ignored`() {
         assertNull(FeeSummary.of(listOf(sent("2026-11-10T10:00:00Z", TokenAmount(BigInteger.ONE, 6))), clock))
     }
+
+    @Test fun `fees too large to add up stop at the top instead of crashing`() {
+        val big = TokenAmount(BigInteger.ONE.shiftLeft(255), Usdc.NATIVE_DECIMALS)
+        val summary = FeeSummary.of(listOf(sent("2026-11-10T10:00:00Z", big), sent("2026-11-11T10:00:00Z", big)), clock)!!
+        assertEquals(Abi.MAX_UINT256, summary.total.units)
+        assertEquals(Abi.MAX_UINT256, summary.thisMonth.units)
+    }
 }

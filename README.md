@@ -158,8 +158,9 @@ gpr.key=<token>
 ./gradlew verifyRoborazziDebug      # screenshot tests
 ```
 
-Before building a release, run `./gradlew -p gradle/signatures verifySignatures`.
-CI runs this [publisher signature check](gradle/signatures/README.md) before the Android build.
+A signed release build runs the [publisher signature check](gradle/signatures/README.md) by itself
+(`./gradlew -p gradle/signatures verifySignatures`), and CI runs it before the Android build. It also refuses a key other
+than the one the published APKs are signed with: a fork has to change `releaseCertificateSha256` in `app/build.gradle.kts`.
 
 Release signing reads `gallium.keystore`, `gallium.keystore.password`, `gallium.key.alias` and
 `gallium.key.password` from `~/.gradle/gradle.properties`.

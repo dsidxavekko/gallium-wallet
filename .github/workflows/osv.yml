@@ -5,6 +5,13 @@ name: OSV
 on:
   schedule:
     - cron: '23 5 * * *'
+  # Also before a dependency change is merged.
+  pull_request:
+    paths:
+      - 'gradle/**'
+      - '**/*.gradle.kts'
+      - 'scripts/osv-check.py'
+      - '.github/workflows/osv.yml'
   workflow_dispatch:
 
 permissions:

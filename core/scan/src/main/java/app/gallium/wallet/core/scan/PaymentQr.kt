@@ -96,10 +96,18 @@ object PaymentQr {
         val address = (params["address"] ?: params["to"] ?: params["recipient"])?.takeIf(EXACT_ADDRESS::matches) ?: return null
         // An amount next to a named asset or token is in that asset's units, not USDC's: no amount rather than a wrong one.
         // That includes a chain's own coin (Trust Wallet's `asset=c60` is ETH).
-        val namesAsset = listOf("asset", "token", "contract", "currency").any { it in params }
-        val amount = params["amount"]?.takeIf { !namesAsset }?.let { TokenAmount.parse(it, Usdc.ERC20_DECIMALS) }?.units?.let(::nativeUsdc)
-        return ScannedPayment(address, amount)
+        val named = listOf("asset", "token", "contract", "currency").mapNotNull { params[it] }
+        val amount = params["amount"]?.takeIf { named.isEmpty() }?.let { TokenAmount.parse(it, Usdc.ERC20_DECIMALS) }?.units?.let(::nativeUsdc)
+        // Asking for something else than dollars or euros, the link was likely made for another network: say so.
+        val foreign = named.firstOrNull { it.uppercase() !in KNOWN_MONEY } ?: return ScannedPayment(address, amount)
+        // `token=0x…`, or Trust Wallet's `asset=c<coin>_t0x…`.
+        val token = foreign.substringAfter("_t").takeIf(EXACT_ADDRESS::matches)
+        if (token.equals(Usdc.ERC20_ADDRESS.checksummed, ignoreCase = true)) return ScannedPayment(address, namesUsdc = true)
+        return ScannedPayment(address, otherToken = true, token = token)
     }
+
+    /** What a link may call the money Gallium sends. */
+    private val KNOWN_MONEY = setOf("USDC", "EURC", "USYC", "USD", "EUR")
 
     private fun singleAddressIn(text: String): ScannedPayment? {
         val found = ADDRESS.findAll(text).map { it.value.lowercase() }.distinct().toList()

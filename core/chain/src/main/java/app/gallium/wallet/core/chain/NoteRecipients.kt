@@ -68,7 +68,7 @@ class NoteRecipients @Inject constructor(
         if (!network.explorerApiAvailable) return NoteKey.Unavailable
         return try {
             var missing = false
-            // A few tries: the newest transaction might be of a shape whose signer can't be recovered.
+            // Several tries: the newest transactions might be of a shape whose signer can't be recovered.
             for (tx in explorer.sentTransactions(address).take(MAX_TRIES)) {
                 val fields = fields(tx)
                 if (fields == null) {
@@ -113,6 +113,6 @@ class NoteRecipients @Inject constructor(
     }
 
     private companion object {
-        const val MAX_TRIES = 3
+        const val MAX_TRIES = 20
     }
 }

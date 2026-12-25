@@ -10,7 +10,8 @@ class DecoyPrivacyTest {
     private var hidden = 0
     private var realOpen = true
     private var decoy = false
-    private val privacy = DecoyPrivacy({ cancelled++ }, { realOpen }, { decoy }, { hidden++ })
+    private val firstLooks = mutableListOf<Boolean>()
+    private val privacy = DecoyPrivacy({ cancelled++ }, { realOpen }, { decoy }, { hidden++ }, { firstLooks += it })
 
     @Test
     fun openingTheDecoyCancelsPostedNotifications() {
@@ -31,11 +32,19 @@ class DecoyPrivacyTest {
     }
 
     @Test
-    fun aDecoyThatWasThereAlreadyLeavesTheWidgetAlone() {
+    fun aDecoyThatWasThereAlreadyIsPassedOnOncePerRun() {
         decoy = true
+        privacy.check()
         privacy.check()
 
         assertEquals(0, hidden)
+        assertEquals(listOf(true), firstLooks)
+    }
+
+    @Test
+    fun theFirstLookIsPassedOnWithoutADecoyToo() {
+        privacy.check()
+        assertEquals(listOf(false), firstLooks)
     }
 
     @Test
