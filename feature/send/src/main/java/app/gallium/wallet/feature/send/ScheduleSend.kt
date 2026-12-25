@@ -108,7 +108,7 @@ internal fun ScheduleTimeDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onPicked(state.hour, state.minute) }) { Text(stringResource(R.string.schedule_confirm)) }
+            TextButton(onClick = { onPicked(state.hour, state.minute) }) { Text(stringResource(R.string.schedule_next)) }
         },
         dismissButton = { TextButton(onClick = onBack) { Text(stringResource(R.string.schedule_back)) } },
     )
