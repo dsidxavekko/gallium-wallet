@@ -251,8 +251,14 @@ class ActivityRepositoryTest {
     private class PagedExplorer(private val pages: List<List<ExplorerTokenTransfer>>, private val base: Explorer = Explorer()) : ExplorerApi by base {
         val asked = ArrayList<String?>()
         var fails = false
+        /** How many of the next requests for an older page are told to slow down. */
+        var busyFor = 0
         override suspend fun tokenTransfersPage(address: EvmAddress, cursor: String?): ExplorerPage<ExplorerTokenTransfer> {
             asked += cursor
+            if (cursor != null && busyFor > 0) {
+                busyFor--
+                throw ChainException("429", rateLimited = true)
+            }
             if (fails && cursor != null) throw ChainException("offline")
             val index = cursor?.toInt() ?: 0
             return ExplorerPage(pages[index], (index + 1).takeIf { it < pages.size }?.toString())
@@ -318,5 +324,29 @@ class ActivityRepositoryTest {
         val repo = paged(PagedExplorer((1..5).map { page("0x0$it") }))
         assertTrue(repo.loadAll())
         assertEquals(5, repo.hashes().size)
+    }
+
+    @Test
+    fun anExportWaitsWhenItIsToldToSlowDown() = runTest {
+        val explorer = PagedExplorer((1..4).map { page("0x0$it") }).apply { busyFor = 3 }
+        val repo = paged(explorer)
+        assertTrue(repo.loadAll())
+        assertEquals(4, repo.hashes().size)
+        // Not for ever, and what was read stays.
+        val busy = PagedExplorer(listOf(page("0x01"), page("0x02"))).apply { busyFor = 100 }
+        val other = paged(busy)
+        assertFalse(other.loadAll())
+        assertEquals(ActivityState.Older.Failed, other.state.value.older)
+        assertEquals(listOf("0x01"), other.hashes())
+    }
+
+    @Test
+    fun oneOlderPageSaysAtOnceThatTheExplorerIsBusy() = runTest {
+        val explorer = PagedExplorer(listOf(page("0x01"), page("0x02"))).apply { busyFor = 1 }
+        val repo = paged(explorer)
+        repo.refresh()
+        repo.loadOlder()
+        assertEquals(ActivityState.Older.Failed, repo.state.value.older)
+        assertEquals(2, explorer.asked.size)
     }
 }

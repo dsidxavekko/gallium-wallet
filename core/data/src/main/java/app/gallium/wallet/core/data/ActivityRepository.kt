@@ -252,7 +252,7 @@ class ActivityRepository(
                 for (page in 1..maxPages) {
                     if (!read.hasMore) break
                     if (page > 1) delay(PAGE_PAUSE_MS)
-                    read = nextPages(read, owner)
+                    read = if (maxPages == 1) nextPages(read, owner) else patiently { nextPages(read, owner) }
                 }
             } catch (e: CancellationException) {
                 _state.update { it.copy(older = ActivityState.Older.More) }
@@ -270,6 +270,22 @@ class ActivityRepository(
             }
             _state.update { it.copy(older = if (failed) ActivityState.Older.Failed else olderNow()) }
         }
+    }
+
+    /**
+     * An export asks for more pages than the explorer (or the server in front of it) gives out per minute: told to slow
+     * down, it waits and asks for the same page again. Nobody waits like that for a single page.
+     */
+    private suspend fun <T> patiently(ask: suspend () -> T): T {
+        repeat(BUSY_RETRIES) {
+            try {
+                return ask()
+            } catch (e: ChainException) {
+                if (!e.rateLimited) throw e
+            }
+            delay(BUSY_PAUSE_MS)
+        }
+        return ask()
     }
 
     private fun olderNow() = if (pages.hasMore) ActivityState.Older.More else ActivityState.Older.None
@@ -458,5 +474,9 @@ class ActivityRepository(
 
         /** Between the pages of an export, so the explorer isn't flooded. */
         private const val PAGE_PAUSE_MS = 300L
+
+        /** Long enough for the server's limit (30 requests a minute) to let one page's three requests through. */
+        private const val BUSY_PAUSE_MS = 8_000L
+        private const val BUSY_RETRIES = 3
     }
 }
