@@ -17,8 +17,8 @@ plugins {
 
 // The one place the app version is set. Bump both for every build that goes to a device: versionCode must grow
 // or Android refuses to update the installed app. The version shows at the bottom of Settings and in the APK name.
-val appVersionName = "0.10.1"
-val appVersionCode = 20
+val appVersionName = "0.11.0"
+val appVersionCode = 21
 
 // APK files are named gallium-wallet-<version>-<buildType>.apk, so two builds are never mixed up.
 base.archivesName = "gallium-wallet-$appVersionName"
