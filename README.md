@@ -9,6 +9,9 @@ and protection from the scams that hit beginners first.
 > Arc Mainnet can be switched on in Settings → Network, but Gallium has **not been audited**: keep to small amounts.
 > See [SECURITY.md](SECURITY.md). What data leaves the phone: [PRIVACY.md](PRIVACY.md).
 
+**Download:** the signed APK (Android 12 or newer, arm64) is on the [website](https://dsidxavekko.github.io/gallium-wallet/)
+and in [GitHub Releases](https://github.com/dsidxavekko/gallium-wallet/releases). The website shows its SHA-256.
+
 <p align="center">
   <img src="screenshots/home.png" width="240" alt="Home">
   <img src="screenshots/history.png" width="240" alt="History with the fee counter">
@@ -25,7 +28,7 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
 
 ### Payments
 - **Send and receive** USDC, EURC and USYC: paste, scan a QR code (EIP-681, CAIP-10, common wallet links)
-  or pick a contact.
+  or pick a contact. A code or link made for another network or another coin is marked with a warning.
 - **Tap phones together**: on Receive, hold two phones back to back; the other phone opens Send with your address (and
   the amount you asked for) filled in. The phone acts as an ordinary NFC tag that holds one payment link, only while that
   screen is open. It works between phones, not at shop terminals.
@@ -33,7 +36,8 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
   (`ethereum:` / EIP-681) that any EVM wallet can scan, and opens such links itself in Send, after unlock.
 - **Instant "Done"**: Arc finality is under a second, so there is no "waiting for confirmations" screen.
 - **Names instead of addresses**: a local, encrypted contact book.
-- **Readable history**: "Sent to Anna", "Gave permission to XyloRouter", "Unknown token — not from Circle".
+- **Readable history**: "Sent to Anna", "Gave permission to XyloRouter", "Taken from you to …" for money an app moved
+  without the wallet sending it, "Unknown token — not from Circle".
 - **First-transfer tutorial**: get test dollars from the Circle faucet and send $1, step by step.
 - **Swap USDC ↔ EURC** (Uniswap v4 pool on Arc) with a quote, a price check against the ECB rate, a price-impact
   check and a short deadline, so a bot cannot sell the user a bad price.
@@ -56,25 +60,28 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
 - **Token check**: official Circle USDC/EURC/USYC vs. imitations (including Cyrillic/Greek look-alike names);
   owner, mint, blacklist, pause, fees, upgradeable proxy and honeypot checks read from bytecode and `eth_call`.
 - **Junk token hiding**: scam and dust tokens are hidden from the asset list automatically.
-- **Permission cleanup**: list every live ERC-20 approval and revoke it with one tap.
+- **Permission cleanup**: list the live ERC-20 approvals and revoke one with a tap. If something could not be read, the
+  screen says the list may be incomplete instead of looking empty.
 - **EIP-55 checksum** validation: a bad checksum blocks the transfer.
 - **Emergency lock** button on Home, plus auto-lock after 1 minute in the background.
 - **Decoy wallet** (optional): a second wallet with its own recovery phrase, address and PIN. If someone forces the
   user to open the app, typing the decoy PIN on the lock screen opens it instead of the real wallet; the real wallet
   stays hidden and the two share no data. While a decoy exists fingerprint unlock is off (a fingerprint can be forced),
-  wrong PINs are counted across both wallets, and the decoy has no widget, alerts or cloud backup. It is meant to buy time, not
+  wrong PINs are counted across both wallets, and the decoy has no widget, alerts or cloud backup; the
+  widget's balance is hidden once a decoy exists, until the user shows it again. It is meant to buy time, not
   to defeat a forensic examination of the phone (see [SECURITY.md](SECURITY.md)).
 - **Optional alerts** (off by default): incoming money, and suspicious activity (a transaction the app did not send,
   money gone without one, a new or unlimited permission). Notifications never show amounts, names or addresses.
 - **Backup**: a reminder to check that the recovery phrase is still safely written down (a quiz, the phrase is not
-  shown), and an optional end-to-end encrypted backup to the user's own Google Drive, protected by a passphrase.
+  shown), **Settings → Show recovery phrase** after PIN or fingerprint, and an optional end-to-end encrypted backup to the user's own Google Drive, protected by a passphrase.
 - **What this app can access**: a screen that lists every permission and why it is needed.
 
 ### Arc-native
 - **USDC as gas**: no separate gas token; fees are shown in dollars ("< $0.01").
 - **Correct USDC decimals**: native balance has 18 decimals, the ERC-20 interface has 6; one tested function
   converts between them.
-- **EURC and USYC** next to USDC, with a total balance in USD or EUR.
+- **EURC and USYC** next to USDC. The total is in dollars, with the same amount in euros or a local currency below it if
+  the user picks one.
 - **Testnet / Mainnet switch** in Settings. On mainnet, history, permission lists and token checks need a build with a
   Gallium server (see below), because the mainnet explorer's API cannot be used by apps directly.
 - **Material You**: dynamic color, System / Light / Dark / Black themes and accent colors, and a balance widget.
@@ -143,7 +150,7 @@ The client lives in `core:chain` (`AddressRiskApi`, `ServerAddressRiskApi`, `Gal
 
 ## Building
 
-Requirements: JDK 21, Android SDK (compileSdk 37). Trust Wallet Core is published only on GitHub Packages,
+Requirements: JDK 21, Android SDK (compileSdk 37.1). Trust Wallet Core is published only on GitHub Packages,
 so add a GitHub token with `read:packages` to `~/.gradle/gradle.properties`:
 
 ```properties
@@ -165,14 +172,22 @@ than the one the published APKs are signed with: a fork has to change `releaseCe
 Release signing reads `gallium.keystore`, `gallium.keystore.password`, `gallium.key.alias` and
 `gallium.key.password` from `~/.gradle/gradle.properties`.
 
+### What CI checks
+
+Every pull request runs lint, unit and screenshot tests, compiles the instrumented tests and builds an unsigned release
+with R8. It also checks the publisher signatures of key dependencies and the build attestation of the bundled
+[duress-vault](https://github.com/dsidxavekko/duress-vault) AAR. A separate workflow asks [OSV](https://osv.dev) about known
+vulnerabilities every day and on pull requests that change dependencies. The instrumented tests need a device and are run
+by hand (see [SECURITY.md](SECURITY.md)).
+
 ## Roadmap
 
 - **v1 (remaining):** external security audit (scope and reporting in [SECURITY.md](SECURITY.md)).
 - **v2, done:** USDC ↔ EURC swap, payment notes, scheduled transfers, bill splitting, notifications, encrypted Google
   Drive backup, home-screen widget, simple mode, glossary, 19 languages, fuzz tests and a security self-check.
-- **v2, planned:** card on-ramp, smart-account protections (delays, limits, allowlists), one-time addresses, private
-  transfers, a passkey slot for the backup (needs a domain), deposits from other chains via CCTP (an instruction
-  screen first).
+- **On hold:** card on-ramp, smart-account protections (delays, limits, allowlists), one-time addresses, private
+  transfers (waiting for Arc's privacy features), a passkey slot for the backup (needs a domain), deposits from other
+  chains via CCTP.
 
 ## License
 

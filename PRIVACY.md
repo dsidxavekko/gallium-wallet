@@ -3,7 +3,7 @@
 Gallium Wallet is a self-custody wallet. This page says plainly what stays on the phone, what leaves it, who can see it
 and what is public by nature. It describes the app in this repository.
 
-_Last updated: 2026-12-24. The optional Gallium server described below runs on a rented virtual server (Vultr); the
+_Last updated: 2026-12-25. The optional Gallium server described below runs on a rented virtual server (Vultr); the
 sections about it apply only to a build that is configured with a server address._
 
 ## The short version
@@ -28,7 +28,7 @@ Everything is stored in the app's private storage and is removed when you uninst
 | Contacts (names and addresses you add) | Encrypted with an Android Keystore key. |
 | History cache, scheduled transfers, split bills, payment notes you wrote | Encrypted with Android Keystore keys. |
 | Settings (theme, currency, hidden tokens, which tips you have seen) | Plain app preferences. They contain no keys or phrases. |
-| Home-screen widget | The balance text it shows, when it was updated and the network. No address, no keys. |
+| Home-screen widget | The balance text it shows, whether it is hidden, when it was updated and the network. No address, no keys. |
 | Alert bookkeeping (when alerts are used) | What the last background check saw, per network: balances, the number of transactions and the token permissions. **Not encrypted**; app-private storage only. No keys or phrase. |
 
 The app asks Android for three permissions: **Internet**, **Camera** (only to scan a QR code; no picture is stored or
@@ -112,7 +112,7 @@ the time of every payment, and this can never be erased. Payment notes are encry
 them, but the encrypted bytes are public. "Receive notes" in Settings sends one empty payment from your wallet to itself:
 it is public like any payment, and from then on your wallet's public key can be worked out from it (this is true of every
 signed transaction, and is exactly what lets people write you a note). To write a note to someone, the app asks the
-explorer for that person's recent transactions and the node for one of them, only after you tap "Add a note", so the
+explorer for that person's recent transactions and the node for one or more of them, only after you tap "Add a note", so the
 explorer (or the server in front of it) and the node then see the recipient's address, as in any look-up. An address is not a name, yet if someone learns which address is yours, they
 can see everything it ever did. Do not post your address publicly if you want your payments to stay unlinked from you.
 
