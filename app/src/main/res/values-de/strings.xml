@@ -31,4 +31,9 @@
     <string name="tab_home">Start</string>
     <string name="tab_history">Verlauf</string>
     <string name="tab_tools">Werkzeuge</string>
+    <string name="shortcut_send">Senden</string>
+    <string name="shortcut_receive">Empfangen</string>
+    <string name="shortcut_scan">QR-Code scannen</string>
+    <string name="alert_bill_title">Jemand hat seinen Anteil bezahlt</string>
+    <string name="alert_bill_text">Ein Freund hat seinen Anteil an einer geteilten Rechnung bezahlt. Öffne die App, um zu sehen, wer.</string>
 </resources>

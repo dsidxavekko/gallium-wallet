@@ -31,4 +31,9 @@
     <string name="tab_home">Domů</string>
     <string name="tab_history">Historie</string>
     <string name="tab_tools">Nástroje</string>
+    <string name="shortcut_send">Odeslat</string>
+    <string name="shortcut_receive">Přijmout</string>
+    <string name="shortcut_scan">Naskenovat QR kód</string>
+    <string name="alert_bill_title">Někdo zaplatil svou část</string>
+    <string name="alert_bill_text">Přítel zaplatil svou část účtu, který jste rozdělili. Otevřete aplikaci a podívejte se kdo.</string>
 </resources>

@@ -121,4 +121,14 @@
     <string name="send_note_blocked">La nota non può essere inviata con questo pagamento. Rimuovila per continuare.</string>
     <string name="send_unknown_title">Controlla prima di pagare di nuovo</string>
     <string name="send_interrupted">L\'app si è chiusa durante l\'invio di questo pagamento, quindi non sappiamo com\'è andata. Controlla la Cronologia prima di riprovare, per non pagare due volte.</string>
+    <string name="schedule_repeat_title">Quanto spesso?</string>
+    <string name="schedule_repeat_once">Solo una volta</string>
+    <string name="schedule_repeat_weekly">Ogni settimana</string>
+    <string name="schedule_repeat_monthly">Ogni mese</string>
+    <string name="schedule_repeat_hint">Ricevi un promemoria ogni volta. Non viene inviato nulla finché non confermi.</string>
+    <string name="scheduled_skip">Salta questa volta</string>
+    <string name="send_big_title">Inviare %1$s?</string>
+    <string name="send_big_text">È un pagamento importante e non si può annullare. Controlla ancora una volta l\'indirizzo e l\'importo.</string>
+    <string name="send_big_confirm">Sì, invia</string>
+    <string name="send_big_back">Indietro</string>
 </resources>

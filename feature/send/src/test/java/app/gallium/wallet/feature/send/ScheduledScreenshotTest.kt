@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.send
 
+import app.gallium.wallet.core.data.Repeat
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.TokenAmount
 import app.gallium.wallet.core.crypto.EvmAddress
@@ -59,4 +60,15 @@ class ScheduledScreenshotTest {
     fun savedWithNotificationsOff() = captureThemes("send_scheduled_no_reminders") {
         ScheduledStep(SendStep.Scheduled(usdc(500), Asset.USDC, stranger, null, at("2026-12-01T12:30:00Z"), remindersOn = false), onClose = {})
     }
+
+    @Test
+    fun repeating() = captureThemes("scheduled_repeating") {
+        ScheduledStep(
+            SendStep.Scheduled(usdc(25), Asset.USDC, anna, "Anna", at("2026-11-02T09:00:00Z"), remindersOn = true, repeat = Repeat.Monthly(2)),
+            onClose = {},
+        )
+    }
+
+    @Test
+    fun howOften() = captureThemes("schedule_repeat") { ScheduleRepeatDialog(day = 2, onPicked = {}, onBack = {}, onDismiss = {}) }
 }

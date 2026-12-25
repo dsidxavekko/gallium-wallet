@@ -94,4 +94,15 @@
     <string name="amount_label_eurc">Suma v eurách</string>
     <string name="amount_label_usyc">Suma v USYC</string>
     <string name="fee_at_most">%1$s (najviac %2$s)</string>
+    <string name="receipt_share">Zdieľať potvrdenie</string>
+    <string name="receipt_sent">Platba odoslaná</string>
+    <string name="receipt_received">Platba prijatá</string>
+    <string name="receipt_to">Komu</string>
+    <string name="receipt_from">Od</string>
+    <string name="receipt_date">Dátum</string>
+    <string name="receipt_network">Sieť</string>
+    <string name="receipt_show_name">Zobraziť meno</string>
+    <string name="receipt_hint">S obrázkom sa posiela odkaz na overenie platby. Kto ho má, vidí platbu aj obe adresy.</string>
+    <string name="receipt_confirm">Zdieľať</string>
+    <string name="receipt_cancel">Zrušiť</string>
 </resources>

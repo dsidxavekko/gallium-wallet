@@ -49,6 +49,16 @@ object LookAlikes {
             .minWithOrNull(compareBy<LookAlike> { rank(it.known.source) }.thenByDescending { it.lead + it.trail })
     }
 
+    /** What two alike addresses have at least one of in common (see [compare]): both short ends, or one long end. */
+    internal fun ends(address: EvmAddress): List<String> {
+        val hex = address.checksummed.substring(2).lowercase()
+        return listOf(
+            "b" + hex.take(MIN_BOTH) + hex.takeLast(MIN_BOTH),
+            "s" + hex.take(MIN_ONE_END),
+            "e" + hex.takeLast(MIN_ONE_END),
+        )
+    }
+
     /** [target] vs one known address; null if they are the same or not alike. */
     fun compare(target: EvmAddress, known: KnownAddress): LookAlike? {
         val a = target.checksummed.substring(2).lowercase()
@@ -101,10 +111,20 @@ object HistoryLookAlikes {
             recipients.forEach { add(KnownAddress(it, KnownAddress.Source.SentTo)) }
             addAll(LookAlikes.fromHistory(items))
         }
+        // Comparing everyone with everyone takes seconds for a long history. Two addresses can only be alike if they share
+        // one of these ends, so each one is compared with those that do (in the same order as in the whole list).
+        val distinct = known.distinct()
+        val byEnds = HashMap<String, MutableList<Int>>()
+        distinct.forEachIndexed { index, one -> LookAlikes.ends(one.address).forEach { byEnds.getOrPut(it) { ArrayList() } += index } }
+        val answers = HashMap<EvmAddress, LookAlike?>()
         val found = LinkedHashMap<String, LookAlike>()
         for (item in items) {
             if (item.kind !is Activity.Kind.Sent && item.kind !is Activity.Kind.Received) continue
-            LookAlikes.find(item.counterparty, known)?.let { found.putIfAbsent(item.id, it) }
+            val alike = answers.getOrPut(item.counterparty) {
+                val near = LookAlikes.ends(item.counterparty).flatMapTo(java.util.TreeSet<Int>()) { byEnds[it].orEmpty() }
+                LookAlikes.find(item.counterparty, near.map(distinct::get))
+            }
+            alike?.let { found.putIfAbsent(item.id, it) }
         }
         return found
     }

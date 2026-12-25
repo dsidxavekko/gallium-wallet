@@ -56,4 +56,21 @@
     <string name="history_report_sending">Meldung wird gesendet…</string>
     <string name="history_report_done">Danke. Wir sehen uns das an.</string>
     <string name="history_report_failed">Meldung konnte nicht gesendet werden</string>
+    <string name="history_search">Suchen</string>
+    <string name="history_search_close">Suche schließen</string>
+    <string name="history_search_hint">Name, Adresse oder Betrag</string>
+    <string name="history_search_empty">Nichts gefunden. Ältere Zahlungen sind vielleicht noch nicht geladen.</string>
+    <string name="history_filter_all">Alle</string>
+    <string name="history_filter_sent">Gesendet</string>
+    <string name="history_filter_received">Empfangen</string>
+    <string name="history_older">Ältere anzeigen</string>
+    <string name="history_older_failed">Ältere Zahlungen konnten nicht geladen werden. Versuche es etwas später noch einmal.</string>
+    <string name="history_export">Als Datei speichern</string>
+    <string name="history_export_working">Wird gespeichert…</string>
+    <string name="history_export_text">Es entsteht eine Tabelle (CSV) mit allen Zahlungen, Namen, Adressen und Beträgen. Die Datei ist nicht geschützt: Wer sie öffnet, kann sie lesen.</string>
+    <string name="history_export_confirm">Ort wählen</string>
+    <string name="history_export_saved">Gespeichert. Die Datei enthält deinen ganzen Verlauf.</string>
+    <string name="history_export_part">Gespeichert, aber die ältesten Zahlungen konnten nicht geladen werden und fehlen in der Datei.</string>
+    <string name="history_export_failed">Die Datei konnte nicht gespeichert werden. Versuche es noch einmal.</string>
+    <string name="history_export_close">OK</string>
 </resources>

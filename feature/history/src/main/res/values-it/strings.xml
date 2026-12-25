@@ -57,4 +57,21 @@
     <string name="history_report_sending">Invio della segnalazione…</string>
     <string name="history_report_done">Grazie. Lo controlleremo.</string>
     <string name="history_report_failed">Impossibile inviare la segnalazione</string>
+    <string name="history_search">Cerca</string>
+    <string name="history_search_close">Chiudi ricerca</string>
+    <string name="history_search_hint">Nome, indirizzo o importo</string>
+    <string name="history_search_empty">Nessun risultato. I pagamenti più vecchi potrebbero non essere ancora stati caricati.</string>
+    <string name="history_filter_all">Tutti</string>
+    <string name="history_filter_sent">Inviati</string>
+    <string name="history_filter_received">Ricevuti</string>
+    <string name="history_older">Mostra i più vecchi</string>
+    <string name="history_older_failed">Impossibile caricare i pagamenti più vecchi. Riprova un po\' più tardi.</string>
+    <string name="history_export">Salva in un file</string>
+    <string name="history_export_working">Salvataggio…</string>
+    <string name="history_export_text">Verrà creata una tabella (CSV) con tutti i tuoi pagamenti: nomi, indirizzi e importi. Il file non è protetto: chi lo apre può leggerlo.</string>
+    <string name="history_export_confirm">Scegli dove</string>
+    <string name="history_export_saved">Salvato. Il file contiene tutta la tua cronologia.</string>
+    <string name="history_export_part">Salvato, ma i pagamenti più vecchi non sono stati caricati e non sono nel file.</string>
+    <string name="history_export_failed">Impossibile salvare il file. Riprova.</string>
+    <string name="history_export_close">OK</string>
 </resources>

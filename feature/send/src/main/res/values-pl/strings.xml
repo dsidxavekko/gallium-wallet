@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Notatki nie można wysłać z tą płatnością. Usuń ją, aby przejść dalej.</string>
     <string name="send_unknown_title">Sprawdź, zanim zapłacisz ponownie</string>
     <string name="send_interrupted">Aplikacja zamknęła się podczas wysyłania płatności, więc nie wiemy, jak się to skończyło. Zanim spróbujesz ponownie, sprawdź Historię, żeby nie zapłacić dwa razy.</string>
+    <string name="schedule_repeat_title">Jak często?</string>
+    <string name="schedule_repeat_once">Tylko raz</string>
+    <string name="schedule_repeat_weekly">Co tydzień</string>
+    <string name="schedule_repeat_monthly">Co miesiąc</string>
+    <string name="schedule_repeat_hint">Za każdym razem dostaniesz przypomnienie. Nic nie zostanie wysłane, dopóki nie potwierdzisz.</string>
+    <string name="scheduled_skip">Pomiń tym razem</string>
+    <string name="send_big_title">Wysłać %1$s?</string>
+    <string name="send_big_text">To duża płatność i nie da się jej cofnąć. Sprawdź adres i kwotę jeszcze raz.</string>
+    <string name="send_big_confirm">Tak, wyślij</string>
+    <string name="send_big_back">Wróć</string>
 </resources>

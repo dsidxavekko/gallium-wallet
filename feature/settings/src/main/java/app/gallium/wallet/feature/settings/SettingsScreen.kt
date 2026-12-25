@@ -130,6 +130,7 @@ fun SettingsRoute(
     onAccess: () -> Unit = {},
     onNotes: () -> Unit = {},
     onFeedback: () -> Unit = {},
+    onSafety: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -139,6 +140,7 @@ fun SettingsRoute(
     val suspiciousAlerts by viewModel.suspiciousAlerts.collectAsStateWithLifecycle()
     val simpleMode by viewModel.simpleMode.collectAsStateWithLifecycle()
     val unsavedChanges by viewModel.unsavedChanges.collectAsStateWithLifecycle()
+    val bigPayment by viewModel.bigPayment.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // Android 13+ asks before an app may notify. Turning the switch on without it would do nothing.
     var notificationsBlocked by remember { mutableStateOf(false) }
@@ -186,6 +188,9 @@ fun SettingsRoute(
         onAccess = onAccess,
         onNotes = onNotes.takeUnless { viewModel.isDecoy },
         onFeedback = onFeedback.takeIf { viewModel.feedbackAvailable },
+        onSafety = onSafety,
+        bigPayment = bigPayment,
+        onBigPayment = viewModel::setBigPayment,
         network = viewModel.network,
         onNetwork = { chosen ->
             viewModel.saveNetwork(chosen)
@@ -229,6 +234,11 @@ fun SettingsScreen(
     onFeedback: (() -> Unit)? = null,
     /** A change couldn't be stored: a note at the top says it won't last. */
     unsavedChanges: Boolean = false,
+    /** The "Safety check" link; null hides it (previews, screenshots). */
+    onSafety: (() -> Unit)? = null,
+    /** The sum from which Send asks once more; [onBigPayment] null hides the row (previews, screenshots). */
+    bigPayment: Int? = null,
+    onBigPayment: ((Int?) -> Unit)? = null,
 ) {
     // The network is only changed after a confirmation: mainnet is real money, and the app restarts.
     var switchingTo by remember { mutableStateOf<ArcNetwork?>(null) }
@@ -286,12 +296,14 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(R.string.settings_section_wallet))
             ListGroup {
+                onSafety?.let { SettingsLink(CoreUiR.drawable.ic_verified_user, R.string.safety_title, R.string.settings_safety_hint, it, Modifier.cascade(cascade, 0)) }
                 SettingsLink(CoreUiR.drawable.ic_contacts, R.string.settings_contacts, R.string.settings_contacts_hint, onContacts, Modifier.cascade(cascade, 0))
                 SettingsLink(CoreUiR.drawable.ic_shield, R.string.settings_permissions, R.string.settings_permissions_hint, onPermissions, Modifier.cascade(cascade, 1))
                 onBackupCheck?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_backup, R.string.settings_backup_hint, it, Modifier.cascade(cascade, 3)) }
                 onShowPhrase?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_phrase, R.string.settings_phrase_hint, it, Modifier.cascade(cascade, 3)) }
                 onCloudBackup?.let { SettingsLink(CoreUiR.drawable.ic_key, R.string.settings_cloud_backup, R.string.settings_cloud_backup_hint, it, Modifier.cascade(cascade, 3)) }
                 onSecurity?.let { SettingsLink(CoreUiR.drawable.ic_lock, R.string.settings_security, R.string.settings_security_hint, it, Modifier.cascade(cascade, 3)) }
+                onBigPayment?.let { BigPaymentRow(bigPayment, it, Modifier.cascade(cascade, 3)) }
                 onNotes?.let { SettingsLink(CoreUiR.drawable.ic_note, R.string.settings_notes, R.string.settings_notes_hint, it, Modifier.cascade(cascade, 3)) }
                 onAccess?.let { SettingsLink(CoreUiR.drawable.ic_visibility, R.string.settings_access, R.string.settings_access_hint, it, Modifier.cascade(cascade, 4)) }
             }
@@ -386,6 +398,54 @@ private fun SettingsIcon(@DrawableRes icon: Int) {
         }
     }
 }
+
+/** "Ask twice before big payments": off, or from which sum. The number counts for dollars and euros alike. */
+@Composable
+private fun BigPaymentRow(amount: Int?, onChange: (Int?) -> Unit, modifier: Modifier = Modifier) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(stringResource(R.string.settings_big_payment)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                    BIG_PAYMENTS.forEach { choice ->
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .selectable(selected = choice == amount, onClick = { open = false; onChange(choice) }, role = Role.RadioButton)
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = choice == amount, onClick = null)
+                            Text(bigPaymentText(choice), Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                    Text(
+                        stringResource(R.string.settings_big_payment_note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.settings_network_cancel)) } },
+        )
+    }
+    GroupedItem(
+        modifier = modifier,
+        leading = { SettingsIcon(CoreUiR.drawable.ic_attach_money) },
+        headline = { Text(stringResource(R.string.settings_big_payment)) },
+        supporting = { Text(bigPaymentText(amount)) },
+        onClick = { open = true },
+    )
+}
+
+private val BIG_PAYMENTS = listOf(null, 50, 100, 500, 1_000, 5_000)
+
+@Composable
+private fun bigPaymentText(amount: Int?): String =
+    if (amount == null) stringResource(R.string.settings_big_payment_off) else stringResource(R.string.settings_big_payment_from, "%,d".format(java.util.Locale.US, amount))
 
 /** The two alert switches in Settings → Notifications. */
 internal enum class AlertSwitch { Incoming, Suspicious }

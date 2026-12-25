@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Tu nota no se puede enviar con este pago. Quítala para continuar.</string>
     <string name="send_unknown_title">Compruébalo antes de volver a pagar</string>
     <string name="send_interrupted">La app se cerró mientras se enviaba este pago, así que no sabemos cómo terminó. Revisa el Historial antes de volver a intentarlo, para no pagar dos veces.</string>
+    <string name="schedule_repeat_title">¿Cada cuánto?</string>
+    <string name="schedule_repeat_once">Solo una vez</string>
+    <string name="schedule_repeat_weekly">Cada semana</string>
+    <string name="schedule_repeat_monthly">Cada mes</string>
+    <string name="schedule_repeat_hint">Recibirás un recordatorio cada vez. No se envía nada hasta que lo confirmes.</string>
+    <string name="scheduled_skip">Saltar esta vez</string>
+    <string name="send_big_title">¿Enviar %1$s?</string>
+    <string name="send_big_text">Es un pago grande y no se puede deshacer. Comprueba otra vez la dirección y el importe.</string>
+    <string name="send_big_confirm">Sí, enviar</string>
+    <string name="send_big_back">Volver</string>
 </resources>

@@ -56,4 +56,21 @@
     <string name="history_report_sending">Melding versturen…</string>
     <string name="history_report_done">Bedankt. We gaan het bekijken.</string>
     <string name="history_report_failed">Kan de melding niet versturen</string>
+    <string name="history_search">Zoeken</string>
+    <string name="history_search_close">Zoeken sluiten</string>
+    <string name="history_search_hint">Naam, adres of bedrag</string>
+    <string name="history_search_empty">Niets gevonden. Oudere betalingen zijn misschien nog niet geladen.</string>
+    <string name="history_filter_all">Alles</string>
+    <string name="history_filter_sent">Verstuurd</string>
+    <string name="history_filter_received">Ontvangen</string>
+    <string name="history_older">Oudere tonen</string>
+    <string name="history_older_failed">Oudere betalingen konden niet worden geladen. Probeer het later opnieuw.</string>
+    <string name="history_export">Opslaan als bestand</string>
+    <string name="history_export_working">Opslaan…</string>
+    <string name="history_export_text">Er wordt een tabel (CSV) gemaakt met al je betalingen: namen, adressen en bedragen. Het bestand is niet beveiligd: wie het opent, kan het lezen.</string>
+    <string name="history_export_confirm">Plek kiezen</string>
+    <string name="history_export_saved">Opgeslagen. Je hele geschiedenis staat in het bestand.</string>
+    <string name="history_export_part">Opgeslagen, maar de oudste betalingen konden niet worden geladen en staan niet in het bestand.</string>
+    <string name="history_export_failed">Het bestand kon niet worden opgeslagen. Probeer het opnieuw.</string>
+    <string name="history_export_close">OK</string>
 </resources>

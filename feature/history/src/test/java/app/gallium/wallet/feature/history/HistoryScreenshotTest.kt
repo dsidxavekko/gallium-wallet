@@ -1,5 +1,7 @@
 package app.gallium.wallet.feature.history
 
+import app.gallium.wallet.core.ui.receipt.ReceiptCard
+import app.gallium.wallet.core.ui.receipt.Receipt
 import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
@@ -125,5 +127,19 @@ class HistoryScreenshotTest {
 
     @Test fun receivedDetailsReported() = captureThemes("history_details_reported") {
         ActivityDetailsScreen(items[5], state, "https://x", onBack = {}, report = ReportUi.Done)
+    }
+
+    @Test fun search() = captureThemes("history_search") {
+        HistoryScreen(
+            state.copy(older = ActivityState.Older.More), refreshing = false, onRefresh = {}, onBack = null, onActivity = {},
+            initialFilter = HistoryFilter("anna", HistoryFilter.Direction.Sent),
+        )
+    }
+
+    @Test fun receipt() = captureThemes("history_receipt") {
+        ReceiptCard(
+            Receipt(Asset.EURC, TokenAmount(BigInteger("25000000"), 6), sent = true, person = anna, name = "Anna", timestamp = t, network = "Arc Testnet", explorerUrl = ""),
+            withName = true,
+        )
     }
 }

@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Catatan Anda tidak bisa dikirim bersama pembayaran ini. Hapus catatan untuk melanjutkan.</string>
     <string name="send_unknown_title">Periksa sebelum membayar lagi</string>
     <string name="send_interrupted">Aplikasi tertutup saat pembayaran ini sedang dikirim, jadi hasilnya belum diketahui. Periksa Riwayat sebelum mencoba lagi agar tidak membayar dua kali.</string>
+    <string name="schedule_repeat_title">Seberapa sering?</string>
+    <string name="schedule_repeat_once">Sekali saja</string>
+    <string name="schedule_repeat_weekly">Setiap minggu</string>
+    <string name="schedule_repeat_monthly">Setiap bulan</string>
+    <string name="schedule_repeat_hint">Anda mendapat pengingat setiap kali. Tidak ada yang dikirim sampai Anda mengonfirmasi.</string>
+    <string name="scheduled_skip">Lewati kali ini</string>
+    <string name="send_big_title">Kirim %1$s?</string>
+    <string name="send_big_text">Ini pembayaran besar dan tidak dapat dibatalkan. Periksa alamat dan jumlahnya sekali lagi.</string>
+    <string name="send_big_confirm">Ya, kirim</string>
+    <string name="send_big_back">Kembali</string>
 </resources>

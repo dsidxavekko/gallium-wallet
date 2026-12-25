@@ -31,6 +31,11 @@ Never send a real recovery phrase or private key, even to prove a point: a throw
 | Optional Google Drive backup | Only when the user taps "Back up to Google Drive". The phrase is encrypted on the phone (AES-256-GCM) under a random backup key, which is wrapped by a passphrase (at least 12 characters, PBKDF2-HMAC-SHA256, 600k iterations). The file goes to the app's hidden Drive folder; a backup counts as saved only after it is read back and opened. Google sees an opaque file, never the phrase or the passphrase. The Google token is kept in memory only. |
 | Other optional server requests | Also only with a server configured. "Check this app" sends the permission holder's address and the chain ID; "Explain this" a transaction hash and the chain ID; "Report this address" the address, the chain ID and one of three reasons; "Send feedback" the typed text and the app version (text that looks like a phrase or private key is refused); the version and notice check only the network. None of them can change what is signed. |
 
+Icon shortcuts and notification taps only name a screen from a fixed list, and it opens after the PIN or fingerprint. Taps on
+the widget and on notifications belong to the real wallet and are dropped when the decoy is opened; icon shortcuts, like
+payment links, open in whichever wallet the PIN unlocks, so the decoy does not stand out. Shared receipts are served from
+memory by a provider that is not exported, to the one app picked in the share sheet.
+
 ## Audit scope
 
 The parts that matter most, smallest and most critical first. Paths are relative to the repository root;

@@ -121,4 +121,14 @@
     <string name="send_note_blocked">この支払いではメモを送れません。続けるにはメモを削除してください。</string>
     <string name="send_unknown_title">もう一度払う前に確認してください</string>
     <string name="send_interrupted">この支払いの送信中にアプリが閉じたため、結果がわかりません。二重に払わないよう、もう一度行う前に履歴を確認してください。</string>
+    <string name="schedule_repeat_title">どのくらいの頻度で?</string>
+    <string name="schedule_repeat_once">1回だけ</string>
+    <string name="schedule_repeat_weekly">毎週</string>
+    <string name="schedule_repeat_monthly">毎月</string>
+    <string name="schedule_repeat_hint">毎回お知らせが届きます。確認するまで何も送金されません。</string>
+    <string name="scheduled_skip">今回はスキップ</string>
+    <string name="send_big_title">%1$sを送りますか?</string>
+    <string name="send_big_text">高額な支払いです。取り消すことはできません。アドレスと金額をもう一度確認してください。</string>
+    <string name="send_big_confirm">はい、送る</string>
+    <string name="send_big_back">戻る</string>
 </resources>

@@ -58,4 +58,21 @@
     <string name="history_report_sending">Надсилаємо скаргу…</string>
     <string name="history_report_done">Дякуємо. Ми перевіримо.</string>
     <string name="history_report_failed">Не вдалося надіслати скаргу</string>
+    <string name="history_search">Пошук</string>
+    <string name="history_search_close">Закрити пошук</string>
+    <string name="history_search_hint">Ім\'я, адреса або сума</string>
+    <string name="history_search_empty">Нічого не знайдено. Старіші платежі могли ще не завантажитися.</string>
+    <string name="history_filter_all">Усі</string>
+    <string name="history_filter_sent">Надіслані</string>
+    <string name="history_filter_received">Отримані</string>
+    <string name="history_older">Показати старіші</string>
+    <string name="history_older_failed">Не вдалося завантажити старіші платежі. Спробуйте трохи згодом.</string>
+    <string name="history_export">Зберегти у файл</string>
+    <string name="history_export_working">Збереження…</string>
+    <string name="history_export_text">Буде створено таблицю (CSV) з усіма вашими платежами: імена, адреси й суми. Файл не захищений: прочитати його зможе кожен, хто його відкриє.</string>
+    <string name="history_export_confirm">Вибрати місце</string>
+    <string name="history_export_saved">Збережено. У файлі вся ваша історія.</string>
+    <string name="history_export_part">Збережено, але найстаріші платежі не вдалося завантажити, і у файлі їх немає.</string>
+    <string name="history_export_failed">Не вдалося зберегти файл. Спробуйте ще раз.</string>
+    <string name="history_export_close">OK</string>
 </resources>

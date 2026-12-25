@@ -2,6 +2,7 @@ package app.gallium.wallet.core.data
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -94,13 +95,21 @@ interface AppSettings {
     val notesCardDone: Flow<Boolean> get() = flowOf(true)
 
     suspend fun markNotesCardDone() = Unit
+
+    /**
+     * Payments of at least this many whole dollars or euros are asked about once more before PIN or fingerprint; null
+     * when that is off (the default). It guards against a slip, not against a thief.
+     */
+    val bigPayment: Flow<Int?> get() = flowOf(null)
+
+    suspend fun setBigPayment(amount: Int?) = Unit
 }
 
 /**
  * Settings in two groups. Appearance and device preferences are shared by both wallets so they look identical:
  * theme, accent color, total currency and simple mode. They always live in the real wallet's "settings" store.
  * Everything about a wallet is kept per profile (the decoy wallet gets its own store): tutorial state, both alert
- * switches, tried actions, and the backup reminder and Drive backup state.
+ * switches, tried actions, the big-payment question, and the backup reminder and Drive backup state.
  */
 @Singleton
 class DataStoreAppSettings @Inject constructor(private val stores: ProfileDataStores) : AppSettings {
@@ -193,8 +202,15 @@ class DataStoreAppSettings @Inject constructor(private val stores: ProfileDataSt
         stores.edit(STORE) { it[NOTES_CARD_DONE] = true }
     }
 
+    override val bigPayment: Flow<Int?> = stores.data(STORE).map { prefs -> prefs[BIG_PAYMENT]?.takeIf { it > 0 } }.distinctUntilChanged()
+
+    override suspend fun setBigPayment(amount: Int?) {
+        stores.edit(STORE) { if (amount == null) it.remove(BIG_PAYMENT) else it[BIG_PAYMENT] = amount }
+    }
+
     private companion object {
         const val STORE = "settings"
+        val BIG_PAYMENT = intPreferencesKey("big_payment")
         val BACKUP_STARTED = longPreferencesKey("backup_started")
         val BACKUP_CHECKED = longPreferencesKey("backup_checked")
         val BACKUP_SNOOZED = longPreferencesKey("backup_snoozed")

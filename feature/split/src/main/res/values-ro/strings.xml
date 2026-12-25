@@ -56,4 +56,5 @@
     <string name="split_message_all_header">Am împărțit nota noastră de %1$s. Te rog să-mi trimiți partea ta pe %2$s.</string>
     <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
     <string name="split_message_all_footer">Adresa mea: %1$s</string>
+    <string name="split_bill_name">Pentru ce a fost nota? (opțional)</string>
 </resources>

@@ -60,4 +60,21 @@
     <string name="history_report_sending">جارٍ إرسال البلاغ…</string>
     <string name="history_report_done">شكرًا. سنراجعه.</string>
     <string name="history_report_failed">تعذّر إرسال البلاغ</string>
+    <string name="history_search">بحث</string>
+    <string name="history_search_close">إغلاق البحث</string>
+    <string name="history_search_hint">الاسم أو العنوان أو المبلغ</string>
+    <string name="history_search_empty">لم يُعثر على شيء. ربما لم تُحمَّل الدفعات الأقدم بعد.</string>
+    <string name="history_filter_all">الكل</string>
+    <string name="history_filter_sent">المرسلة</string>
+    <string name="history_filter_received">المستلمة</string>
+    <string name="history_older">عرض الأقدم</string>
+    <string name="history_older_failed">تعذر تحميل الدفعات الأقدم. حاول مرة أخرى بعد قليل.</string>
+    <string name="history_export">حفظ كملف</string>
+    <string name="history_export_working">جارٍ الحفظ…</string>
+    <string name="history_export_text">سيُنشأ جدول (CSV) بكل دفعاتك مع الأسماء والعناوين والمبالغ. الملف غير محمي: يمكن لأي شخص يفتحه أن يقرأه.</string>
+    <string name="history_export_confirm">اختيار المكان</string>
+    <string name="history_export_saved">تم الحفظ. يحتوي الملف على سجلك كاملاً.</string>
+    <string name="history_export_part">تم الحفظ، لكن تعذر تحميل أقدم الدفعات وهي غير موجودة في الملف.</string>
+    <string name="history_export_failed">تعذر حفظ الملف. حاول مرة أخرى.</string>
+    <string name="history_export_close">حسنًا</string>
 </resources>

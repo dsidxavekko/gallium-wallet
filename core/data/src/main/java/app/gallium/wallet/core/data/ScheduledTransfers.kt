@@ -7,6 +7,9 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import java.io.File
 import java.io.IOException
 import java.math.BigInteger
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +18,42 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+
+/** How often a reminder comes back. It only repeats the reminder: every payment is confirmed by the person. */
+sealed interface Repeat {
+    data object Weekly : Repeat
+
+    /** On [day] of every month; in a shorter month, on its last day (the 31st comes back on Feb 28, then on Mar 31). */
+    data class Monthly(val day: Int) : Repeat {
+        init {
+            require(day in 1..31)
+        }
+    }
+
+    companion object {
+        /** The first time after both [at] and [now] (epoch milliseconds), at the same time of day in [zone]. */
+        fun next(repeat: Repeat, at: Long, now: Long, zone: ZoneId): Long {
+            val first = Instant.ofEpochMilli(at).atZone(zone)
+            val after = maxOf(at, now)
+            // Close to the answer at once: a reminder left alone for years must not be stepped through week by week.
+            val current = Instant.ofEpochMilli(after).atZone(zone)
+            var step = when (repeat) {
+                Weekly -> java.time.temporal.ChronoUnit.WEEKS.between(first, current)
+                is Monthly -> java.time.temporal.ChronoUnit.MONTHS.between(first, current) - 1
+            }.coerceAtLeast(0)
+            while (true) {
+                step++
+                val time = nth(repeat, first, step).toInstant().toEpochMilli()
+                if (time > after) return time
+            }
+        }
+
+        private fun nth(repeat: Repeat, first: ZonedDateTime, step: Long): ZonedDateTime = when (repeat) {
+            Weekly -> first.plusWeeks(step)
+            is Monthly -> first.withDayOfMonth(1).plusMonths(step).let { it.withDayOfMonth(minOf(repeat.day, it.toLocalDate().lengthOfMonth())) }
+        }
+    }
+}
 
 /**
  * A transfer the person asked to send later. It is only a reminder: it holds no signature and no key,
@@ -30,7 +69,16 @@ data class ScheduledTransfer(
     val to: EvmAddress,
     val amount: TokenAmount,
     val at: Long,
-)
+    /** Null for a reminder that comes once. */
+    val repeat: Repeat? = null,
+) {
+    /**
+     * The reminder after this one, or null when it doesn't repeat. It gets a new [id]: a reminder that was shown is used
+     * up, and the next one is queued like any other.
+     */
+    fun following(id: String, now: Long, zone: ZoneId): ScheduledTransfer? =
+        repeat?.let { copy(id = id, at = Repeat.next(it, at, now, zone)) }
+}
 
 /** Transfers waiting for their time. Stored on the device only. */
 interface ScheduledTransfers {
@@ -49,9 +97,21 @@ interface ScheduledTransfers {
     suspend fun add(transfer: ScheduledTransfer)
 
     suspend fun remove(id: String)
+
+    /** [remove] and [add] in one step, so a repeating reminder can't get lost between them. */
+    suspend fun replace(id: String, next: ScheduledTransfer) {
+        add(next)
+        remove(id)
+    }
 }
 
-/** One transfer per line: `id asset address units chainId at`. Plain tokens, so a damaged line can only be skipped. */
+/** This time is paid (or skipped): the reminder goes away, and a repeating one comes back at its next time. */
+suspend fun ScheduledTransfers.finish(transfer: ScheduledTransfer, newId: String, now: Long, zone: ZoneId) {
+    val next = transfer.following(newId, now, zone)
+    if (next == null) remove(transfer.id) else replace(transfer.id, next)
+}
+
+/** One transfer per line: `id asset address units chainId at [repeat]`, repeat being `W` or `M<day>`. Plain tokens, so a damaged line can only be skipped. */
 internal object ScheduledCodec {
     /** More lines than this are a damaged file, not a person's schedule. */
     const val MAX_LINES = 200
@@ -61,7 +121,11 @@ internal object ScheduledCodec {
 
     fun encode(transfers: List<ScheduledTransfer>): ByteArray =
         transfers.joinToString("\n") { t ->
-            "${t.id} ${t.asset.name} ${t.to.checksummed} ${t.amount.units} ${t.chainId} ${t.at}"
+            "${t.id} ${t.asset.name} ${t.to.checksummed} ${t.amount.units} ${t.chainId} ${t.at}" + when (val r = t.repeat) {
+                null -> ""
+                Repeat.Weekly -> " W"
+                is Repeat.Monthly -> " M${r.day}"
+            }
         }.encodeToByteArray()
 
     /** Skips lines it can't read rather than losing the whole list. */
@@ -70,7 +134,7 @@ internal object ScheduledCodec {
 
     private fun line(text: String): ScheduledTransfer? {
         val parts = text.split(' ')
-        if (parts.size != 6) return null
+        if (parts.size !in 6..7) return null
         return runCatching {
             val asset = Asset.entries.first { it.name == parts[1] }
             val units = parts[3].also { require(DIGITS.matches(it)) }.let(::BigInteger)
@@ -84,8 +148,15 @@ internal object ScheduledCodec {
                 // TokenAmount refuses anything beyond uint256.
                 amount = TokenAmount(units, asset.decimals),
                 at = at,
+                repeat = parts.getOrNull(6)?.let(::repeat),
             )
         }.getOrNull()
+    }
+
+    private fun repeat(text: String): Repeat = when {
+        text == "W" -> Repeat.Weekly
+        text.startsWith("M") -> Repeat.Monthly(text.drop(1).toInt())
+        else -> error("Unknown repeat")
     }
 }
 
@@ -171,6 +242,16 @@ class FileScheduledTransfers(
             ensureReadable()
             val list = _transfers.value
             if (list.any { it.id == id }) write(list.filter { it.id != id })
+        }
+    }
+
+    override suspend fun replace(id: String, next: ScheduledTransfer) {
+        awaitLoaded()
+        mutex.withLock {
+            ensureReadable()
+            val list = _transfers.value
+            // Already gone (cancelled meanwhile): it must not come back.
+            if (list.any { it.id == id }) write(list.filter { it.id != id && it.id != next.id } + next)
         }
     }
 

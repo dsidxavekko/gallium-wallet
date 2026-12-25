@@ -32,4 +32,9 @@
     <string name="tab_home">Start</string>
     <string name="tab_history">Geschiedenis</string>
     <string name="tab_tools">Hulpmiddelen</string>
+    <string name="shortcut_send">Versturen</string>
+    <string name="shortcut_receive">Ontvangen</string>
+    <string name="shortcut_scan">QR-code scannen</string>
+    <string name="alert_bill_title">Iemand heeft zijn deel betaald</string>
+    <string name="alert_bill_text">Een vriend heeft zijn deel betaald van een rekening die je hebt gedeeld. Open de app om te zien wie.</string>
 </resources>

@@ -55,4 +55,21 @@
     <string name="history_report_sending">報告を送信しています…</string>
     <string name="history_report_done">ありがとうございます。確認します。</string>
     <string name="history_report_failed">報告を送信できませんでした</string>
+    <string name="history_search">検索</string>
+    <string name="history_search_close">検索を閉じる</string>
+    <string name="history_search_hint">名前、アドレス、金額</string>
+    <string name="history_search_empty">見つかりませんでした。古い支払いはまだ読み込まれていない可能性があります。</string>
+    <string name="history_filter_all">すべて</string>
+    <string name="history_filter_sent">送金</string>
+    <string name="history_filter_received">受取</string>
+    <string name="history_older">もっと古いものを表示</string>
+    <string name="history_older_failed">古い支払いを読み込めませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="history_export">ファイルに保存</string>
+    <string name="history_export_working">保存中…</string>
+    <string name="history_export_text">すべての支払いの名前、アドレス、金額を含む表(CSV)を作成します。ファイルは保護されません。開いた人は誰でも読めます。</string>
+    <string name="history_export_confirm">保存先を選ぶ</string>
+    <string name="history_export_saved">保存しました。ファイルにはすべての履歴が入っています。</string>
+    <string name="history_export_part">保存しましたが、最も古い支払いは読み込めなかったため、ファイルに入っていません。</string>
+    <string name="history_export_failed">ファイルを保存できませんでした。もう一度お試しください。</string>
+    <string name="history_export_close">OK</string>
 </resources>

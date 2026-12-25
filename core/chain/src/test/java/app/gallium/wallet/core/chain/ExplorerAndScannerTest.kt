@@ -159,6 +159,33 @@ class ExplorerAndScannerTest {
     }
 
 
+    @Test
+    fun theNextPageIsAskedForWithTheExplorersOwnWords() = runTest {
+        reply("""{"items":[],"next_page_params":{"block_number":35797248,"index":26,"inserted_at":"2026-12-25T09:43:51.765149Z","gone":null}}""")
+        val next = api.transactionsPage(owner, sentOnly = true, cursor = null).next
+        reply("""{"items":[],"next_page_params":null}""")
+        assertNull(api.transactionsPage(owner, sentOnly = true, cursor = next).next)
+        assertEquals("filter=from", server.takeRequest().url.query)
+        val url = server.takeRequest().url
+        assertEquals("from", url.queryParameter("filter"))
+        assertEquals("35797248", url.queryParameter("block_number"))
+        assertEquals("26", url.queryParameter("index"))
+        assertEquals("2026-12-25T09:43:51.765149Z", url.queryParameter("inserted_at"))
+        assertEquals(4, url.querySize)
+    }
+
+    /** The words come from outside and go into an address the app opens: anything odd ends the list instead. */
+    @Test
+    fun strangeNextPagesAreNotFollowed() = runTest {
+        for (params in listOf("[]", "{}", "5", """{"A&b":1}""", """{"index":"${"9".repeat(81)}"}""", "{" + (1..13).joinToString { """"${"a".repeat(it)}":1""" } + "}")) {
+            reply("""{"items":[],"next_page_params":$params}""")
+            assertNull(params, api.tokenTransfersPage(owner, cursor = null).next)
+        }
+        // A value can't add a parameter of its own.
+        reply("""{"items":[],"next_page_params":{"index":"1&filter=to"}}""")
+        assertEquals("index=1%26filter%3Dto", api.tokenTransfersPage(owner, cursor = null).next)
+    }
+
     /** Explorer says two permissions existed; the token says only one is still live. */
     @Test
     fun scannerKeepsOnlyLivePermissions() = runTest {

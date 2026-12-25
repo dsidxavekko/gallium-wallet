@@ -40,7 +40,7 @@ class SuspiciousActivityNotifier @Inject constructor(
         val open = PendingIntent.getActivity(
             context,
             0,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            Intent(context, MainActivity::class.java).setAction(screenFor(found.first())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val public = NotificationCompat.Builder(context, CHANNEL)
@@ -69,6 +69,12 @@ class SuspiciousActivityNotifier @Inject constructor(
         Suspicion.UnknownTransaction -> R.string.alert_suspicious_unknown_title
         is Suspicion.MoneyLeft -> R.string.alert_suspicious_money_title
         is Suspicion.NewPermission -> R.string.alert_suspicious_permission_title
+    }
+
+    /** Where a tap leads: to the list that shows what happened. */
+    private fun screenFor(suspicion: Suspicion): String = when (suspicion) {
+        Suspicion.UnknownTransaction, is Suspicion.MoneyLeft -> MainActivity.ACTION_OPEN_HISTORY
+        is Suspicion.NewPermission -> MainActivity.ACTION_OPEN_PERMISSIONS
     }
 
     private fun line(suspicion: Suspicion): String = when (suspicion) {

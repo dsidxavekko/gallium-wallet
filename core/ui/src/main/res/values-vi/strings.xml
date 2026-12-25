@@ -91,4 +91,15 @@
     <string name="amount_label_eurc">Số tiền bằng euro</string>
     <string name="amount_label_usyc">Số tiền bằng USYC</string>
     <string name="fee_at_most">%1$s (tối đa %2$s)</string>
+    <string name="receipt_share">Chia sẻ biên nhận</string>
+    <string name="receipt_sent">Đã gửi thanh toán</string>
+    <string name="receipt_received">Đã nhận thanh toán</string>
+    <string name="receipt_to">Đến</string>
+    <string name="receipt_from">Từ</string>
+    <string name="receipt_date">Ngày</string>
+    <string name="receipt_network">Mạng</string>
+    <string name="receipt_show_name">Hiện tên</string>
+    <string name="receipt_hint">Kèm theo hình là một liên kết để kiểm tra khoản thanh toán. Ai có liên kết đều xem được khoản thanh toán và cả hai địa chỉ.</string>
+    <string name="receipt_confirm">Chia sẻ</string>
+    <string name="receipt_cancel">Hủy</string>
 </resources>

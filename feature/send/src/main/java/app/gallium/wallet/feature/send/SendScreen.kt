@@ -20,6 +20,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -58,6 +60,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -130,6 +133,10 @@ import app.gallium.wallet.core.ui.pin.PinApproval
 import app.gallium.wallet.core.ui.rememberBiometricAuthenticator
 import app.gallium.wallet.core.ui.shortAddress
 import app.gallium.wallet.core.ui.theme.GalliumTheme
+import app.gallium.wallet.core.data.Repeat
+import app.gallium.wallet.core.ui.receipt.Receipt
+import app.gallium.wallet.core.ui.receipt.ReceiptDialog
+import java.time.Instant
 import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -139,7 +146,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
     val contacts by viewModel.contacts.collectAsStateWithLifecycle()
     val serverCheck by viewModel.serverCheck.collectAsStateWithLifecycle()
     val approvalState by viewModel.approval.state.collectAsStateWithLifecycle()
-    var scanning by rememberSaveable { mutableStateOf(false) }
+    var scanning by rememberSaveable { mutableStateOf(viewModel.startsWithScanner) }
     val back = {
         when {
             scanning -> scanning = false
@@ -160,9 +167,13 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
     var phase by rememberSaveable { mutableStateOf(SchedulePhase.None) }
     var pickedDate by rememberSaveable { mutableStateOf<Long?>(null) }
     var tooSoon by rememberSaveable { mutableStateOf(false) }
+    var pickedAt by rememberSaveable { mutableStateOf<Long?>(null) }
     var waitingAt by rememberSaveable { mutableStateOf<Long?>(null) }
+    // The repeat chosen for [waitingAt]: 0 none, -1 weekly, otherwise the day of the month.
+    var waitingRepeat by rememberSaveable { mutableIntStateOf(0) }
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        waitingAt?.let { viewModel.onSchedule(it, remindersOn = granted) }
+        val repeat = if (waitingRepeat == 0) null else if (waitingRepeat < 0) Repeat.Weekly else Repeat.Monthly(waitingRepeat)
+        waitingAt?.let { viewModel.onSchedule(it, remindersOn = granted, repeat = repeat) }
         waitingAt = null
     }
     val dialogNow = remember(phase) { System.currentTimeMillis() }
@@ -184,20 +195,36 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                 when {
                     at == null -> tooSoon = true
                     else -> {
-                        phase = SchedulePhase.None
-                        // The reminder is a notification: ask first, but save the transfer whatever the answer.
-                        if (context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()) {
-                            viewModel.onSchedule(at, remindersOn = true)
-                        } else {
-                            waitingAt = at
-                            askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
+                        pickedAt = at
+                        phase = SchedulePhase.Repeat
                     }
                 }
             },
             onBack = { phase = SchedulePhase.Date },
             onDismiss = { phase = SchedulePhase.None },
         )
+        SchedulePhase.Repeat -> pickedAt?.let { at ->
+            ScheduleRepeatDialog(
+                day = remember(at) { Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).dayOfMonth },
+                onPicked = { repeat ->
+                    phase = SchedulePhase.None
+                    // The reminder is a notification: ask first, but save the transfer whatever the answer.
+                    if (context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()) {
+                        viewModel.onSchedule(at, remindersOn = true, repeat = repeat)
+                    } else {
+                        waitingAt = at
+                        waitingRepeat = when (repeat) {
+                            null -> 0
+                            Repeat.Weekly -> -1
+                            is Repeat.Monthly -> repeat.day
+                        }
+                        askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+                onBack = { phase = SchedulePhase.Time },
+                onDismiss = { phase = SchedulePhase.None },
+            )
+        }
         SchedulePhase.None -> Unit
     }
 
@@ -218,8 +245,11 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
         confirmPayment = true,
     )
     val approval = viewModel.approval
+    // A big payment is asked about once more; the answer then goes on to the way of approving that was tapped.
+    var bigAsked by rememberSaveable { mutableStateOf(false) }
+    var bigWithPin by rememberSaveable { mutableStateOf(false) }
     val approve: () -> Unit = approve@{
-        if (!viewModel.onApprove()) return@approve
+        if (!viewModel.onApprove(confirmed = true)) return@approve
         if (approval.biometricsEnabled) {
             approval.biometricCipher()?.let { cipher ->
                 authenticator.authenticate(cipher, approval::onBiometricAuthenticated, onCancel = {}, onUsePin = approval::startPin)
@@ -227,6 +257,22 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
         } else {
             approval.startPin()
         }
+    }
+
+    val review = step as? SendStep.Review
+    if (bigAsked && review != null && review.big) {
+        BigPaymentDialog(
+            review,
+            onConfirm = {
+                bigAsked = false
+                if (bigWithPin) {
+                    if (viewModel.onApprove(confirmed = true)) approval.startPin()
+                } else {
+                    approve()
+                }
+            },
+            onDismiss = { bigAsked = false },
+        )
     }
 
     Scaffold(
@@ -298,8 +344,22 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         networkName = viewModel.networkName,
                         owner = viewModel.owner,
                         biometrics = approval.biometricsEnabled,
-                        onSend = approve,
-                        onUsePin = { if (viewModel.onApprove()) approval.startPin() },
+                        onSend = {
+                            if (s.big) {
+                                bigWithPin = false
+                                bigAsked = true
+                            } else {
+                                approve()
+                            }
+                        },
+                        onUsePin = {
+                            if (s.big) {
+                                bigWithPin = true
+                                bigAsked = true
+                            } else if (viewModel.onApprove()) {
+                                approval.startPin()
+                            }
+                        },
                         fromLink = viewModel.fromLink,
                         onTestFirst = viewModel::onSendTestFirst,
                         // Not for the small test transfer, and not in the tutorial (its steps are fixed).
@@ -325,6 +385,7 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
                         onSaveContact = viewModel::onSaveContact,
                         onSendRest = viewModel::onSendRest,
                         onRemoveReminder = viewModel::onRemoveReminder,
+                        receipt = remember(s) { viewModel.receipt(s) },
                         hint = if (tutorial) stringResource(R.string.send_tutorial_done) else null,
                     )
                     is SendStep.Failed -> FailedStep(step = s, onClose = onClose)
@@ -886,6 +947,25 @@ internal fun ReviewStep(
     }
 }
 
+/** The second look at a big payment: the exact sum and the whole address. */
+@Composable
+internal fun BigPaymentDialog(review: SendStep.Review, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(painterResource(CoreUiR.drawable.ic_warning), contentDescription = null) },
+        title = { Text(stringResource(R.string.send_big_title, AssetFormat.exact(review.asset, review.amount))) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.send_done_to, review.recipientName ?: shortAddress(review.recipient)), style = MaterialTheme.typography.titleMedium)
+                Text(groupedAddress(review.recipient), fontFamily = FontFamily.Monospace)
+                Text(stringResource(R.string.send_big_text))
+            }
+        },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.send_big_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.send_big_back)) } },
+    )
+}
+
 /** "First time sending here": offers a small test before the whole sum. */
 @Composable
 private fun TestOfferCard(step: SendStep.Review, onTestFirst: () -> Unit) {
@@ -922,8 +1002,12 @@ internal fun DoneStep(
     hint: String? = null,
     onSendRest: () -> Unit = {},
     onRemoveReminder: () -> Unit = {},
+    /** Null when there is nothing to make a receipt of (yet). */
+    receipt: Receipt? = null,
 ) {
     val context = LocalContext.current
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing && receipt != null) ReceiptDialog(receipt, onDismiss = { sharing = false })
     var naming by rememberSaveable { mutableStateOf(false) }
     if (naming && step.recipientName == null) {
         ContactNameDialog(
@@ -957,6 +1041,11 @@ internal fun DoneStep(
             if (step.recipientName == null && hint == null) {
                 OutlinedButton(onClick = { naming = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.send_save_contact))
+                }
+            }
+            if (receipt != null) {
+                OutlinedButton(onClick = { sharing = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(stringResource(CoreUiR.string.receipt_share))
                 }
             }
             TextButton(onClick = { openUrl(context, step.result.explorerUrl) }) { Text(stringResource(R.string.send_view_explorer)) }

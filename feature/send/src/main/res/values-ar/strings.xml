@@ -121,4 +121,14 @@
     <string name="send_note_blocked">لا يمكن إرسال ملاحظتك مع هذه الدفعة. أزل الملاحظة للمتابعة.</string>
     <string name="send_unknown_title">تحقق قبل الدفع مرة أخرى</string>
     <string name="send_interrupted">أُغلق التطبيق أثناء إرسال هذه الدفعة، لذلك لا نعرف كيف انتهت. تحقق من السجل قبل المحاولة مرة أخرى، حتى لا تدفع مرتين.</string>
+    <string name="schedule_repeat_title">كم مرة؟</string>
+    <string name="schedule_repeat_once">مرة واحدة فقط</string>
+    <string name="schedule_repeat_weekly">كل أسبوع</string>
+    <string name="schedule_repeat_monthly">كل شهر</string>
+    <string name="schedule_repeat_hint">ستتلقى تذكيرًا في كل مرة. لن يُرسل شيء حتى تؤكد ذلك.</string>
+    <string name="scheduled_skip">تخطي هذه المرة</string>
+    <string name="send_big_title">إرسال %1$s؟</string>
+    <string name="send_big_text">هذه دفعة كبيرة ولا يمكن استرجاعها. تحقق من العنوان والمبلغ مرة أخرى.</string>
+    <string name="send_big_confirm">نعم، إرسال</string>
+    <string name="send_big_back">رجوع</string>
 </resources>

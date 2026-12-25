@@ -1,5 +1,6 @@
 package app.gallium.wallet.core.data
 
+import app.gallium.wallet.core.chain.ExplorerPage
 import app.gallium.wallet.core.chain.Activity
 import app.gallium.wallet.core.chain.ApprovalEvent
 import app.gallium.wallet.core.chain.ArcNetwork
@@ -244,5 +245,108 @@ class ActivityRepositoryTest {
         override fun biometricCipherForUnlock(): Cipher? = error("unused")
         override fun unlockWithBiometrics(cipher: Cipher): Boolean = error("unused")
         override fun readPhraseWithBiometrics(cipher: Cipher): SeedPhrase? = error("unused")
+    }
+
+    /** Two pages of each list, two entries a page. */
+    private class PagedExplorer(private val pages: List<List<ExplorerTokenTransfer>>, private val base: Explorer = Explorer()) : ExplorerApi by base {
+        val asked = ArrayList<String?>()
+        var fails = false
+        /** How many of the next requests for an older page are told to slow down. */
+        var busyFor = 0
+        override suspend fun tokenTransfersPage(address: EvmAddress, cursor: String?): ExplorerPage<ExplorerTokenTransfer> {
+            asked += cursor
+            if (cursor != null && busyFor > 0) {
+                busyFor--
+                throw ChainException("429", rateLimited = true)
+            }
+            if (fails && cursor != null) throw ChainException("offline")
+            val index = cursor?.toInt() ?: 0
+            return ExplorerPage(pages[index], (index + 1).takeIf { it < pages.size }?.toString())
+        }
+    }
+
+    private fun page(vararg hashes: String) = hashes.map { incoming(it, 100).copy(timestamp = 1_000 - it.removePrefix("0x").toLong()) }
+
+    private fun TestScope.paged(explorer: ExplorerApi) =
+        ActivityRepository(Vault(owner), explorer, ArcNetwork.TESTNET, file, PlainSealer, { clock }, StandardTestDispatcher(testScheduler))
+
+    private fun ActivityRepository.hashes() = state.value.items!!.map { it.hash }
+
+    @Test
+    fun olderPagesAreAddedUntilTheFirstPayment() = runTest {
+        val repo = paged(PagedExplorer(listOf(page("0x01", "0x02"), page("0x02", "0x03"), page("0x04"))))
+        assertEquals(ActivityState.Older.Unknown, repo.state.value.older)
+        repo.refresh()
+        assertEquals(ActivityState.Older.More, repo.state.value.older)
+        repo.loadOlder()
+        assertEquals(listOf("0x01", "0x02", "0x03"), repo.hashes())
+        repo.loadOlder()
+        assertEquals(listOf("0x01", "0x02", "0x03", "0x04"), repo.hashes())
+        assertEquals(ActivityState.Older.None, repo.state.value.older)
+        repo.loadOlder()
+        assertEquals(4, repo.hashes().size)
+    }
+
+    @Test
+    fun aRefreshKeepsTheOlderPagesUnlessThereIsAGap() = runTest {
+        val pages = mutableListOf(page("0x02", "0x03"), page("0x04"))
+        val repo = paged(PagedExplorer(pages))
+        repo.refresh()
+        repo.loadOlder()
+        // Something new, and the first page still reaches what is known.
+        pages[0] = page("0x01", "0x02")
+        repo.refresh(force = true)
+        assertEquals(listOf("0x01", "0x02", "0x03", "0x04"), repo.hashes())
+        // Nothing in common any more: what lies between is not known, so the list starts over.
+        pages[0] = page("0x00")
+        repo.refresh(force = true)
+        assertEquals(listOf("0x00"), repo.hashes())
+        assertEquals(ActivityState.Older.More, repo.state.value.older)
+    }
+
+    @Test
+    fun aFailedOlderPageKeepsTheListAndCanBeTriedAgain() = runTest {
+        val explorer = PagedExplorer(listOf(page("0x01"), page("0x02"))).apply { fails = true }
+        val repo = paged(explorer)
+        repo.refresh()
+        repo.loadOlder()
+        assertEquals(ActivityState.Older.Failed, repo.state.value.older)
+        assertEquals(listOf("0x01"), repo.hashes())
+        assertFalse(repo.loadAll())
+        explorer.fails = false
+        repo.loadOlder()
+        assertEquals(listOf("0x01", "0x02"), repo.hashes())
+        assertTrue(repo.loadAll())
+    }
+
+    @Test
+    fun anExportReadsEveryPage() = runTest {
+        val repo = paged(PagedExplorer((1..5).map { page("0x0$it") }))
+        assertTrue(repo.loadAll())
+        assertEquals(5, repo.hashes().size)
+    }
+
+    @Test
+    fun anExportWaitsWhenItIsToldToSlowDown() = runTest {
+        val explorer = PagedExplorer((1..4).map { page("0x0$it") }).apply { busyFor = 3 }
+        val repo = paged(explorer)
+        assertTrue(repo.loadAll())
+        assertEquals(4, repo.hashes().size)
+        // Not for ever, and what was read stays.
+        val busy = PagedExplorer(listOf(page("0x01"), page("0x02"))).apply { busyFor = 100 }
+        val other = paged(busy)
+        assertFalse(other.loadAll())
+        assertEquals(ActivityState.Older.Failed, other.state.value.older)
+        assertEquals(listOf("0x01"), other.hashes())
+    }
+
+    @Test
+    fun oneOlderPageSaysAtOnceThatTheExplorerIsBusy() = runTest {
+        val explorer = PagedExplorer(listOf(page("0x01"), page("0x02"))).apply { busyFor = 1 }
+        val repo = paged(explorer)
+        repo.refresh()
+        repo.loadOlder()
+        assertEquals(ActivityState.Older.Failed, repo.state.value.older)
+        assertEquals(2, explorer.asked.size)
     }
 }

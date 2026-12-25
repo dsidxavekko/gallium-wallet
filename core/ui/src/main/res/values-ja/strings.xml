@@ -91,4 +91,15 @@
     <string name="amount_label_eurc">ユーロでの金額</string>
     <string name="amount_label_usyc">USYCでの金額</string>
     <string name="fee_at_most">%1$s(最大 %2$s)</string>
+    <string name="receipt_share">領収書を共有</string>
+    <string name="receipt_sent">支払いを送りました</string>
+    <string name="receipt_received">支払いを受け取りました</string>
+    <string name="receipt_to">宛先</string>
+    <string name="receipt_from">送り主</string>
+    <string name="receipt_date">日付</string>
+    <string name="receipt_network">ネットワーク</string>
+    <string name="receipt_show_name">名前を表示</string>
+    <string name="receipt_hint">画像と一緒に、支払いを確認できるリンクが送られます。リンクを持つ人は、支払いと両方のアドレスを見ることができます。</string>
+    <string name="receipt_confirm">共有</string>
+    <string name="receipt_cancel">キャンセル</string>
 </resources>

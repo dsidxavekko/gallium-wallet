@@ -32,4 +32,9 @@
     <string name="tab_home">Trang chủ</string>
     <string name="tab_history">Lịch sử</string>
     <string name="tab_tools">Công cụ</string>
+    <string name="shortcut_send">Gửi</string>
+    <string name="shortcut_receive">Nhận</string>
+    <string name="shortcut_scan">Quét mã QR</string>
+    <string name="alert_bill_title">Có người đã trả phần của mình</string>
+    <string name="alert_bill_text">Một người bạn đã trả phần của họ trong hóa đơn bạn chia. Mở ứng dụng để xem là ai.</string>
 </resources>

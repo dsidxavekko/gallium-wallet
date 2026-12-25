@@ -31,4 +31,9 @@
     <string name="tab_home">Ana sayfa</string>
     <string name="tab_history">Geçmiş</string>
     <string name="tab_tools">Araçlar</string>
+    <string name="shortcut_send">Gönder</string>
+    <string name="shortcut_receive">Al</string>
+    <string name="shortcut_scan">QR kodu tara</string>
+    <string name="alert_bill_title">Biri kendi payını ödedi</string>
+    <string name="alert_bill_text">Bir arkadaşınız böldüğünüz hesaptaki payını ödedi. Kim olduğunu görmek için uygulamayı açın.</string>
 </resources>

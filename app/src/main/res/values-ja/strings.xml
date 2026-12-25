@@ -32,4 +32,9 @@
     <string name="tab_home">ホーム</string>
     <string name="tab_history">履歴</string>
     <string name="tab_tools">ツール</string>
+    <string name="shortcut_send">送る</string>
+    <string name="shortcut_receive">受け取る</string>
+    <string name="shortcut_scan">QRコードを読み取る</string>
+    <string name="alert_bill_title">支払いがありました</string>
+    <string name="alert_bill_text">割り勘の相手が自分の分を支払いました。アプリを開くと、誰かがわかります。</string>
 </resources>

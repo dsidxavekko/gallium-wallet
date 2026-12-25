@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long press on the app's icon. Each one only opens a screen, after the PIN or fingerprint (see MainActivity). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="send"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_send"
+        android:shortcutShortLabel="@string/shortcut_send">
+        <intent
+            android:action="app.gallium.wallet.shortcut.SEND"
+            android:targetClass="app.gallium.wallet.MainActivity"
+            android:targetPackage="app.gallium.wallet" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="receive"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_receive"
+        android:shortcutShortLabel="@string/shortcut_receive">
+        <intent
+            android:action="app.gallium.wallet.shortcut.RECEIVE"
+            android:targetClass="app.gallium.wallet.MainActivity"
+            android:targetPackage="app.gallium.wallet" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_scan"
+        android:shortcutShortLabel="@string/shortcut_scan">
+        <intent
+            android:action="app.gallium.wallet.shortcut.SCAN"
+            android:targetClass="app.gallium.wallet.MainActivity"
+            android:targetPackage="app.gallium.wallet" />
+    </shortcut>
+</shortcuts>

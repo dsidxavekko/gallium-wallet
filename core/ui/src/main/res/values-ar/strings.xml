@@ -96,4 +96,15 @@
     <string name="amount_label_eurc">المبلغ باليورو</string>
     <string name="amount_label_usyc">المبلغ بـ USYC</string>
     <string name="fee_at_most">%1$s (بحد أقصى %2$s)</string>
+    <string name="receipt_share">مشاركة الإيصال</string>
+    <string name="receipt_sent">تم إرسال الدفعة</string>
+    <string name="receipt_received">تم استلام الدفعة</string>
+    <string name="receipt_to">إلى</string>
+    <string name="receipt_from">من</string>
+    <string name="receipt_date">التاريخ</string>
+    <string name="receipt_network">الشبكة</string>
+    <string name="receipt_show_name">إظهار الاسم</string>
+    <string name="receipt_hint">يُرسل مع الصورة رابط للتحقق من الدفعة. كل من لديه الرابط يمكنه رؤية الدفعة والعنوانين.</string>
+    <string name="receipt_confirm">مشاركة</string>
+    <string name="receipt_cancel">إلغاء</string>
 </resources>

@@ -7,7 +7,10 @@ import app.gallium.wallet.core.data.savingOrNull
 import app.gallium.wallet.core.data.ContactBook
 import app.gallium.wallet.core.data.ScheduledTransfer
 import app.gallium.wallet.core.data.ScheduledTransfers
+import app.gallium.wallet.core.data.finish
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.ZoneId
+import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,5 +46,14 @@ class ScheduledViewModel @Inject constructor(
     /** "Cancel transfer": the reminder is dropped too (the app watches this list). Nothing was ever signed. */
     fun cancel(id: String) {
         viewModelScope.launch { savingOrNull { scheduled.remove(id) } }
+    }
+
+    /** "Skip this time" for a repeating one: it comes back at its next time. */
+    fun skip(id: String) {
+        viewModelScope.launch {
+            savingOrNull {
+                scheduled.get(id)?.let { scheduled.finish(it, UUID.randomUUID().toString(), System.currentTimeMillis(), ZoneId.systemDefault()) }
+            }
+        }
     }
 }

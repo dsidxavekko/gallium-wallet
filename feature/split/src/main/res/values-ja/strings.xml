@@ -56,4 +56,5 @@
     <string name="split_message_all_header">%1$sの請求を割り勘にしました。自分の分を%2$sで送ってください。</string>
     <string name="split_message_all_person">%1$s — %2$s\n%3$s</string>
     <string name="split_message_all_footer">私のアドレス: %1$s</string>
+    <string name="split_bill_name">何の会計ですか?(任意)</string>
 </resources>

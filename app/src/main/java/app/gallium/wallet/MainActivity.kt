@@ -73,8 +73,14 @@ class MainActivity : FragmentActivity() {
     /** The id of a scheduled transfer whose reminder was tapped, waiting for the app to be unlocked. */
     private val scheduledId = MutableStateFlow<String?>(null)
 
-    /** A widget shortcut ([OPEN_SEND] / [OPEN_RECEIVE]) waiting for the app to be unlocked. */
+    /** The screen a widget button or a notification asked for ([WALLET_TAPS]), waiting for the app to be unlocked. */
     private val shortcut = MutableStateFlow<String?>(null)
+
+    /**
+     * The screen a shortcut of the app's icon asked for ([ICON_SHORTCUTS]), waiting likewise. The icon says nothing about
+     * a wallet, so like a payment link it opens in whichever wallet the PIN unlocks: the decoy must not stand out.
+     */
+    private val iconShortcut = MutableStateFlow<String?>(null)
 
     /** Set when the saved theme took too long to read: the app is drawn with the default theme instead. */
     private val themeFallback = MutableStateFlow(false)
@@ -138,6 +144,7 @@ class MainActivity : FragmentActivity() {
                 val link by paymentLink.collectAsStateWithLifecycle()
                 val reminder by scheduledId.collectAsStateWithLifecycle()
                 val open by shortcut.collectAsStateWithLifecycle()
+                val fromIcon by iconShortcut.collectAsStateWithLifecycle()
                 val focusManager = LocalFocusManager.current
                 val profile by activeProfile.flow.collectAsStateWithLifecycle()
                 val saveable = rememberSaveableStateHolder()
@@ -184,8 +191,11 @@ class MainActivity : FragmentActivity() {
                                             onPaymentLinkOpened = { paymentLink.value = null },
                                             scheduledId = reminder.takeIf { generation.profile == WalletProfile.REAL },
                                             onScheduledOpened = { scheduledId.value = null },
-                                            shortcut = open.takeIf { generation.profile == WalletProfile.REAL },
-                                            onShortcutOpened = { shortcut.value = null },
+                                            shortcut = open.takeIf { generation.profile == WalletProfile.REAL } ?: fromIcon,
+                                            onShortcutOpened = {
+                                                shortcut.value = null
+                                                iconShortcut.value = null
+                                            },
                                         )
                                     }
                                 }
@@ -237,15 +247,17 @@ class MainActivity : FragmentActivity() {
         paymentLink.value?.let { outState.putString(STATE_PAYMENT_LINK, it) }
         scheduledId.value?.let { outState.putString(STATE_SCHEDULED_ID, it) }
         shortcut.value?.let { outState.putString(STATE_SHORTCUT, it) }
+        iconShortcut.value?.let { outState.putString(STATE_ICON_SHORTCUT, it) }
     }
 
     /** Re-checked on the way back in, the same way as when it first arrived. */
     private fun restorePending(state: Bundle) {
         if (!seedVault.hasWallet()) return
         state.getString(STATE_PAYMENT_LINK)?.let(PaymentLink::accept)?.let { paymentLink.value = it }
+        state.getString(STATE_ICON_SHORTCUT)?.takeIf { it in ICON_SHORTCUTS.values }?.let { iconShortcut.value = it }
         if (!keepsWalletTaps()) return
         state.getString(STATE_SCHEDULED_ID)?.takeIf { SCHEDULED_ID.matches(it) }?.let { scheduledId.value = it }
-        state.getString(STATE_SHORTCUT)?.takeIf { it == OPEN_SEND || it == OPEN_RECEIVE }?.let { shortcut.value = it }
+        state.getString(STATE_SHORTCUT)?.takeIf { it in WALLET_TAPS.values }?.let { shortcut.value = it }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -258,13 +270,12 @@ class MainActivity : FragmentActivity() {
 
     private fun keepsWalletTaps() = LaunchRules.keepsWalletTap(activeProfile.isDecoy, appLock.locked.value)
 
-    /** A tapped Send / Receive button of the home-screen widget. Only the two known screens, and only when there is a wallet. */
+    /** A tapped widget button, notification or icon shortcut. Only the known screens, and only when there is a wallet. */
     private fun readShortcut(intent: Intent?) {
-        if (!seedVault.hasWallet() || !keepsWalletTaps()) return
-        when (IntentReading.action(intent)) {
-            ACTION_OPEN_SEND -> shortcut.value = OPEN_SEND
-            ACTION_OPEN_RECEIVE -> shortcut.value = OPEN_RECEIVE
-        }
+        if (!seedVault.hasWallet()) return
+        val action = IntentReading.action(intent)
+        ICON_SHORTCUTS[action]?.let { iconShortcut.value = it }
+        if (keepsWalletTaps()) WALLET_TAPS[action]?.let { shortcut.value = it }
     }
 
     /** A tapped "time to send" reminder. Only a well-formed id, and only when there is a wallet; Send looks it up. */
@@ -300,12 +311,38 @@ class MainActivity : FragmentActivity() {
         const val ACTION_OPEN_RECEIVE = "app.gallium.wallet.widget.OPEN_RECEIVE"
         const val OPEN_SEND = "send"
         const val OPEN_RECEIVE = "receive"
+        const val OPEN_SCAN = "scan"
+
+        /** The same for a tapped notification: the screen that shows what it was about. */
+        const val ACTION_OPEN_HISTORY = "app.gallium.wallet.alert.OPEN_HISTORY"
+        const val ACTION_OPEN_PERMISSIONS = "app.gallium.wallet.alert.OPEN_PERMISSIONS"
+        const val ACTION_OPEN_BILLS = "app.gallium.wallet.alert.OPEN_BILLS"
+        const val OPEN_HISTORY = "history"
+        const val OPEN_PERMISSIONS = "permissions"
+        const val OPEN_BILLS = "bills"
+
+        /** Taps that belong to the real wallet, by intent action. */
+        private val WALLET_TAPS = mapOf(
+            ACTION_OPEN_SEND to OPEN_SEND,
+            ACTION_OPEN_RECEIVE to OPEN_RECEIVE,
+            ACTION_OPEN_HISTORY to OPEN_HISTORY,
+            ACTION_OPEN_PERMISSIONS to OPEN_PERMISSIONS,
+            ACTION_OPEN_BILLS to OPEN_BILLS,
+        )
+
+        /** Shortcuts of the app's icon, by intent action (res/xml/shortcuts.xml). */
+        private val ICON_SHORTCUTS = mapOf(
+            "app.gallium.wallet.shortcut.SEND" to OPEN_SEND,
+            "app.gallium.wallet.shortcut.RECEIVE" to OPEN_RECEIVE,
+            "app.gallium.wallet.shortcut.SCAN" to OPEN_SCAN,
+        )
 
         private val SCHEDULED_ID = Regex("^[A-Za-z0-9-]{1,64}$")
 
         private const val STATE_PAYMENT_LINK = "pending_payment_link"
         private const val STATE_SCHEDULED_ID = "pending_scheduled_id"
         private const val STATE_SHORTCUT = "pending_shortcut"
+        private const val STATE_ICON_SHORTCUT = "pending_icon_shortcut"
 
         /** After this long without the saved theme the app draws with the defaults rather than keep the splash. */
         private const val SPLASH_TIMEOUT_MILLIS = 3_000L

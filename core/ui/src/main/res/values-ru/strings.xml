@@ -94,4 +94,15 @@
     <string name="amount_label_eurc">Сумма в евро</string>
     <string name="amount_label_usyc">Сумма в USYC</string>
     <string name="fee_at_most">%1$s (не более %2$s)</string>
+    <string name="receipt_share">Поделиться квитанцией</string>
+    <string name="receipt_sent">Платёж отправлен</string>
+    <string name="receipt_received">Платёж получен</string>
+    <string name="receipt_to">Кому</string>
+    <string name="receipt_from">От кого</string>
+    <string name="receipt_date">Дата</string>
+    <string name="receipt_network">Сеть</string>
+    <string name="receipt_show_name">Показать имя</string>
+    <string name="receipt_hint">Вместе с картинкой отправляется ссылка для проверки платежа. У кого она есть, тот видит платёж и оба адреса.</string>
+    <string name="receipt_confirm">Поделиться</string>
+    <string name="receipt_cancel">Отмена</string>
 </resources>

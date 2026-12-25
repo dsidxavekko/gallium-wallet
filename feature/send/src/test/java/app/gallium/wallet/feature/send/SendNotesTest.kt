@@ -158,6 +158,7 @@ class SendNotesTest {
             paymentNotes = notes,
             addressRiskApi = ControlledRiskApi(isAvailable = false),
             profile = ActiveProfile(),
+            settings = FakeSettings(),
         )
         dispatcher.scheduler.runCurrent()
         return Harness(vm, notes)

@@ -37,7 +37,10 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
 - **Instant "Done"**: Arc finality is under a second, so there is no "waiting for confirmations" screen.
 - **Names instead of addresses**: a local, encrypted contact book.
 - **Readable history**: "Sent to Anna", "Gave permission to XyloRouter", "Taken from you to …" for money an app moved
-  without the wallet sending it, "Unknown token — not from Circle".
+  without the wallet sending it, "Unknown token — not from Circle". Older payments load page by page, entries can be
+  searched by name, address or amount, and the whole history can be saved as a CSV table.
+- **Receipts**: share a picture of a payment, with a link to check it. The contact's name is on it only if the user turns
+  it on.
 - **First-transfer tutorial**: get test dollars from the Circle faucet and send $1, step by step.
 - **Swap USDC ↔ EURC** (Uniswap v4 pool on Arc) with a quote, a price check against the ECB rate, a price-impact
   check and a short deadline, so a bot cannot sell the user a bad price.
@@ -46,10 +49,13 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
   transactions, and is used only if it hashes to their address. A wallet that has only ever received money has signed
   nothing, so nobody can write to it yet. **Settings → Receive notes** (also offered by a card on Home) fixes that by
   sending one empty payment from the wallet to itself, for a fraction of a cent, after PIN or fingerprint.
-- **Send later**: schedule a transfer and get a reminder at about that time. Nothing is signed in advance.
+- **Send later**: schedule a transfer and get a reminder at about that time, once or every week or month. Nothing is signed
+  in advance: every payment is confirmed by hand.
 - **Test transfer**: for a new address, Send offers $1 first and the rest afterwards.
 - **Send timer**: after PIN or fingerprint the signed transaction waits 5 seconds and can be cancelled.
-- **Split a bill**: split an amount between contacts, send each a QR / link request and see who has paid.
+- **Split a bill**: split an amount between contacts, give the bill a name, send each a QR / link request and see who has
+  paid. With the incoming-money alert on, a notification says when someone paid their part.
+- **Shortcuts**: a long press on the app's icon offers Send, Receive and Scan (after unlock).
 - **Fee counter**: History shows how much was paid in network fees this month and in total.
 
 ### Safety
@@ -63,6 +69,10 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
 - **Permission cleanup**: list the live ERC-20 approvals and revoke one with a tap. If something could not be read, the
   screen says the list may be incomplete instead of looking empty.
 - **EIP-55 checksum** validation: a bad checksum blocks the transfer.
+- **Safety check**: one screen that lists what is in order (phrase, screen lock, app permissions, backup, fingerprint,
+  warnings) and what is worth doing, each with a way there.
+- **Ask twice before big payments** (optional): from a sum the user picks, Send asks once more before PIN or fingerprint. It
+  guards against slips, not against someone who knows the PIN.
 - **Emergency lock** button on Home, plus auto-lock after 1 minute in the background.
 - **Decoy wallet** (optional): a second wallet with its own recovery phrase, address and PIN. If someone forces the
   user to open the app, typing the decoy PIN on the lock screen opens it instead of the real wallet; the real wallet
@@ -71,7 +81,8 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
   widget's balance is hidden once a decoy exists, until the user shows it again. It is meant to buy time, not
   to defeat a forensic examination of the phone (see [SECURITY.md](SECURITY.md)).
 - **Optional alerts** (off by default): incoming money, and suspicious activity (a transaction the app did not send,
-  money gone without one, a new or unlimited permission). Notifications never show amounts, names or addresses.
+  money gone without one, a new or unlimited permission). Notifications never show amounts, names or addresses; a tap opens
+  the screen that does, after unlock.
 - **Backup**: a reminder to check that the recovery phrase is still safely written down (a quiz, the phrase is not
   shown), **Settings → Show recovery phrase** after PIN or fingerprint, and an optional end-to-end encrypted backup to the user's own Google Drive, protected by a passphrase.
 - **What this app can access**: a screen that lists every permission and why it is needed.

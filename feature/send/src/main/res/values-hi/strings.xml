@@ -121,4 +121,14 @@
     <string name="send_note_blocked">आपका नोट इस भुगतान के साथ नहीं भेजा जा सकता। आगे बढ़ने के लिए नोट हटाएँ।</string>
     <string name="send_unknown_title">दोबारा भुगतान से पहले जाँच लें</string>
     <string name="send_interrupted">यह भुगतान भेजते समय ऐप बंद हो गया, इसलिए पता नहीं कि उसका क्या हुआ। फिर कोशिश करने से पहले इतिहास देख लें, ताकि दो बार भुगतान न हो।</string>
+    <string name="schedule_repeat_title">कितनी बार?</string>
+    <string name="schedule_repeat_once">सिर्फ़ एक बार</string>
+    <string name="schedule_repeat_weekly">हर हफ़्ते</string>
+    <string name="schedule_repeat_monthly">हर महीने</string>
+    <string name="schedule_repeat_hint">आपको हर बार याद दिलाया जाएगा। जब तक आप पुष्टि न करें, कुछ नहीं भेजा जाता।</string>
+    <string name="scheduled_skip">इस बार छोड़ दें</string>
+    <string name="send_big_title">%1$s भेजें?</string>
+    <string name="send_big_text">यह बड़ा भुगतान है और इसे वापस नहीं लिया जा सकता। पता और रकम एक बार फिर जाँच लें।</string>
+    <string name="send_big_confirm">हाँ, भेजें</string>
+    <string name="send_big_back">वापस जाएँ</string>
 </resources>

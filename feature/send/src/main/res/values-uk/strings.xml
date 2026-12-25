@@ -121,4 +121,14 @@
     <string name="send_note_blocked">Нотатку не можна надіслати з цим платежем. Приберіть її, щоб продовжити.</string>
     <string name="send_unknown_title">Перевірте, перш ніж платити знову</string>
     <string name="send_interrupted">Застосунок закрився під час надсилання платежу, тож невідомо, чим це закінчилося. Перш ніж пробувати знову, перевірте «Історію», щоб не заплатити двічі.</string>
+    <string name="schedule_repeat_title">Як часто?</string>
+    <string name="schedule_repeat_once">Лише раз</string>
+    <string name="schedule_repeat_weekly">Щотижня</string>
+    <string name="schedule_repeat_monthly">Щомісяця</string>
+    <string name="schedule_repeat_hint">Щоразу ви отримаєте нагадування. Нічого не буде надіслано, доки ви не підтвердите.</string>
+    <string name="scheduled_skip">Пропустити цього разу</string>
+    <string name="send_big_title">Надіслати %1$s?</string>
+    <string name="send_big_text">Це великий платіж, і скасувати його не можна. Перевірте адресу й суму ще раз.</string>
+    <string name="send_big_confirm">Так, надіслати</string>
+    <string name="send_big_back">Назад</string>
 </resources>

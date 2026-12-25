@@ -26,13 +26,16 @@ import app.gallium.wallet.core.data.PaymentNotes
 import app.gallium.wallet.core.data.SaveContact
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.SigningApproval
+import app.gallium.wallet.core.ui.receipt.Receipt
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
@@ -52,7 +55,22 @@ data class HistoryUiState(
     val unavailable: Boolean = false,
     /** Entries from an address that imitates one the person knows (address poisoning), by [Activity.id]. */
     val lookAlikes: Map<String, LookAlike> = emptyMap(),
+    /** Whether "Show older" has anything to show. */
+    val older: ActivityState.Older = ActivityState.Older.Unknown,
 )
+
+/** "Save as a file": reading the whole history can take a while. */
+enum class ExportState {
+    None,
+    Working,
+
+    /** The whole history is in the file. */
+    Saved,
+
+    /** The file is there, but the oldest payments could not be read. */
+    SavedPart,
+    Failed,
+}
 
 internal fun historyState(activity: ActivityState, contacts: Map<EvmAddress, String>) = HistoryUiState(
     items = activity.items,
@@ -62,17 +80,18 @@ internal fun historyState(activity: ActivityState, contacts: Map<EvmAddress, Str
     refreshing = activity.refreshing,
     problem = activity.problem,
     unavailable = activity.unavailable,
+    older = activity.older,
 )
 
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     private val repository: ActivityRepository,
-    contactBook: ContactBook,
+    private val contactBook: ContactBook,
 ) : ViewModel() {
 
     val state: StateFlow<HistoryUiState> = combine(repository.state, contactBook.contacts) { activity, contacts ->
         historyState(activity, contacts.associate { it.address to it.name })
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         // The cached list right away: no placeholder flash when it is already in memory.
@@ -85,6 +104,38 @@ class HistoryViewModel @Inject constructor(
     /** Silent; called when the screen shows. */
     fun refresh() {
         viewModelScope.launch { repository.refresh() }
+    }
+
+    /** "Show older": the next page of the explorer. */
+    fun loadOlder() {
+        viewModelScope.launch { repository.loadOlder() }
+    }
+
+    private val _export = MutableStateFlow(ExportState.None)
+    val export: StateFlow<ExportState> = _export.asStateFlow()
+
+    fun closeExport() {
+        if (_export.value != ExportState.Working) _export.value = ExportState.None
+    }
+
+    /** Reads the history to its beginning and hands it to [write], which puts it in the file the person picked. */
+    fun exportTo(write: (ByteArray) -> Unit) {
+        if (_export.value == ExportState.Working) return
+        _export.value = ExportState.Working
+        viewModelScope.launch {
+            _export.value = try {
+                val whole = repository.loadAll()
+                val history = repository.state.value
+                val items = checkNotNull(history.items) { "No history" }
+                val names = history.names + contactBook.contacts.value.associate { it.address to it.name }
+                withContext(Dispatchers.IO) { write(HistoryCsv.build(items, names, ZoneId.systemDefault()).encodeToByteArray()) }
+                if (whole) ExportState.Saved else ExportState.SavedPart
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                ExportState.Failed
+            }
+        }
     }
 
     /** Pull-to-refresh: always asks the explorer, and shows the indicator. */
@@ -288,6 +339,26 @@ class ActivityDetailsViewModel @Inject constructor(
 
     override fun onCleared() = approval.clear()
 
+    /** What "Share receipt" shows: a finished payment in Circle's money, never one with a look-alike address. */
+    fun receipt(state: HistoryUiState): Receipt? {
+        val item = activity ?: return null
+        val sent = item.kind is Activity.Kind.Sent
+        if (item.failed || !(sent || item.kind is Activity.Kind.Received) || item.id in state.lookAlikes) return null
+        val money = moneyOf(item) ?: return null
+        return Receipt(
+            asset = money.asset ?: return null,
+            amount = money.amount ?: return null,
+            sent = sent,
+            person = item.counterparty,
+            name = state.names[item.counterparty].takeIf { item.counterparty in state.contacts },
+            timestamp = item.timestamp,
+            network = networkName,
+            explorerUrl = explorerUrl ?: return null,
+        )
+    }
+
+    private val networkName = network.name
+
     val explorerUrl: String? = activity?.let { "${network.explorerUrl}/tx/${it.hash}" }
 
     private val chainId = network.chainId
@@ -371,7 +442,7 @@ class ActivityDetailsViewModel @Inject constructor(
     // so the row's title flies into place without changing on the way.
     val state: StateFlow<HistoryUiState> = combine(repository.state, contactBook.contacts) { activity, contacts ->
         historyState(activity, contacts.associate { it.address to it.name })
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         historyState(repository.state.value, contactBook.contacts.value.associate { it.address to it.name }),

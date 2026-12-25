@@ -52,6 +52,10 @@ import app.gallium.wallet.core.ui.motion.StepMotion
 import app.gallium.wallet.core.ui.motion.StepTransition
 import app.gallium.wallet.core.ui.pin.NumberPad
 import app.gallium.wallet.core.ui.shortAddress
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 
 /** Making a bill. [onCreated] gets the id of the saved bill; [onContacts] opens the address book. */
 @Composable
@@ -73,6 +77,7 @@ fun NewSplitRoute(
         onContinue = viewModel::onContinue,
         onToggle = viewModel::onToggle,
         onIncludeMe = viewModel::onIncludeMe,
+        onTitle = viewModel::onTitle,
         onEditShare = viewModel::onEditShare,
         onConfirmShare = viewModel::onConfirmShare,
         onClearShare = viewModel::onClearShare,
@@ -97,6 +102,7 @@ internal fun NewSplitScreen(
     onClearShare: () -> Unit = {},
     onContacts: () -> Unit = {},
     onCreate: () -> Unit = {},
+    onTitle: (String) -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -114,7 +120,7 @@ internal fun NewSplitScreen(
             StepTransition(state.step, key = ::keyOf, motion = ::stepMotion) { step ->
                 when (step) {
                     NewSplitStep.Amount -> AmountStep(state, onAsset, onKey, onBackspace, onContinue)
-                    NewSplitStep.People -> PeopleStep(state, onToggle, onIncludeMe, onEditShare, onContacts, onCreate)
+                    NewSplitStep.People -> PeopleStep(state, onToggle, onIncludeMe, onEditShare, onContacts, onCreate, onTitle)
                     is NewSplitStep.Share -> ShareStep(state, step, onKey, onBackspace, onConfirmShare, onClearShare)
                 }
             }
@@ -170,6 +176,7 @@ private fun PeopleStep(
     onEditShare: (EvmAddress) -> Unit,
     onContacts: () -> Unit,
     onCreate: () -> Unit,
+    onTitle: (String) -> Unit,
 ) {
     val total = state.total ?: return
     val parts = state.parts
@@ -196,6 +203,14 @@ private fun PeopleStep(
             }
             return@StepLayout
         }
+        OutlinedTextField(
+            value = state.title,
+            onValueChange = onTitle,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.split_bill_name)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+        )
         ListGroup {
             GroupedItem(
                 headline = { Text(stringResource(R.string.split_include_me)) },

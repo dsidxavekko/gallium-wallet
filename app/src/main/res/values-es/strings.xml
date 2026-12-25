@@ -31,4 +31,9 @@
     <string name="tab_home">Inicio</string>
     <string name="tab_history">Historial</string>
     <string name="tab_tools">Herramientas</string>
+    <string name="shortcut_send">Enviar</string>
+    <string name="shortcut_receive">Recibir</string>
+    <string name="shortcut_scan">Escanear código QR</string>
+    <string name="alert_bill_title">Alguien pagó su parte</string>
+    <string name="alert_bill_text">Un amigo pagó su parte de una cuenta que dividiste. Abre la aplicación para ver quién.</string>
 </resources>

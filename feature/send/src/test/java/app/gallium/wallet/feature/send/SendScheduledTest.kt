@@ -94,6 +94,7 @@ class SendScheduledTest {
             paymentNotes = FakeNotes(),
             addressRiskApi = ControlledRiskApi(isAvailable = false),
             profile = profile,
+            settings = FakeSettings(),
         )
         dispatcher.scheduler.runCurrent()
         return vm

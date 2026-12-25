@@ -93,4 +93,15 @@
     <string name="amount_label_eurc">Importo in euro</string>
     <string name="amount_label_usyc">Importo in USYC</string>
     <string name="fee_at_most">%1$s (al massimo %2$s)</string>
+    <string name="receipt_share">Condividi ricevuta</string>
+    <string name="receipt_sent">Pagamento inviato</string>
+    <string name="receipt_received">Pagamento ricevuto</string>
+    <string name="receipt_to">A</string>
+    <string name="receipt_from">Da</string>
+    <string name="receipt_date">Data</string>
+    <string name="receipt_network">Rete</string>
+    <string name="receipt_show_name">Mostra il nome</string>
+    <string name="receipt_hint">Con l\'immagine viene inviato un link per controllare il pagamento. Chi ce l\'ha può vedere il pagamento e i due indirizzi.</string>
+    <string name="receipt_confirm">Condividi</string>
+    <string name="receipt_cancel">Annulla</string>
 </resources>

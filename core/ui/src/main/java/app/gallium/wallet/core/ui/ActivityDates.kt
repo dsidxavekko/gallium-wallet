@@ -81,6 +81,14 @@ fun activityDate(unixSeconds: Long): String {
     return stringResource(R.string.date_and_time, dayLabel(ActivityDates.day(unixSeconds, clock)), ActivityDates.time(unixSeconds, clock, appLocale()))
 }
 
+/** "Oct 31, 2026, 12:00 PM": for what is read on another day, where "Today" would be wrong. */
+@Composable
+fun fullDate(unixSeconds: Long): String {
+    val zone = LocalClock.current.zone
+    return java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM, java.time.format.FormatStyle.SHORT)
+        .withLocale(appLocale()).withZone(zone).format(java.time.Instant.ofEpochSecond(unixSeconds))
+}
+
 /** Just "12:00 PM": for rows under a day header. */
 @Composable
 @ReadOnlyComposable
