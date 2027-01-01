@@ -8,7 +8,6 @@ import app.gallium.wallet.core.crypto.SenderKey
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -36,66 +35,45 @@ internal object NoteKeyCodec {
     }
 }
 
-/**
- * [NoteKeys] in one encrypted file. The decoy wallet's are kept in memory only, like its history: a file that appears by
- * itself next to the PIN vault would show that a second wallet exists. A file that fails only costs another lookup.
- */
+/** [NoteKeys] in one encrypted file. A file that fails only costs another lookup. */
 class FileNoteKeys(
-    private val fileOf: () -> File,
+    private val file: File,
     private val sealer: Sealer,
     private val io: CoroutineDispatcher,
-    private val profile: StateFlow<WalletProfile> = NoProfile,
 ) : NoteKeys {
 
-    constructor(file: File, sealer: Sealer, io: CoroutineDispatcher) : this({ file }, sealer, io)
-
     private val mutex = Mutex()
-    private val decoyKeys = LinkedHashMap<EvmAddress, ByteArray>()
 
-    override suspend fun get(address: EvmAddress): ByteArray? = mutex.withLock {
-        if (profile.value == WalletProfile.DECOY) decoyKeys[address] else read()?.get(address)
-    }
+    override suspend fun get(address: EvmAddress): ByteArray? = mutex.withLock { read()?.get(address) }
 
     override suspend fun put(address: EvmAddress, key: ByteArray): Unit = mutex.withLock {
-        val wallet = profile.value
-        if (wallet == WalletProfile.DECOY) {
-            decoyKeys[address] = key
-            return@withLock
-        }
-        val target = fileOf()
         // A file that is there but can't be opened now is left alone rather than overwritten.
         val keys = LinkedHashMap(read() ?: return@withLock)
         keys.remove(address)
         keys[address] = key
         while (keys.size > NoteKeyCodec.MAX_KEYS) keys.remove(keys.keys.first())
         withContext(io) {
-            val file = AtomicFile(target)
+            val atomic = AtomicFile(file)
             val out = try {
-                file.startWrite()
+                atomic.startWrite()
             } catch (_: Exception) {
                 return@withContext
             }
             try {
-                val sealed = sealer.seal(NoteKeyCodec.encode(keys))
-                // The file and the key were picked for the wallet open at the start; check it is still the same one.
-                if (profile.value != wallet) {
-                    file.failWrite(out)
-                    return@withContext
-                }
-                out.write(sealed)
-                file.finishWrite(out)
+                out.write(sealer.seal(NoteKeyCodec.encode(keys)))
+                atomic.finishWrite(out)
             } catch (e: CancellationException) {
-                file.failWrite(out)
+                atomic.failWrite(out)
                 throw e
             } catch (_: Exception) {
-                file.failWrite(out)
+                atomic.failWrite(out)
             }
         }
     }
 
     private suspend fun read(): Map<EvmAddress, ByteArray>? = withContext(io) {
-        val file = AtomicFile(fileOf())
-        if (!file.baseFile.exists()) return@withContext emptyMap()
-        runCatching { NoteKeyCodec.decode(sealer.open(file.readBounded())) }.getOrNull()
+        val atomic = AtomicFile(file)
+        if (!atomic.baseFile.exists()) return@withContext emptyMap()
+        runCatching { NoteKeyCodec.decode(sealer.open(atomic.readBounded())) }.getOrNull()
     }
 }

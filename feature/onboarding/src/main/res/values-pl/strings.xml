@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Następne słowo</string>
     <string name="onboarding_restore_ask_again">Zapytaj ponownie</string>
+    <string name="onboarding_old_title">Przywróć portfel</string>
+    <string name="onboarding_old_body">Ta wersja Gallium przechowuje PIN w nowy sposób, dlatego stary PIN nie otwiera już portfela na tym telefonie. Twoje pieniądze są bezpieczne. Wpisz frazę odzyskiwania, aby znów otworzyć portfel.</string>
+    <string name="onboarding_old_address">Portfel na tym telefonie</string>
+    <string name="onboarding_old_enter_phrase">Wpisz frazę odzyskiwania</string>
+    <string name="onboarding_old_start_new">Zacznij z nowym portfelem</string>
+    <string name="onboarding_replace_title">Usunąć stary portfel?</string>
+    <string name="onboarding_replace_body">Portfel na tym telefonie zostanie usunięty. Bez jego frazy odzyskiwania lub kopii na Google Drive nie da się odzyskać pieniędzy.</string>
+    <string name="onboarding_replace_confirm">Usuń i kontynuuj</string>
+    <string name="onboarding_replace_cancel">Anuluj</string>
 </resources>

@@ -3,10 +3,7 @@ package app.gallium.wallet.feature.settings
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppLock
-import app.gallium.wallet.core.data.DecoyWallet
-import app.gallium.wallet.core.data.NewPinCheck
 import app.gallium.wallet.core.data.PinBuffer
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.PinRules
@@ -38,17 +35,11 @@ enum class PinPurpose { ChangePin, EnableBiometrics }
 sealed interface SecurityStep {
     /**
      * [biometricsAvailable]: the phone has a strong fingerprint or face sensor with something enrolled.
-     * [decoyEntry]: show the "Decoy wallet" entry (only in the real wallet). [decoyExists]: a decoy is set up,
-     * which keeps fingerprint unlock off. [biometricsBlocked]: the phone has a fingerprint or face, but the open
-     * wallet can't use it.
      */
     data class Overview(
         val biometricsOn: Boolean,
         val biometricsAvailable: Boolean,
         val notice: SecurityNotice? = null,
-        val decoyEntry: Boolean = false,
-        val decoyExists: Boolean = false,
-        val biometricsBlocked: Boolean = false,
     ) : SecurityStep
 
     /** The current PIN, first: nothing here changes without it. */
@@ -59,17 +50,11 @@ sealed interface SecurityStep {
         val lockedOut: Boolean = false,
     ) : SecurityStep
 
-    /**
-     * [weak]: the last try was too easy to guess; [mismatch]: the confirmation didn't match; [taken]: the PIN is not
-     * allowed for a reason the screen doesn't explain (it already opens the other wallet); [paused]: after too many
-     * wrong tries nothing can be checked for a while.
-     */
+    /** [weak]: the last try was too easy to guess; [mismatch]: the confirmation didn't match. */
     data class NewPin(
         val entered: Int = 0,
         val weak: Boolean = false,
         val mismatch: Boolean = false,
-        val taken: Boolean = false,
-        val paused: Boolean = false,
     ) : SecurityStep
 
     data class ConfirmNewPin(val entered: Int = 0) : SecurityStep
@@ -89,26 +74,16 @@ sealed interface SecurityStep {
 @HiltViewModel
 class SecurityViewModel internal constructor(
     private val vault: SeedVault,
-    private val decoy: DecoyWallet,
-    private val active: ActiveProfile,
-    sensorAvailable: Boolean,
+    private val biometricsAvailable: Boolean,
     private val io: CoroutineDispatcher,
     locked: Flow<Boolean> = emptyFlow(),
 ) : ViewModel() {
 
     @Inject constructor(
         vault: SeedVault,
-        decoy: DecoyWallet,
-        active: ActiveProfile,
         appLock: AppLock,
         @ApplicationContext context: Context,
-    ) : this(vault, decoy, active, canUseStrongBiometrics(context), Dispatchers.IO, appLock.locked)
-
-    /** Inside the decoy wallet fingerprint unlock can't be turned on, so it is offered as unavailable. */
-    private val biometricsAvailable = sensorAvailable && !active.isDecoy
-
-    /** ... but not with the advice to add a fingerprint, which the phone already has. */
-    private val biometricsBlocked = sensorAvailable && active.isDecoy
+    ) : this(vault, canUseStrongBiometrics(context), Dispatchers.IO, appLock.locked)
 
     private val _step = MutableStateFlow<SecurityStep>(overview())
     val step: StateFlow<SecurityStep> = _step.asStateFlow()
@@ -140,15 +115,7 @@ class SecurityViewModel internal constructor(
             biometricsOn = vault.isBiometricsEnabled(),
             biometricsAvailable = biometricsAvailable,
             notice = notice,
-            decoyEntry = !active.isDecoy,
-            decoyExists = decoy.hasDecoy(),
-            biometricsBlocked = biometricsBlocked,
         )
-
-    /** Reads the overview again, after the decoy screen may have changed something. */
-    fun refresh() {
-        if (_step.value is SecurityStep.Overview) _step.value = overview()
-    }
 
     fun onChangePin() = ask(PinPurpose.ChangePin)
 
@@ -193,7 +160,8 @@ class SecurityViewModel internal constructor(
                     typed.fill('\u0000')
                     _step.value = SecurityStep.NewPin(weak = true)
                 } else {
-                    checkNotTaken(typed)
+                    newPin = typed
+                    _step.value = SecurityStep.ConfirmNewPin()
                 }
             }
             is SecurityStep.ConfirmNewPin -> {
@@ -268,39 +236,6 @@ class SecurityViewModel internal constructor(
             delay(millis)
             if (session != started) return@launch
             _step.update { if (it is SecurityStep.CurrentPin) it.copy(lockedOut = false) else it }
-        }
-    }
-
-    /** The new PIN must not open the other wallet (the decoy from the real one, or the real one from the decoy). */
-    private fun checkNotTaken(typed: CharArray) {
-        checking = true
-        val started = session
-        viewModelScope.launch {
-            val check = try {
-                withContext(io) { decoy.checkNewPin(typed) }
-            } catch (e: CancellationException) {
-                typed.fill('\u0000')
-                throw e
-            } catch (_: Exception) {
-                NewPinCheck.Taken
-            } finally {
-                checking = false
-            }
-            when {
-                session != started -> typed.fill('\u0000')
-                check == NewPinCheck.Free -> {
-                    newPin = typed
-                    _step.value = SecurityStep.ConfirmNewPin()
-                }
-                check is NewPinCheck.Paused -> {
-                    typed.fill('\u0000')
-                    _step.value = SecurityStep.NewPin(paused = true)
-                }
-                else -> {
-                    typed.fill('\u0000')
-                    _step.value = SecurityStep.NewPin(taken = true)
-                }
-            }
         }
     }
 

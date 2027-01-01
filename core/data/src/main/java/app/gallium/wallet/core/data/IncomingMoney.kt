@@ -115,12 +115,11 @@ data class IncomingSnapshot(
     val usesAtLook: Long? = null,
 )
 
-/** Reads and writes go to the given wallet's store, never to whichever wallet happens to be open by then. */
 interface IncomingStore {
-    suspend fun read(profile: WalletProfile): IncomingSnapshot
+    suspend fun read(): IncomingSnapshot
 
     /** The raw look ([IncomingSnapshot.balances]) and the use count it was taken at. */
-    suspend fun saveLook(profile: WalletProfile, balances: Map<Asset, TokenAmount>, uses: Long)
+    suspend fun saveLook(balances: Map<Asset, TokenAmount>, uses: Long)
 
     /**
      * The person was told about, or shown on Home, [balances] while the app had sent [ownSent] payments. When the app
@@ -128,19 +127,19 @@ interface IncomingStore {
      * never run (closing from Recents kills the process within milliseconds), and money that came after the person
      * last looked would otherwise never be announced.
      */
-    suspend fun saveAnnounced(profile: WalletProfile, balances: Map<Asset, TokenAmount>, ownSent: Long)
+    suspend fun saveAnnounced(balances: Map<Asset, TokenAmount>, ownSent: Long)
 
     /** The person opened or left the app. */
-    suspend fun markUsed(profile: WalletProfile)
+    suspend fun markUsed()
 
     /** Forget everything (alerts turned off): the next look starts from scratch and reports nothing. */
-    suspend fun clear(profile: WalletProfile)
+    suspend fun clear()
 }
 
-/** One set of balances per network (testnet money must never be compared with mainnet money) and per wallet profile. */
+/** One set of balances per network (testnet money must never be compared with mainnet money). */
 @Singleton
 class DataStoreIncomingStore @Inject constructor(
-    private val stores: ProfileDataStores,
+    private val stores: PreferenceStores,
     network: ArcNetwork,
 ) : IncomingStore {
     private val balancesKey = stringPreferencesKey("balances_${network.chainId}")
@@ -149,8 +148,8 @@ class DataStoreIncomingStore @Inject constructor(
     private val usesKey = longPreferencesKey("uses_${network.chainId}")
     private val usesAtLookKey = longPreferencesKey("uses_at_look_${network.chainId}")
 
-    override suspend fun read(profile: WalletProfile): IncomingSnapshot {
-        val prefs = stores.store(STORE, profile).data.first()
+    override suspend fun read(): IncomingSnapshot {
+        val prefs = stores.store(STORE).data.first()
         return IncomingSnapshot(
             balances = prefs[balancesKey]?.let(::decode),
             announced = prefs[announcedKey]?.let(::decode),
@@ -160,26 +159,26 @@ class DataStoreIncomingStore @Inject constructor(
         )
     }
 
-    override suspend fun saveLook(profile: WalletProfile, balances: Map<Asset, TokenAmount>, uses: Long) {
-        stores.store(STORE, profile).edit {
+    override suspend fun saveLook(balances: Map<Asset, TokenAmount>, uses: Long) {
+        stores.store(STORE).edit {
             it[balancesKey] = encode(balances)
             it[usesAtLookKey] = uses
         }
     }
 
-    override suspend fun saveAnnounced(profile: WalletProfile, balances: Map<Asset, TokenAmount>, ownSent: Long) {
-        stores.store(STORE, profile).edit {
+    override suspend fun saveAnnounced(balances: Map<Asset, TokenAmount>, ownSent: Long) {
+        stores.store(STORE).edit {
             it[announcedKey] = encode(balances)
             it[announcedOwnSentKey] = ownSent
         }
     }
 
-    override suspend fun markUsed(profile: WalletProfile) {
-        stores.store(STORE, profile).edit { it[usesKey] = (it[usesKey] ?: 0L) + 1 }
+    override suspend fun markUsed() {
+        stores.store(STORE).edit { it[usesKey] = (it[usesKey] ?: 0L) + 1 }
     }
 
-    override suspend fun clear(profile: WalletProfile) {
-        stores.store(STORE, profile).edit { it.clear() }
+    override suspend fun clear() {
+        stores.store(STORE).edit { it.clear() }
     }
 
     companion object {

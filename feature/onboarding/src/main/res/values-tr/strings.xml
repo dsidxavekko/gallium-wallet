@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">Tamam</string>
     <string name="onboarding_import_next_word">Sonraki kelime</string>
     <string name="onboarding_restore_ask_again">Tekrar sor</string>
+    <string name="onboarding_old_title">Cüzdanınızı geri yükleyin</string>
+    <string name="onboarding_old_body">Gallium\'un bu sürümü PIN\'inizi yeni bir şekilde saklıyor, bu yüzden eski PIN bu telefondaki cüzdanı artık açmıyor. Paranız güvende. Cüzdanı yeniden açmak için kurtarma ifadenizi girin.</string>
+    <string name="onboarding_old_address">Bu telefondaki cüzdan</string>
+    <string name="onboarding_old_enter_phrase">Kurtarma ifadesini gir</string>
+    <string name="onboarding_old_start_new">Yeni bir cüzdanla başla</string>
+    <string name="onboarding_replace_title">Eski cüzdan silinsin mi?</string>
+    <string name="onboarding_replace_body">Bu telefondaki cüzdan silinecek. Kurtarma ifadesi veya Google Drive yedeği olmadan içindeki para geri alınamaz.</string>
+    <string name="onboarding_replace_confirm">Sil ve devam et</string>
+    <string name="onboarding_replace_cancel">İptal</string>
 </resources>

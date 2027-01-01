@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Mot suivant</string>
     <string name="onboarding_restore_ask_again">Redemander</string>
+    <string name="onboarding_old_title">Restaurez votre portefeuille</string>
+    <string name="onboarding_old_body">Cette version de Gallium enregistre votre code PIN autrement : l\'ancien code n\'ouvre donc plus le portefeuille sur ce téléphone. Votre argent est en sécurité. Saisissez votre phrase de récupération pour rouvrir le portefeuille.</string>
+    <string name="onboarding_old_address">Portefeuille sur ce téléphone</string>
+    <string name="onboarding_old_enter_phrase">Saisir la phrase de récupération</string>
+    <string name="onboarding_old_start_new">Commencer avec un nouveau portefeuille</string>
+    <string name="onboarding_replace_title">Supprimer l\'ancien portefeuille ?</string>
+    <string name="onboarding_replace_body">Le portefeuille sur ce téléphone sera supprimé. Sans sa phrase de récupération ou une sauvegarde Google Drive, son argent ne pourra pas être récupéré.</string>
+    <string name="onboarding_replace_confirm">Supprimer et continuer</string>
+    <string name="onboarding_replace_cancel">Annuler</string>
 </resources>

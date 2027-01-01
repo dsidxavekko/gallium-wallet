@@ -41,18 +41,6 @@ jobs:
         run: node --test scripts/site-tests/cctp.test.cjs
       - name: Verify publisher signatures against pinned dependency hashes
         run: ./gradlew -p gradle/signatures verifySignatures --console=plain
-      # The .sha256 next to the AAR could be changed together with it. The attestation can't: it proves the file was built by
-      # duress-vault's release workflow from the tag of the version in its name.
-      - name: Verify the origin of the duress-vault AAR
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for aar in core/data/libs/*.aar; do
-            version=$(basename "$aar" .aar) && version=${version#duress-android-}
-            gh attestation verify "$aar" --repo dsidxavekko/duress-vault \
-              --signer-workflow dsidxavekko/duress-vault/.github/workflows/release.yml \
-              --source-ref "refs/tags/v$version"
-          done
       # The platform the app compiles against (compileSdk 37.1), installed explicitly instead of trusting the runner image.
       - name: Android SDK platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" > /dev/null
@@ -61,7 +49,7 @@ jobs:
         run: ./gradlew lintDebug --console=plain
       - name: Unit and screenshot tests
         run: ./gradlew testDebugUnitTest verifyRoborazziDebug --console=plain --continue
-      # The instrumented tests (BIP-39 and signing vectors, Keystore, duress-vault) need a device and run by hand;
+      # The instrumented tests (BIP-39 and signing vectors, Keystore) need a device and run by hand;
       # compiling them here keeps them from rotting.
       - name: Compile instrumented tests
         run: ./gradlew compileDebugAndroidTestKotlin --console=plain
@@ -74,10 +62,9 @@ jobs:
           mapping=$(find app/build -name mapping.txt -path '*release*' | head -n 1)
           [ -n "$mapping" ] || { echo "no R8 mapping.txt"; exit 1; }
           mkdir -p app/build/ci && cp "$mapping" app/build/ci/mapping.txt
-          for class in wallet.core.jni.HDWallet wallet.core.jni.PrivateKey com.sun.jna.Native; do
+          for class in wallet.core.jni.HDWallet wallet.core.jni.PrivateKey; do
             grep -q "^$class -> $class:" "$mapping" || { echo "R8 renamed or removed $class"; exit 1; }
           done
-          grep -q "^uniffi\.duress_ffi\.[A-Za-z_]* -> uniffi\.duress_ffi\." "$mapping" || { echo "R8 renamed the duress-vault bindings"; exit 1; }
           # Glance creates the widget's tap handler by reflection from its class name, so the constructor has to stay.
           awk -v class=app.gallium.wallet.widget.ToggleHiddenAction '
             /^[^ #]/ { inside = ($1 == class && $3 == class ":") }

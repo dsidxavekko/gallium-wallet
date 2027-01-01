@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">次の単語</string>
     <string name="onboarding_restore_ask_again">もう一度確認</string>
+    <string name="onboarding_old_title">ウォレットを復元してください</string>
+    <string name="onboarding_old_body">このバージョンの Gallium は PIN の保存方法が新しくなったため、以前の PIN ではこのスマートフォンのウォレットを開けません。お金は安全です。リカバリーフレーズを入力すると、ウォレットをもう一度開けます。</string>
+    <string name="onboarding_old_address">このスマートフォンのウォレット</string>
+    <string name="onboarding_old_enter_phrase">リカバリーフレーズを入力</string>
+    <string name="onboarding_old_start_new">新しいウォレットで始める</string>
+    <string name="onboarding_replace_title">古いウォレットを削除しますか？</string>
+    <string name="onboarding_replace_body">このスマートフォンのウォレットは削除されます。リカバリーフレーズまたは Google Drive のバックアップがないと、お金を取り戻せません。</string>
+    <string name="onboarding_replace_confirm">削除して続ける</string>
+    <string name="onboarding_replace_cancel">キャンセル</string>
 </resources>

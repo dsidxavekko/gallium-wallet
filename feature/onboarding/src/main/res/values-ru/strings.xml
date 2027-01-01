@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Следующее слово</string>
     <string name="onboarding_restore_ask_again">Спросить снова</string>
+    <string name="onboarding_old_title">Восстановите кошелёк</string>
+    <string name="onboarding_old_body">Эта версия Gallium хранит PIN по-новому, поэтому старый PIN больше не открывает кошелёк на этом телефоне. Ваши деньги в безопасности. Введите фразу восстановления, чтобы снова открыть кошелёк.</string>
+    <string name="onboarding_old_address">Кошелёк на этом телефоне</string>
+    <string name="onboarding_old_enter_phrase">Ввести фразу восстановления</string>
+    <string name="onboarding_old_start_new">Начать с новым кошельком</string>
+    <string name="onboarding_replace_title">Удалить старый кошелёк?</string>
+    <string name="onboarding_replace_body">Кошелёк на этом телефоне будет удалён. Без его фразы восстановления или копии на Google Drive деньги с него не вернуть.</string>
+    <string name="onboarding_replace_confirm">Удалить и продолжить</string>
+    <string name="onboarding_replace_cancel">Отмена</string>
 </resources>

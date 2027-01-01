@@ -97,11 +97,11 @@ internal object BackupCipher {
         require(phrase.size < PADDED_BYTES) { "Phrase too long" }
 
         val backupKey = ByteArray(KEY_BYTES).also(random::nextBytes)
-        val salt = ByteArray(PinKdf.SALT_BYTES).also(random::nextBytes)
+        val salt = ByteArray(PasswordKdf.SALT_BYTES).also(random::nextBytes)
         val wrapNonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
         val bodyNonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
 
-        val kek = PinKdf.derive(password, salt, iterations)
+        val kek = PasswordKdf.derive(password, salt, iterations)
         val slotHeader = ByteArrayOutputStream().also {
             DataOutputStream(it).apply {
                 writeInt(iterations)
@@ -164,13 +164,13 @@ internal object BackupCipher {
             val slotIn = DataInputStream(ByteArrayInputStream(slot))
             val iterations = slotIn.readInt()
             if (iterations !in 1..iterationsCap) return Opened.Damaged
-            val salt = ByteArray(PinKdf.SALT_BYTES).also(slotIn::readFully)
+            val salt = ByteArray(PasswordKdf.SALT_BYTES).also(slotIn::readFully)
             val wrapNonce = ByteArray(NONCE_BYTES).also(slotIn::readFully)
             val wrapped = ByteArray(slotIn.available()).also(slotIn::readFully)
             val slotHeader = slot.copyOfRange(0, slot.size - wrapped.size)
 
             fun unwrap(candidate: CharArray): ByteArray? {
-                val kek = PinKdf.derive(candidate, salt, iterations)
+                val kek = PasswordKdf.derive(candidate, salt, iterations)
                 return try {
                     gcm(Cipher.DECRYPT_MODE, kek, wrapNonce, MAGIC + VERSION + slotHeader, wrapped)
                 } catch (_: GeneralSecurityException) {

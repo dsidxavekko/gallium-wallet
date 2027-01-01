@@ -11,12 +11,6 @@ internal object LaunchRules {
      */
     fun replayedFromRecents(flags: Int): Boolean = flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
 
-    /**
-     * Whether a tap on a widget button or a reminder is kept. Both belong to the real wallet: in an open decoy they are
-     * dropped, but on the lock screen the PIN has yet to say which wallet opens, whichever was open before.
-     */
-    fun keepsWalletTap(decoyWasOpenLast: Boolean, locked: Boolean): Boolean = locked || !decoyWasOpenLast
-
     /** Onboarding restored from saved state although its wallet is already stored: it must give way to Home. */
     fun staleOnboarding(startedWithWallet: Boolean, onOnboarding: Boolean): Boolean = startedWithWallet && onOnboarding
 

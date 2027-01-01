@@ -19,7 +19,6 @@ class ScheduledReminderTest {
         "plan-1", 5042002, Asset.USDC, EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8"), Asset.USDC.parse("5")!!, 1_000,
     )
     private val shown = mutableListOf<ScheduledTransfer>()
-    private var decoy = false
 
     private fun store(get: () -> ScheduledTransfer?) = object : ScheduledTransfers {
         override val transfers: StateFlow<List<ScheduledTransfer>> = MutableStateFlow(emptyList())
@@ -30,7 +29,7 @@ class ScheduledReminderTest {
     }
 
     private fun run(store: ScheduledTransfers) = runBlocking {
-        remind("plan-1", store, chainId = 5042002, isDecoy = { decoy }, show = { shown.add(it) })
+        remind("plan-1", store, chainId = 5042002, show = { shown.add(it) })
     }
 
     @Test
@@ -47,14 +46,5 @@ class ScheduledReminderTest {
     @Test
     fun aFileThatCannotBeReadKeepsTheReminder() {
         assertFalse(run(store { throw IOException("no key") }))
-    }
-
-    /** The decoy has no such transfer: its empty answer must not use up the real wallet's reminder. */
-    @Test
-    fun theDecoyOpenedWhileReadingKeepsTheReminder() {
-        assertFalse(run(store { null.also { decoy = true } }))
-        decoy = false
-        assertFalse(run(store { transfer.also { decoy = true } }))
-        assertTrue(shown.isEmpty())
     }
 }

@@ -50,32 +50,6 @@ class WidgetStoreTest {
         assertEquals(WidgetState(balance = null, updatedAt = 0, hidden = true), store.state(CHAIN).first())
     }
 
-    @Test
-    fun anOlderDecoyHidesTheNumberOnceAndTheEyeWinsAfterwards() = runBlocking {
-        store.hideOnce(true)
-        assertEquals(true, store.state(CHAIN).first().hidden)
-        store.toggleHidden()
-        store.hideOnce(true)
-        assertEquals(false, store.state(CHAIN).first().hidden)
-    }
-
-    @Test
-    fun theMarkIsTheSameWithoutADecoy() = runBlocking {
-        store.hideOnce(false)
-        assertEquals(false, store.state(CHAIN).first().hidden)
-        assertEquals(setOf("asked"), dataStore.data.first().asMap().keys.map { it.name }.toSet())
-    }
-
-
-    @Test
-    fun hidingTwiceStaysHiddenUntilTheEye() = runBlocking {
-        store.save(CHAIN, "$12.50", now = 1_000)
-        store.hide()
-        store.hide()
-        assertEquals(true, store.state(CHAIN).first().hidden)
-        store.toggleHidden()
-        assertEquals(false, store.state(CHAIN).first().hidden)
-    }
 
     private companion object {
         const val CHAIN = 5042002L

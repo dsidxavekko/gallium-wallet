@@ -23,7 +23,6 @@ import app.gallium.wallet.core.crypto.SeedPhrase
 import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.crypto.SignedTransactionFields
 import app.gallium.wallet.core.crypto.TransactionSigner
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.PaymentNotes
 import app.gallium.wallet.core.data.PinCheck
@@ -157,7 +156,6 @@ class SendNotesTest {
             noteRecipients = NoteRecipients(node, explorer, network),
             paymentNotes = notes,
             addressRiskApi = ControlledRiskApi(isAvailable = false),
-            profile = ActiveProfile(),
             settings = FakeSettings(),
         )
         dispatcher.scheduler.runCurrent()

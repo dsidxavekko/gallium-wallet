@@ -29,7 +29,7 @@ class SafetyCheckTest {
         assertEquals(SafetyStatus.Attention, of(facts.copy(backup = BackupCheckState(checkedAt = now - limit)))[SafetyItem.PhraseCheck])
     }
 
-    /** The decoy wallet, on a network without history: nothing it doesn't have is mentioned. */
+    /** No sensor, a network without history: what can't be done is not mentioned. */
     @Test
     fun whatDoesNotApplyIsNotListed() =
         assertEquals(setOf(SafetyItem.ScreenLock), of(SafetyFacts(true, null, null, null, null)).keys)

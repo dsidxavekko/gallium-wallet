@@ -2,14 +2,11 @@ package app.gallium.wallet.core.data
 
 import app.gallium.wallet.core.crypto.EvmAddress
 import java.io.File
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -30,8 +27,8 @@ class NoteKeyStoreTest {
 
     private fun hex(text: String) = text.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
-    private fun TestScope.store(file: File, profile: MutableStateFlow<WalletProfile> = MutableStateFlow(WalletProfile.REAL)) =
-        FileNoteKeys({ file }, PlainSealer, StandardTestDispatcher(testScheduler), profile)
+    private fun TestScope.store(file: File) =
+        FileNoteKeys(file, PlainSealer, StandardTestDispatcher(testScheduler))
 
     @Test
     fun aKeyIsReadBackByANewStore() = runTest {
@@ -45,15 +42,5 @@ class NoteKeyStoreTest {
         val bytes = NoteKeyCodec.encode(mapOf(bob to aliceKey))
         assertEquals(emptyMap<EvmAddress, ByteArray>(), NoteKeyCodec.decode(bytes))
         assertEquals(emptyMap<EvmAddress, ByteArray>(), NoteKeyCodec.decode("garbage\n0x12 34".encodeToByteArray()))
-    }
-
-    @Test
-    fun theDecoyNeverWritesAFile() = runTest {
-        val file = folder.root.resolve("keys")
-        val store = store(file, MutableStateFlow(WalletProfile.DECOY))
-        store.put(alice, aliceKey)
-        assertArrayEquals(aliceKey, store.get(alice))
-        assertNull(store.get(bob))
-        assertFalse(file.exists())
     }
 }

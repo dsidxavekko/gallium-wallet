@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Volgend woord</string>
     <string name="onboarding_restore_ask_again">Opnieuw vragen</string>
+    <string name="onboarding_old_title">Herstel je wallet</string>
+    <string name="onboarding_old_body">Deze versie van Gallium bewaart je pincode op een nieuwe manier, dus de oude pincode opent de wallet op deze telefoon niet meer. Je geld is veilig. Voer je herstelzin in om de wallet weer te openen.</string>
+    <string name="onboarding_old_address">Wallet op deze telefoon</string>
+    <string name="onboarding_old_enter_phrase">Herstelzin invoeren</string>
+    <string name="onboarding_old_start_new">Beginnen met een nieuwe wallet</string>
+    <string name="onboarding_replace_title">Oude wallet verwijderen?</string>
+    <string name="onboarding_replace_body">De wallet op deze telefoon wordt verwijderd. Zonder de herstelzin of een back-up in Google Drive kun je het geld niet terugkrijgen.</string>
+    <string name="onboarding_replace_confirm">Verwijderen en doorgaan</string>
+    <string name="onboarding_replace_cancel">Annuleren</string>
 </resources>

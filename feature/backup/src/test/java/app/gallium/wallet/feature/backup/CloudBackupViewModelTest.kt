@@ -69,10 +69,10 @@ class CloudBackupViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(isDecoy: () -> Boolean = { false }): CloudBackupViewModel {
+    private fun TestScope.viewModel(): CloudBackupViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
-        return CloudBackupViewModel(Vault(phrase), CloudBackup(cloud, dispatcher, iterations = 1000), { marks += it }, { 7_000L }, dispatcher, isDecoy)
+        return CloudBackupViewModel(Vault(phrase), CloudBackup(cloud, dispatcher, iterations = 1000), { marks += it }, { 7_000L }, dispatcher)
     }
 
     private fun TestScope.toPasswordStep(vm: CloudBackupViewModel, pin: String = "482915") {
@@ -105,13 +105,6 @@ class CloudBackupViewModelTest {
         assertEquals(CloudStep.Connecting, vm.step.value)
         vm.onGoogleToken("tok")
         assertEquals(CloudStep.Unlock, vm.step.value)
-    }
-
-    @Test
-    fun theDecoyWalletCannotStartABackup() = runTest {
-        val vm = viewModel(isDecoy = { true })
-        vm.onContinue()
-        assertEquals(CloudStep.Intro, vm.step.value)
     }
 
     @Test

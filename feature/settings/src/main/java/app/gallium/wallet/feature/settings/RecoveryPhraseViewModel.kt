@@ -2,7 +2,6 @@ package app.gallium.wallet.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.data.SigningApproval
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,18 +29,16 @@ sealed interface PhraseStep {
 @HiltViewModel
 class RecoveryPhraseViewModel internal constructor(
     seedVault: SeedVault,
-    private val active: ActiveProfile,
     io: CoroutineDispatcher,
 ) : ViewModel() {
 
-    @Inject constructor(seedVault: SeedVault, active: ActiveProfile) : this(seedVault, active, Dispatchers.IO)
+    @Inject constructor(seedVault: SeedVault) : this(seedVault, Dispatchers.IO)
 
     private val _step = MutableStateFlow<PhraseStep>(PhraseStep.Warning)
     val step: StateFlow<PhraseStep> = _step.asStateFlow()
 
     val approval = SigningApproval(seedVault, viewModelScope, io) { phrase ->
-        // The decoy never offers this screen; if it is reached anyway, show nothing.
-        if (!active.isDecoy) _step.value = PhraseStep.Words(phrase.words)
+        _step.value = PhraseStep.Words(phrase.words)
     }
 
     /** Leaves the words (the app went to the background, or the person is done): back to the warning. */

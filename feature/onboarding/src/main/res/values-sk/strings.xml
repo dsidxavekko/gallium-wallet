@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Ďalšie slovo</string>
     <string name="onboarding_restore_ask_again">Opýtať sa znova</string>
+    <string name="onboarding_old_title">Obnovte svoju peňaženku</string>
+    <string name="onboarding_old_body">Táto verzia Gallium ukladá PIN novým spôsobom, takže starý PIN už peňaženku v tomto telefóne neotvorí. Vaše peniaze sú v bezpečí. Zadajte frázu na obnovenie a peňaženku znova otvoríte.</string>
+    <string name="onboarding_old_address">Peňaženka v tomto telefóne</string>
+    <string name="onboarding_old_enter_phrase">Zadať frázu na obnovenie</string>
+    <string name="onboarding_old_start_new">Začať s novou peňaženkou</string>
+    <string name="onboarding_replace_title">Odstrániť starú peňaženku?</string>
+    <string name="onboarding_replace_body">Peňaženka v tomto telefóne bude odstránená. Bez jej frázy na obnovenie alebo zálohy na Google Drive sa peniaze nedajú získať späť.</string>
+    <string name="onboarding_replace_confirm">Odstrániť a pokračovať</string>
+    <string name="onboarding_replace_cancel">Zrušiť</string>
 </resources>

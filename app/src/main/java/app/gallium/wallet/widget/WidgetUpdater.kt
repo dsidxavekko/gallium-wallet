@@ -11,7 +11,6 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.gallium.wallet.core.chain.ArcNetwork
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.WidgetBalance
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -49,14 +48,12 @@ class WidgetUpdater @Inject constructor(
     private val balance: WidgetBalance,
     private val store: WidgetStore,
     private val network: ArcNetwork,
-    private val profile: ActiveProfile,
 ) {
     private val scope = backgroundScope(Dispatchers.Default)
 
     /** Reads the balance and redraws every widget. Offline, the last number stays with its time. */
     suspend fun refresh() {
-        // The balance of the decoy wallet must never reach the home screen.
-        if (profile.isDecoy || !anyPlaced()) return
+        if (!anyPlaced()) return
         try {
             balance.load()?.let { store.save(network.chainId, it, System.currentTimeMillis()) }
         } catch (e: CancellationException) {
@@ -70,22 +67,6 @@ class WidgetUpdater @Inject constructor(
     /** Fire-and-forget [refresh], for places that can't wait (the app going to the background). */
     fun refreshSoon() {
         scope.launch { refresh() }
-    }
-
-    /** Puts dots in place of the number on every widget, until the person taps the eye. */
-    fun hideBalance() {
-        scope.launch {
-            store.hide()
-            BalanceWidget().updateAll(context)
-        }
-    }
-
-    /** [hideBalance], but only if [hide] and only the first time this is ever asked: see [WidgetStore.hideOnce]. */
-    fun hideBalanceOnce(hide: Boolean) {
-        scope.launch {
-            store.hideOnce(hide)
-            if (hide) BalanceWidget().updateAll(context)
-        }
     }
 
     /** The first widget was placed. */

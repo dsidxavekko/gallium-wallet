@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Kata berikutnya</string>
     <string name="onboarding_restore_ask_again">Tanya lagi</string>
+    <string name="onboarding_old_title">Pulihkan dompet Anda</string>
+    <string name="onboarding_old_body">Versi Gallium ini menyimpan PIN dengan cara baru, jadi PIN lama tidak lagi membuka dompet di ponsel ini. Uang Anda aman. Masukkan frasa pemulihan untuk membuka dompet lagi.</string>
+    <string name="onboarding_old_address">Dompet di ponsel ini</string>
+    <string name="onboarding_old_enter_phrase">Masukkan frasa pemulihan</string>
+    <string name="onboarding_old_start_new">Mulai dengan dompet baru</string>
+    <string name="onboarding_replace_title">Hapus dompet lama?</string>
+    <string name="onboarding_replace_body">Dompet di ponsel ini akan dihapus. Tanpa frasa pemulihannya atau cadangan Google Drive, uangnya tidak bisa dikembalikan.</string>
+    <string name="onboarding_replace_confirm">Hapus dan lanjutkan</string>
+    <string name="onboarding_replace_cancel">Batal</string>
 </resources>

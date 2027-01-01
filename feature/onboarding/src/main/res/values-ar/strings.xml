@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">حسنًا</string>
     <string name="onboarding_import_next_word">الكلمة التالية</string>
     <string name="onboarding_restore_ask_again">اطلب مرة أخرى</string>
+    <string name="onboarding_old_title">استعد محفظتك</string>
+    <string name="onboarding_old_body">يحفظ هذا الإصدار من Gallium رمز PIN بطريقة جديدة، لذلك لم يعد الرمز القديم يفتح المحفظة على هذا الهاتف. أموالك في أمان. أدخل عبارة الاسترداد لفتح المحفظة من جديد.</string>
+    <string name="onboarding_old_address">المحفظة على هذا الهاتف</string>
+    <string name="onboarding_old_enter_phrase">إدخال عبارة الاسترداد</string>
+    <string name="onboarding_old_start_new">البدء بمحفظة جديدة</string>
+    <string name="onboarding_replace_title">هل تريد حذف المحفظة القديمة؟</string>
+    <string name="onboarding_replace_body">ستُحذف المحفظة الموجودة على هذا الهاتف. من دون عبارة الاسترداد الخاصة بها أو نسخة احتياطية على Google Drive لا يمكن استعادة أموالها.</string>
+    <string name="onboarding_replace_confirm">حذف ومتابعة</string>
+    <string name="onboarding_replace_cancel">إلغاء</string>
 </resources>

@@ -109,32 +109,10 @@ class SecuritySelfCheckTest {
         assertNone("BigInteger.TWO (API 33, the app supports 31)", code.flatMap { Rules.hits(it, Rules.BIG_INTEGER_TWO, "BigInteger.TWO") })
     }
 
-    // --- a second wallet must not be named as one on the device ---
-
-    @Test
-    fun filesStoresAndKeyAliasesDoNotGiveAwayAHiddenWallet() {
-        val named = Rules.REVEALING_NAME
-        val storage = Rules.STORAGE_NAMING
-        // Identifiers inside string templates ("$DECOY_SUFFIX.x") are code, not part of the name.
-        fun line(text: String) = text.replace(Regex("""\$\{[^}]*\}|\$\w+"""), "").let { named.containsMatchIn(it) && storage.containsMatchIn(it) }
-        assertTrue(line("File(dir, \"decoy.enc\")"))
-        assertTrue(line("const val ALIAS = \"gallium_duress_key\""))
-        assertTrue(line("preferencesDataStore(name = \"fake_wallet\")"))
-        assertTrue(!line("File(dir, \"${'$'}DECOY_SUFFIX.enc\")"))
-        assertTrue(!line("const val DECOY_DIR = \"w2\""))
-        assertTrue(!line("class DecoyWallet // Keystore alias is neutral"))
-        val findings = code.flatMap { file ->
-            file.lines.mapIndexedNotNull { index, text ->
-                if (!Rules.isComment(text) && line(text)) Finding("${file.path}:${index + 1}", "names a hidden wallet: ${text.trim().take(100)}") else null
-            }
-        }
-        assertNone("file, DataStore or Keystore names that mention a decoy", findings)
-    }
-
     // --- the phrase stays where it belongs ---
 
     /** Where a phrase may be turned into one piece of text or a list of words. Anything new here needs a review. */
-    private val phraseAllowed = listOf("core/crypto/", "core/data/", "feature/onboarding/", "feature/backup/", "feature/settings/src/main/java/app/gallium/wallet/feature/settings/Decoy", "feature/settings/src/main/java/app/gallium/wallet/feature/settings/RecoveryPhrase")
+    private val phraseAllowed = listOf("core/crypto/", "core/data/", "feature/onboarding/", "feature/backup/", "feature/settings/src/main/java/app/gallium/wallet/feature/settings/RecoveryPhrase")
 
     @Test
     fun theRecoveryPhraseIsOnlyReadInTheModulesThatNeedIt() {
@@ -173,8 +151,7 @@ class SecuritySelfCheckTest {
     fun theRecoveryPhraseIsNeverPutOnTheClipboardByThePhraseScreens() {
         val files = code.filter(::handlesSecrets)
         assertTrue("found only ${files.size} files that handle the phrase or a PIN", files.size >= 10)
-        assertTrue(files.any { it.path.endsWith("/DecoyScreen.kt") })
-        // Such a screen may copy an address (the decoy wallet's own, for example), nothing else: the copied value has to
+        // Such a screen may copy an address nothing else: the copied value has to
         // be an EvmAddress's checksummed text, on the same line.
         val findings = files.flatMap { file ->
             file.lines.mapIndexedNotNull { index, line ->
@@ -222,8 +199,8 @@ class SecuritySelfCheckTest {
         // The derivation must keep seeing the known steps.
         val known = listOf(
             "OnboardingStep.ShowPhrase", "OnboardingStep.Verify", "OnboardingStep.Import", "OnboardingStep.CreatePin", "OnboardingStep.ConfirmPin",
-            "OnboardingStep.RestorePassword", "BackupStep.Question", "CloudStep.Password", "DecoyStep.ShowPhrase", "DecoyStep.NewPin",
-            "DecoyStep.ConfirmPin", "DecoyStep.CheckPin", "SecurityStep.NewPin", "SecurityStep.ConfirmNewPin", "SecurityStep.CurrentPin",
+            "OnboardingStep.RestorePassword", "BackupStep.Question", "CloudStep.Password",
+            "SecurityStep.NewPin", "SecurityStep.ConfirmNewPin", "SecurityStep.CurrentPin",
             "OnboardingStep.ConfirmImport", "PhraseStep.Words",
         )
         assertNone("the step scan no longer sees these steps", (known - checked.toSet()).map { Finding("SecuritySelfCheckTest", it) })
@@ -498,10 +475,7 @@ class SecuritySelfCheckTest {
         "org.jetbrains.kotlinx:kotlinx-serialization-json", "com.squareup.okhttp3:okhttp", "com.google.zxing:core",
         // keys and signing: changing this one needs a talk first (CLAUDE.md)
         "com.trustwallet:wallet-core",
-        // the PIN vault (duress-vault, a local AAR in core/data/libs) calls its native library through JNA; JNA itself
-        // only loads and calls native code, it has no network or storage of its own
-        "net.java.dev.jna:jna",
-        // payment notes: secp256k1 ECDH and public-key recovery inside core:crypto only (Android's providers lack the curve)
+        // the PIN hash (Argon2id), and for payment notes secp256k1 ECDH and public-key recovery inside core:crypto only (Android's providers lack the curve)
         "org.bouncycastle:bcprov-jdk18on",
         // cloud backup: only asks Google for a short-lived token with the drive.appdata scope; it never sees the phrase
         // (the encrypted file goes to Drive over our own OkHttp calls)
@@ -519,16 +493,6 @@ class SecuritySelfCheckTest {
     private val reviewedPlugins = setOf(
         "com.android.application", "com.android.library", "org.jetbrains.kotlin.plugin.compose", "org.jetbrains.kotlin.plugin.serialization",
         "com.google.devtools.ksp", "com.google.dagger.hilt.android", "io.github.takahirom.roborazzi",
-    )
-
-    /**
-     * Archives committed to the repository and used as file dependencies (dependency verification does not cover them).
-     * Each is pinned by a `<file>.sha256` next to it, checked here and by core:data's verifyLocalLibraries task.
-     */
-    private val reviewedLocalArchives = setOf(
-        // duress-vault 0.1.0-alpha.10: the PIN vault of both wallets (native code through JNA). Release asset of
-        // github.com/dsidxavekko/duress-vault, checked against its SHA256SUMS and `gh attestation verify`.
-        "core/data/libs/duress-android-0.1.0-alpha.10.aar",
     )
 
     /**
@@ -551,7 +515,7 @@ class SecuritySelfCheckTest {
         "org.jetbrains:annotations", "org.jspecify:jspecify",
         // keys and signing
         "com.trustwallet:wallet-core", "com.trustwallet:wallet-core-proto", "com.google.protobuf:protobuf-javalite",
-        "org.bouncycastle:bcprov-jdk18on", "net.java.dev.jna:jna",
+        "org.bouncycastle:bcprov-jdk18on",
         // network, QR, Kotlin
         "com.squareup.okhttp3:okhttp", "com.squareup.okhttp3:okhttp-android", "com.squareup.okio:okio", "com.squareup.okio:okio-jvm",
         "com.google.zxing:core",
@@ -583,7 +547,7 @@ class SecuritySelfCheckTest {
     }
 
     @Test
-    fun dependenciesComeOnlyFromTheCatalogOrPinnedArchives() {
+    fun dependenciesComeOnlyFromTheCatalog() {
         val scripts = repo.buildFiles().filter { Rules.isBuildScript(it.path) }
         // An inline "group:name:version" or a plugin id outside the catalog skips the review above.
         val inline = Regex("""\b(implementation|api|compileOnly|runtimeOnly|ksp|kapt|annotationProcessor|\w+Implementation|\w+Api|classpath)\s*\(\s*"[^"]*:[^"]*"""")
@@ -592,30 +556,15 @@ class SecuritySelfCheckTest {
             "dependencies and plugins must come from gradle/libs.versions.toml",
             scripts.flatMap { Rules.hits(it, inline, "inline coordinate") + Rules.hits(it, pluginById, "plugin outside the catalog") },
         )
-        // File dependencies: only reviewed archives, each pinned by its SHA-256.
-        val used = scripts.flatMap { script ->
-            val dir = script.path.substringBeforeLast('/', "")
-            Rules.FILE_DEPENDENCY.findAll(script.text).map { java.io.File(if (dir.isEmpty()) it.groupValues[1] else "$dir/${it.groupValues[1]}").normalize().invariantSeparatorsPath }.toList()
-        }.toSet()
-        assertTrue("the duress-vault AAR is a file dependency", used.isNotEmpty())
-        assertNone("a file dependency nobody reviewed", (used - reviewedLocalArchives).map { Finding("build scripts", it) })
+        // Dependency verification does not cover file dependencies, so there are none.
+        assertNone("a file dependency", scripts.filter { Rules.FILE_DEPENDENCY.containsMatchIn(it.text) }.map { Finding(it.path, "files(…)") })
         assertNone(
-            "a fileTree dependency ships whatever is in the folder: name each reviewed archive with files(\"…\")",
+            "a fileTree dependency ships whatever is in the folder",
             scripts.filter { Rules.hasFileTreeDependency(it.text) }.map { Finding(it.path, "fileTree in dependencies") },
         )
-        // Every committed archive (except the Gradle wrapper, which setup-gradle validates) is reviewed and pinned.
+        // The Gradle wrapper is validated by setup-gradle.
         val archives = repo.allPaths().filter { (it.endsWith(".aar") || it.endsWith(".jar")) && it != "gradle/wrapper/gradle-wrapper.jar" }
-        assertNone("a committed archive nobody reviewed", (archives.toSet() - reviewedLocalArchives).map { Finding(it, "not in reviewedLocalArchives") })
-        for (path in reviewedLocalArchives) {
-            val archive = java.io.File(repo.root, path)
-            val pin = java.io.File(repo.root, "$path.sha256")
-            assertTrue("$path.sha256 is missing", pin.isFile)
-            val expected = pin.readText().trim().substringBefore(' ').lowercase()
-            val actual = java.security.MessageDigest.getInstance("SHA-256").digest(archive.readBytes()).joinToString("") { "%02x".format(it) }
-            assertEquals("$path does not match its pinned SHA-256", expected, actual)
-        }
-        val verifier = repo.file("core/data/build.gradle.kts").text
-        assertTrue("core:data must check its archives before building", "verifyLocalLibraries" in verifier && Regex("""named\("preBuild"\)\s*\{\s*dependsOn\(verifyLocalLibraries\)""").containsMatchIn(verifier))
+        assertNone("a committed archive", archives.map { Finding(it, "a binary nobody can review") })
     }
 
     @Test
@@ -665,8 +614,6 @@ class SecuritySelfCheckTest {
             "-keep class wallet.core.jni.** { *; }",
             "-keep class wallet.core.java.** { *; }",
             "-keep class * extends com.google.protobuf.GeneratedMessageLite { <fields>; }",
-            "-keep class com.sun.jna.** { *; }",
-            "-keep class uniffi.duress_ffi.** { *; }",
             "-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }",
         )) {
             assertTrue("app/proguard-rules.pro lost: $keep", keep in rules)

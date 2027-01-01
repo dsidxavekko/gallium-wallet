@@ -1,8 +1,6 @@
 package app.gallium.wallet.feature.settings
 
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppLock
-import app.gallium.wallet.core.data.WalletProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -27,13 +25,11 @@ class SecurityViewModelTest {
     private fun TestScope.viewModel(
         vault: FakeVault,
         biometrics: Boolean = true,
-        active: ActiveProfile = ActiveProfile(),
-        decoy: FakeDecoy = FakeDecoy(vault, active),
         lock: AppLock = AppLock(vault).apply { unlock() },
     ): SecurityViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
-        return SecurityViewModel(vault, decoy, active, biometrics, dispatcher, lock.locked)
+        return SecurityViewModel(vault, biometrics, dispatcher, lock.locked)
     }
 
     private fun SecurityViewModel.type(digits: String) = digits.forEach(::onDigit)
@@ -93,7 +89,7 @@ class SecurityViewModelTest {
         vm.onBiometricsConfirmed(vault.biometricCipherForEnroll())
         advanceUntilIdle()
         assertEquals("482915", vault.enabledWith)
-        assertEquals(SecurityStep.Overview(biometricsOn = true, biometricsAvailable = true, notice = SecurityNotice.BiometricsOn, decoyEntry = true), vm.step.value)
+        assertEquals(SecurityStep.Overview(biometricsOn = true, biometricsAvailable = true, notice = SecurityNotice.BiometricsOn), vm.step.value)
     }
 
     @Test
@@ -105,7 +101,7 @@ class SecurityViewModelTest {
         advanceUntilIdle()
         vm.onBiometricsCancelled()
         assertFalse(vault.bio)
-        assertEquals(SecurityStep.Overview(biometricsOn = false, biometricsAvailable = true, decoyEntry = true), vm.step.value)
+        assertEquals(SecurityStep.Overview(biometricsOn = false, biometricsAvailable = true), vm.step.value)
     }
 
     @Test
@@ -132,79 +128,6 @@ class SecurityViewModelTest {
         assertTrue(vm.onBack())
         assertTrue(vm.step.value is SecurityStep.Overview)
         assertFalse(vm.onBack())
-    }
-
-    @Test
-    fun aNewPinThatOpensTheDecoyIsRefusedWithoutSayingWhy() = runTest {
-        val vault = FakeVault()
-        val decoy = FakeDecoy(vault).apply { exists = true; decoyPin = "730264" }
-        val vm = viewModel(vault, decoy = decoy)
-        vm.onChangePin()
-        vm.type("482915")
-        advanceUntilIdle()
-        vm.type("730264")
-        advanceUntilIdle()
-        assertEquals(SecurityStep.NewPin(taken = true), vm.step.value)
-        assertTrue(vault.changes.isEmpty())
-    }
-
-    @Test
-    fun insideTheDecoyANewPinEqualToTheRealOneIsRefused() = runTest {
-        val real = FakeVault(pin = "482915")
-        val active = ActiveProfile().apply { set(WalletProfile.DECOY) }
-        val vm = viewModel(real, active = active)
-        vm.onChangePin()
-        vm.type("482915")
-        advanceUntilIdle()
-        vm.type("482915")
-        advanceUntilIdle()
-        assertEquals(SecurityStep.NewPin(taken = true), vm.step.value)
-    }
-
-    @Test
-    fun withADecoyTheOverviewSaysSoAndFingerprintStaysOff() = runTest {
-        val vault = FakeVault()
-        val decoy = FakeDecoy(vault).apply { exists = true }
-        val vm = viewModel(vault, decoy = decoy)
-        val overview = vm.step.value as SecurityStep.Overview
-        assertTrue(overview.decoyEntry)
-        assertTrue(overview.decoyExists)
-    }
-
-    @Test
-    fun theDecoyEntryIsHiddenWhileTheDecoyIsOpen() = runTest {
-        val vault = FakeVault()
-        val active = ActiveProfile().apply { set(WalletProfile.DECOY) }
-        val decoy = FakeDecoy(vault, active).apply { exists = true }
-        val vm = viewModel(vault, active = active, decoy = decoy)
-        val overview = vm.step.value as SecurityStep.Overview
-        assertFalse(overview.decoyEntry)
-        assertFalse(overview.decoyExists)
-        // Biometrics can't be turned on from inside the decoy either.
-        assertFalse(overview.biometricsAvailable)
-        // ... without telling the person to add a fingerprint the phone already has.
-        assertTrue(overview.biometricsBlocked)
-        vm.onBiometricsSwitch(true)
-        assertTrue(vm.step.value is SecurityStep.Overview)
-    }
-
-    @Test
-    fun aPauseAfterWrongTriesIsNotReportedAsATakenPin() = runTest {
-        val vault = FakeVault()
-        val decoy = FakeDecoy(vault).apply { exists = true; decoyPin = "730264" }
-        val vm = viewModel(vault, decoy = decoy)
-        vm.onChangePin()
-        vm.type("482915")
-        advanceUntilIdle()
-        decoy.pausedFor = 30_000
-        vm.type("613947")
-        advanceUntilIdle()
-        assertEquals(SecurityStep.NewPin(paused = true), vm.step.value)
-        // Once the pause is over the same free PIN goes through.
-        decoy.pausedFor = null
-        vm.type("613947")
-        advanceUntilIdle()
-        assertEquals(SecurityStep.ConfirmNewPin(), vm.step.value)
     }
 
     @Test

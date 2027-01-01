@@ -4,9 +4,7 @@ import app.gallium.wallet.core.chain.Abi
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.chain.Asset
 import app.gallium.wallet.core.chain.AssetBalances
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ExchangeRates
-import app.gallium.wallet.core.data.WalletProfile
 import app.gallium.wallet.core.data.SeenBalances
 import app.gallium.wallet.core.data.SeenMark
 import app.gallium.wallet.core.data.AccentColor
@@ -78,13 +76,12 @@ class HomeViewModelTest {
         explorer: ExplorerApi? = null,
         visibility: TokenVisibility? = null,
         appLock: AppLock? = null,
-        profile: ActiveProfile? = null,
         noteRecipients: NoteRecipients? = null,
         noticeApi: NoticeApi? = null,
         appVersion: String? = "0.9.1",
         seen: SeenBalances? = null,
     ) = HomeViewModel(
-        Vault(vaultAddress), rpc, AssetBalances(rpc), null, rates, settings, dispatcher, explorer, visibility, appLock, profile, { clock },
+        Vault(vaultAddress), rpc, AssetBalances(rpc), null, rates, settings, dispatcher, explorer, visibility, appLock, { clock },
         noteRecipients, noticeApi, appVersion, seen,
     )
 
@@ -461,23 +458,6 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun theDecoyWalletNeverShowsTheBackupCardOrTheDriveOffer() = runTest(dispatcher) {
-        val settings = Settings(Fiat.USD)
-        val profile = ActiveProfile()
-        val vm = viewModel(Rpc { usdc("3") }, settings = settings, profile = profile)
-        advanceUntilIdle()
-        settings.backup.value = BackupCheckState(startedAt = clock - BackupReminder.FIRST_AFTER_DAYS * BackupReminder.DAY_MS)
-        advanceUntilIdle()
-        assertEquals(true, vm.state.value.showBackupCheck)
-
-        profile.set(WalletProfile.DECOY)
-        settings.backup.value = settings.backup.value.copy(startedAt = clock - 2 * BackupReminder.FIRST_AFTER_DAYS * BackupReminder.DAY_MS)
-        advanceUntilIdle()
-        assertEquals(false, vm.state.value.showBackupCheck)
-        assertEquals(false, vm.state.value.offerCloudBackup)
-    }
-
-    @Test
     fun theBackupCardOffersDriveUntilACopyWasSaved() = runTest(dispatcher) {
         val settings = Settings(Fiat.USD)
         val vm = viewModel(Rpc { usdc("3") }, settings = settings)
@@ -502,7 +482,7 @@ class HomeViewModelTest {
             return SeenMark(0, 0, 0)
         }
         override suspend fun shown(mark: SeenMark, balances: Map<Asset, TokenAmount>) {
-            if (fails) throw IllegalStateException("the decoy's store is gone")
+            if (fails) throw IllegalStateException("the store is gone")
             shown += balances
         }
     }
@@ -510,9 +490,8 @@ class HomeViewModelTest {
     @Test
     fun homeTellsTheBackgroundCheckWhatWasShownOnlyWhileMoneyAlertsAreOn() = runTest(dispatcher) {
         val settings = Settings(Fiat.USD)
-        val profile = ActiveProfile()
         val seen = Seen()
-        val vm = viewModel(Rpc { usdc("3") }, settings = settings, profile = profile, seen = seen)
+        val vm = viewModel(Rpc { usdc("3") }, settings = settings, seen = seen)
         vm.refresh()
         advanceUntilIdle()
         assertTrue("alerts are off", seen.shown.isEmpty())
@@ -524,11 +503,6 @@ class HomeViewModelTest {
         assertEquals(Asset.entries.toSet(), seen.shown.single().keys)
         assertEquals(usdc("3"), seen.shown.single()[Asset.USDC])
         assertTrue(Asset.entries.filter { it != Asset.USDC }.all { seen.shown.single().getValue(it).units.signum() == 0 })
-
-        profile.set(WalletProfile.DECOY)
-        vm.refresh()
-        advanceUntilIdle()
-        assertEquals("the decoy wallet has no alerts", 1, seen.shown.size)
     }
 
     @Test
@@ -574,15 +548,6 @@ class HomeViewModelTest {
         vm.refresh()
         advanceUntilIdle()
         assertEquals("a successful load does pause it", 2, asked)
-    }
-
-    @Test
-    fun theDecoyWalletDoesNotStartTheBackupClock() = runTest(dispatcher) {
-        val settings = Settings(Fiat.USD)
-        val profile = ActiveProfile().apply { set(WalletProfile.DECOY) }
-        viewModel(Rpc { usdc("3") }, settings = settings, profile = profile)
-        advanceUntilIdle()
-        assertEquals(null, settings.backup.value.startedAt)
     }
 
     @Test
@@ -733,11 +698,10 @@ class HomeViewModelTest {
         balance: String = "3",
         sent: List<ExplorerTx> = emptyList(),
         settings: Settings = Settings(Fiat.USD),
-        profile: ActiveProfile? = null,
         explorer: Explorer = Explorer(emptyList(), sent),
     ): HomeViewModel {
         val rpc = Rpc(signed = signedByAlice) { usdc(balance) }
-        return viewModel(rpc, vaultAddress = alice, settings = settings, explorer = explorer, profile = profile, noteRecipients = NoteRecipients(rpc, explorer, rpc.network))
+        return viewModel(rpc, vaultAddress = alice, settings = settings, explorer = explorer, noteRecipients = NoteRecipients(rpc, explorer, rpc.network))
     }
 
     @Test
@@ -762,15 +726,6 @@ class HomeViewModelTest {
     @Test
     fun anEmptyWalletIsNotOfferedNotes() = runTest(dispatcher) {
         val vm = notesVm(balance = "0")
-        vm.refresh()
-        advanceUntilIdle()
-        assertFalse(vm.state.value.offerNotes)
-    }
-
-    @Test
-    fun theDecoyWalletIsNotOfferedNotes() = runTest(dispatcher) {
-        val profile = ActiveProfile().also { it.set(WalletProfile.DECOY) }
-        val vm = notesVm(profile = profile)
         vm.refresh()
         advanceUntilIdle()
         assertFalse(vm.state.value.offerNotes)

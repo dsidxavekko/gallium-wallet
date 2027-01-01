@@ -19,6 +19,11 @@ class OnboardingScreenshotTest {
 
     @Test fun welcome() = captureThemes("onboarding_welcome") { WelcomeStep(onCreate = {}, onImport = {}, onRestore = {}) }
 
+    @Test
+    fun oldWallet() = captureThemes("onboarding_old_wallet") {
+        OldWalletStep(EvmAddress("0x58A57ed9d8d624cBD12e2C467D34787555bB1b25"), onImport = {}, onRestore = {}, onCreate = {})
+    }
+
     @Test fun restoreIntro() = captureThemes("onboarding_restore_intro") { RestoreIntroStep(onContinue = {}) }
 
     @Test fun restorePasswordWrong() = captureThemes("onboarding_restore_password") { RestorePasswordStep(wrong = true, onSubmit = {}) }

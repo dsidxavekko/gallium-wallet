@@ -36,7 +36,7 @@ class KeystoreSeedVaultTest {
 
     @Before
     fun clean() {
-        File(context.noBackupFilesDir, "wallet").deleteRecursively()
+        listOf("wallet", "s", "w2").forEach { File(context.noBackupFilesDir, it).deleteRecursively() }
     }
 
     @Test
@@ -230,9 +230,8 @@ class KeystoreSeedVaultTest {
         vault().save(phrase, address, pin.toCharArray())
         val slot = File(context.noBackupFilesDir, "wallet/pin.slot")
         val bytes = slot.readBytes()
-        // Layout: version(1) + salt length(4) + salt(16) + rounds(4)
-        val at = 1 + 4 + PinKdf.SALT_BYTES
-        java.nio.ByteBuffer.wrap(bytes).putInt(at, Int.MAX_VALUE)
+        // Layout: version(1) + memory(4) + passes(4)
+        java.nio.ByteBuffer.wrap(bytes).putInt(5, Int.MAX_VALUE)
         slot.writeBytes(bytes)
 
         val started = System.nanoTime()
@@ -243,5 +242,102 @@ class KeystoreSeedVaultTest {
             // A damaged slot is reported as unreadable storage, never as a wrong PIN, and without running the rounds.
         }
         assertTrue((System.nanoTime() - started) < 5_000_000_000L)
+    }
+
+    private val otherAddress = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
+    private val walletDir get() = File(context.noBackupFilesDir, "wallet")
+    private val oldVault get() = File(context.noBackupFilesDir, "s/c7")
+
+    /** Turns a saved wallet into what Gallium 0.9.0 to 0.11.0 left: the PIN in a vault file instead of pin.slot. */
+    private fun leaveAWalletOfTheOldVault() {
+        vault().save(phrase, address, pin.toCharArray())
+        File(walletDir, "pin.slot").delete()
+        oldVault.apply { parentFile!!.mkdirs() }.writeText("vault")
+        File(walletDir, "history.enc").writeText("history")
+        File(walletDir, "contacts.enc").writeText("contacts")
+    }
+
+    @Test
+    fun aWalletOfTheOldVaultIsRecognisedAndLeftAlone() {
+        leaveAWalletOfTheOldVault()
+        val vault = vault()
+        assertFalse(vault.hasWallet())
+        assertNull(vault.address())
+        assertEquals(OldWallet(address), vault.oldWallet())
+        assertTrue(oldVault.exists())
+    }
+
+    @Test
+    fun aPinSlotOfGallium08IsAnOldWalletToo() {
+        vault().save(phrase, address, pin.toCharArray())
+        File(walletDir, "pin.slot").writeBytes(byteArrayOf(2, 0, 0, 0, 16))
+        assertFalse(vault().hasWallet())
+        assertEquals(OldWallet(address), vault().oldWallet())
+    }
+
+    @Test
+    fun restoringTheOldWalletKeepsItsDataAndRemovesTheVault() {
+        leaveAWalletOfTheOldVault()
+        vault().save(phrase, address, "730264".toCharArray())
+        val restored = vault()
+        assertTrue(restored.hasWallet())
+        assertNull(restored.oldWallet())
+        assertEquals(PinCheck.Ok(phrase), restored.readPhrase("730264".toCharArray()))
+        assertFalse(oldVault.exists())
+        assertTrue(File(walletDir, "history.enc").exists())
+        assertTrue(File(walletDir, "contacts.enc").exists())
+    }
+
+    @Test
+    fun anotherWalletInItsPlaceDoesNotShowItsHistory() {
+        leaveAWalletOfTheOldVault()
+        vault().save(phrase, otherAddress, pin.toCharArray())
+        assertFalse(File(walletDir, "history.enc").exists())
+        assertTrue(File(walletDir, "contacts.enc").exists())
+    }
+
+    @Test
+    fun aSetupCutShortIsNeitherAWalletNorAnOldOne() {
+        vault().save(phrase, address, pin.toCharArray())
+        File(walletDir, "pin.slot").delete()
+        assertFalse(vault().hasWallet())
+        assertNull(vault().oldWallet())
+    }
+
+    /** Never "no wallet": that would offer a fresh start over a wallet that is still there. */
+    @Test
+    fun aDamagedPinSlotIsUnreadableNotAWrongPin() {
+        vault().save(phrase, address, pin.toCharArray())
+        for (bytes in listOf(ByteArray(0), byteArrayOf(9), ByteArray(40) { 3 })) {
+            File(walletDir, "pin.slot").writeBytes(bytes)
+            assertTrue(vault().hasWallet())
+            try {
+                vault().verifyPin(pin.toCharArray())
+                fail("Expected the slot to be refused")
+            } catch (_: WalletUnreadableException) {
+            }
+        }
+    }
+
+    @Test
+    fun aLostKeystoreKeyIsUnreadableNotAWrongPin() {
+        vault().save(phrase, address, pin.toCharArray())
+        java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry("gallium_pin_wrap")
+        try {
+            vault().verifyPin(pin.toCharArray())
+            fail("Expected the wallet to be unreadable")
+        } catch (_: WalletUnreadableException) {
+        }
+    }
+
+    /** Not a test of a limit that differs by phone, only a guard against a cost nobody would wait for. */
+    @Test
+    fun aPinCheckIsQuick() {
+        val vault = vault().apply { save(phrase, address, pin.toCharArray()) }
+        val started = System.nanoTime()
+        vault.verifyPin(pin.toCharArray())
+        val millis = (System.nanoTime() - started) / 1_000_000
+        android.util.Log.i("PinCost", "PIN check: $millis ms")
+        assertTrue("PIN check took $millis ms", millis < 5_000)
     }
 }

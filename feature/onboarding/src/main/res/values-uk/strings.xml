@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Наступне слово</string>
     <string name="onboarding_restore_ask_again">Запитати ще раз</string>
+    <string name="onboarding_old_title">Відновіть гаманець</string>
+    <string name="onboarding_old_body">Ця версія Gallium зберігає PIN по-новому, тому старий PIN більше не відкриває гаманець на цьому телефоні. Ваші гроші в безпеці. Введіть фразу відновлення, щоб знову відкрити гаманець.</string>
+    <string name="onboarding_old_address">Гаманець на цьому телефоні</string>
+    <string name="onboarding_old_enter_phrase">Ввести фразу відновлення</string>
+    <string name="onboarding_old_start_new">Почати з новим гаманцем</string>
+    <string name="onboarding_replace_title">Видалити старий гаманець?</string>
+    <string name="onboarding_replace_body">Гаманець на цьому телефоні буде видалено. Без його фрази відновлення або копії на Google Drive гроші з нього не повернути.</string>
+    <string name="onboarding_replace_confirm">Видалити й продовжити</string>
+    <string name="onboarding_replace_cancel">Скасувати</string>
 </resources>

@@ -142,7 +142,6 @@ fun SettingsRoute(
     val incomingAlerts by viewModel.incomingAlerts.collectAsStateWithLifecycle()
     val suspiciousAlerts by viewModel.suspiciousAlerts.collectAsStateWithLifecycle()
     val simpleMode by viewModel.simpleMode.collectAsStateWithLifecycle()
-    val unsavedChanges by viewModel.unsavedChanges.collectAsStateWithLifecycle()
     val bigPayment by viewModel.bigPayment.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // Android 13+ asks before an app may notify. Turning the switch on without it would do nothing.
@@ -168,7 +167,6 @@ fun SettingsRoute(
         )
     }
     SettingsScreen(
-        unsavedChanges = unsavedChanges,
         incomingAlerts = incomingAlerts,
         onIncomingAlerts = alertSwitch(AlertSwitch.Incoming),
         suspiciousAlerts = suspiciousAlerts,
@@ -184,12 +182,12 @@ fun SettingsRoute(
         onBack = onBack,
         onPermissions = onPermissions,
         onContacts = onContacts,
-        onBackupCheck = onBackupCheck.takeUnless { viewModel.isDecoy },
-        onShowPhrase = onShowPhrase.takeUnless { viewModel.isDecoy },
-        onCloudBackup = onCloudBackup.takeUnless { viewModel.isDecoy },
+        onBackupCheck = onBackupCheck,
+        onShowPhrase = onShowPhrase,
+        onCloudBackup = onCloudBackup,
         onSecurity = onSecurity,
         onAccess = onAccess,
-        onNotes = onNotes.takeUnless { viewModel.isDecoy },
+        onNotes = onNotes,
         onFeedback = onFeedback.takeIf { viewModel.feedbackAvailable },
         onSafety = onSafety,
         bigPayment = bigPayment,
@@ -215,7 +213,7 @@ fun SettingsScreen(
     onTotalCurrency: (Fiat) -> Unit = {},
     onBackupCheck: (() -> Unit)? = {},
     onCloudBackup: (() -> Unit)? = null,
-    /** The "Show recovery phrase" link; null hides it (previews, screenshots, the decoy wallet). */
+    /** The "Show recovery phrase" link; null hides it (previews, screenshots). */
     onShowPhrase: (() -> Unit)? = null,
     accentColor: AccentColor? = AccentColor.WALLPAPER,
     onAccentColor: (AccentColor) -> Unit = {},
@@ -231,12 +229,10 @@ fun SettingsScreen(
     /** The "PIN and fingerprint" link; null hides it (previews, screenshots). */
     onSecurity: (() -> Unit)? = null,
     onAccess: (() -> Unit)? = null,
-    /** The "Receive notes" link; null hides it (previews, screenshots, the decoy wallet). */
+    /** The "Receive notes" link; null hides it (previews, screenshots). */
     onNotes: (() -> Unit)? = null,
-    /** The "Send feedback" link; null hides it (no server, previews, screenshots, the decoy wallet). */
+    /** The "Send feedback" link; null hides it (no server, previews, screenshots). */
     onFeedback: (() -> Unit)? = null,
-    /** A change couldn't be stored: a note at the top says it won't last. */
-    unsavedChanges: Boolean = false,
     /** The "Safety check" link; null hides it (previews, screenshots). */
     onSafety: (() -> Unit)? = null,
     /** The sum from which Send asks once more; [onBigPayment] null hides the row (previews, screenshots). */
@@ -278,14 +274,6 @@ fun SettingsScreen(
         ) {
             // Every tile cascades in once, top to bottom across both groups.
             val cascade = rememberCascade()
-            if (unsavedChanges) {
-                Text(
-                    stringResource(R.string.settings_unsaved),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
             ListGroup {
                 GroupedItem(
                     modifier = Modifier.cascade(cascade, 0),

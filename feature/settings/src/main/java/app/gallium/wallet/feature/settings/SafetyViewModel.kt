@@ -6,11 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gallium.wallet.core.chain.AllowanceScanner
 import app.gallium.wallet.core.chain.ArcNetwork
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.BackupCheckState
 import app.gallium.wallet.core.data.BackupReminder
-import app.gallium.wallet.core.data.DecoyWallet
 import app.gallium.wallet.core.data.SeedVault
 import app.gallium.wallet.core.ui.canUseStrongBiometrics
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -68,16 +66,13 @@ internal object SafetyCheck {
 }
 
 /**
- * Settings → Safety check: what is in order and what is worth doing. It only looks. In the decoy wallet it lists what that
- * wallet's settings have, so nothing hints at another one.
+ * Settings → Safety check: what is in order and what is worth doing. It only looks.
  */
 @HiltViewModel
 class SafetyViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val settings: AppSettings,
     private val vault: SeedVault,
-    private val decoy: DecoyWallet,
-    private val profile: ActiveProfile,
     private val scanner: AllowanceScanner,
     private val network: ArcNetwork,
 ) : ViewModel() {
@@ -101,14 +96,13 @@ class SafetyViewModel @Inject constructor(
     }
 
     private suspend fun facts(permissions: SafetyStatus?): SafetyFacts {
-        val real = !profile.isDecoy
         return withContext(Dispatchers.IO) {
             SafetyFacts(
                 screenLock = context.getSystemService(KeyguardManager::class.java).isDeviceSecure,
-                backup = if (real) settings.backupCheck.first() else null,
-                // Not possible while a decoy exists (a finger can be forced), nor on a phone without a strong sensor.
-                fingerprint = if (real && !decoy.hasDecoy() && canUseStrongBiometrics(context)) vault.isBiometricsEnabled() else null,
-                alerts = if (real) settings.suspiciousAlerts.first() else null,
+                backup = settings.backupCheck.first(),
+                // Not possible on a phone without a strong sensor.
+                fingerprint = if (canUseStrongBiometrics(context)) vault.isBiometricsEnabled() else null,
+                alerts = settings.suspiciousAlerts.first(),
                 permissions = permissions,
             )
         }

@@ -16,11 +16,14 @@ sealed interface PinCheck<out T> {
 }
 
 /**
- * The wallet's storage on this phone can't be opened with any PIN: the vault file is damaged, or the phone's Keystore
- * lost the key the vault was made with. This is not a wrong PIN and is not counted as one. The money is safe on the
+ * The wallet's storage on this phone can't be opened with any PIN: a file is damaged, or the phone's Keystore
+ * lost the key the PIN slot was made with. This is not a wrong PIN and is not counted as one. The money is safe on the
  * network; the way back is the recovery phrase (or a Drive backup) in a fresh install.
  */
 class WalletUnreadableException(cause: Throwable? = null) : Exception("The wallet's storage can't be opened", cause)
+
+/** See [SeedVault.oldWallet]. [address] is null when its file can't be read. */
+data class OldWallet(val address: EvmAddress?)
 
 /**
  * Stores the single wallet of the app: the encrypted seed phrase and its public address.
@@ -34,24 +37,20 @@ interface SeedVault {
     /** Public address of the stored wallet, readable without unlocking. */
     fun address(): EvmAddress?
 
-    /** Encrypts and stores the phrase under [pin]. Fails if a wallet already exists. */
+    /**
+     * The wallet an earlier version of the app left on this phone, which this version can't open with any PIN: it has to
+     * be restored from its phrase. [hasWallet] is false then. Null when there is none.
+     */
+    fun oldWallet(): OldWallet? = null
+
+    /** Encrypts and stores the phrase under [pin]. Fails if a wallet already exists; replaces an [oldWallet]. */
     fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray)
 
-    /** Checks the PIN, counting wrong tries. Only the wallet that is open now is checked. */
-    fun verifyPin(pin: CharArray): PinCheck<Unit>
-
     /**
-     * The lock screen's check: finds which wallet [pin] opens (the real one or, if the person set one up, the decoy),
-     * makes it the active one and tells which. A try that opens neither counts as one wrong PIN.
-     * Throws [WalletUnreadableException] when the storage can't be opened with any PIN.
+     * Checks the PIN, counting wrong tries. Throws [WalletUnreadableException] when the storage can't be opened with
+     * any PIN.
      */
-    fun unlock(pin: CharArray): PinCheck<WalletProfile> = verifyPin(pin).let { check ->
-        when (check) {
-            is PinCheck.Ok -> PinCheck.Ok(WalletProfile.REAL)
-            is PinCheck.Wrong -> check
-            is PinCheck.LockedOut -> check
-        }
-    }
+    fun verifyPin(pin: CharArray): PinCheck<Unit>
 
     /** Decrypts the phrase with the PIN (for signing). Counts wrong tries like [verifyPin]. */
     fun readPhrase(pin: CharArray): PinCheck<SeedPhrase>

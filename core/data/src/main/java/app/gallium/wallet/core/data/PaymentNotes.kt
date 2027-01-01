@@ -61,13 +61,10 @@ internal object PaymentNoteCodec {
 
 /** [PaymentNotes] in one encrypted file, rewritten atomically on every change. */
 class FilePaymentNotes(
-    private val fileOf: () -> File,
+    private val file: File,
     private val sealer: Sealer,
     private val io: CoroutineDispatcher,
-    private val profile: StateFlow<WalletProfile> = NoProfile,
 ) : PaymentNotes {
-
-    constructor(file: File, sealer: Sealer, io: CoroutineDispatcher) : this({ file }, sealer, io)
 
     private val mutex = Mutex()
     private val _notes = MutableStateFlow<Map<String, String>>(emptyMap())
@@ -76,32 +73,20 @@ class FilePaymentNotes(
     /** The file is there but couldn't be read: writing then would wipe what was saved, so a change reads it again first. */
     private var unreadable = false
 
-    /** The wallet whose notes are in [_notes] now; the file and key are resolved for the active wallet on every access. */
-    private var loadedFor: WalletProfile? = null
+    /** Set once the file has been looked at. */
+    private var loaded = false
 
     init {
-        backgroundScope(io).launch {
-            profile.collect {
-                // The other wallet's notes disappear at once; the new ones are read under the lock.
-                if (it != loadedFor) _notes.value = emptyMap()
-                mutex.withLock { sync() }
-            }
-        }
+        backgroundScope(io).launch { mutex.withLock { sync() } }
     }
 
-    /** Under [mutex]: when the active wallet changed, drops the old notes and reads the new wallet's file. */
+    /** Under [mutex]: reads the file, the first time. */
     private suspend fun sync() {
-        val active = profile.value
-        if (loadedFor == active) return
-        _notes.value = emptyMap()
+        if (loaded) return
         val list = read()
         unreadable = list == null
         _notes.value = list.orEmpty()
-        loadedFor = active
-    }
-
-    private fun checkProfile() {
-        if (loadedFor != profile.value) throw IOException("The wallet changed; not writing")
+        loaded = true
     }
 
     override suspend fun awaitLoaded() = mutex.withLock { sync() }
@@ -124,26 +109,21 @@ class FilePaymentNotes(
     }
 
     private suspend fun read(): Map<String, String>? = withContext(io) {
-        val file = AtomicFile(fileOf())
-        if (!file.baseFile.exists()) return@withContext emptyMap()
-        runCatching { PaymentNoteCodec.decode(sealer.open(file.readBounded())) }.getOrNull()
+        val atomic = AtomicFile(file)
+        if (!atomic.baseFile.exists()) return@withContext emptyMap()
+        runCatching { PaymentNoteCodec.decode(sealer.open(atomic.readBounded())) }.getOrNull()
     }
 
     private suspend fun write(notes: Map<String, String>) {
-        checkProfile()
-        // The file and the key are picked for the wallet that is open now; the check after sealing makes sure it
-        // is still the same one, so one wallet's data is never written into the other wallet's file.
-        val target = fileOf()
         withContext(io) {
-            val file = AtomicFile(target)
-            val out = file.startWrite()
+            val atomic = AtomicFile(file)
+            val out = atomic.startWrite()
             try {
                 val sealed = sealer.seal(PaymentNoteCodec.encode(notes))
-                checkProfile()
                 out.write(sealed)
-                file.finishWrite(out)
+                atomic.finishWrite(out)
             } catch (e: Exception) {
-                file.failWrite(out)
+                atomic.failWrite(out)
                 throw e
             }
         }
