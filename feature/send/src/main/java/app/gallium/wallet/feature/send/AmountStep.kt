@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.send
 
+import app.gallium.wallet.core.ui.addressLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,7 +38,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -252,10 +252,7 @@ private fun RecipientChip(to: EvmAddress, name: String?, onClick: () -> Unit) {
         selected = false,
         onClick = onClick,
         label = {
-            Text(
-                stringResource(R.string.send_to_chip, name ?: shortAddress(to)),
-                fontFamily = if (name == null) FontFamily.Monospace else null,
-            )
+            Text(addressLabel(stringResource(R.string.send_to_chip, name ?: shortAddress(to)), shortAddress(to)))
         },
         avatar = name?.let { { ContactAvatar(it, Modifier.size(InputChipDefaults.AvatarSize)) } },
     )

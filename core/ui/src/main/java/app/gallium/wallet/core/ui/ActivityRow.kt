@@ -46,7 +46,8 @@ fun ActivityRow(
         headline = {
             Text(
                 activityTitle(activity, names),
-                maxLines = 1,
+                // Several lines: who it was must stay readable next to a long amount or with a large font.
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.sharedTextWith(SharedKeys.activityTitle(activity.id)),
             )
@@ -100,10 +101,13 @@ fun ActivityIcon(activity: Activity, modifier: Modifier = Modifier) {
     }
 }
 
+/** Word joiners around the dots: a short address moves to the next line whole, never as "0x8626…" and "33C9". */
+private fun unbroken(address: String): String = address.replace("…", "\u2060…\u2060")
+
 /** "Sent to Anna", "Received from 0x15d3…6A65", "Gave permission to XyloRouter". Contact names first, then explorer names. */
 @Composable
 fun activityTitle(activity: Activity, names: Map<EvmAddress, String>): String {
-    val who = if (activity.fromCircle) "Circle" else names[activity.counterparty] ?: shortAddress(activity.counterparty)
+    val who = if (activity.fromCircle) "Circle" else names[activity.counterparty] ?: unbroken(shortAddress(activity.counterparty))
     return when (activity.kind) {
         is Activity.Kind.Sent -> stringResource(R.string.activity_sent_to, who)
         is Activity.Kind.Received -> stringResource(R.string.activity_received_from, who)

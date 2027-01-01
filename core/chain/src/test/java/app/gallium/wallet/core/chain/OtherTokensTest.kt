@@ -74,7 +74,7 @@ class OtherTokensTest {
         )
         assertEquals("1,234.5678 MOON", text(1_234_567_891, 6))
         assertEquals("2.50 MOON", text(2_500_000, 6))
-        assertEquals("< 0.0001 MOON", text(99, 6))
+        assertEquals("\u200E< 0.0001 MOON", text(99, 6))
         assertNull(text(1, null))
     }
 }

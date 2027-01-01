@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.send
 
+import app.gallium.wallet.core.ui.addressLabel
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -29,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.gallium.wallet.core.chain.AssetFormat
@@ -117,9 +117,8 @@ internal fun DoneStep(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 step.recipientName?.let { ContactAvatar(it, Modifier.size(32.dp)) }
                 Text(
-                    stringResource(R.string.send_done_to, step.recipientName ?: shortAddress(step.to)),
+                    addressLabel(stringResource(R.string.send_done_to, step.recipientName ?: shortAddress(step.to)), shortAddress(step.to)),
                     style = MaterialTheme.typography.titleMedium,
-                    fontFamily = if (step.recipientName == null) FontFamily.Monospace else null,
                 )
             }
         }

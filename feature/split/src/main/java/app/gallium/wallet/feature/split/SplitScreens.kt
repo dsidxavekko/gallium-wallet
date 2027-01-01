@@ -311,8 +311,10 @@ private fun BillContent(
             }
         }
         if (!view.mine.isZero) {
-            DetailRows {
-                DetailRow(stringResource(R.string.split_my_part), { Text(AssetFormat.amount(bill.asset, view.mine)) })
+            ListGroup {
+                DetailRows {
+                    DetailRow(stringResource(R.string.split_my_part), { Text(AssetFormat.amount(bill.asset, view.mine)) })
+                }
             }
         }
         if (!bill.settled) BigButton(stringResource(R.string.split_send_all), onSendAll)
