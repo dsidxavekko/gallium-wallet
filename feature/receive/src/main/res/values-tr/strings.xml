@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">Telefonunuzun ayarlarında NFC\'yi açın, sonra geri dönün.</string>
     <string name="receive_tap_off_button">NFC ayarlarını aç</string>
     <string name="receive_tap_done">Tamam</string>
+    <string name="receive_elsewhere">Başka bir ağdan ekle</string>
+    <string name="receive_elsewhere_body">MetaMask gibi başka bir cüzdanda USDC\'niz varsa web sayfamız onu Circle aracılığıyla buraya taşıyabilir. Adresiniz zaten yazılı. Bağlantıyı o cüzdanın olduğu yerde açın: bilgisayarınızda veya cüzdanın kendi tarayıcısında.</string>
+    <string name="receive_elsewhere_open">Sayfayı aç</string>
 </resources>

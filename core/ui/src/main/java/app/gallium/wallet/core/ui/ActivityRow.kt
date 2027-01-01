@@ -103,7 +103,7 @@ fun ActivityIcon(activity: Activity, modifier: Modifier = Modifier) {
 /** "Sent to Anna", "Received from 0x15d3…6A65", "Gave permission to XyloRouter". Contact names first, then explorer names. */
 @Composable
 fun activityTitle(activity: Activity, names: Map<EvmAddress, String>): String {
-    val who = names[activity.counterparty] ?: shortAddress(activity.counterparty)
+    val who = if (activity.fromCircle) "Circle" else names[activity.counterparty] ?: shortAddress(activity.counterparty)
     return when (activity.kind) {
         is Activity.Kind.Sent -> stringResource(R.string.activity_sent_to, who)
         is Activity.Kind.Received -> stringResource(R.string.activity_received_from, who)

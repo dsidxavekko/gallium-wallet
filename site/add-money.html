@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://iris-api.circle.com https://iris-api-sandbox.circle.com; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add money from another network · Gallium Wallet</title>
+<meta name="description" content="Move your own USDC from Ethereum, Base, Arbitrum, OP Mainnet or Polygon to your Gallium wallet on Arc.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="cctp.js" defer></script>
+<script src="add-money.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img class="logo" src="img/mark.png" alt="" width="29" height="36"> Gallium Wallet</a>
+  <nav><a href="./" class="pill">Home</a></nav>
+</header>
+
+<main class="doc">
+<h1>Add money from another network</h1>
+<p class="lead">Move USDC you already have in another wallet, like MetaMask, to your Gallium wallet on Arc. Circle, the company behind USDC, makes the move.</p>
+
+<noscript><p class="warn">This page needs JavaScript to talk to your other wallet.</p></noscript>
+
+<p id="testnet" class="warn" hidden>Test networks: this moves test money with no value.</p>
+
+<form id="form" class="card form" autocomplete="off">
+  <label for="to">Your Gallium address</label>
+  <input id="to" type="text" inputmode="text" spellcheck="false" autocapitalize="off" maxlength="42" placeholder="0x…">
+  <p id="to-note" class="note">Open Gallium, tap Receive and compare every character. Money sent to a wrong address can't be returned.</p>
+
+  <div id="wallet-row" hidden>
+    <label for="wallet">Which wallet to use</label>
+    <select id="wallet"></select>
+  </div>
+
+  <label for="from">Where your USDC is now</label>
+  <select id="from"></select>
+
+  <label for="amount">How much USDC to move</label>
+  <input id="amount" type="text" inputmode="decimal" maxlength="20" placeholder="25">
+
+  <p id="error" class="error" role="alert" hidden></p>
+  <button id="review" class="btn primary" type="submit">Connect wallet and check</button>
+</form>
+
+<section id="summary" class="card form" hidden>
+  <h2>Check before you move</h2>
+  <dl class="facts">
+    <dt>From</dt><dd id="s-from"></dd>
+    <dt>To your Gallium address</dt><dd id="s-to" class="mono"></dd>
+    <dt>You move</dt><dd id="s-amount"></dd>
+    <dt>Circle's fee</dt><dd id="s-fee"></dd>
+    <dt>You get on Arc</dt><dd id="s-get"></dd>
+    <dt>How long it takes</dt><dd>Usually about 20 minutes</dd>
+  </dl>
+  <p class="note">Your other wallet will ask you twice: first to let Circle's contract take exactly this amount, then to move it. It also charges its own network's fee.</p>
+  <p id="s-error" class="error" role="alert" hidden></p>
+  <label class="check"><input id="checked" type="checkbox"> <span>This is my address in Gallium. I compared every character.</span></label>
+  <div class="cta">
+    <button id="go" class="btn primary" type="button" disabled>Move the money</button>
+    <button id="back" class="btn" type="button">Back</button>
+  </div>
+</section>
+
+<section id="progress" class="card form" hidden>
+  <h2 id="p-title" aria-live="polite"></h2>
+  <p id="p-text"></p>
+  <p id="p-hash" class="hash"></p>
+</section>
+
+<h2>Good to know</h2>
+<ul>
+  <li>Gallium never asks for your recovery phrase here, and neither does your other wallet. If a page asks for it, close the page.</li>
+  <li>The money goes through Circle's own contracts. This page has no contract of its own and takes no fee.</li>
+  <li>Nobody has audited this page yet. Move a small amount first.</li>
+  <li>On a phone, open this page in your other wallet's built-in browser.</li>
+  <li>This page asks only Circle for the fee and the status. We don't see your address.</li>
+</ul>
+</main>
+
+<footer><p>Gallium Wallet · GPL-3.0</p><p><a href="privacy.html">Privacy</a></p></footer>
+</body>
+</html>

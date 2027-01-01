@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">Activa el NFC en los ajustes del teléfono y vuelve.</string>
     <string name="receive_tap_off_button">Abrir ajustes de NFC</string>
     <string name="receive_tap_done">Listo</string>
+    <string name="receive_elsewhere">Añadir desde otra red</string>
+    <string name="receive_elsewhere_body">Si tienes USDC en otra billetera, como MetaMask, nuestra página web puede traerlos aquí a través de Circle. Tu dirección ya está puesta. Abre el enlace donde esté esa billetera: en tu ordenador o en su navegador integrado.</string>
+    <string name="receive_elsewhere_open">Abrir página</string>
 </resources>

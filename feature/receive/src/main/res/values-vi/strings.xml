@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">Hãy bật NFC trong cài đặt điện thoại rồi quay lại.</string>
     <string name="receive_tap_off_button">Mở cài đặt NFC</string>
     <string name="receive_tap_done">Xong</string>
+    <string name="receive_elsewhere">Thêm từ mạng khác</string>
+    <string name="receive_elsewhere_body">Nếu bạn có USDC trong ví khác, như MetaMask, trang web của chúng tôi có thể chuyển sang đây qua Circle. Địa chỉ của bạn đã được điền sẵn. Hãy mở liên kết ở nơi có ví đó: trên máy tính hoặc trong trình duyệt tích hợp của ví.</string>
+    <string name="receive_elsewhere_open">Mở trang</string>
 </resources>

@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">Zapněte NFC v nastavení telefonu a vraťte se.</string>
     <string name="receive_tap_off_button">Otevřít nastavení NFC</string>
     <string name="receive_tap_done">Hotovo</string>
+    <string name="receive_elsewhere">Přidat z jiné sítě</string>
+    <string name="receive_elsewhere_body">Pokud máte USDC v jiné peněžence, třeba MetaMask, naše webová stránka je sem převede přes Circle. Vaše adresa je už vyplněná. Otevřete odkaz tam, kde tu peněženku máte: v počítači nebo v jejím vestavěném prohlížeči.</string>
+    <string name="receive_elsewhere_open">Otevřít stránku</string>
 </resources>

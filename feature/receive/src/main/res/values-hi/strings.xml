@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">अपने फ़ोन की सेटिंग में NFC चालू करें, फिर वापस आएँ।</string>
     <string name="receive_tap_off_button">NFC सेटिंग खोलें</string>
     <string name="receive_tap_done">हो गया</string>
+    <string name="receive_elsewhere">दूसरे नेटवर्क से जोड़ें</string>
+    <string name="receive_elsewhere_body">अगर आपके पास MetaMask जैसे किसी दूसरे वॉलेट में USDC है, तो हमारा वेब पेज उसे Circle के ज़रिए यहाँ ला सकता है। आपका पता पहले से भरा हुआ है। लिंक वहीं खोलें जहाँ वह वॉलेट है: अपने कंप्यूटर पर या वॉलेट के अपने ब्राउज़र में।</string>
+    <string name="receive_elsewhere_open">पेज खोलें</string>
 </resources>

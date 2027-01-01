@@ -41,6 +41,8 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
   searched by name, address or amount, and the whole history can be saved as a CSV table.
 - **Receipts**: share a picture of a payment, with a link to check it. The contact's name is on it only if the user turns
   it on.
+- **Add from another network**: Receive links to a [web page](site/add-money.html) where another wallet (MetaMask and
+  others) moves its USDC to Arc through Circle's CCTP. The app itself stays on Arc only and signs nothing there.
 - **First-transfer tutorial**: get test dollars from the Circle faucet and send $1, step by step.
 - **Swap USDC ↔ EURC** (Uniswap v4 pool on Arc) with a quote, a price check against the ECB rate, a price-impact
   check and a short deadline, so a bot cannot sell the user a bad price.

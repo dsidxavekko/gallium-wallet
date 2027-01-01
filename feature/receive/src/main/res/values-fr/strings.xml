@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">Activez le NFC dans les réglages de votre téléphone, puis revenez.</string>
     <string name="receive_tap_off_button">Ouvrir les réglages NFC</string>
     <string name="receive_tap_done">Terminé</string>
+    <string name="receive_elsewhere">Ajouter depuis un autre réseau</string>
+    <string name="receive_elsewhere_body">Si vous avez des USDC dans un autre portefeuille, comme MetaMask, notre page web peut les transférer ici via Circle. Votre adresse est déjà remplie. Ouvrez le lien là où se trouve ce portefeuille : sur votre ordinateur ou dans son navigateur intégré.</string>
+    <string name="receive_elsewhere_open">Ouvrir la page</string>
 </resources>

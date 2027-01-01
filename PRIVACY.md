@@ -3,7 +3,7 @@
 Gallium Wallet is a self-custody wallet. This page says plainly what stays on the phone, what leaves it, who can see it
 and what is public by nature. It describes the app in this repository.
 
-_Last updated: 2026-12-25. The optional Gallium server described below runs on a rented virtual server (Vultr); the
+_Last updated: 2027-01-01. The optional Gallium server described below runs on a rented virtual server (Vultr); the
 sections about it apply only to a build that is configured with a server address._
 
 ## The short version
@@ -46,6 +46,7 @@ and the amount you asked for, the same as the QR code) to a phone held against i
 | **Google** (only if you tap "Back up to Google Drive"; `accounts.google.com` / Play services, `www.googleapis.com`) | When you make or restore a backup | That your Google account uses the app, and a small encrypted file in a hidden app folder of your Drive. The file is encrypted on the phone with your backup password (AES-256-GCM, key from PBKDF2 with 600,000 rounds), so Google cannot read the phrase. We never see the file or the password. If you forget the password, the backup cannot be opened by anyone. |
 | **Exchange-rate service** (`api.frankfurter.dev`, central bank rates) | At most once a day, only when a total in another currency is needed | A request for the EUR/USD rate, or for the dollar's rate in the currency you chose (for example CZK). Nothing about you or your wallet. |
 | **Circle's faucet** (`faucet.circle.com`, testnet only) | When you tap "Open faucet" in the tutorial | The app copies your address to the clipboard and opens the site in your browser. What you do there is between you and the site. |
+| **"Add from another network"** (our page on GitHub Pages, and Circle's `iris-api.circle.com`) | When you open that page from Receive | The app contacts nobody itself: it opens or copies a link. Your address is after the `#` in the link, which browsers do not send to the web server, but it stays in your browser's history. GitHub sees your IP address. The page asks Circle for the fee and the status, so Circle sees your IP address, the network you move from and the transaction. Your other wallet and the networks you use there see what they always see; the transfer is public and links that wallet's address to your Gallium address. |
 | **Gallium server** (optional, see below) | Only in a build configured with a server address | See the next section. |
 
 The app talks to no other servers. Operators of the services above have their own privacy policies and may log what

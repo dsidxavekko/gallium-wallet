@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">Attiva l\'NFC nelle impostazioni del telefono e torna qui.</string>
     <string name="receive_tap_off_button">Apri le impostazioni NFC</string>
     <string name="receive_tap_done">Fatto</string>
+    <string name="receive_elsewhere">Aggiungi da un\'altra rete</string>
+    <string name="receive_elsewhere_body">Se hai USDC in un altro portafoglio, come MetaMask, la nostra pagina web può spostarli qui tramite Circle. Il tuo indirizzo è già inserito. Apri il link dove si trova quel portafoglio: sul computer o nel suo browser integrato.</string>
+    <string name="receive_elsewhere_open">Apri la pagina</string>
 </resources>

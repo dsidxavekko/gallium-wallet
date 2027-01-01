@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">Activează NFC din setările telefonului, apoi revino.</string>
     <string name="receive_tap_off_button">Deschide setările NFC</string>
     <string name="receive_tap_done">Gata</string>
+    <string name="receive_elsewhere">Adaugă din altă rețea</string>
+    <string name="receive_elsewhere_body">Dacă ai USDC în alt portofel, cum ar fi MetaMask, pagina noastră web îi poate muta aici prin Circle. Adresa ta este deja completată. Deschide linkul acolo unde se află acel portofel: pe calculator sau în browserul integrat al portofelului.</string>
+    <string name="receive_elsewhere_open">Deschide pagina</string>
 </resources>

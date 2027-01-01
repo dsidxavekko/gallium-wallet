@@ -548,7 +548,7 @@ internal fun ActivityDetailsScreen(
     val kind = activity.kind
     val money = activityMoney(activity)
     // People only, and never whoever sent an unknown token: that's how look-alike scammers get into address books.
-    val person = (kind is Activity.Kind.Sent || kind is Activity.Kind.Received) && money?.asset != null
+    val person = (kind is Activity.Kind.Sent || kind is Activity.Kind.Received) && money?.asset != null && !activity.fromCircle
 
     Scaffold(topBar = { BackBar(stringResource(R.string.history_details_title), onBack) }) { padding ->
         StepLayout(
