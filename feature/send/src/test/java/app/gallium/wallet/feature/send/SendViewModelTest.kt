@@ -18,7 +18,6 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.SeedPhrase
 import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.crypto.TransactionSigner
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.Contact
 import app.gallium.wallet.core.data.Sealer
@@ -89,7 +88,6 @@ class SendViewModelTest {
             noteRecipients = NoteRecipients(rpc, UnavailableExplorerApi, network),
             paymentNotes = FakeNotes(),
             addressRiskApi = riskApi,
-            profile = ActiveProfile(),
             settings = FakeSettings(),
         )
         // Lets the init coroutines (history refresh, contact watch) settle before the test starts.

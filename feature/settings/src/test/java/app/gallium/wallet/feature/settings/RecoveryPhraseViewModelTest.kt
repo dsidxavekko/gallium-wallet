@@ -1,8 +1,6 @@
 package app.gallium.wallet.feature.settings
 
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.SigningApproval
-import app.gallium.wallet.core.data.WalletProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -22,10 +20,10 @@ class RecoveryPhraseViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(active: ActiveProfile = ActiveProfile()): RecoveryPhraseViewModel {
+    private fun TestScope.viewModel(): RecoveryPhraseViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
-        return RecoveryPhraseViewModel(FakeVault(), active, dispatcher)
+        return RecoveryPhraseViewModel(FakeVault(), dispatcher)
     }
 
     private fun RecoveryPhraseViewModel.type(digits: String) = digits.forEach(approval::onDigit)
@@ -60,15 +58,6 @@ class RecoveryPhraseViewModelTest {
         vm.approval.startPin()
         assertTrue(vm.onBack())
         assertFalse(vm.onBack())
-    }
-
-    @Test
-    fun theDecoyNeverShowsWords() = runTest {
-        val vm = viewModel(active = ActiveProfile().apply { set(WalletProfile.DECOY) })
-        vm.approval.startPin()
-        vm.type("482915")
-        advanceUntilIdle()
-        assertEquals(PhraseStep.Warning, vm.step.value)
     }
 
     @Test

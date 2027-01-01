@@ -105,42 +105,32 @@ interface AppSettings {
     suspend fun setBigPayment(amount: Int?) = Unit
 }
 
-/**
- * Settings in two groups. Appearance and device preferences are shared by both wallets so they look identical:
- * theme, accent color, total currency and simple mode. They always live in the real wallet's "settings" store.
- * Everything about a wallet is kept per profile (the decoy wallet gets its own store): tutorial state, both alert
- * switches, tried actions, the big-payment question, and the backup reminder and Drive backup state.
- */
+/** Settings in the "settings" store; the defaults when it can't be read, so the app still opens and draws its theme. */
 @Singleton
-class DataStoreAppSettings @Inject constructor(private val stores: ProfileDataStores) : AppSettings {
+class DataStoreAppSettings @Inject constructor(private val stores: PreferenceStores) : AppSettings {
 
-    private val shared = stores.store(STORE, WalletProfile.REAL)
-
-    /** The shared settings; the defaults when the file can't be read, so the app still opens and draws its theme. */
-    private val sharedData = shared.data.emptyOnReadError()
-
-    override val themeMode: Flow<ThemeMode> = sharedData
+    override val themeMode: Flow<ThemeMode> = stores.data(STORE)
         .map { prefs -> prefs[THEME]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } } ?: ThemeMode.SYSTEM }
         .distinctUntilChanged()
 
     override suspend fun setThemeMode(mode: ThemeMode) {
-        shared.edit { it[THEME] = mode.name }
+        stores.edit(STORE) { it[THEME] = mode.name }
     }
 
-    override val accentColor: Flow<AccentColor> = sharedData
+    override val accentColor: Flow<AccentColor> = stores.data(STORE)
         .map { prefs -> prefs[ACCENT]?.let { name -> AccentColor.entries.firstOrNull { it.name == name } } ?: AccentColor.WALLPAPER }
         .distinctUntilChanged()
 
     override suspend fun setAccentColor(accent: AccentColor) {
-        shared.edit { it[ACCENT] = accent.name }
+        stores.edit(STORE) { it[ACCENT] = accent.name }
     }
 
-    override val totalCurrency: Flow<Fiat> = sharedData
+    override val totalCurrency: Flow<Fiat> = stores.data(STORE)
         .map { prefs -> prefs[CURRENCY]?.let { name -> Fiat.entries.firstOrNull { it.name == name } } ?: Fiat.USD }
         .distinctUntilChanged()
 
     override suspend fun setTotalCurrency(currency: Fiat) {
-        shared.edit { it[CURRENCY] = currency.name }
+        stores.edit(STORE) { it[CURRENCY] = currency.name }
     }
 
     override val tutorialDone: Flow<Boolean> = stores.data(STORE).map { it[TUTORIAL_DONE] ?: false }.distinctUntilChanged()
@@ -161,10 +151,10 @@ class DataStoreAppSettings @Inject constructor(private val stores: ProfileDataSt
         stores.edit(STORE) { it[SUSPICIOUS_ALERTS] = enabled }
     }
 
-    override val simpleMode: Flow<Boolean> = sharedData.map { it[SIMPLE_MODE] ?: false }.distinctUntilChanged()
+    override val simpleMode: Flow<Boolean> = stores.data(STORE).map { it[SIMPLE_MODE] ?: false }.distinctUntilChanged()
 
     override suspend fun setSimpleMode(enabled: Boolean) {
-        shared.edit { it[SIMPLE_MODE] = enabled }
+        stores.edit(STORE) { it[SIMPLE_MODE] = enabled }
     }
 
     override val usedActions: Flow<Set<String>> = stores.data(STORE).map { it[USED_ACTIONS] ?: emptySet() }.distinctUntilChanged()

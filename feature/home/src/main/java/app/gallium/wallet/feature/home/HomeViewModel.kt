@@ -25,7 +25,6 @@ import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.AppSettings
 import app.gallium.wallet.core.data.BackupCheckState
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.BackupReminder
 import app.gallium.wallet.core.data.ExchangeRates
 import app.gallium.wallet.core.data.SeedVault
@@ -124,7 +123,6 @@ class HomeViewModel internal constructor(
     private val explorer: ExplorerApi? = null,
     visibility: TokenVisibility? = null,
     private val appLock: AppLock? = null,
-    private val profile: ActiveProfile? = null,
     private val now: () -> Long = System::currentTimeMillis,
     private val noteRecipients: NoteRecipients? = null,
     private val noticeApi: NoticeApi? = null,
@@ -144,13 +142,12 @@ class HomeViewModel internal constructor(
         explorer: ExplorerApi,
         visibility: TokenVisibility,
         appLock: AppLock,
-        profile: ActiveProfile,
         noteRecipients: NoteRecipients,
         noticeApi: NoticeApi,
         watcher: WalletWatcher,
         @ApplicationContext context: Context,
     ) : this(
-        seedVault, rpc, balances, history, rates, settings, Dispatchers.IO, explorer, visibility, appLock, profile,
+        seedVault, rpc, balances, history, rates, settings, Dispatchers.IO, explorer, visibility, appLock,
         noteRecipients = noteRecipients,
         noticeApi = noticeApi,
         appVersion = installedVersion(context),
@@ -185,9 +182,8 @@ class HomeViewModel internal constructor(
             otherTokens = shown.map(::otherLine),
             hiddenTokens = hidden.map(::otherLine),
             showTutorial = rpc.network.faucetUrl != null && !tutorialDone,
-            // The decoy wallet has no recovery phrase worth checking and no cloud copy: no reminders for it.
-            showBackupCheck = profile?.isDecoy != true && BackupReminder.isDue(backup, now()),
-            offerCloudBackup = profile?.isDecoy != true && backup.offerCloudBackup,
+            showBackupCheck = BackupReminder.isDue(backup, now()),
+            offerCloudBackup = backup.offerCloudBackup,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, _state.value)
     private var loading: Job? = null
@@ -207,10 +203,8 @@ class HomeViewModel internal constructor(
     init {
         loadNotice()
         settings?.let { prefs ->
-            // The backup reminder counts from the first time the app runs with a wallet. Not for the decoy: it never
-            // shows the reminder, and the write would create its settings file the first time it is opened, so the
-            // app's files would change just because the decoy's PIN was typed.
-            if (seedVault.hasWallet() && profile?.isDecoy != true) viewModelScope.launch { prefs.startBackupClock(now()) }
+            // The backup reminder counts from the first time the app runs with a wallet.
+            if (seedVault.hasWallet()) viewModelScope.launch { prefs.startBackupClock(now()) }
             viewModelScope.launch {
                 prefs.totalCurrency.collect { chosen ->
                     currency = chosen
@@ -259,11 +253,11 @@ class HomeViewModel internal constructor(
 
     /**
      * Taken right before the balances are read, so the background check can tell whether they are still news when
-     * they reach the screen. Only while money alerts are on, and never for the decoy wallet (it has no alerts).
+     * they reach the screen. Only while money alerts are on.
      */
     private suspend fun seenMark(): SeenMark? {
         val recorder = seen ?: return null
-        if (profile?.isDecoy == true || settings?.incomingAlerts?.first() != true) return null
+        if (settings?.incomingAlerts?.first() != true) return null
         return try {
             recorder.start()
         } catch (e: CancellationException) {
@@ -314,12 +308,12 @@ class HomeViewModel internal constructor(
 
     /**
      * Offers payment notes to a wallet that holds money but has never signed anything, so nobody can write to it.
-     * A wallet whose key is already readable is marked as done and never asked again. The real wallet only.
+     * A wallet whose key is already readable is marked as done and never asked again.
      */
     private suspend fun checkNotes(all: Map<Asset, TokenAmount>) {
         val prefs = settings ?: return
         val finder = noteRecipients ?: return
-        if (notesChecked || profile?.isDecoy == true || !rpcNetwork.explorerApiAvailable) return
+        if (notesChecked || !rpcNetwork.explorerApiAvailable) return
         if (all.values.none { it.units.signum() > 0 }) return
         if (prefs.notesCardDone.first()) {
             notesChecked = true

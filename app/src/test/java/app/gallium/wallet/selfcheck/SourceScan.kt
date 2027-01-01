@@ -127,12 +127,6 @@ object Rules {
         "test test test test test test test test test test test junk",
     )
 
-    /**
-     * Words that would give away a hidden second wallet. They must not appear in a string literal that names a file, a
-     * DataStore, preferences or a Keystore alias (class and doc names are fine; the neutral names are `w2` and `_2`).
-     */
-    val REVEALING_NAME = Regex("""(?i)"[^"]*(decoy|duress|fake)[^"]*"""")
-
     /** A line that names something stored on the device. */
     val STORAGE_NAMING = Regex("""(?i)\bFile\(|alias|datastore|storeName|preferences|keystore|\.enc\b|\.slot\b""")
 

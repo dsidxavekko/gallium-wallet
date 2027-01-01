@@ -49,15 +49,10 @@ data class LockUiState(
 }
 
 @HiltViewModel
-class LockViewModel internal constructor(
+class LockViewModel @Inject constructor(
     private val seedVault: SeedVault,
     private val appLock: AppLock,
-    /** See [SETTLE_MILLIS]; 0 in tests that run on real time. */
-    private val settleMillis: Long,
-    private val minimumMillis: Long = 0,
 ) : ViewModel() {
-
-    @Inject constructor(seedVault: SeedVault, appLock: AppLock) : this(seedVault, appLock, SETTLE_MILLIS, MINIMUM_PIN_MILLIS)
 
     private val pin = PinBuffer(PinRules.LENGTH)
     private val _state = MutableStateFlow(LockUiState())
@@ -103,7 +98,6 @@ class LockViewModel internal constructor(
     }
 
     private fun check() {
-        val started = SystemClock.elapsedRealtime()
         val typed = pin.copy()
         pin.clear()
         _state.update { it.copy(checking = true) }
@@ -111,7 +105,7 @@ class LockViewModel internal constructor(
             var failure: LockMessage? = null
             val result = withContext(Dispatchers.IO) {
                 try {
-                    seedVault.unlock(typed)
+                    seedVault.verifyPin(typed)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: WalletUnreadableException) {
@@ -124,16 +118,6 @@ class LockViewModel internal constructor(
                 } finally {
                     typed.fill('0')
                 }
-            }
-            // Count storage, profile switching and UI work against one deadline from the last digit.
-            // Even on slow devices keep the new wallet under the lock while its UI settles.
-            val elapsed = SystemClock.elapsedRealtime() - started
-            try {
-                if (result is PinCheck.Ok) appLock.setOpening(true)
-                delay(pinPresentationDelay(elapsed, minimumMillis, settleMillis))
-            } catch (e: CancellationException) {
-                appLock.setOpening(false)
-                throw e
             }
             when (result) {
                 null -> _state.update { it.copy(entered = 0, checking = false, message = failure) }
@@ -173,16 +157,6 @@ class LockViewModel internal constructor(
 
     override fun onCleared() = pin.clear()
 }
-
-/**
- * How long the lock screen stays after a PIN was checked, before it shows the result: longer than building the other
- * wallet's UI takes (about 50 ms on an emulator, up to 100 ms at the slow end), so that work is hidden under the lock.
- */
-internal const val SETTLE_MILLIS = 150L
-private const val MINIMUM_PIN_MILLIS = 1_000L
-
-internal fun pinPresentationDelay(elapsed: Long, minimum: Long, settle: Long): Long =
-    maxOf(settle, minimum - elapsed)
 
 internal fun secondsCeil(millis: Long): Long = (millis + 999) / 1000
 

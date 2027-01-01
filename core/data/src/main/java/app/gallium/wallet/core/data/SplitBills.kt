@@ -262,13 +262,10 @@ internal object SplitBillCodec {
 
 /** [SplitBills] in one encrypted file, rewritten atomically on every change. */
 class FileSplitBills(
-    private val fileOf: () -> File,
+    private val file: File,
     private val sealer: Sealer,
     private val io: CoroutineDispatcher,
-    private val profile: StateFlow<WalletProfile> = NoProfile,
 ) : SplitBills {
-
-    constructor(file: File, sealer: Sealer, io: CoroutineDispatcher) : this({ file }, sealer, io)
 
     private val mutex = Mutex()
     private val _bills = MutableStateFlow<List<SplitBill>>(emptyList())
@@ -279,33 +276,20 @@ class FileSplitBills(
     private var spentNow: LinkedHashSet<String> = LinkedHashSet()
     override val spent: Set<String> get() = spentNow
 
-    /** The wallet whose bills are in [_bills] now; the file and key are resolved for the active wallet on every access. */
-    private var loadedFor: WalletProfile? = null
+    /** Set once the file has been looked at. */
+    private var loaded = false
 
     init {
-        backgroundScope(io).launch {
-            profile.collect {
-                // The other wallet's bills disappear at once; the new ones are read under the lock.
-                if (it != loadedFor) _bills.value = emptyList()
-                mutex.withLock { sync() }
-            }
-        }
+        backgroundScope(io).launch { mutex.withLock { sync() } }
     }
 
-    /** Under [mutex]: when the active wallet changed, drops the old bills and reads the new wallet's file. */
+    /** Under [mutex]: reads the file, the first time. */
     private suspend fun sync() {
-        val active = profile.value
-        if (loadedFor == active) return
-        _bills.value = emptyList()
-        spentNow = LinkedHashSet()
+        if (loaded) return
         val saved = read()
         unreadable = saved == null
         if (saved != null) show(saved)
-        loadedFor = active
-    }
-
-    private fun checkProfile() {
-        if (loadedFor != profile.value) throw IOException("The wallet changed; not writing")
+        loaded = true
     }
 
     /**
@@ -343,34 +327,29 @@ class FileSplitBills(
 
     /** Null when the file exists but can't be opened. */
     private suspend fun read(): Saved? = withContext(io) {
-        val file = AtomicFile(fileOf())
-        if (!file.baseFile.exists()) return@withContext Saved(emptyList(), emptyList())
+        val atomic = AtomicFile(file)
+        if (!atomic.baseFile.exists()) return@withContext Saved(emptyList(), emptyList())
         runCatching {
-            val plain = sealer.open(file.readBounded())
+            val plain = sealer.open(atomic.readBounded())
             Saved(SplitBillCodec.decode(plain), SplitBillCodec.decodeSpent(plain))
         }.getOrNull()
     }
 
     private suspend fun write(list: List<SplitBill>) {
-        checkProfile()
-        // The file and the key are picked for the wallet that is open now; the check after sealing makes sure it
-        // is still the same one, so one wallet's data is never written into the other wallet's file.
-        val target = fileOf()
         // Whatever was counted before and no longer is becomes spent.
         val stillCounted = BillSettlement.transferHashes(list).toSet()
         val nowSpent = (spentNow + BillSettlement.transferHashes(_bills.value).filter { it !in stillCounted })
             .filter { it !in stillCounted }
             .takeLast(SplitBillCodec.MAX_SPENT)
         withContext(io) {
-            val file = AtomicFile(target)
-            val out = file.startWrite()
+            val atomic = AtomicFile(file)
+            val out = atomic.startWrite()
             try {
                 val sealed = sealer.seal(SplitBillCodec.encode(list, nowSpent))
-                checkProfile()
                 out.write(sealed)
-                file.finishWrite(out)
+                atomic.finishWrite(out)
             } catch (e: Exception) {
-                file.failWrite(out)
+                atomic.failWrite(out)
                 throw e
             }
         }

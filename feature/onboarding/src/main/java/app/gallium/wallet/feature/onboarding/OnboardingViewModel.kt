@@ -28,6 +28,13 @@ import kotlinx.coroutines.withContext
 
 sealed interface OnboardingStep {
     data object Welcome : OnboardingStep
+
+    /**
+     * Instead of [Welcome] when an earlier version of the app left a wallet here that this one can't open: it has to be
+     * restored from its phrase. [address] is null when it can't be read.
+     */
+    data class OldWallet(val address: EvmAddress?) : OnboardingStep
+
     data object Warning : OnboardingStep
 
     /** [retry] is true after a wrong quiz answer sent the user back to the phrase. */
@@ -100,7 +107,13 @@ class OnboardingViewModel @Inject constructor(
     private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
-    private val _step = MutableStateFlow<OnboardingStep>(OnboardingStep.Welcome)
+    /** See [OnboardingStep.OldWallet]. Only its own phrase opens it again; any other wallet needs it erased first. */
+    private val oldWallet = seedVault.oldWallet()
+
+    /** Where every flow starts, and where Back leads to. */
+    private val firstStep: OnboardingStep = oldWallet?.let { OnboardingStep.OldWallet(it.address) } ?: OnboardingStep.Welcome
+
+    private val _step = MutableStateFlow(firstStep)
     val step: StateFlow<OnboardingStep> = _step.asStateFlow()
 
     /**
@@ -110,6 +123,18 @@ class OnboardingViewModel @Inject constructor(
      */
     private val _phraseLost = MutableStateFlow(savedState.get<Boolean>(PHRASE_SHOWN) == true)
     val phraseLost: StateFlow<Boolean> = _phraseLost.asStateFlow()
+
+    private val _askReplace = MutableStateFlow(false)
+
+    /** True while the person is asked whether the old wallet may be deleted. */
+    val askReplace: StateFlow<Boolean> = _askReplace.asStateFlow()
+
+    /** Agreeing deletes the old wallet and closes the app; it opens again as if just installed. */
+    fun onReplaceAnswer(agreed: Boolean) {
+        if (!_askReplace.value) return
+        _askReplace.value = false
+        if (agreed && runCatching { seedVault.eraseOldWallet() }.isFailure) _step.update { OnboardingStep.Error }
+    }
 
     fun onPhraseLostSeen() {
         _phraseLost.value = false
@@ -134,6 +159,10 @@ class OnboardingViewModel @Inject constructor(
     // --- New wallet ---
 
     fun onCreateWallet() {
+        if (oldWallet != null) {
+            _askReplace.value = true
+            return
+        }
         importing = false
         restored = false
         _step.update { OnboardingStep.Warning }
@@ -195,7 +224,11 @@ class OnboardingViewModel @Inject constructor(
         _step.update { OnboardingStep.ConfirmImport(walletFactory.address(parsed)) }
     }
 
-    fun onImportConfirmed() = startPin()
+    /** Any phrase but the old wallet's own means another wallet: the old one has to go first, if the person agrees. */
+    fun onImportConfirmed() {
+        val shown = _step.value as? OnboardingStep.ConfirmImport ?: return
+        if (oldWallet != null && oldWallet.address != shown.address) _askReplace.value = true else startPin()
+    }
 
     // --- Restore from Google Drive ---
 
@@ -332,7 +365,7 @@ class OnboardingViewModel @Inject constructor(
         when (val current = _step.value) {
             OnboardingStep.Warning, is OnboardingStep.Import -> {
                 if (current is OnboardingStep.Import) clearImport()
-                _step.update { OnboardingStep.Welcome }
+                _step.update { firstStep }
             }
             is OnboardingStep.ShowPhrase -> _step.update { OnboardingStep.Warning }
             is OnboardingStep.Verify -> _step.update { OnboardingStep.ShowPhrase(phrase!!.words) }
@@ -341,7 +374,7 @@ class OnboardingViewModel @Inject constructor(
                 if (restored) {
                     restored = false
                     importing = false
-                    _step.update { OnboardingStep.Welcome }
+                    _step.update { firstStep }
                 } else {
                     publishEntry()
                 }
@@ -350,12 +383,12 @@ class OnboardingViewModel @Inject constructor(
             is OnboardingStep.RestoreFailed -> {
                 googleToken = null
                 importing = false
-                _step.update { OnboardingStep.Welcome }
+                _step.update { firstStep }
             }
             OnboardingStep.Restoring -> Unit
             OnboardingStep.Error -> {
                 clearImport()
-                _step.update { OnboardingStep.Welcome }
+                _step.update { firstStep }
             }
             is OnboardingStep.CreatePin -> {
                 pinInput.clear()
@@ -370,7 +403,7 @@ class OnboardingViewModel @Inject constructor(
                 _step.update { OnboardingStep.CreatePin(0) }
             }
             OnboardingStep.Saving, is OnboardingStep.EnableBiometrics -> Unit
-            OnboardingStep.Welcome, is OnboardingStep.Done -> return false
+            OnboardingStep.Welcome, is OnboardingStep.OldWallet, is OnboardingStep.Done -> return false
         }
         return true
     }

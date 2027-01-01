@@ -12,7 +12,6 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.SecretKeySpec
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -73,9 +72,6 @@ object ContactRules {
     fun lookKey(name: String): String = app.gallium.wallet.core.chain.TokenRisk.lookAlikeKey(name)
 }
 
-/** A profile that never changes: for stores (and tests) that don't care about the decoy wallet. */
-internal val NoProfile: StateFlow<WalletProfile> = MutableStateFlow(WalletProfile.REAL).asStateFlow()
-
 /** Encrypts small blobs at rest. Swapped for a fake in JVM tests (the Keystore only exists on a device). */
 interface Sealer {
     fun seal(plain: ByteArray): ByteArray
@@ -111,50 +107,30 @@ internal object ContactCodec {
 
 /** [ContactBook] in one encrypted file, rewritten atomically on every change. */
 class FileContactBook(
-    private val fileOf: () -> File,
+    private val file: File,
     private val sealer: Sealer,
     private val now: () -> Long,
     private val io: CoroutineDispatcher,
-    private val profile: StateFlow<WalletProfile> = NoProfile,
 ) : ContactBook {
-
-    constructor(
-        file: File,
-        sealer: Sealer,
-        now: () -> Long,
-        io: CoroutineDispatcher,
-    ) : this({ file }, sealer, now, io)
 
     private val mutex = Mutex()
     private val _contacts = MutableStateFlow<List<Contact>>(emptyList())
     override val contacts: StateFlow<List<Contact>> = _contacts.asStateFlow()
 
-    /** The wallet whose contacts are in [_contacts] now; the file and key are resolved for the active wallet on every access. */
-    private var loadedFor: WalletProfile? = null
+    /** Set once the file has been looked at. */
+    private var loaded = false
 
     init {
-        backgroundScope(io).launch {
-            profile.collect {
-                // The other wallet's contacts disappear at once; the new ones are read under the lock.
-                if (it != loadedFor) _contacts.value = emptyList()
-                mutex.withLock { sync() }
-            }
-        }
+        backgroundScope(io).launch { mutex.withLock { sync() } }
     }
 
-    /** Under [mutex]: when the active wallet changed, drops the old contacts and reads the new wallet's file. */
+    /** Under [mutex]: reads the file, the first time. */
     private suspend fun sync() {
-        val active = profile.value
-        if (loadedFor == active) return
-        _contacts.value = emptyList()
+        if (loaded) return
         val list = read()
         unreadable = list == null
         _contacts.value = sorted(list.orEmpty())
-        loadedFor = active
-    }
-
-    private fun checkProfile() {
-        if (loadedFor != profile.value) throw IOException("The wallet changed; not writing")
+        loaded = true
     }
 
     /**
@@ -209,26 +185,21 @@ class FileContactBook(
 
     /** Null when the file exists but can't be opened. */
     private suspend fun read(): List<Contact>? = withContext(io) {
-        val file = AtomicFile(fileOf())
-        if (!file.baseFile.exists()) return@withContext emptyList()
-        runCatching { ContactCodec.decode(sealer.open(file.readBounded())) }.getOrNull()
+        val atomic = AtomicFile(file)
+        if (!atomic.baseFile.exists()) return@withContext emptyList()
+        runCatching { ContactCodec.decode(sealer.open(atomic.readBounded())) }.getOrNull()
     }
 
     private suspend fun write(list: List<Contact>) {
-        checkProfile()
-        // The file and the key are picked for the wallet that is open now; the check after sealing makes sure it
-        // is still the same one, so one wallet's data is never written into the other wallet's file.
-        val target = fileOf()
         withContext(io) {
-            val file = AtomicFile(target)
-            val out = file.startWrite()
+            val atomic = AtomicFile(file)
+            val out = atomic.startWrite()
             try {
                 val sealed = sealer.seal(ContactCodec.encode(list))
-                checkProfile()
                 out.write(sealed)
-                file.finishWrite(out)
+                atomic.finishWrite(out)
             } catch (e: Exception) {
-                file.failWrite(out)
+                atomic.failWrite(out)
                 throw e
             }
         }
@@ -240,32 +211,7 @@ class FileContactBook(
 }
 
 /** AES-256-GCM with a Keystore key that needs no PIN: keeps the file unreadable off the device. */
-/**
- * AES-256-GCM with a key held in memory (the open decoy wallet's file key, see [DecoyStorage]). Same layout as
- * [KeystoreSealer]: version, IV, ciphertext and tag.
- */
-class AesSealer(private val key: ByteArray) : Sealer {
-    init {
-        require(key.size == 32) { "AES-256 key expected" }
-    }
-
-    override fun seal(plain: ByteArray): ByteArray {
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES")) }
-        return byteArrayOf(1) + cipher.iv + cipher.doFinal(plain)
-    }
-
-    override fun open(sealed: ByteArray): ByteArray {
-        require(sealed.size > 1 + 12 && sealed[0] == 1.toByte()) { "Unknown format" }
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
-            init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, sealed, 1, 12))
-        }
-        return cipher.doFinal(sealed, 1 + 12, sealed.size - 1 - 12)
-    }
-}
-
-class KeystoreSealer(private val aliasOf: () -> String) : Sealer {
-
-    constructor(alias: String) : this({ alias })
+class KeystoreSealer(private val alias: String) : Sealer {
 
     override fun seal(plain: ByteArray): ByteArray {
         val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, key()) }
@@ -285,7 +231,6 @@ class KeystoreSealer(private val aliasOf: () -> String) : Sealer {
      * first, so a file sealed with the first could never be opened again.
      */
     private fun key(): SecretKey = synchronized(KEY_LOCK) {
-        val alias = aliasOf()
         val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
         (store.getKey(alias, null) as? SecretKey)?.let { return@synchronized it }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)

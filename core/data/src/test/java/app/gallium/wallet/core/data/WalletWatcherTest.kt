@@ -27,55 +27,50 @@ class WalletWatcherTest {
         Asset.USYC to checkNotNull(Asset.USYC.parse(usyc)),
     )
 
-    /** Keeps each wallet's memory apart, like the real stores. */
     private class MemoryBalances : IncomingStore {
-        val snapshots = mutableMapOf<WalletProfile, IncomingSnapshot>()
-        val snapshot get() = snapshots[WalletProfile.REAL] ?: IncomingSnapshot(null)
-        private fun get(profile: WalletProfile) = snapshots[profile] ?: IncomingSnapshot(null)
-        override suspend fun read(profile: WalletProfile) = get(profile)
-        override suspend fun saveLook(profile: WalletProfile, balances: Map<Asset, TokenAmount>, uses: Long) {
-            snapshots[profile] = get(profile).copy(balances = balances, usesAtLook = uses)
+        var snapshot = IncomingSnapshot(null)
+        override suspend fun read() = snapshot
+        override suspend fun saveLook(balances: Map<Asset, TokenAmount>, uses: Long) {
+            snapshot = snapshot.copy(balances = balances, usesAtLook = uses)
         }
-        override suspend fun saveAnnounced(profile: WalletProfile, balances: Map<Asset, TokenAmount>, ownSent: Long) {
-            snapshots[profile] = get(profile).copy(announced = balances, announcedOwnSent = ownSent)
+        override suspend fun saveAnnounced(balances: Map<Asset, TokenAmount>, ownSent: Long) {
+            snapshot = snapshot.copy(announced = balances, announcedOwnSent = ownSent)
         }
-        override suspend fun markUsed(profile: WalletProfile) {
-            snapshots[profile] = get(profile).copy(uses = get(profile).uses + 1)
+        override suspend fun markUsed() {
+            snapshot = snapshot.copy(uses = snapshot.uses + 1)
         }
-        override suspend fun clear(profile: WalletProfile) {
-            snapshots.remove(profile)
+        override suspend fun clear() {
+            snapshot = IncomingSnapshot(null)
         }
     }
 
-    private class MemoryWatch(private val open: () -> WalletProfile) : WatchStore {
-        val memories = mutableMapOf<WalletProfile, WatchMemory>()
-        val counts = mutableMapOf<WalletProfile, Long>()
-        val memory get() = memories[WalletProfile.REAL] ?: WatchMemory(null, 0, null)
-        override suspend fun read(profile: WalletProfile) = memories[profile] ?: WatchMemory(null, 0, null)
-        override suspend fun ownSent(profile: WalletProfile) = counts[profile] ?: 0L
+    private class MemoryWatch : WatchStore {
+        var memory = WatchMemory(null, 0, null)
+        var count = 0L
+        override suspend fun read() = memory
+        override suspend fun ownSent() = count
         override suspend fun recordSent() {
-            counts[open()] = (counts[open()] ?: 0L) + 1
+            count++
         }
-        override suspend fun save(profile: WalletProfile, nonce: BigInteger, ownSent: Long, permissions: Set<PermissionKey>?) {
-            memories[profile] = WatchMemory(nonce, ownSent, permissions)
+        override suspend fun save(nonce: BigInteger, ownSent: Long, permissions: Set<PermissionKey>?) {
+            memory = WatchMemory(nonce, ownSent, permissions)
         }
-        override suspend fun clear(profile: WalletProfile) {
-            memories.remove(profile)
-            counts.remove(profile)
+        override suspend fun clear() {
+            memory = WatchMemory(null, 0, null)
+            count = 0
         }
     }
 
     private val owner = EvmAddress("0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc")
     private val token = EvmAddress("0x3600000000000000000000000000000000000000")
     private val spender = EvmAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
-    private var openWallet = WalletProfile.REAL
     private var onChain = balances()
     private var chainNonce = 4L
     private var permissions: Set<PermissionKey>? = emptySet()
     private var offline = false
     private var scanFails = false
     private val store = MemoryBalances()
-    private val watch = MemoryWatch { openWallet }
+    private val watch = MemoryWatch()
     private var onRead: () -> Unit = {}
 
     private fun watcher(address: EvmAddress? = owner, scan: Boolean = true) = WalletWatcher(
@@ -99,7 +94,6 @@ class WalletWatcherTest {
         },
         balanceStore = store,
         watchStore = watch,
-        openWallet = { openWallet },
     )
 
     // --- money received (the rules are in IncomingMoneyTest) ---
@@ -288,50 +282,6 @@ class WalletWatcherTest {
     }
 
     @Test
-    fun theDecoyWalletIsNeverWatchedOrWrittenTo() = runTest {
-        val watcher = watcher()
-        onChain = balances(usdc = "50")
-        watcher.check()
-        openWallet = WalletProfile.DECOY
-        onChain = balances(usdc = "70")
-        assertTrue(watcher.check().isEmpty)
-        assertNull(watcher.startSeen())
-        watcher.markAppUsed()
-        assertEquals(setOf(WalletProfile.REAL), store.snapshots.keys)
-        openWallet = WalletProfile.REAL
-        assertEquals(1, watcher.check().received.size)
-    }
-
-    @Test
-    fun aLookThatStraddlesADecoyUnlockKeepsTheRealWalletsMemory() = runTest {
-        // SD-2: the decoy opens while the chain is read. Nothing lands in the decoy's store, and the real wallet's
-        // money is not shown now but is not lost either.
-        val watcher = watcher()
-        onChain = balances(usdc = "50")
-        watcher.check()
-        onChain = balances(usdc = "70")
-        onRead = { openWallet = WalletProfile.DECOY }
-        val report = watcher.check { if (openWallet == WalletProfile.DECOY) Delivery.NONE else Delivery.ALL }
-        assertEquals(1, report.received.size)
-        assertEquals(setOf(WalletProfile.REAL), store.snapshots.keys)
-        assertTrue(watch.memories.keys.all { it == WalletProfile.REAL })
-        onRead = {}
-        openWallet = WalletProfile.REAL
-        assertEquals(Received(Asset.USDC, usdc("20")), watcher.check().received.single())
-    }
-
-    @Test
-    fun theDecoyWalletsPaymentsDoNotCountForTheRealOne() = runTest {
-        val watcher = watcher()
-        watcher.check()
-        openWallet = WalletProfile.DECOY
-        watch.recordSent()
-        openWallet = WalletProfile.REAL
-        chainNonce = 5
-        assertEquals(listOf(Suspicion.UnknownTransaction), watcher.check().suspicious)
-    }
-
-    @Test
     fun twoLooksAtOnceAnnounceTheMoneyOnce() = runTest {
         // SD-9: the periodic look and the one after leaving the app ran together.
         val watcher = watcher()
@@ -483,7 +433,6 @@ class WalletWatcherTest {
             readPermissions = null,
             balanceStore = store,
             watchStore = watch,
-            openWallet = { openWallet },
         )
         watcher.check()
         assertTrue(watcher.check().suspicious.isEmpty())

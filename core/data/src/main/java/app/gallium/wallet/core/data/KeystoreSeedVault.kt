@@ -1,5 +1,6 @@
 package app.gallium.wallet.core.data
 
+import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.Context
 import android.os.Build
@@ -11,27 +12,28 @@ import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
 import android.util.AtomicFile
 import app.gallium.wallet.core.crypto.EvmAddress
+import app.gallium.wallet.core.crypto.HdWalletFactory
 import app.gallium.wallet.core.crypto.SeedPhrase
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.DataInputStream
 import java.io.DataOutputStream
-import java.io.File
 import java.security.GeneralSecurityException
 import java.security.KeyStore
 import java.security.ProviderException
 import java.security.SecureRandom
-import javax.crypto.AEADBadTagException
 import javax.crypto.BadPaddingException
 import javax.crypto.Cipher
 import javax.crypto.IllegalBlockSizeException
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.SecretKeySpec
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Encrypts the seed phrase with a random wallet key, and keeps that wallet key in two "slots":
  *
- * - **PIN slot** (always): wallet key → AES-GCM with a PBKDF2 key from the PIN → AES-GCM again with a
+ * - **PIN slot** (always, [PinSlot]): wallet key → AES-GCM with an Argon2id key from the PIN → AES-GCM again with a
  *   Keystore key. The Keystore key never leaves the device (StrongBox when available), so PIN guesses
  *   only work here, where [PinAttemptPolicy] slows them down.
  * - **Biometric slot** (optional): wallet key → AES-GCM with a Keystore key that only works right after
@@ -43,66 +45,68 @@ import javax.crypto.spec.SecretKeySpec
  * the PIN slot are intact. The first time the PIN (or biometrics) opens the wallet, the address is worked out again
  * from the phrase and the file is rewritten, so a damaged file never costs the person their wallet.
  *
- * Files live in noBackupFilesDir, and app backup is disabled.
+ * Files live in noBackupFilesDir, and app backup is disabled. A wallet whose PIN was stored by an earlier version can't
+ * be opened ([oldWallet]): its files stay until [save] has stored the same wallet again, or [eraseOldWallet].
  */
+@Singleton
 class KeystoreSeedVault internal constructor(
-    context: Context,
+    private val context: Context,
     private val now: () -> DeviceTime,
-    private val profile: WalletProfile = WalletProfile.REAL,
-    tracker: PinAttemptTracker? = null,
-    /** Works out the address of a phrase; lets the vault rebuild a damaged address file once the PIN has opened the wallet. */
-    private val addressOf: ((SeedPhrase) -> EvmAddress)? = null,
+    /** Works out the address of a phrase, to rebuild a damaged address file once the PIN has opened the wallet. */
+    private val addressOf: (SeedPhrase) -> EvmAddress,
 ) : SeedVault {
+    @Inject constructor(@ApplicationContext context: Context, walletFactory: HdWalletFactory) :
+        this(context, { deviceTime(context) }, walletFactory::address)
 
     private val keyguard: KeyguardManager? = context.getSystemService(KeyguardManager::class.java)
-    private val dir = File(
-        context.noBackupFilesDir,
-        if (profile == WalletProfile.REAL) ProfilePaths.REAL_DIR else ProfilePaths.LEGACY_DECOY_DIR,
-    ).apply { mkdirs() }
-    private val seedFile = AtomicFile(File(dir, "seed.enc"))
-    private val pinFile = AtomicFile(File(dir, "pin.slot"))
-    private val bioFile = AtomicFile(File(dir, "bio.slot"))
-    private val addressFile = AtomicFile(File(dir, "address"))
+    private val files = WalletFiles(context)
+    private val oldPinStorage = OldPinStorage(context)
+    private val seedFile = AtomicFile(files.file("seed.enc"))
+    private val pinFile = AtomicFile(files.file("pin.slot"))
+    private val bioFile = AtomicFile(files.file("bio.slot"))
+    private val addressFile = AtomicFile(files.file("address"))
     private val random = SecureRandom()
 
-    private val aliasSuffix = if (profile == WalletProfile.REAL) "" else ProfilePaths.LEGACY_DECOY_SUFFIX
-    private val pinWrapAlias = PIN_WRAP_KEY_ALIAS + aliasSuffix
-    private val bioAlias = BIO_KEY_ALIAS + aliasSuffix
-    private val addressAlias = ADDRESS_KEY_ALIAS + aliasSuffix
-
-    /** The wrong-PIN counter lives with the real wallet's files and is shared with the decoy vault. */
-    private val attempts: PinAttemptTracker = tracker ?: PinAttemptTracker(
-        AtomicFile(File(File(context.noBackupFilesDir, ProfilePaths.REAL_DIR).apply { mkdirs() }, "attempts")),
-        now,
-    )
-    private val addressSealer: Sealer = KeystoreSealer(addressAlias)
+    private val attempts = PinAttemptTracker(AtomicFile(files.file("attempts")), now)
+    private val addressSealer: Sealer = KeystoreSealer(ADDRESS_KEY_ALIAS)
 
     /** The address once it has been read and verified (or just saved); the file is only trusted, never re-checked. */
     @Volatile
     private var verifiedAddress: EvmAddress? = null
 
     /**
-     * True when the seed and the PIN slot are there, whatever the address file says: a damaged or missing address must
-     * never look like "no wallet", because the person would be offered a fresh start that erases a wallet that can
-     * still be opened. The address is rebuilt from the phrase at the next unlock.
+     * True when the seed and the PIN slot are there, whatever state they are in: a damaged file must never look like "no
+     * wallet", because the person would be offered a fresh start that erases a wallet that may still be opened. (A
+     * damaged address is rebuilt from the phrase at the next unlock.)
      */
-    override fun hasWallet(): Boolean = seedFile.baseFile.exists() && pinFile.baseFile.exists()
+    override fun hasWallet(): Boolean = seedFile.baseFile.exists() && hasPinSlot()
 
-    /** Needs only the seed file: with the duress vault there is no pin.slot here. Null until a lost address is rebuilt. */
-    override fun address(): EvmAddress? = if (hasSeedFile()) readAddress() else null
+    override fun address(): EvmAddress? = if (hasWallet()) readAddress() else null
+
+    override fun oldWallet(): OldWallet? {
+        if (!seedFile.baseFile.exists() || hasPinSlot()) return null
+        if (!oldPinStorage.exists() && !pinFile.baseFile.exists()) return null // a setup that was cut short
+        return OldWallet(runCatching { readAddress() }.getOrNull())
+    }
+
+    /** A PIN slot that is not in the format of Gallium 0.8.x, which this version can't open. */
+    private fun hasPinSlot(): Boolean {
+        if (!pinFile.baseFile.exists()) return false
+        val version = runCatching { pinFile.openRead().use { it.read() } }.getOrNull()
+        return version != OLD_PIN_SLOT_VERSION
+    }
 
     /**
      * Called with the wallet key right after the PIN or biometrics opened the wallet: if the address file doesn't
      * verify, the address is derived from the phrase again (it is vouched for by the phrase itself) and saved.
      * Never throws: this must not get in the way of unlocking.
      */
-    internal fun repairAddress(walletKey: ByteArray) {
-        val derive = addressOf ?: return
+    private fun repairAddress(walletKey: ByteArray) {
         if (verifiedAddress != null) return
         try {
             if (readAddress() != null) return
             val phrase = decryptSeed(walletKey)
-            val address = derive(phrase)
+            val address = addressOf(phrase)
             write(addressFile) { it.write(addressSealer.seal(address.checksummed.encodeToByteArray())) }
             verifiedAddress = address
         } catch (_: Exception) {
@@ -149,96 +153,41 @@ class KeystoreSeedVault internal constructor(
     private fun saveWithPin(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) {
         check(!hasWallet()) { "A wallet already exists" }
         require(!PinRules.isWeak(pin)) { "PIN must be ${PinRules.LENGTH} digits that are hard to guess" }
-        clearLeftovers()
+        oldWallet()?.let { old -> check(old.address == address) { "Another wallet is still stored here" } }
 
         val walletKey = ByteArray(WALLET_KEY_BYTES).also(random::nextBytes)
         val plain = phrase.reveal().encodeToByteArray()
         try {
-            val seed = gcmEncrypt(walletKey, plain)
-            val pinSlot = sealWithPin(walletKey, pin, createKey(pinWrapAlias, biometricBound = false))
+            val seed = AesGcm.encrypt(walletKey, plain)
+            val slot = PinSlot.seal(walletKey, pin, KeystoreSeal(createKey(PIN_WRAP_KEY_ALIAS, biometricBound = false)), random)
+            // It held another wallet key, if there is one at all.
+            disableBiometrics()
             write(seedFile) { out ->
                 out.writeByte(FORMAT_VERSION)
                 out.writeBlob(seed)
             }
-            write(pinFile) { out -> pinSlot.writeTo(out) }
+            write(pinFile) { out -> out.write(slot) }
             // The address last: if it is lost on the way, the next unlock rebuilds it from the phrase.
             write(addressFile) { it.write(addressSealer.seal(address.checksummed.encodeToByteArray())) }
             verifiedAddress = address
-        } finally {
-            plain.fill(0)
-            walletKey.fill(0)
-        }
-    }
-
-    // --- Used by ProfiledSeedVault, where the PIN slot lives in the duress vault instead of pin.slot ---
-
-    /**
-     * The encrypted phrase is in place (whatever holds the wallet key: pin.slot or the duress vault). The address file
-     * doesn't count: it can be rebuilt from the phrase.
-     */
-    internal fun hasSeedFile(): Boolean = seedFile.baseFile.exists()
-
-    /** A PIN slot of the format before the duress vault (0.8.x): moved into the vault at the first unlock. */
-    internal fun hasLegacyPinSlot(): Boolean = pinFile.baseFile.exists()
-
-    /**
-     * Encrypts and stores the phrase and the address under a new random wallet key, without a PIN slot, and returns
-     * that key: the caller keeps it in the duress vault and wipes it.
-     */
-    @Synchronized
-    internal fun saveWithoutPin(phrase: SeedPhrase, address: EvmAddress): ByteArray {
-        clearLeftovers()
-        val walletKey = ByteArray(WALLET_KEY_BYTES).also(random::nextBytes)
-        val plain = phrase.reveal().encodeToByteArray()
-        try {
-            val seed = gcmEncrypt(walletKey, plain)
-            write(seedFile) { out ->
-                out.writeByte(FORMAT_VERSION)
-                out.writeBlob(seed)
-            }
-            write(addressFile) { it.write(addressSealer.seal(address.checksummed.encodeToByteArray())) }
-            verifiedAddress = address
-            return walletKey
         } catch (e: Exception) {
-            walletKey.fill(0)
+            // Not a wallet until everything is stored, so saving can be tried again.
+            if (hasPinSlot()) pinFile.delete()
             throw e
         } finally {
             plain.fill(0)
+            walletKey.fill(0)
         }
+        // The wallet is stored: what an earlier version left is no longer needed.
+        attempts.clear()
+        oldPinStorage.delete()
+        deleteKey(LEGACY_KEY_ALIAS)
     }
 
-    /** Deletes the legacy PIN slot and its Keystore key, once the wallet key is safely in the duress vault. */
-    @Synchronized
-    internal fun dropLegacyPinSlot() {
-        pinFile.delete()
-        deleteKey(pinWrapAlias)
-    }
-
-    /**
-     * Deletes a PIN slot that a move into the vault, cut short, left behind. Only once [walletKey] has proved to be the
-     * key of the stored phrase: otherwise the old slot could be the only way into it.
-     */
-    @Synchronized
-    internal fun dropLeftoverPinSlot(walletKey: ByteArray) {
-        if (!hasLegacyPinSlot()) return
-        decryptSeed(walletKey)
-        dropLegacyPinSlot()
-    }
-
-    /** The phrase, decrypted with a wallet key that came out of the duress vault. */
-    internal fun readPhraseWithKey(walletKey: ByteArray): SeedPhrase {
-        repairAddress(walletKey)
-        return decryptSeed(walletKey)
-    }
-
-    /** Stores [walletKey] (from the duress vault) under the biometric key that [cipher] belongs to. */
-    @Synchronized
-    internal fun enableBiometricsWithKey(cipher: Cipher, walletKey: ByteArray) {
-        val encrypted = cipher.doFinal(walletKey)
-        write(bioFile) { out ->
-            out.writeByte(FORMAT_VERSION)
-            out.writeBlob(cipher.iv + encrypted)
-        }
+    override fun eraseOldWallet() {
+        checkNotNull(oldWallet()) { "There is no old wallet to erase" }
+        // Files, preferences and Keystore keys at once, and the process with what it holds in memory.
+        check(context.getSystemService(ActivityManager::class.java).clearApplicationUserData()) { "The app's data could not be cleared" }
     }
 
     override fun verifyPin(pin: CharArray): PinCheck<Unit> = withPin(pin) { }
@@ -253,15 +202,15 @@ class KeystoreSeedVault internal constructor(
     @Synchronized
     override fun biometricCipherForEnroll(): Cipher {
         check(!isBiometricsEnabled()) { "Biometrics are already on" }
-        return Cipher.getInstance(TRANSFORMATION).apply {
-            init(Cipher.ENCRYPT_MODE, createKey(bioAlias, biometricBound = true))
+        return Cipher.getInstance(AesGcm.TRANSFORMATION).apply {
+            init(Cipher.ENCRYPT_MODE, createKey(BIO_KEY_ALIAS, biometricBound = true))
         }
     }
 
     @Synchronized
     override fun disableBiometrics() {
         bioFile.delete()
-        deleteKey(bioAlias)
+        deleteKey(BIO_KEY_ALIAS)
     }
 
     /**
@@ -274,9 +223,9 @@ class KeystoreSeedVault internal constructor(
         try {
             require(!PinRules.isWeak(ownNew)) { "PIN must be ${PinRules.LENGTH} digits that are hard to guess" }
             return withPin(ownOld) { walletKey ->
-                val wrapKey = checkNotNull(existingKey(pinWrapAlias)) { "PIN key is missing" }
-                val slot = sealWithPin(walletKey, ownNew, wrapKey)
-                write(pinFile) { out -> slot.writeTo(out) }
+                val wrapKey = checkNotNull(existingKey(PIN_WRAP_KEY_ALIAS)) { "PIN key is missing" }
+                val slot = PinSlot.seal(walletKey, ownNew, KeystoreSeal(wrapKey), random)
+                write(pinFile) { out -> out.write(slot) }
             }
         } finally {
             ownOld.fill('\u0000')
@@ -295,15 +244,15 @@ class KeystoreSeedVault internal constructor(
     @Synchronized
     override fun biometricCipherForUnlock(): Cipher? {
         if (!isBiometricsEnabled()) return null
-        val key = existingKey(bioAlias)
+        val key = existingKey(BIO_KEY_ALIAS)
         if (key == null) {
             disableBiometrics()
             return null
         }
         val blob = readBioBlob()
         return try {
-            Cipher.getInstance(TRANSFORMATION).apply {
-                init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(GCM_TAG_BITS, blob, 0, GCM_IV_BYTES))
+            Cipher.getInstance(AesGcm.TRANSFORMATION).apply {
+                init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(AesGcm.TAG_BITS, blob, 0, AesGcm.IV_BYTES))
             }
         } catch (_: KeyPermanentlyInvalidatedException) {
             // A new fingerprint or face was added: whoever added it must not get in. PIN still works.
@@ -323,7 +272,7 @@ class KeystoreSeedVault internal constructor(
         if (!isBiometricsEnabled()) return null
         val blob = readBioBlob()
         val walletKey = try {
-            cipher.doFinal(blob, GCM_IV_BYTES, blob.size - GCM_IV_BYTES)
+            cipher.doFinal(blob, AesGcm.IV_BYTES, blob.size - AesGcm.IV_BYTES)
         } catch (_: GeneralSecurityException) {
             return null
         }
@@ -339,83 +288,42 @@ class KeystoreSeedVault internal constructor(
 
     // --- PIN slot ---
 
-    private class PinSlot(val salt: ByteArray, val iterations: Int, val wrapped: ByteArray) {
-        fun writeTo(out: DataOutputStream) {
-            out.writeByte(FORMAT_VERSION)
-            out.writeBlob(salt)
-            out.writeInt(iterations)
-            out.writeBlob(wrapped)
+    /** The layer of the PIN slot that only works on this phone. */
+    private class KeystoreSeal(private val key: SecretKey) : PinSlot.OuterSeal {
+        // The Keystore makes the IV itself, so this can't be AesGcm, but the layout is the same.
+        override fun seal(plain: ByteArray): ByteArray {
+            val cipher = Cipher.getInstance(AesGcm.TRANSFORMATION)
+            cipher.init(Cipher.ENCRYPT_MODE, key)
+            return cipher.iv + cipher.doFinal(plain)
         }
-    }
 
-    private fun sealWithPin(walletKey: ByteArray, pin: CharArray, wrapKey: SecretKey): PinSlot {
-        val salt = ByteArray(PinKdf.SALT_BYTES).also(random::nextBytes)
-        val pinKey = PinKdf.derive(pin, salt)
-        try {
-            val inner = gcmEncrypt(pinKey, walletKey)
-            val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(Cipher.ENCRYPT_MODE, wrapKey)
-            return PinSlot(salt, PinKdf.ITERATIONS, cipher.iv + cipher.doFinal(inner))
-        } finally {
-            pinKey.fill(0)
+        override fun open(sealed: ByteArray): ByteArray {
+            val cipher = Cipher.getInstance(AesGcm.TRANSFORMATION)
+            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(AesGcm.TAG_BITS, sealed, 0, AesGcm.IV_BYTES))
+            return cipher.doFinal(sealed, AesGcm.IV_BYTES, sealed.size - AesGcm.IV_BYTES)
         }
-    }
-
-    /** The wallet key, or null if [pin] is wrong. Does not count the try: callers go through the attempt tracker. */
-    internal fun openWalletKey(pin: CharArray): ByteArray? {
-        if (!PinRules.isWellFormed(pin) || !pinFile.baseFile.exists()) return null
-        return openWithPin(pin)
     }
 
     /**
-     * The wallet key, or null for a wrong PIN. Everything checked before the PIN itself (the slot's format, its round
-     * count, the Keystore key and its seal) doesn't depend on the PIN: when that fails the slot is damaged, and that is
-     * reported as [WalletUnreadableException], never as a wrong PIN.
+     * The wallet key, or null for a wrong PIN. A damaged slot, or a Keystore that lost the key, is a
+     * [WalletUnreadableException], never a wrong PIN. Does not count the try: see [withPin].
      */
-    private fun openWithPin(pin: CharArray): ByteArray? {
-        val slot: PinSlot
-        val inner: ByteArray
-        try {
-            slot = DataInputStream(pinFile.openRead()).use { input ->
-                require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown PIN slot format" }
-                PinSlot(salt = input.readBlob(), iterations = input.readInt(), wrapped = input.readBlob())
-            }
-            require(slot.iterations in 1..PinKdf.MAX_ITERATIONS) { "PIN slot asks for an unreasonable number of rounds" }
-            val wrapKey = checkNotNull(existingKey(pinWrapAlias)) { "PIN key is missing" }
-            val unwrap = Cipher.getInstance(TRANSFORMATION)
-            unwrap.init(Cipher.DECRYPT_MODE, wrapKey, GCMParameterSpec(GCM_TAG_BITS, slot.wrapped, 0, GCM_IV_BYTES))
-            inner = unwrap.doFinal(slot.wrapped, GCM_IV_BYTES, slot.wrapped.size - GCM_IV_BYTES)
-        } catch (e: java.io.EOFException) {
-            throw WalletUnreadableException(e)
-        } catch (e: IllegalArgumentException) {
-            throw WalletUnreadableException(e)
-        } catch (e: IllegalStateException) {
-            throw WalletUnreadableException(e)
-        } catch (e: AEADBadTagException) {
-            throw WalletUnreadableException(e)
-        } catch (e: KeyPermanentlyInvalidatedException) {
-            throw WalletUnreadableException(e)
-        } catch (e: java.io.IOException) {
-            throw PinNotCheckedException(e)
-        } catch (e: GeneralSecurityException) {
-            throw PinNotCheckedException(e)
-        } catch (e: ProviderException) {
-            throw PinNotCheckedException(e)
-        }
-
-        val pinKey = PinKdf.derive(pin, slot.salt, slot.iterations)
-        return try {
-            gcmDecrypt(pinKey, inner)
-        } catch (_: AEADBadTagException) {
-            null
-        } finally {
-            pinKey.fill(0)
-        }
+    private fun openWithPin(pin: CharArray): ByteArray? = try {
+        val wrapKey = existingKey(PIN_WRAP_KEY_ALIAS) ?: throw WalletUnreadableException()
+        PinSlot.open(pinFile.readFully(), pin, KeystoreSeal(wrapKey))
+    } catch (e: KeyPermanentlyInvalidatedException) {
+        throw WalletUnreadableException(e)
+    } catch (e: java.io.IOException) {
+        throw PinNotCheckedException(e)
+    } catch (e: GeneralSecurityException) {
+        throw PinNotCheckedException(e)
+    } catch (e: ProviderException) {
+        throw PinNotCheckedException(e)
     }
 
     /** Runs [block] with the wallet key if [pin] is right, applying the wrong-PIN pauses. */
     private fun <T> withPin(pin: CharArray, block: (walletKey: ByteArray) -> T): PinCheck<T> =
-        attempts.attempt(open = { openWalletKey(pin) }, use = { walletKey ->
+        attempts.attempt(open = { openWithPin(pin) }, use = { walletKey ->
             try {
                 repairAddress(walletKey)
                 block(walletKey)
@@ -431,7 +339,7 @@ class KeystoreSeedVault internal constructor(
             require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown seed file format" }
             input.readBlob()
         }
-        val plain = gcmDecrypt(walletKey, blob)
+        val plain = AesGcm.decrypt(walletKey, blob)
         try {
             return checkNotNull(SeedPhrase.parse(plain.decodeToString())) { "Stored phrase is corrupted" }
         } finally {
@@ -444,29 +352,6 @@ class KeystoreSeedVault internal constructor(
     private fun readBioBlob(): ByteArray = DataInputStream(bioFile.openRead()).use { input ->
         require(input.readByte().toInt() == FORMAT_VERSION) { "Unknown biometric slot format" }
         input.readBlob()
-    }
-
-    /** Deletes this wallet's files and keys (removing the decoy wallet). The wrong-PIN counter is shared and stays. */
-    @Synchronized
-    internal fun erase() = clearLeftovers()
-
-    /** Removes files and keys left by an unfinished setup or an older format. */
-    private fun clearLeftovers() {
-        listOf(seedFile, pinFile, bioFile, addressFile).forEach { it.delete() }
-        verifiedAddress = null
-        listOf(bioAlias, pinWrapAlias, addressAlias).plus(if (profile == WalletProfile.REAL) listOf(LEGACY_KEY_ALIAS) else emptyList()).forEach(::deleteKey)
-    }
-
-    private fun gcmEncrypt(key: ByteArray, plain: ByteArray): ByteArray {
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"))
-        return cipher.iv + cipher.doFinal(plain)
-    }
-
-    private fun gcmDecrypt(key: ByteArray, blob: ByteArray): ByteArray {
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(GCM_TAG_BITS, blob, 0, GCM_IV_BYTES))
-        return cipher.doFinal(blob, GCM_IV_BYTES, blob.size - GCM_IV_BYTES)
     }
 
     private fun keyStore(): KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
@@ -538,11 +423,12 @@ class KeystoreSeedVault internal constructor(
         const val ADDRESS_KEY_ALIAS = "gallium_address"
         /** Key of format 1 (seed encrypted directly, no PIN). Deleted on the next save. */
         const val LEGACY_KEY_ALIAS = "gallium_seed_key"
-        const val TRANSFORMATION = "AES/GCM/NoPadding"
-        const val GCM_TAG_BITS = 128
-        const val GCM_IV_BYTES = 12
         const val WALLET_KEY_BYTES = 32
+        /** Of the seed file and the biometric slot; the PIN slot has its own ([PinSlot.VERSION]). */
         const val FORMAT_VERSION = 2
+
+        /** The first byte of a PIN slot made by Gallium 0.8.x. */
+        const val OLD_PIN_SLOT_VERSION = 2
 
         fun deviceTime(context: Context) = DeviceTime(
             wallMillis = System.currentTimeMillis(),
@@ -564,3 +450,11 @@ private fun DataInputStream.readBlob(): ByteArray {
 }
 
 private const val MAX_BLOB_BYTES = 4096
+
+/**
+ * Whether a PIN key is made to work only while the phone is unlocked, so that with the phone locked even someone who
+ * can run code as the app can't try PINs. Only when the phone has a screen lock, and from Android 13 (checked on 16;
+ * Keystore on 12 is less predictable here).
+ */
+internal fun keysNeedUnlockedDevice(sdk: Int, deviceSecure: Boolean): Boolean =
+    sdk >= Build.VERSION_CODES.TIRAMISU && deviceSecure

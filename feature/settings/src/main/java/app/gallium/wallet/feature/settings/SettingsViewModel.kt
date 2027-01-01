@@ -7,9 +7,7 @@ import app.gallium.wallet.core.chain.Fiat
 import app.gallium.wallet.core.chain.InboxApi
 import app.gallium.wallet.core.chain.NetworkChoice
 import app.gallium.wallet.core.data.AccentColor
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.AppSettings
-import app.gallium.wallet.core.data.ProfileDataStores
 import app.gallium.wallet.core.data.ScheduledTransfers
 import app.gallium.wallet.core.data.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,21 +23,12 @@ class SettingsViewModel @Inject constructor(
     private val settings: AppSettings,
     private val networkChoice: NetworkChoice,
     val network: ArcNetwork,
-    private val profile: ActiveProfile,
     private val inbox: InboxApi,
     scheduled: ScheduledTransfers,
-    stores: ProfileDataStores,
 ) : ViewModel() {
 
-    /** Some change couldn't be stored and lasts only while the wallet stays open: the screen says so. */
-    val unsavedChanges: StateFlow<Boolean> = stores.unsaved
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = false)
-
-    /** The decoy wallet has no backups and no scheduled transfers: those entries are hidden while it is open. */
-    val isDecoy: Boolean get() = profile.isDecoy
-
-    /** Feedback goes through the Gallium server: hidden without one, and in the decoy wallet like "Receive notes". */
-    val feedbackAvailable: Boolean get() = inbox.isAvailable && !profile.isDecoy
+    /** Feedback goes through the Gallium server: hidden without one. */
+    val feedbackAvailable: Boolean get() = inbox.isAvailable
 
     /** The first-transfer tutorial needs free test dollars: only test networks offer it. */
     val tutorialAvailable: Boolean = network.faucetUrl != null

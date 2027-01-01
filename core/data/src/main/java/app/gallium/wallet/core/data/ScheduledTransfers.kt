@@ -162,44 +162,29 @@ internal object ScheduledCodec {
 
 /** [ScheduledTransfers] in one encrypted file, rewritten atomically on every change. */
 class FileScheduledTransfers(
-    private val fileOf: () -> File,
+    private val file: File,
     private val sealer: Sealer,
     private val io: CoroutineDispatcher,
-    private val profile: StateFlow<WalletProfile> = NoProfile,
 ) : ScheduledTransfers {
-
-    constructor(file: File, sealer: Sealer, io: CoroutineDispatcher) : this({ file }, sealer, io)
 
     private val mutex = Mutex()
     private val _transfers = MutableStateFlow<List<ScheduledTransfer>>(emptyList())
     override val transfers: StateFlow<List<ScheduledTransfer>> = _transfers.asStateFlow()
 
-    /** The wallet whose transfers are in [_transfers] now; the file and key are resolved for the active wallet on every access. */
-    private var loadedFor: WalletProfile? = null
+    /** Set once the file has been looked at. */
+    private var loaded = false
 
     init {
-        backgroundScope(io).launch {
-            profile.collect {
-                // The other wallet's transfers disappear at once; the new ones are read under the lock.
-                if (it != loadedFor) _transfers.value = emptyList()
-                mutex.withLock { sync() }
-            }
-        }
+        backgroundScope(io).launch { mutex.withLock { sync() } }
     }
 
-    /** Under [mutex]: when the active wallet changed, drops the old transfers and reads the new wallet's file. */
+    /** Under [mutex]: reads the file, the first time. */
     private suspend fun sync() {
-        val active = profile.value
-        if (loadedFor == active) return
-        _transfers.value = emptyList()
+        if (loaded) return
         val list = read()
         unreadable = list == null
         _transfers.value = sorted(list.orEmpty())
-        loadedFor = active
-    }
-
-    private fun checkProfile() {
-        if (loadedFor != profile.value) throw IOException("The wallet changed; not writing")
+        loaded = true
     }
 
     /**
@@ -257,26 +242,21 @@ class FileScheduledTransfers(
 
     /** Null when the file exists but can't be opened. */
     private suspend fun read(): List<ScheduledTransfer>? = withContext(io) {
-        val file = AtomicFile(fileOf())
-        if (!file.baseFile.exists()) return@withContext emptyList()
-        runCatching { ScheduledCodec.decode(sealer.open(file.readBounded())) }.getOrNull()
+        val atomic = AtomicFile(file)
+        if (!atomic.baseFile.exists()) return@withContext emptyList()
+        runCatching { ScheduledCodec.decode(sealer.open(atomic.readBounded())) }.getOrNull()
     }
 
     private suspend fun write(list: List<ScheduledTransfer>) {
-        checkProfile()
-        // The file and the key are picked for the wallet that is open now; the check after sealing makes sure it
-        // is still the same one, so one wallet's data is never written into the other wallet's file.
-        val target = fileOf()
         withContext(io) {
-            val file = AtomicFile(target)
-            val out = file.startWrite()
+            val atomic = AtomicFile(file)
+            val out = atomic.startWrite()
             try {
                 val sealed = sealer.seal(ScheduledCodec.encode(list))
-                checkProfile()
                 out.write(sealed)
-                file.finishWrite(out)
+                atomic.finishWrite(out)
             } catch (e: Exception) {
-                file.failWrite(out)
+                atomic.failWrite(out)
                 throw e
             }
         }

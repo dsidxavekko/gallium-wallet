@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">ठीक है</string>
     <string name="onboarding_import_next_word">अगला शब्द</string>
     <string name="onboarding_restore_ask_again">फिर से पूछें</string>
+    <string name="onboarding_old_title">अपना वॉलेट वापस लाएँ</string>
+    <string name="onboarding_old_body">Gallium का यह संस्करण PIN को नए तरीके से रखता है, इसलिए पुराना PIN इस फ़ोन का वॉलेट अब नहीं खोलता। आपका पैसा सुरक्षित है। वॉलेट फिर से खोलने के लिए अपना रिकवरी फ़्रेज़ डालें।</string>
+    <string name="onboarding_old_address">इस फ़ोन का वॉलेट</string>
+    <string name="onboarding_old_enter_phrase">रिकवरी फ़्रेज़ डालें</string>
+    <string name="onboarding_old_start_new">नए वॉलेट से शुरू करें</string>
+    <string name="onboarding_replace_title">पुराना वॉलेट हटाएँ?</string>
+    <string name="onboarding_replace_body">इस फ़ोन का वॉलेट हटा दिया जाएगा। उसके रिकवरी फ़्रेज़ या Google Drive बैकअप के बिना उसका पैसा वापस नहीं मिल सकता। इसके बाद ऐप बंद हो जाएगा: शुरू करने के लिए उसे फिर से खोलें।</string>
+    <string name="onboarding_replace_confirm">हटाएँ</string>
+    <string name="onboarding_replace_cancel">रद्द करें</string>
 </resources>

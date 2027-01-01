@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -78,7 +77,7 @@ data class ActivityState(
 /**
  * Loads history from the explorer (token transfers, transactions, and the wallet's own transactions, which spam sent to
  * the wallet can't push out) and keeps the last [CACHE_SIZE] items in an encrypted file, so the list shows instantly and
- * offline (the real wallet only: the decoy's list stays in memory). The file also keeps up to [MAX_RECIPIENTS] addresses
+ * offline. The file also keeps up to [MAX_RECIPIENTS] addresses
  * sent to, and the notes of received tokens. Automatic refreshes run
  * at most every [MIN_INTERVAL_MS]; the explorer allows only a few requests per minute per phone.
  */
@@ -86,22 +85,11 @@ class ActivityRepository(
     private val seedVault: SeedVault,
     private val explorer: ExplorerApi,
     private val network: ArcNetwork,
-    private val cacheFileOf: () -> File,
+    private val cacheFile: File,
     private val sealer: Sealer,
     private val now: () -> Long,
     private val io: CoroutineDispatcher,
-    private val profile: StateFlow<WalletProfile> = NoProfile,
 ) {
-    constructor(
-        seedVault: SeedVault,
-        explorer: ExplorerApi,
-        network: ArcNetwork,
-        cacheFile: File,
-        sealer: Sealer,
-        now: () -> Long,
-        io: CoroutineDispatcher,
-    ) : this(seedVault, explorer, network, { cacheFile }, sealer, now, io)
-
     private val mutex = Mutex()
     private val _state = MutableStateFlow(ActivityState())
     val state: StateFlow<ActivityState> = _state.asStateFlow()
@@ -117,38 +105,12 @@ class ActivityRepository(
     /** Counts [invalidate] calls, so one that arrives while the explorer is answering isn't lost. */
     private val invalidations = AtomicInteger()
 
-    /** The wallet whose history is in [_state] now; the cache file and key are resolved for the active wallet. */
-    private var loadedFor: WalletProfile? = null
-
-    init {
-        backgroundScope(io).launch {
-            profile.collect {
-                // The other wallet's history disappears at once; the next refresh reads the new wallet's cache.
-                if (it != loadedFor) _state.value = ActivityState()
-                mutex.withLock { sync() }
-            }
-        }
-    }
-
-    /** Under [mutex]: forgets everything when the active wallet changed, so the next load starts from its own cache. */
-    private fun sync() {
-        val active = profile.value
-        if (loadedFor == active) return
-        _state.value = ActivityState()
-        lastLoad = 0
-        cacheRead = false
-        notes.clear()
-        pages = Pages()
-        loadedFor = active
-    }
-
     /** The entry with this [Activity.id]. */
     fun find(id: String): Activity? = _state.value.items?.firstOrNull { it.id == id }
 
     /** Keeps the sealed note (0x-hex) read from the chain for a received token. */
     suspend fun keepNote(hash: String, note: String) {
         mutex.withLock {
-            sync()
             val items = _state.value.items ?: return
             notes.remove(hash)
             notes[hash] = note
@@ -188,7 +150,6 @@ class ActivityRepository(
     /** [force] (pull-to-refresh) skips the [MIN_INTERVAL_MS] pause. */
     suspend fun refresh(force: Boolean = false) {
         mutex.withLock {
-            sync()
             if (!network.explorerApiAvailable) {
                 _state.value = ActivityState(items = emptyList(), unavailable = true)
                 return
@@ -200,8 +161,6 @@ class ActivityRepository(
             val asked = invalidations.get()
             try {
                 val (items, names) = load(owner)
-                // The other wallet was opened while the explorer was answering: this list is not for the screen any more.
-                if (loadedFor != profile.value) return
                 // Something was sent while the explorer was answering: this list may miss it, so ask again next time.
                 lastLoad = if (asked == invalidations.get()) now() else 0
                 val shown = withNotes(items)
@@ -242,7 +201,6 @@ class ActivityRepository(
     /** What was read before a failure is kept. The list is only put together once, after the last page. */
     private suspend fun loadOlder(maxPages: Int) {
         mutex.withLock {
-            sync()
             val owner = _state.value.owner ?: return
             if (!pages.hasMore) return
             _state.update { it.copy(older = ActivityState.Older.Loading) }
@@ -260,7 +218,6 @@ class ActivityRepository(
             } catch (_: Exception) {
                 failed = true
             }
-            if (loadedFor != profile.value) return
             if (read !== pages) {
                 pages = read
                 val (items, names) = build(owner)
@@ -403,13 +360,8 @@ class ActivityRepository(
      * on until the app restarts.
      */
     private suspend fun readCache() {
-        if (loadedFor == WalletProfile.DECOY) {
-            // The decoy's history is kept in memory only (see writeCache): there is no file to read.
-            cacheRead = true
-            return
-        }
         val cached = withContext(io) {
-            val file = AtomicFile(cacheFileOf())
+            val file = AtomicFile(cacheFile)
             if (!file.baseFile.exists()) return@withContext Result.success(null)
             runCatching {
                 val text = sealer.open(file.readBounded()).decodeToString()
@@ -435,11 +387,7 @@ class ActivityRepository(
     )
 
     private suspend fun writeCache(items: List<Activity>, names: Map<EvmAddress, String>, recipients: Set<EvmAddress>) = withContext(io) {
-        if (loadedFor != profile.value) return@withContext // the wallet changed meanwhile: only a cache
-        // Never a file for the decoy: one next to the PIN vault would show that a second wallet exists, and it would
-        // stay behind after a panic PIN. Its history comes from the explorer again on the next start.
-        if (loadedFor == WalletProfile.DECOY) return@withContext
-        val file = AtomicFile(cacheFileOf())
+        val file = AtomicFile(cacheFile)
         val out = try {
             file.startWrite()
         } catch (_: Exception) {
@@ -448,11 +396,6 @@ class ActivityRepository(
         try {
             val text = ActivityCodec.encode(items.take(CACHE_SIZE), names, recipients, notes)
             val sealed = sealer.seal(text.encodeToByteArray())
-            // The file and the key were picked for the wallet open at the start; check it is still the same one.
-            if (loadedFor != profile.value) {
-                file.failWrite(out)
-                return@withContext
-            }
             out.write(sealed)
             file.finishWrite(out)
         } catch (e: Exception) {

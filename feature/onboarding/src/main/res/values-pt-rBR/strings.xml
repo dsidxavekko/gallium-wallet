@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Próxima palavra</string>
     <string name="onboarding_restore_ask_again">Perguntar de novo</string>
+    <string name="onboarding_old_title">Restaure sua carteira</string>
+    <string name="onboarding_old_body">Esta versão do Gallium guarda o PIN de um jeito novo, por isso o PIN antigo não abre mais a carteira neste celular. Seu dinheiro está seguro. Digite sua frase de recuperação para abrir a carteira de novo.</string>
+    <string name="onboarding_old_address">Carteira neste celular</string>
+    <string name="onboarding_old_enter_phrase">Digitar frase de recuperação</string>
+    <string name="onboarding_old_start_new">Começar com uma carteira nova</string>
+    <string name="onboarding_replace_title">Excluir a carteira antiga?</string>
+    <string name="onboarding_replace_body">A carteira neste celular será excluída. Sem a frase de recuperação dela ou um backup no Google Drive, não dá para recuperar o dinheiro. Depois o app vai fechar: abra de novo para começar.</string>
+    <string name="onboarding_replace_confirm">Excluir</string>
+    <string name="onboarding_replace_cancel">Cancelar</string>
 </resources>

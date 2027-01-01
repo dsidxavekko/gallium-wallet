@@ -8,18 +8,14 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import app.gallium.wallet.core.chain.ArcNetwork
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ScheduledTransfer
 import app.gallium.wallet.core.data.ScheduledTransfers
-import app.gallium.wallet.core.data.WalletProfile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import app.gallium.wallet.core.data.backgroundScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -32,17 +28,16 @@ import kotlinx.coroutines.launch
 class ScheduledSendScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
     private val transfers: ScheduledTransfers,
-    private val profile: ActiveProfile,
     private val network: ArcNetwork,
 ) {
     private val scope = backgroundScope(Dispatchers.Default)
 
     fun start() {
         scope.launch {
-            followScheduled(profile.flow, transfers) { known, list ->
+            followScheduled(transfers) { known, list ->
                 val work = WorkManager.getInstance(context)
                 val now = System.currentTimeMillis()
-                // First look after a start or after the decoy wallet: reminders held back meanwhile run now.
+                // First look after a start: reminders held back meanwhile run now.
                 if (known == null) ScheduledSendPlan.due(list, now, network.chainId).forEach { runNowIfWaiting(work, it) }
                 val step = ScheduledSendPlan.next(known, list, now)
                 step.enqueue.forEach { enqueue(work, it, now) }
@@ -56,14 +51,14 @@ class ScheduledSendScheduler @Inject constructor(
         val request = OneTimeWorkRequestBuilder<ScheduledSendWorker>()
             .setInitialDelay((transfer.at - now).coerceAtLeast(0), TimeUnit.MILLISECONDS)
             .setInputData(workDataOf(ScheduledSendWorker.KEY_ID to transfer.id))
-            // Used while the app is on the other network, the decoy is open, or notifications are off (see ScheduledSendWorker).
+            // Used while the app is on the other network, or notifications are off (see ScheduledSendWorker).
             .setBackoffCriteria(BackoffPolicy.LINEAR, RETRY_MINUTES, TimeUnit.MINUTES)
             .build()
         work.enqueueUniqueWork(workName(transfer.id), ExistingWorkPolicy.KEEP, request)
     }
 
     /**
-     * A reminder that already ran and was told to try again (the decoy was open, or the other network) waits out a
+     * A reminder that already ran and was told to try again (the app was on the other network) waits out a
      * back-off of up to hours. Replacing it runs it at once. One that has not run yet, or has finished, is left alone:
      * a finished one was shown, and queueing it again would show it twice.
      */
@@ -87,28 +82,18 @@ class ScheduledSendScheduler @Inject constructor(
 }
 
 /**
- * Calls [onList] with the real wallet's scheduled transfers, now and on every change, until cancelled. `known` holds
- * the ids of the call before, or null on the first look, which is also the first one after the decoy wallet was open.
- *
- * The decoy's list is another one: reacting to it would cancel the real wallet's reminders. Every value is taken only
- * after the store has read the open wallet's file, so the moment it is empty between two wallets never looks like
- * "everything was cancelled".
+ * Calls [onList] with the scheduled transfers, now and on every change, until cancelled. `known` holds the ids of the
+ * call before, or null on the first look. Nothing is taken before the store has read its file: the empty list until
+ * then must not look like "everything was cancelled".
  */
 internal suspend fun followScheduled(
-    profile: StateFlow<WalletProfile>,
     transfers: ScheduledTransfers,
     onList: suspend (known: Set<String>?, list: List<ScheduledTransfer>) -> Unit,
 ) {
-    profile.collectLatest { open ->
-        if (open != WalletProfile.REAL) return@collectLatest
-        transfers.awaitLoaded()
-        var known: Set<String>? = null
-        transfers.transfers.collect {
-            transfers.awaitLoaded()
-            if (profile.value != WalletProfile.REAL) return@collect
-            val list = transfers.transfers.value
-            onList(known, list)
-            known = list.map { it.id }.toSet()
-        }
+    transfers.awaitLoaded()
+    var known: Set<String>? = null
+    transfers.transfers.collect { list ->
+        onList(known, list)
+        known = list.map { it.id }.toSet()
     }
 }

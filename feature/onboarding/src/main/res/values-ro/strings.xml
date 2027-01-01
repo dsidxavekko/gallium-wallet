@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Cuvântul următor</string>
     <string name="onboarding_restore_ask_again">Cere din nou</string>
+    <string name="onboarding_old_title">Restaurează-ți portofelul</string>
+    <string name="onboarding_old_body">Această versiune Gallium păstrează PIN-ul într-un mod nou, așa că vechiul PIN nu mai deschide portofelul de pe acest telefon. Banii tăi sunt în siguranță. Introdu fraza de recuperare ca să deschizi din nou portofelul.</string>
+    <string name="onboarding_old_address">Portofelul de pe acest telefon</string>
+    <string name="onboarding_old_enter_phrase">Introdu fraza de recuperare</string>
+    <string name="onboarding_old_start_new">Începe cu un portofel nou</string>
+    <string name="onboarding_replace_title">Ștergi portofelul vechi?</string>
+    <string name="onboarding_replace_body">Portofelul de pe acest telefon va fi șters. Fără fraza lui de recuperare sau o copie în Google Drive, banii nu pot fi recuperați. Apoi aplicația se va închide: deschide-o din nou ca să începi.</string>
+    <string name="onboarding_replace_confirm">Șterge</string>
+    <string name="onboarding_replace_cancel">Anulează</string>
 </resources>

@@ -76,12 +76,6 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
 - **Ask twice before big payments** (optional): from a sum the user picks, Send asks once more before PIN or fingerprint. It
   guards against slips, not against someone who knows the PIN.
 - **Emergency lock** button on Home, plus auto-lock after 1 minute in the background.
-- **Decoy wallet** (optional): a second wallet with its own recovery phrase, address and PIN. If someone forces the
-  user to open the app, typing the decoy PIN on the lock screen opens it instead of the real wallet; the real wallet
-  stays hidden and the two share no data. While a decoy exists fingerprint unlock is off (a fingerprint can be forced),
-  wrong PINs are counted across both wallets, and the decoy has no widget, alerts or cloud backup; the
-  widget's balance is hidden once a decoy exists, until the user shows it again. It is meant to buy time, not
-  to defeat a forensic examination of the phone (see [SECURITY.md](SECURITY.md)).
 - **Optional alerts** (off by default): incoming money, and suspicious activity (a transaction the app did not send,
   money gone without one, a new or unlimited permission). Notifications never show amounts, names or addresses; a tap opens
   the screen that does, after unlock.
@@ -106,8 +100,7 @@ Screenshots above are from the debug build on Arc Testnet. The ones below are re
 ## Security model
 
 - The recovery phrase is encrypted (AES-256-GCM) with a random wallet key. That key is stored in two slots:
-  a 6-digit PIN (a [duress-vault](https://github.com/dsidxavekko/duress-vault) file: Argon2id, bound to the phone by a
-  secret from an Android Keystore key) and optional biometrics (a Keystore key bound to `BIOMETRIC_STRONG`, invalidated by new fingerprints). StrongBox is used
+  a 6-digit PIN (Argon2id, and bound to the phone by an Android Keystore key) and optional biometrics (a Keystore key bound to `BIOMETRIC_STRONG`, invalidated by new fingerprints). StrongBox is used
   when available.
 - Signing always requires PIN or biometric confirmation. Keys never leave the device; the phrase leaves it only in the
   optional Google Drive backup, encrypted under a passphrase. Neither is ever logged or put in crash reports.
@@ -188,8 +181,7 @@ Release signing reads `gallium.keystore`, `gallium.keystore.password`, `gallium.
 ### What CI checks
 
 Every pull request runs lint, unit and screenshot tests, compiles the instrumented tests and builds an unsigned release
-with R8. It also checks the publisher signatures of key dependencies and the build attestation of the bundled
-[duress-vault](https://github.com/dsidxavekko/duress-vault) AAR. A separate workflow asks [OSV](https://osv.dev) about known
+with R8. It also checks the publisher signatures of key dependencies. A separate workflow asks [OSV](https://osv.dev) about known
 vulnerabilities every day and on pull requests that change dependencies. The instrumented tests need a device and are run
 by hand (see [SECURITY.md](SECURITY.md)).
 

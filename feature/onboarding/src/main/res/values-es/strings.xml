@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Palabra siguiente</string>
     <string name="onboarding_restore_ask_again">Preguntar de nuevo</string>
+    <string name="onboarding_old_title">Restaura tu billetera</string>
+    <string name="onboarding_old_body">Esta versión de Gallium guarda el PIN de otra forma, así que el PIN anterior ya no abre la billetera de este teléfono. Tu dinero está a salvo. Introduce tu frase de recuperación para volver a abrir la billetera.</string>
+    <string name="onboarding_old_address">Billetera de este teléfono</string>
+    <string name="onboarding_old_enter_phrase">Introducir la frase de recuperación</string>
+    <string name="onboarding_old_start_new">Empezar con una billetera nueva</string>
+    <string name="onboarding_replace_title">¿Eliminar la billetera anterior?</string>
+    <string name="onboarding_replace_body">Se eliminará la billetera de este teléfono. Sin su frase de recuperación o una copia en Google Drive, no se podrá recuperar su dinero. Después la aplicación se cerrará: vuelve a abrirla para empezar.</string>
+    <string name="onboarding_replace_confirm">Eliminar</string>
+    <string name="onboarding_replace_cancel">Cancelar</string>
 </resources>

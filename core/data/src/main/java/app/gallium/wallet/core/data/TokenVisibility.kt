@@ -19,9 +19,9 @@ interface TokenVisibility {
     suspend fun setHidden(token: EvmAddress, hidden: Boolean)
 }
 
-/** Kept in plain preferences: which public token contracts are hidden isn't secret. Separate for each wallet. */
+/** Kept in plain preferences: which public token contracts are hidden isn't secret. */
 @Singleton
-class DataStoreTokenVisibility @Inject constructor(private val stores: ProfileDataStores) : TokenVisibility {
+class DataStoreTokenVisibility @Inject constructor(private val stores: PreferenceStores) : TokenVisibility {
 
     override val choices: Flow<TokenChoices> = stores.data(STORE)
         .map { prefs -> TokenChoices(addresses(prefs[HIDDEN]), addresses(prefs[SHOWN])) }

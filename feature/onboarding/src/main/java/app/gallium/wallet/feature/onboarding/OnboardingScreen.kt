@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -42,8 +43,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.data.PinRules
-import app.gallium.wallet.core.data.SeedQuiz
 import app.gallium.wallet.core.ui.BadgeIcon
 import app.gallium.wallet.core.ui.BigButton
 import app.gallium.wallet.core.ui.ExplainLink
@@ -52,6 +53,7 @@ import app.gallium.wallet.core.ui.ListGroup
 import app.gallium.wallet.core.ui.R as CoreUiR
 import app.gallium.wallet.core.ui.SecureWindow
 import app.gallium.wallet.core.ui.TermIds
+import app.gallium.wallet.core.ui.groupedAddress
 import app.gallium.wallet.core.ui.motion.StepMotion
 import app.gallium.wallet.core.ui.motion.StepTransition
 import app.gallium.wallet.core.ui.motion.cascade
@@ -79,12 +81,29 @@ fun OnboardingScreen(
             },
         )
     }
+    val askReplace by viewModel.askReplace.collectAsStateWithLifecycle()
+    if (askReplace) {
+        AlertDialog(
+            onDismissRequest = { viewModel.onReplaceAnswer(agreed = false) },
+            title = { Text(stringResource(R.string.onboarding_replace_title)) },
+            text = { Text(stringResource(R.string.onboarding_replace_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = { viewModel.onReplaceAnswer(agreed = true) },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(stringResource(R.string.onboarding_replace_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.onReplaceAnswer(agreed = false) }) { Text(stringResource(R.string.onboarding_replace_cancel)) }
+            },
+        )
+    }
     val google = rememberGoogleDriveAccess(onToken = viewModel::onGoogleToken, onFailed = viewModel::onGoogleFailed)
     LaunchedEffect(step) {
         if (viewModel.takeGoogleRequest()) google.request()
     }
 
-    BackHandler(enabled = step != OnboardingStep.Welcome && step !is OnboardingStep.Done) {
+    BackHandler(enabled = step != OnboardingStep.Welcome && step !is OnboardingStep.OldWallet && step !is OnboardingStep.Done) {
         viewModel.onBack()
     }
 
@@ -95,6 +114,12 @@ fun OnboardingScreen(
                     onCreate = viewModel::onCreateWallet,
                     onImport = viewModel::onImportWallet,
                     onRestore = viewModel::onRestoreFromDrive,
+                )
+                is OnboardingStep.OldWallet -> OldWalletStep(
+                    address = s.address,
+                    onImport = viewModel::onImportWallet,
+                    onRestore = viewModel::onRestoreFromDrive,
+                    onCreate = viewModel::onCreateWallet,
                 )
                 OnboardingStep.RestoreIntro -> RestoreIntroStep(onContinue = viewModel::onRestoreContinue)
                 // The reply is lost if the screen went away while Google was deciding: the person can ask again.
@@ -195,7 +220,7 @@ private fun stepMotion(from: OnboardingStep, to: OnboardingStep): StepMotion = w
 }
 
 private fun stepOrder(step: OnboardingStep): Int = when (step) {
-    OnboardingStep.Welcome -> 0
+    OnboardingStep.Welcome, is OnboardingStep.OldWallet -> 0
     OnboardingStep.Warning, OnboardingStep.RestoreIntro -> 1
     is OnboardingStep.ShowPhrase, is OnboardingStep.Import, OnboardingStep.RestoreConnecting,
     is OnboardingStep.RestorePassword, OnboardingStep.Restoring, is OnboardingStep.RestoreFailed -> 2
@@ -270,6 +295,38 @@ internal fun WelcomeStep(onCreate: () -> Unit, onImport: () -> Unit, onRestore: 
         PointTile(CoreUiR.drawable.ic_attach_money, R.string.onboarding_welcome_point_dollars, Modifier.cascade(cascade, 0))
         PointTile(CoreUiR.drawable.ic_bolt, R.string.onboarding_welcome_point_fast, Modifier.cascade(cascade, 1))
         PointTile(CoreUiR.drawable.ic_lock, R.string.onboarding_welcome_point_keys, Modifier.cascade(cascade, 2))
+    }
+}
+
+/** The wallet an earlier version left here needs its phrase; [address] tells the person which wallet it is. */
+@Composable
+internal fun OldWalletStep(address: EvmAddress?, onImport: () -> Unit, onRestore: () -> Unit, onCreate: () -> Unit) = StepLayout(
+    title = stringResource(R.string.onboarding_old_title),
+    body = stringResource(R.string.onboarding_old_body),
+    header = {
+        BadgeIcon(
+            CoreUiR.drawable.ic_key,
+            container = MaterialTheme.colorScheme.primaryContainer,
+            content = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    },
+    bottom = {
+        PrimaryButton(stringResource(R.string.onboarding_old_enter_phrase), onImport)
+        OutlinedButton(onClick = onRestore, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Text(stringResource(R.string.onboarding_restore_drive), style = MaterialTheme.typography.titleMedium)
+        }
+        TextButton(onClick = onCreate, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.onboarding_old_start_new))
+        }
+    },
+) {
+    if (address != null) {
+        ListGroup {
+            GroupedItem(
+                headline = { Text(stringResource(R.string.onboarding_old_address)) },
+                supporting = { Text(groupedAddress(address), fontFamily = FontFamily.Monospace) },
+            )
+        }
     }
 }
 

@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Next word</string>
     <string name="onboarding_restore_ask_again">Ask again</string>
+    <string name="onboarding_old_title">Restore your wallet</string>
+    <string name="onboarding_old_body">This version of Gallium stores your PIN in a new way, so the old PIN no longer opens the wallet on this phone. Your money is safe. Enter your recovery phrase to open the wallet again.</string>
+    <string name="onboarding_old_address">Wallet on this phone</string>
+    <string name="onboarding_old_enter_phrase">Enter recovery phrase</string>
+    <string name="onboarding_old_start_new">Start with a new wallet</string>
+    <string name="onboarding_replace_title">Delete the old wallet?</string>
+    <string name="onboarding_replace_body">The wallet on this phone will be deleted. Without its recovery phrase or a Google Drive backup, its money can\'t be recovered. The app will then close: open it again to start.</string>
+    <string name="onboarding_replace_confirm">Delete</string>
+    <string name="onboarding_replace_cancel">Cancel</string>
 </resources>

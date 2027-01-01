@@ -38,7 +38,7 @@ fun ToolsRoute(
         simpleMode = simpleMode == true,
         onCheckToken = onCheckToken,
         onTutorial = if (viewModel.tutorialAvailable) onTutorial else null,
-        onScheduled = onScheduled.takeUnless { viewModel.isDecoy },
+        onScheduled = onScheduled,
         onGlossary = onGlossary,
         modifier = modifier,
         hasScheduled = hasScheduled,

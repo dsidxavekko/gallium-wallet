@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import app.gallium.wallet.core.chain.ArcNetwork
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ScheduledTransfer
 import app.gallium.wallet.core.data.ScheduledTransfers
 import dagger.hilt.EntryPoint
@@ -23,7 +22,6 @@ class ScheduledSendWorker(context: Context, params: WorkerParameters) : Coroutin
         fun scheduledTransfers(): ScheduledTransfers
         fun scheduledNotifier(): ScheduledSendNotifier
         fun scheduledNetwork(): ArcNetwork
-        fun scheduledProfile(): ActiveProfile
     }
 
     override suspend fun doWork(): Result {
@@ -33,7 +31,6 @@ class ScheduledSendWorker(context: Context, params: WorkerParameters) : Coroutin
             id = id,
             transfers = deps.scheduledTransfers(),
             chainId = deps.scheduledNetwork().chainId,
-            isDecoy = { deps.scheduledProfile().isDecoy },
             show = deps.scheduledNotifier()::show,
         )
         return if (done) Result.success() else Result.retry()
@@ -52,21 +49,14 @@ internal suspend fun remind(
     id: String,
     transfers: ScheduledTransfers,
     chainId: Long,
-    isDecoy: () -> Boolean,
     show: (ScheduledTransfer) -> Boolean,
 ): Boolean {
-    // The decoy wallet is open: show nothing, and keep the real wallet's reminder for a later try. When the real
-    // wallet opens again, ScheduledSendScheduler runs it at once instead of waiting out the back-off.
-    if (isDecoy()) return false
     val transfer = try {
         transfers.get(id)
     } catch (_: IOException) {
         // A file that can't be read is not a cancelled transfer.
         return false
     }
-    // Asked again: the decoy may have been opened while the file was read, and "no such transfer" or the transfer
-    // itself would then be about the wrong wallet.
-    if (isDecoy()) return false
     // Cancelled or already sent since this run was queued.
     if (transfer == null) return true
     // A transfer made on the other network can't be sent from this one. The reminder is kept (retried with a

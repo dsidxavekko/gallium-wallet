@@ -5,12 +5,10 @@ import app.gallium.wallet.core.crypto.SeedPhrase
 import app.gallium.wallet.core.data.AppLock
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.SeedVault
-import app.gallium.wallet.core.data.WalletProfile
 import app.gallium.wallet.core.data.WalletUnreadableException
 import javax.crypto.Cipher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -24,8 +22,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** A vault that knows a real PIN, optionally a decoy PIN, and a shared wrong-PIN counter like the real one. */
-private class FakeVault(private val realPin: String, private val decoyPin: String? = null) : SeedVault {
+/** A vault that knows its PIN and counts wrong ones like the real one. */
+private class FakeVault(private val pin: String) : SeedVault {
     var wrongTries = 0
     var lockoutMillis = 0L
     /** Thrown by every PIN check and by the lockout read, as by a damaged storage. */
@@ -34,20 +32,13 @@ private class FakeVault(private val realPin: String, private val decoyPin: Strin
     override fun hasWallet() = true
     override fun address(): EvmAddress? = null
     override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) = error("unused")
-    override fun verifyPin(pin: CharArray): PinCheck<Unit> = error("The lock screen must use unlock")
-    override fun unlock(pin: CharArray): PinCheck<WalletProfile> {
+    override fun verifyPin(pin: CharArray): PinCheck<Unit> {
         failure?.let { throw it }
         if (lockoutMillis > 0) return PinCheck.LockedOut(lockoutMillis)
-        val typed = String(pin)
-        return when (typed) {
-            realPin -> PinCheck.Ok(WalletProfile.REAL)
-            decoyPin -> PinCheck.Ok(WalletProfile.DECOY)
-            else -> {
-                wrongTries++
-                if (wrongTries >= 5) lockoutMillis = 30_000
-                PinCheck.Wrong(maxOf(0, 5 - wrongTries))
-            }
-        }
+        if (String(pin) == this.pin) return PinCheck.Ok(Unit)
+        wrongTries++
+        if (wrongTries >= 5) lockoutMillis = 30_000
+        return PinCheck.Wrong(maxOf(0, 5 - wrongTries))
     }
     override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = error("unused")
     override fun pinLockoutRemaining() = failure?.let { throw it } ?: lockoutMillis
@@ -85,10 +76,10 @@ class LockViewModelTest {
     }
 
     @Test
-    fun realPinUnlocksWithTheRealProfile() {
-        val vault = FakeVault("482913", decoyPin = "739158")
+    fun theRightPinUnlocks() {
+        val vault = FakeVault("482913")
         val lock = AppLock(vault)
-        val model = LockViewModel(vault, lock, settleMillis = 0)
+        val model = LockViewModel(vault, lock)
         type(model, "482913")
         waitFor { !lock.locked.value }
         assertFalse(lock.locked.value)
@@ -96,60 +87,10 @@ class LockViewModelTest {
     }
 
     @Test
-    fun decoyPinUnlocksLikeTheRealOneAndLooksTheSame() {
-        val vault = FakeVault("482913", decoyPin = "739158")
-        val lock = AppLock(vault)
-        val model = LockViewModel(vault, lock, settleMillis = 0)
-        type(model, "739158")
-        waitFor { !lock.locked.value }
-        assertFalse(lock.locked.value)
-        assertEquals(LockUiState(), model.state.value)
-        assertEquals(0, vault.wrongTries)
-    }
-
-    @Test
-    fun fasterAndSlowerChecksShareADeadlineAndAlwaysAllowTimeToSettle() {
-        for (elapsed in listOf(750L, 770L, 820L, 850L)) {
-            assertEquals(1_000L, elapsed + pinPresentationDelay(elapsed, 1_000L, SETTLE_MILLIS))
-        }
-        assertEquals(SETTLE_MILLIS, pinPresentationDelay(1_200L, 1_000L, SETTLE_MILLIS))
-    }
-
-    @Test
-    fun everyPinWaitsTheSameBeforeTheResultShows() {
-        // Real time: the pause is a delay, which the test dispatcher would never let pass on its own.
-        val main = java.util.concurrent.Executors.newSingleThreadExecutor()
-        Dispatchers.setMain(main.asCoroutineDispatcher())
-        val vault = FakeVault("482913", decoyPin = "739158")
-        for (pin in listOf("482913", "739158", "111222")) {
-            val lock = AppLock(vault).apply { lock() }
-            val model = LockViewModel(vault, lock, settleMillis = 300)
-            type(model, pin)
-            // Past the PIN check (instant here), still inside the pause: nothing shows yet, whatever the PIN.
-            Thread.sleep(100)
-            assertTrue(pin, model.state.value.checking)
-            assertTrue(pin, lock.locked.value)
-            // Only a right PIN lets the wallet's screens be built behind the lock.
-            assertEquals(pin, pin != "111222", lock.opening.value)
-            waitFor { !model.state.value.checking }
-            assertFalse(pin, model.state.value.checking)
-            assertFalse(pin, lock.opening.value)
-        }
-        main.shutdown()
-    }
-
-    @Test
-    fun unlockReportsTheProfileOfThePinThatWasTyped() {
-        val vault = FakeVault("482913", decoyPin = "739158")
-        assertEquals(PinCheck.Ok(WalletProfile.REAL), vault.unlock("482913".toCharArray()))
-        assertEquals(PinCheck.Ok(WalletProfile.DECOY), vault.unlock("739158".toCharArray()))
-    }
-
-    @Test
     fun wrongPinCountsOnceAndStaysLocked() {
-        val vault = FakeVault("482913", decoyPin = "739158")
+        val vault = FakeVault("482913")
         val lock = AppLock(vault)
-        val model = LockViewModel(vault, lock, settleMillis = 0)
+        val model = LockViewModel(vault, lock)
         type(model, "111222")
         settle(model)
         assertTrue(lock.locked.value)
@@ -158,17 +99,17 @@ class LockViewModelTest {
     }
 
     @Test
-    fun lockoutIsSharedByBothPins() {
-        val vault = FakeVault("482913", decoyPin = "739158")
+    fun thePauseHoldsEvenForTheRightPin() {
+        val vault = FakeVault("482913")
         val lock = AppLock(vault)
-        val model = LockViewModel(vault, lock, settleMillis = 0)
+        val model = LockViewModel(vault, lock)
         repeat(5) {
             type(model, "111222")
             settle(model)
         }
         assertEquals(5, vault.wrongTries)
-        // Even the right PINs are refused during the pause.
-        type(model, "739158")
+        // Even the right PIN is refused during the pause.
+        type(model, "482913")
         settle(model)
         assertTrue(lock.locked.value)
         assertTrue(model.state.value.message is LockMessage.Wait)
@@ -178,7 +119,7 @@ class LockViewModelTest {
     fun anUnreadableWalletSaysSoInsteadOfWrongPin() {
         val vault = FakeVault("482913").apply { failure = WalletUnreadableException() }
         val lock = AppLock(vault)
-        val model = LockViewModel(vault, lock, settleMillis = 0)
+        val model = LockViewModel(vault, lock)
         type(model, "482913")
         settle(model)
         assertTrue(lock.locked.value)
@@ -189,7 +130,7 @@ class LockViewModelTest {
     @Test
     fun aStorageHiccupIsShownAsAFailedCheck() {
         val vault = FakeVault("482913").apply { failure = IllegalStateException("keystore") }
-        val model = LockViewModel(vault, AppLock(vault), settleMillis = 0)
+        val model = LockViewModel(vault, AppLock(vault))
         type(model, "482913")
         settle(model)
         assertEquals(LockMessage.CheckFailed, model.state.value.message)
@@ -199,7 +140,7 @@ class LockViewModelTest {
     @Test
     fun aFailingLockoutReadDoesNotCrashTheLockScreen() {
         val vault = FakeVault("482913").apply { failure = IllegalArgumentException("Unknown attempts format") }
-        val model = LockViewModel(vault, AppLock(vault), settleMillis = 0)
+        val model = LockViewModel(vault, AppLock(vault))
         model.onShown()
         Thread.sleep(100)
         assertTrue(model.state.value.canType)

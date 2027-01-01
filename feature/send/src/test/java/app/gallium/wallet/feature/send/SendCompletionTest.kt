@@ -21,7 +21,6 @@ import app.gallium.wallet.core.crypto.EvmAddress
 import app.gallium.wallet.core.crypto.SeedPhrase
 import app.gallium.wallet.core.crypto.SignedTransaction
 import app.gallium.wallet.core.crypto.TransactionSigner
-import app.gallium.wallet.core.data.ActiveProfile
 import app.gallium.wallet.core.data.ActivityRepository
 import app.gallium.wallet.core.data.PinCheck
 import app.gallium.wallet.core.data.Sealer
@@ -139,7 +138,6 @@ class SendCompletionTest {
             noteRecipients = NoteRecipients(node, UnavailableExplorerApi, network),
             paymentNotes = FakeNotes(),
             addressRiskApi = ControlledRiskApi(isAvailable = false),
-            profile = ActiveProfile(),
             settings = FakeSettings(big),
         )
         dispatcher.scheduler.runCurrent()

@@ -14,13 +14,6 @@ class LaunchRulesTest {
     }
 
     @Test
-    fun aTapOnTheLockScreenIsKeptEvenIfTheDecoyWasOpenLast() {
-        assertTrue(LaunchRules.keepsWalletTap(decoyWasOpenLast = true, locked = true))
-        assertTrue(LaunchRules.keepsWalletTap(decoyWasOpenLast = false, locked = false))
-        assertFalse(LaunchRules.keepsWalletTap(decoyWasOpenLast = true, locked = false))
-    }
-
-    @Test
     fun onboardingGivesWayOnlyIfItsWalletWasAlreadyThere() {
         assertTrue(LaunchRules.staleOnboarding(startedWithWallet = true, onOnboarding = true))
         // The wallet was saved a moment ago and onboarding still has a step to show.

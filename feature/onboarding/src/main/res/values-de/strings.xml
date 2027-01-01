@@ -77,4 +77,13 @@
     <string name="onboarding_phrase_lost_ok">OK</string>
     <string name="onboarding_import_next_word">Nächstes Wort</string>
     <string name="onboarding_restore_ask_again">Erneut fragen</string>
+    <string name="onboarding_old_title">Wallet wiederherstellen</string>
+    <string name="onboarding_old_body">Diese Version von Gallium speichert deine PIN auf neue Weise. Deshalb öffnet die alte PIN die Wallet auf diesem Handy nicht mehr. Dein Geld ist sicher. Gib deine Wiederherstellungsphrase ein, um die Wallet wieder zu öffnen.</string>
+    <string name="onboarding_old_address">Wallet auf diesem Handy</string>
+    <string name="onboarding_old_enter_phrase">Wiederherstellungsphrase eingeben</string>
+    <string name="onboarding_old_start_new">Mit neuer Wallet beginnen</string>
+    <string name="onboarding_replace_title">Alte Wallet löschen?</string>
+    <string name="onboarding_replace_body">Die Wallet auf diesem Handy wird gelöscht. Ohne ihre Wiederherstellungsphrase oder ein Backup in Google Drive lässt sich das Geld nicht zurückholen. Danach schließt sich die App: Öffne sie erneut, um zu beginnen.</string>
+    <string name="onboarding_replace_confirm">Löschen</string>
+    <string name="onboarding_replace_cancel">Abbrechen</string>
 </resources>

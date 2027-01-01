@@ -45,8 +45,8 @@ class SeenMark(
 
 /** What Home tells the background check: the balances it put on screen. A seam, so Home can be tested without a watcher. */
 interface SeenBalances {
-    /** Right before reading the balances to show; null when nothing should be recorded (the decoy wallet). */
-    suspend fun start(): SeenMark?
+    /** Right before reading the balances to show. */
+    suspend fun start(): SeenMark
 
     /** The balances read after [mark] are on screen now. */
     suspend fun shown(mark: SeenMark, balances: Map<Asset, TokenAmount>)
@@ -67,8 +67,7 @@ interface SeenBalances {
  * knows about: what the last notification told them, or what Home showed them since ([markSeen]). A look never moves
  * that baseline past money nobody was told about, so a quiet look only delays news, never swallows it.
  *
- * Only the real wallet is watched (the decoy has no alerts); every read and write names it explicitly, so a look
- * that straddles an unlock of the decoy can't mix the two. Looks and [markSeen] run one at a time.
+ * Looks and [markSeen] run one at a time.
  */
 @Singleton
 class WalletWatcher internal constructor(
@@ -79,8 +78,6 @@ class WalletWatcher internal constructor(
     private val readPermissions: (suspend (EvmAddress) -> Set<PermissionKey>)?,
     private val balanceStore: IncomingStore,
     private val watchStore: WatchStore,
-    /** The wallet open right now. */
-    private val openWallet: () -> WalletProfile,
 ) {
     @Inject constructor(
         vault: SeedVault,
@@ -90,7 +87,6 @@ class WalletWatcher internal constructor(
         network: ArcNetwork,
         balanceStore: IncomingStore,
         watchStore: WatchStore,
-        profile: ActiveProfile,
     ) : this(
         vault,
         balances::of,
@@ -98,7 +94,6 @@ class WalletWatcher internal constructor(
         if (network.explorerApiAvailable) permissionReader(scanner) else null,
         balanceStore,
         watchStore,
-        { profile.current },
     )
 
     private val mutex = Mutex()
@@ -121,14 +116,11 @@ class WalletWatcher internal constructor(
         suspicious: Boolean = true,
         deliver: suspend (WatchReport) -> Delivery = { Delivery.ALL },
     ): WatchReport = mutex.withLock {
-        if (openWallet() != WATCHED) return WatchReport.NOTHING
         val owner = vault.address() ?: return WatchReport.NOTHING
-        // The address must be the real wallet's: the decoy may have been opened while it was read.
-        if (openWallet() != WATCHED) return WatchReport.NOTHING
         looksStarted++
-        val memory = watchStore.read(WATCHED)
+        val memory = watchStore.read()
         // Our count is read before the chain's, so a payment counted here is certainly in the chain's count too.
-        var ownSent = watchStore.ownSent(WATCHED)
+        var ownSent = watchStore.ownSent()
         var balances = readBalances(owner)
         var nonce = readNonce(owner)
         // The other way round is not certain: a payment being sent right now is in the chain's count before the app
@@ -137,14 +129,14 @@ class WalletWatcher internal constructor(
         var waits = 0
         while (waits < SETTLE_ATTEMPTS && sentElsewhere(memory, nonce, ownSent)) {
             delay(SETTLE_MILLIS)
-            ownSent = watchStore.ownSent(WATCHED)
+            ownSent = watchStore.ownSent()
             balances = readBalances(owner)
             nonce = readNonce(owner)
             waits++
         }
         val permissions = if (suspicious) readPermissions?.let { read -> permissionsOrNull(read, owner) } else null
 
-        val snapshot = balanceStore.read(WATCHED)
+        val snapshot = balanceStore.read()
         // An older version made the previous look: assume the app was used, so nothing it did is called suspicious.
         val appUsed = snapshot.usesAtLook == null || snapshot.uses != snapshot.usesAtLook
 
@@ -162,22 +154,22 @@ class WalletWatcher internal constructor(
 
         // With the money switch off, arrivals are remembered as known: turning it on later does not announce old money.
         if (!incoming || received.isEmpty() || delivered.received) {
-            balanceStore.saveAnnounced(WATCHED, money.after, ownSent)
+            balanceStore.saveAnnounced(money.after, ownSent)
         } else {
             // Not shown: keep the announced assets where they were, and still treat the app's payments as unexplained.
-            balanceStore.saveAnnounced(WATCHED, money.undelivered, snapshot.announcedOwnSent)
+            balanceStore.saveAnnounced(money.undelivered, snapshot.announcedOwnSent)
         }
         if (found.isEmpty() || delivered.suspicious) {
-            balanceStore.saveLook(WATCHED, balances, snapshot.uses)
+            balanceStore.saveLook(balances, snapshot.uses)
             // Permissions are only kept fresh while that alert is on: after a pause the first look starts over.
-            watchStore.save(WATCHED, nonce, ownSent, if (suspicious) permissions ?: memory.permissions else null)
+            watchStore.save(nonce, ownSent, if (suspicious) permissions ?: memory.permissions else null)
         }
         report
     }
 
     /** The person opened or left the app. */
     suspend fun markAppUsed() {
-        if (openWallet() == WATCHED) balanceStore.markUsed(WATCHED)
+        balanceStore.markUsed()
     }
 
     /**
@@ -188,27 +180,23 @@ class WalletWatcher internal constructor(
         leaves.incrementAndGet()
     }
 
-    /** Null for the decoy wallet: it has no alerts. Call right before reading the balances Home is about to show. */
-    suspend fun startSeen(): SeenMark? {
-        if (openWallet() != WATCHED) return null
-        return SeenMark(watchStore.ownSent(WATCHED), looksStarted, leaves.get())
-    }
+    /** Call right before reading the balances Home is about to show. */
+    suspend fun startSeen(): SeenMark = SeenMark(watchStore.ownSent(), looksStarted, leaves.get())
 
     /**
      * Home showed [balances] (read after [mark] was taken) to the person: they are now known, and money is measured
      * from them. Ignored when a look started after [mark] (its newer reading stays) or the person left the app in
-     * between (the balances were never on screen), and for the decoy wallet.
+     * between (the balances were never on screen).
      */
     suspend fun markSeen(mark: SeenMark, balances: Map<Asset, TokenAmount>) = mutex.withLock {
-        if (openWallet() != WATCHED) return@withLock
         if (mark.looksStarted != looksStarted || mark.leaves != leaves.get()) return@withLock
-        balanceStore.saveAnnounced(WATCHED, balances, mark.ownSent)
+        balanceStore.saveAnnounced(balances, mark.ownSent)
     }
 
     /** Alerts were turned off: forget everything, so turning them on later starts from scratch. */
     suspend fun forget() = mutex.withLock {
-        balanceStore.clear(WATCHED)
-        watchStore.clear(WATCHED)
+        balanceStore.clear()
+        watchStore.clear()
     }
 
     /** Whether the wallet's count grew by more than the app sent since [memory] was taken. */
@@ -225,9 +213,6 @@ class WalletWatcher internal constructor(
         }
 
     internal companion object {
-        /** The decoy wallet has no alerts, so only the real one is ever watched. */
-        private val WATCHED = WalletProfile.REAL
-
         /** A payment is counted when its receipt is in (at most 5 s after sending): wait a little longer than that. */
         private const val SETTLE_ATTEMPTS = 3
         private const val SETTLE_MILLIS = 5_000L
