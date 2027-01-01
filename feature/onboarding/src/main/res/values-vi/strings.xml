@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Nhập cụm từ khôi phục</string>
     <string name="onboarding_old_start_new">Bắt đầu với ví mới</string>
     <string name="onboarding_replace_title">Xóa ví cũ?</string>
-    <string name="onboarding_replace_body">Ví trên điện thoại này sẽ bị xóa. Nếu không có cụm từ khôi phục hoặc bản sao lưu trên Google Drive, không thể lấy lại tiền trong ví.</string>
-    <string name="onboarding_replace_confirm">Xóa và tiếp tục</string>
+    <string name="onboarding_replace_body">Ví trên điện thoại này sẽ bị xóa. Nếu không có cụm từ khôi phục hoặc bản sao lưu trên Google Drive, không thể lấy lại tiền trong ví. Sau đó ứng dụng sẽ đóng: hãy mở lại để bắt đầu.</string>
+    <string name="onboarding_replace_confirm">Xóa</string>
     <string name="onboarding_replace_cancel">Hủy</string>
 </resources>

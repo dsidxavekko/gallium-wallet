@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Wpisz frazę odzyskiwania</string>
     <string name="onboarding_old_start_new">Zacznij z nowym portfelem</string>
     <string name="onboarding_replace_title">Usunąć stary portfel?</string>
-    <string name="onboarding_replace_body">Portfel na tym telefonie zostanie usunięty. Bez jego frazy odzyskiwania lub kopii na Google Drive nie da się odzyskać pieniędzy.</string>
-    <string name="onboarding_replace_confirm">Usuń i kontynuuj</string>
+    <string name="onboarding_replace_body">Portfel na tym telefonie zostanie usunięty. Bez jego frazy odzyskiwania lub kopii na Google Drive nie da się odzyskać pieniędzy. Aplikacja się wtedy zamknie: otwórz ją ponownie, aby zacząć.</string>
+    <string name="onboarding_replace_confirm">Usuń</string>
     <string name="onboarding_replace_cancel">Anuluj</string>
 </resources>

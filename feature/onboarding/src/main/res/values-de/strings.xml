@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Wiederherstellungsphrase eingeben</string>
     <string name="onboarding_old_start_new">Mit neuer Wallet beginnen</string>
     <string name="onboarding_replace_title">Alte Wallet löschen?</string>
-    <string name="onboarding_replace_body">Die Wallet auf diesem Handy wird gelöscht. Ohne ihre Wiederherstellungsphrase oder ein Backup in Google Drive lässt sich das Geld nicht zurückholen.</string>
-    <string name="onboarding_replace_confirm">Löschen und fortfahren</string>
+    <string name="onboarding_replace_body">Die Wallet auf diesem Handy wird gelöscht. Ohne ihre Wiederherstellungsphrase oder ein Backup in Google Drive lässt sich das Geld nicht zurückholen. Danach schließt sich die App: Öffne sie erneut, um zu beginnen.</string>
+    <string name="onboarding_replace_confirm">Löschen</string>
     <string name="onboarding_replace_cancel">Abbrechen</string>
 </resources>

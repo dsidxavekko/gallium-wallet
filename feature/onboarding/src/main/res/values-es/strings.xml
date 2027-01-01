@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Introducir la frase de recuperación</string>
     <string name="onboarding_old_start_new">Empezar con una billetera nueva</string>
     <string name="onboarding_replace_title">¿Eliminar la billetera anterior?</string>
-    <string name="onboarding_replace_body">Se eliminará la billetera de este teléfono. Sin su frase de recuperación o una copia en Google Drive, no se podrá recuperar su dinero.</string>
-    <string name="onboarding_replace_confirm">Eliminar y continuar</string>
+    <string name="onboarding_replace_body">Se eliminará la billetera de este teléfono. Sin su frase de recuperación o una copia en Google Drive, no se podrá recuperar su dinero. Después la aplicación se cerrará: vuelve a abrirla para empezar.</string>
+    <string name="onboarding_replace_confirm">Eliminar</string>
     <string name="onboarding_replace_cancel">Cancelar</string>
 </resources>

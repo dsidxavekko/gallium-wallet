@@ -38,6 +38,12 @@ class OldWalletTest {
     private class Vault(private val old: OldWallet?) : SeedVault {
         override fun hasWallet() = false
         override fun oldWallet() = old
+        var erased = 0
+        var eraseFails = false
+        override fun eraseOldWallet() {
+            check(!eraseFails)
+            erased++
+        }
         override fun address(): EvmAddress? = null
         override fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) = error("unused")
         override fun readPhrase(pin: CharArray): PinCheck<SeedPhrase> = error("unused")
@@ -58,8 +64,10 @@ class OldWalletTest {
         override suspend fun get(accessToken: String): ByteArray? = error("unused")
     }
 
+    private lateinit var vault: Vault
+
     private fun viewModel(old: OldWallet?) =
-        OnboardingViewModel(wallets, Vault(old), ApplicationProvider.getApplicationContext(), CloudBackup(noCloud))
+        OnboardingViewModel(wallets, Vault(old).also { vault = it }, ApplicationProvider.getApplicationContext(), CloudBackup(noCloud))
 
     private fun OnboardingViewModel.typePhrase() {
         onImportWallet()
@@ -96,10 +104,13 @@ class OldWalletTest {
             assertTrue(vm.askReplace.value)
             vm.onReplaceAnswer(agreed = false)
             assertEquals(OnboardingStep.ConfirmImport(typed), vm.step.value)
+            assertEquals(0, vault.erased)
             vm.onImportConfirmed()
             vm.onReplaceAnswer(agreed = true)
             assertFalse(vm.askReplace.value)
-            assertEquals(OnboardingStep.CreatePin(0), vm.step.value)
+            // Never on to a PIN: the old wallet's data must be gone before another wallet is made.
+            assertEquals(1, vault.erased)
+            assertEquals(OnboardingStep.ConfirmImport(typed), vm.step.value)
         }
     }
 
@@ -109,10 +120,27 @@ class OldWalletTest {
         vm.onCreateWallet()
         assertTrue(vm.askReplace.value)
         assertEquals(OnboardingStep.OldWallet(typed), vm.step.value)
+        vm.onReplaceAnswer(agreed = false)
+        assertEquals(0, vault.erased)
+        vm.onCreateWallet()
         vm.onReplaceAnswer(agreed = true)
-        assertEquals(OnboardingStep.Warning, vm.step.value)
-        assertTrue(vm.onBack())
+        assertEquals(1, vault.erased)
         assertEquals(OnboardingStep.OldWallet(typed), vm.step.value)
         assertFalse(vm.onBack())
+    }
+
+    @Test
+    fun anAnswerNobodyAskedForErasesNothing() {
+        viewModel(OldWallet(typed)).onReplaceAnswer(agreed = true)
+        assertEquals(0, vault.erased)
+    }
+
+    @Test
+    fun aFailedEraseIsSaid() {
+        val vm = viewModel(OldWallet(typed))
+        vault.eraseFails = true
+        vm.onCreateWallet()
+        vm.onReplaceAnswer(agreed = true)
+        assertEquals(OnboardingStep.Error, vm.step.value)
     }
 }

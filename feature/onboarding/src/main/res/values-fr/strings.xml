@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Saisir la phrase de récupération</string>
     <string name="onboarding_old_start_new">Commencer avec un nouveau portefeuille</string>
     <string name="onboarding_replace_title">Supprimer l\'ancien portefeuille ?</string>
-    <string name="onboarding_replace_body">Le portefeuille sur ce téléphone sera supprimé. Sans sa phrase de récupération ou une sauvegarde Google Drive, son argent ne pourra pas être récupéré.</string>
-    <string name="onboarding_replace_confirm">Supprimer et continuer</string>
+    <string name="onboarding_replace_body">Le portefeuille sur ce téléphone sera supprimé. Sans sa phrase de récupération ou une sauvegarde Google Drive, son argent ne pourra pas être récupéré. L\'application se fermera ensuite : rouvrez-la pour commencer.</string>
+    <string name="onboarding_replace_confirm">Supprimer</string>
     <string name="onboarding_replace_cancel">Annuler</string>
 </resources>

@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">リカバリーフレーズを入力</string>
     <string name="onboarding_old_start_new">新しいウォレットで始める</string>
     <string name="onboarding_replace_title">古いウォレットを削除しますか？</string>
-    <string name="onboarding_replace_body">このスマートフォンのウォレットは削除されます。リカバリーフレーズまたは Google Drive のバックアップがないと、お金を取り戻せません。</string>
-    <string name="onboarding_replace_confirm">削除して続ける</string>
+    <string name="onboarding_replace_body">このスマートフォンのウォレットは削除されます。リカバリーフレーズまたは Google Drive のバックアップがないと、お金を取り戻せません。その後アプリは閉じます。もう一度開いて始めてください。</string>
+    <string name="onboarding_replace_confirm">削除</string>
     <string name="onboarding_replace_cancel">キャンセル</string>
 </resources>

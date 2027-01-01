@@ -129,8 +129,9 @@ The supply chain is checked too:
 - **Nothing hides the wallet from someone who forces the user to unlock it.** Versions 0.7.0 to 0.10.1 had a decoy wallet
   for that; it was removed to keep the code that guards the keys small.
 - **A wallet made by 0.10.1 or earlier has to be restored from its recovery phrase** (or Google Drive backup) after the
-  update: its PIN was kept in a format this version cannot read. The app says so and leaves the old files in place until a
-  wallet has been saved again, or the user agrees to replace it. A decoy wallet of those versions cannot be opened any more;
+  update: its PIN was kept in a format this version cannot read. The app says so and leaves the old files in place. Only the
+  same wallet's phrase takes over its contacts, notes and history; any other wallet first needs all of the app's data
+  erased, after a question. A decoy wallet of those versions cannot be opened any more;
   its money stays on its address and needs its own recovery phrase.
 - **The permissions screen lists ERC-20 approvals only.** NFT approvals and the sub-permissions an app holds inside
   Permit2 are not listed (an approval given to Permit2 itself is). If a token that isn't Circle's fails to say how much

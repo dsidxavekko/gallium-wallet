@@ -288,12 +288,28 @@ class KeystoreSeedVaultTest {
         assertTrue(File(walletDir, "contacts.enc").exists())
     }
 
+    /** Its contacts, notes and history would show up in a wallet whose owner never proved to be the same person. */
     @Test
-    fun anotherWalletInItsPlaceDoesNotShowItsHistory() {
+    fun anotherWalletIsRefusedWhileTheOldOneIsThere() {
         leaveAWalletOfTheOldVault()
-        vault().save(phrase, otherAddress, pin.toCharArray())
-        assertFalse(File(walletDir, "history.enc").exists())
-        assertTrue(File(walletDir, "contacts.enc").exists())
+        try {
+            vault().save(phrase, otherAddress, pin.toCharArray())
+            fail("Expected the other wallet to be refused")
+        } catch (_: IllegalStateException) {
+        }
+        assertEquals(OldWallet(address), vault().oldWallet())
+        assertTrue(File(walletDir, "history.enc").exists())
+    }
+
+    @Test
+    fun aWalletInUseIsNeverErased() {
+        val vault = vault().apply { save(phrase, address, pin.toCharArray()) }
+        try {
+            vault.eraseOldWallet()
+            fail("Expected nothing to erase")
+        } catch (_: IllegalStateException) {
+        }
+        assertEquals(PinCheck.Ok(phrase), vault.readPhrase(pin.toCharArray()))
     }
 
     @Test

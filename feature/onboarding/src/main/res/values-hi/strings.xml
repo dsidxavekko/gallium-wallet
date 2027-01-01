@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">रिकवरी फ़्रेज़ डालें</string>
     <string name="onboarding_old_start_new">नए वॉलेट से शुरू करें</string>
     <string name="onboarding_replace_title">पुराना वॉलेट हटाएँ?</string>
-    <string name="onboarding_replace_body">इस फ़ोन का वॉलेट हटा दिया जाएगा। उसके रिकवरी फ़्रेज़ या Google Drive बैकअप के बिना उसका पैसा वापस नहीं मिल सकता।</string>
-    <string name="onboarding_replace_confirm">हटाएँ और आगे बढ़ें</string>
+    <string name="onboarding_replace_body">इस फ़ोन का वॉलेट हटा दिया जाएगा। उसके रिकवरी फ़्रेज़ या Google Drive बैकअप के बिना उसका पैसा वापस नहीं मिल सकता। इसके बाद ऐप बंद हो जाएगा: शुरू करने के लिए उसे फिर से खोलें।</string>
+    <string name="onboarding_replace_confirm">हटाएँ</string>
     <string name="onboarding_replace_cancel">रद्द करें</string>
 </resources>

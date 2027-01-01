@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Digitar frase de recuperação</string>
     <string name="onboarding_old_start_new">Começar com uma carteira nova</string>
     <string name="onboarding_replace_title">Excluir a carteira antiga?</string>
-    <string name="onboarding_replace_body">A carteira neste celular será excluída. Sem a frase de recuperação dela ou um backup no Google Drive, não dá para recuperar o dinheiro.</string>
-    <string name="onboarding_replace_confirm">Excluir e continuar</string>
+    <string name="onboarding_replace_body">A carteira neste celular será excluída. Sem a frase de recuperação dela ou um backup no Google Drive, não dá para recuperar o dinheiro. Depois o app vai fechar: abra de novo para começar.</string>
+    <string name="onboarding_replace_confirm">Excluir</string>
     <string name="onboarding_replace_cancel">Cancelar</string>
 </resources>

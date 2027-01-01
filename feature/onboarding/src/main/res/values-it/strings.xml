@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Inserisci la frase di recupero</string>
     <string name="onboarding_old_start_new">Inizia con un nuovo portafoglio</string>
     <string name="onboarding_replace_title">Eliminare il vecchio portafoglio?</string>
-    <string name="onboarding_replace_body">Il portafoglio su questo telefono verrà eliminato. Senza la sua frase di recupero o un backup su Google Drive, il denaro non può essere recuperato.</string>
-    <string name="onboarding_replace_confirm">Elimina e continua</string>
+    <string name="onboarding_replace_body">Il portafoglio su questo telefono verrà eliminato. Senza la sua frase di recupero o un backup su Google Drive, il denaro non può essere recuperato. Poi l\'app si chiuderà: riaprila per iniziare.</string>
+    <string name="onboarding_replace_confirm">Elimina</string>
     <string name="onboarding_replace_cancel">Annulla</string>
 </resources>

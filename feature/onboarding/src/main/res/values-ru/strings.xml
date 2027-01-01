@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Ввести фразу восстановления</string>
     <string name="onboarding_old_start_new">Начать с новым кошельком</string>
     <string name="onboarding_replace_title">Удалить старый кошелёк?</string>
-    <string name="onboarding_replace_body">Кошелёк на этом телефоне будет удалён. Без его фразы восстановления или копии на Google Drive деньги с него не вернуть.</string>
-    <string name="onboarding_replace_confirm">Удалить и продолжить</string>
+    <string name="onboarding_replace_body">Кошелёк на этом телефоне будет удалён. Без его фразы восстановления или копии на Google Drive деньги с него не вернуть. После этого приложение закроется: откройте его снова, чтобы начать.</string>
+    <string name="onboarding_replace_confirm">Удалить</string>
     <string name="onboarding_replace_cancel">Отмена</string>
 </resources>

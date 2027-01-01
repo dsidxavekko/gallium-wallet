@@ -1,5 +1,6 @@
 package app.gallium.wallet.core.data
 
+import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.Context
 import android.os.Build
@@ -45,11 +46,11 @@ import javax.inject.Singleton
  * from the phrase and the file is rewritten, so a damaged file never costs the person their wallet.
  *
  * Files live in noBackupFilesDir, and app backup is disabled. A wallet whose PIN was stored by an earlier version can't
- * be opened ([oldWallet]): its files stay until [save] has put a wallet in their place.
+ * be opened ([oldWallet]): its files stay until [save] has stored the same wallet again, or [eraseOldWallet].
  */
 @Singleton
 class KeystoreSeedVault internal constructor(
-    context: Context,
+    private val context: Context,
     private val now: () -> DeviceTime,
     /** Works out the address of a phrase, to rebuild a damaged address file once the PIN has opened the wallet. */
     private val addressOf: (SeedPhrase) -> EvmAddress,
@@ -152,7 +153,7 @@ class KeystoreSeedVault internal constructor(
     private fun saveWithPin(phrase: SeedPhrase, address: EvmAddress, pin: CharArray) {
         check(!hasWallet()) { "A wallet already exists" }
         require(!PinRules.isWeak(pin)) { "PIN must be ${PinRules.LENGTH} digits that are hard to guess" }
-        val old = oldWallet()
+        oldWallet()?.let { old -> check(old.address == address) { "Another wallet is still stored here" } }
 
         val walletKey = ByteArray(WALLET_KEY_BYTES).also(random::nextBytes)
         val plain = phrase.reveal().encodeToByteArray()
@@ -161,11 +162,6 @@ class KeystoreSeedVault internal constructor(
             val slot = PinSlot.seal(walletKey, pin, KeystoreSeal(createKey(PIN_WRAP_KEY_ALIAS, biometricBound = false)), random)
             // It held another wallet key, if there is one at all.
             disableBiometrics()
-            // History of another wallet must not show up in this one.
-            if (old != null && old.address != address) deleteHistory()
-            // Nor its address: if the app is killed before the new one is written, there must be none rather than that one.
-            addressFile.delete()
-            verifiedAddress = null
             write(seedFile) { out ->
                 out.writeByte(FORMAT_VERSION)
                 out.writeBlob(seed)
@@ -188,8 +184,10 @@ class KeystoreSeedVault internal constructor(
         deleteKey(LEGACY_KEY_ALIAS)
     }
 
-    private fun deleteHistory() {
-        seedFile.baseFile.parentFile?.listFiles { file -> file.name.startsWith("history") }?.forEach { it.delete() }
+    override fun eraseOldWallet() {
+        checkNotNull(oldWallet()) { "There is no old wallet to erase" }
+        // Files, preferences and Keystore keys at once, and the process with what it holds in memory.
+        check(context.getSystemService(ActivityManager::class.java).clearApplicationUserData()) { "The app's data could not be cleared" }
     }
 
     override fun verifyPin(pin: CharArray): PinCheck<Unit> = withPin(pin) { }

@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Ввести фразу відновлення</string>
     <string name="onboarding_old_start_new">Почати з новим гаманцем</string>
     <string name="onboarding_replace_title">Видалити старий гаманець?</string>
-    <string name="onboarding_replace_body">Гаманець на цьому телефоні буде видалено. Без його фрази відновлення або копії на Google Drive гроші з нього не повернути.</string>
-    <string name="onboarding_replace_confirm">Видалити й продовжити</string>
+    <string name="onboarding_replace_body">Гаманець на цьому телефоні буде видалено. Без його фрази відновлення або копії на Google Drive гроші з нього не повернути. Після цього застосунок закриється: відкрийте його знову, щоб почати.</string>
+    <string name="onboarding_replace_confirm">Видалити</string>
     <string name="onboarding_replace_cancel">Скасувати</string>
 </resources>

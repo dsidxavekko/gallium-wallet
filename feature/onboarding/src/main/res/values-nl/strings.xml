@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Herstelzin invoeren</string>
     <string name="onboarding_old_start_new">Beginnen met een nieuwe wallet</string>
     <string name="onboarding_replace_title">Oude wallet verwijderen?</string>
-    <string name="onboarding_replace_body">De wallet op deze telefoon wordt verwijderd. Zonder de herstelzin of een back-up in Google Drive kun je het geld niet terugkrijgen.</string>
-    <string name="onboarding_replace_confirm">Verwijderen en doorgaan</string>
+    <string name="onboarding_replace_body">De wallet op deze telefoon wordt verwijderd. Zonder de herstelzin of een back-up in Google Drive kun je het geld niet terugkrijgen. Daarna sluit de app: open hem opnieuw om te beginnen.</string>
+    <string name="onboarding_replace_confirm">Verwijderen</string>
     <string name="onboarding_replace_cancel">Annuleren</string>
 </resources>

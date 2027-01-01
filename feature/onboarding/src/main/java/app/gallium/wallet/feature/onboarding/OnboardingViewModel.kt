@@ -107,7 +107,7 @@ class OnboardingViewModel @Inject constructor(
     private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
-    /** See [OnboardingStep.OldWallet]. Its files are only deleted once another wallet has been saved. */
+    /** See [OnboardingStep.OldWallet]. Only its own phrase opens it again; any other wallet needs it erased first. */
     private val oldWallet = seedVault.oldWallet()
 
     /** Where every flow starts, and where Back leads to. */
@@ -124,23 +124,16 @@ class OnboardingViewModel @Inject constructor(
     private val _phraseLost = MutableStateFlow(savedState.get<Boolean>(PHRASE_SHOWN) == true)
     val phraseLost: StateFlow<Boolean> = _phraseLost.asStateFlow()
 
-    /** What waits for the person to agree that the old wallet will be deleted; null when nothing does. */
-    private var afterReplacing: (() -> Unit)? = null
     private val _askReplace = MutableStateFlow(false)
 
     /** True while the person is asked whether the old wallet may be deleted. */
     val askReplace: StateFlow<Boolean> = _askReplace.asStateFlow()
 
+    /** Agreeing deletes the old wallet and closes the app; it opens again as if just installed. */
     fun onReplaceAnswer(agreed: Boolean) {
-        val next = afterReplacing
-        afterReplacing = null
+        if (!_askReplace.value) return
         _askReplace.value = false
-        if (agreed) next?.invoke()
-    }
-
-    private fun askReplace(next: () -> Unit) {
-        afterReplacing = next
-        _askReplace.value = true
+        if (agreed && runCatching { seedVault.eraseOldWallet() }.isFailure) _step.update { OnboardingStep.Error }
     }
 
     fun onPhraseLostSeen() {
@@ -165,9 +158,11 @@ class OnboardingViewModel @Inject constructor(
 
     // --- New wallet ---
 
-    fun onCreateWallet() = if (oldWallet != null) askReplace(::createWallet) else createWallet()
-
-    private fun createWallet() {
+    fun onCreateWallet() {
+        if (oldWallet != null) {
+            _askReplace.value = true
+            return
+        }
         importing = false
         restored = false
         _step.update { OnboardingStep.Warning }
@@ -229,10 +224,10 @@ class OnboardingViewModel @Inject constructor(
         _step.update { OnboardingStep.ConfirmImport(walletFactory.address(parsed)) }
     }
 
-    /** Any phrase but the old wallet's own puts another wallet in its place: only if the person agrees. */
+    /** Any phrase but the old wallet's own means another wallet: the old one has to go first, if the person agrees. */
     fun onImportConfirmed() {
         val shown = _step.value as? OnboardingStep.ConfirmImport ?: return
-        if (oldWallet != null && oldWallet.address != shown.address) askReplace(::startPin) else startPin()
+        if (oldWallet != null && oldWallet.address != shown.address) _askReplace.value = true else startPin()
     }
 
     // --- Restore from Google Drive ---

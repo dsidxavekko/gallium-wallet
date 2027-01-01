@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Enter recovery phrase</string>
     <string name="onboarding_old_start_new">Start with a new wallet</string>
     <string name="onboarding_replace_title">Delete the old wallet?</string>
-    <string name="onboarding_replace_body">The wallet on this phone will be deleted. Without its recovery phrase or a Google Drive backup, its money can\'t be recovered.</string>
-    <string name="onboarding_replace_confirm">Delete and continue</string>
+    <string name="onboarding_replace_body">The wallet on this phone will be deleted. Without its recovery phrase or a Google Drive backup, its money can\'t be recovered. The app will then close: open it again to start.</string>
+    <string name="onboarding_replace_confirm">Delete</string>
     <string name="onboarding_replace_cancel">Cancel</string>
 </resources>

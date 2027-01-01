@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Kurtarma ifadesini gir</string>
     <string name="onboarding_old_start_new">Yeni bir cüzdanla başla</string>
     <string name="onboarding_replace_title">Eski cüzdan silinsin mi?</string>
-    <string name="onboarding_replace_body">Bu telefondaki cüzdan silinecek. Kurtarma ifadesi veya Google Drive yedeği olmadan içindeki para geri alınamaz.</string>
-    <string name="onboarding_replace_confirm">Sil ve devam et</string>
+    <string name="onboarding_replace_body">Bu telefondaki cüzdan silinecek. Kurtarma ifadesi veya Google Drive yedeği olmadan içindeki para geri alınamaz. Ardından uygulama kapanacak: başlamak için yeniden açın.</string>
+    <string name="onboarding_replace_confirm">Sil</string>
     <string name="onboarding_replace_cancel">İptal</string>
 </resources>

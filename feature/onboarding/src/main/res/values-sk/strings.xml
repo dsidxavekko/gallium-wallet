@@ -83,7 +83,7 @@
     <string name="onboarding_old_enter_phrase">Zadať frázu na obnovenie</string>
     <string name="onboarding_old_start_new">Začať s novou peňaženkou</string>
     <string name="onboarding_replace_title">Odstrániť starú peňaženku?</string>
-    <string name="onboarding_replace_body">Peňaženka v tomto telefóne bude odstránená. Bez jej frázy na obnovenie alebo zálohy na Google Drive sa peniaze nedajú získať späť.</string>
-    <string name="onboarding_replace_confirm">Odstrániť a pokračovať</string>
+    <string name="onboarding_replace_body">Peňaženka v tomto telefóne bude odstránená. Bez jej frázy na obnovenie alebo zálohy na Google Drive sa peniaze nedajú získať späť. Aplikácia sa potom zavrie: otvorte ju znova a začnite.</string>
+    <string name="onboarding_replace_confirm">Odstrániť</string>
     <string name="onboarding_replace_cancel">Zrušiť</string>
 </resources>

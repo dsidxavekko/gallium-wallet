@@ -43,7 +43,16 @@ interface SeedVault {
      */
     fun oldWallet(): OldWallet? = null
 
-    /** Encrypts and stores the phrase under [pin]. Fails if a wallet already exists; replaces an [oldWallet]. */
+    /**
+     * Deletes the [oldWallet] with everything the app has stored and ends the app, like installing it anew. Nothing of a
+     * wallet (contacts, notes, history) may be left for the next one: whoever starts it has not shown a PIN or phrase.
+     */
+    fun eraseOldWallet() = Unit
+
+    /**
+     * Encrypts and stores the phrase under [pin]. Fails if a wallet already exists, or if an [oldWallet] does and
+     * [address] isn't its address: only its own phrase takes its data over.
+     */
     fun save(phrase: SeedPhrase, address: EvmAddress, pin: CharArray)
 
     /**
