@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.receive
 
+import app.gallium.wallet.core.ui.ButtonPair
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -311,29 +312,29 @@ internal fun ReceiveContent(
                 }
             }
             ExplainLink(TermIds.ADDRESS)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ButtonPair(gap = 12.dp) {
                 if (request != null) {
-                    Button(onClick = { onCopyLink(request) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+                    Button(onClick = { onCopyLink(request) }, modifier = Modifier.heightIn(min = 56.dp)) {
                         ButtonLabel(CoreUiR.drawable.ic_content_copy, stringResource(R.string.receive_copy_link))
                     }
-                    OutlinedButton(onClick = { onShareLink(request) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+                    OutlinedButton(onClick = { onShareLink(request) }, modifier = Modifier.heightIn(min = 56.dp)) {
                         ButtonLabel(CoreUiR.drawable.ic_share, stringResource(R.string.receive_share))
                     }
                 } else {
-                    Button(onClick = { onCopy(address) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+                    Button(onClick = { onCopy(address) }, modifier = Modifier.heightIn(min = 56.dp)) {
                         ButtonLabel(CoreUiR.drawable.ic_content_copy, stringResource(R.string.receive_copy))
                     }
-                    OutlinedButton(onClick = { onShare(address) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+                    OutlinedButton(onClick = { onShare(address) }, modifier = Modifier.heightIn(min = 56.dp)) {
                         ButtonLabel(CoreUiR.drawable.ic_share, stringResource(R.string.receive_share))
                     }
                 }
             }
             if (request != null) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    TextButton(onClick = onStartRequest, modifier = Modifier.weight(1f)) {
+                ButtonPair(gap = 12.dp) {
+                    TextButton(onClick = onStartRequest) {
                         Text(stringResource(R.string.receive_change_amount))
                     }
-                    TextButton(onClick = onClearRequest, modifier = Modifier.weight(1f)) {
+                    TextButton(onClick = onClearRequest) {
                         Text(stringResource(R.string.receive_clear_amount))
                     }
                 }

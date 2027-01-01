@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.access
 
+import androidx.compose.foundation.layout.Column
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -100,8 +101,13 @@ internal fun AccessContent(
                         GroupedItem(
                             leading = { AccessIcon(access.icon) },
                             headline = { Text(stringResource(access.title)) },
-                            supporting = { Text(stringResource(access.why)) },
-                            trailing = { Text(stringResource(status.label), style = MaterialTheme.typography.labelLarge, color = status.color()) },
+                            // The status goes under the reason: next to it, a long word leaves the reason a narrow column.
+                            supporting = {
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(stringResource(access.why))
+                                    Text(stringResource(status.label), style = MaterialTheme.typography.labelLarge, color = status.color())
+                                }
+                            },
                             // Only what the person can change leads somewhere.
                             onClick = if (access.permission != null) onOpenSystemSettings else null,
                         )

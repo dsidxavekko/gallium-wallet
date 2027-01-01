@@ -364,24 +364,26 @@ private fun ExportResult(export: ExportState, onClose: () -> Unit) {
 private fun FeeCard(summary: FeeSummary, truncated: Boolean, clock: java.time.Clock) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SectionHeader(stringResource(R.string.history_fees_title))
-        DetailRows {
-            DetailRow(
-                label = stringResource(R.string.history_fees_month),
-                value = { Text(DollarFormat.fee(summary.thisMonth)) },
-                note = pluralStringResource(R.plurals.history_fees_count, summary.thisMonthCount, summary.thisMonthCount),
-            )
-            // Only worth a row of its own when older months add something to the first one.
-            val since = summary.since
-            if (summary.totalCount > summary.thisMonthCount && since != null) {
+        ListGroup {
+            DetailRows {
                 DetailRow(
-                    label = stringResource(R.string.history_fees_total),
-                    value = { Text(DollarFormat.fee(summary.total)) },
-                    note = stringResource(
-                        R.string.history_fees_total_note,
-                        pluralStringResource(R.plurals.history_fees_count, summary.totalCount, summary.totalCount),
-                        dayLabel(ActivityDates.day(since, clock)),
-                    ),
+                    label = stringResource(R.string.history_fees_month),
+                    value = { Text(DollarFormat.fee(summary.thisMonth)) },
+                    note = pluralStringResource(R.plurals.history_fees_count, summary.thisMonthCount, summary.thisMonthCount),
                 )
+                // Only worth a row of its own when older months add something to the first one.
+                val since = summary.since
+                if (summary.totalCount > summary.thisMonthCount && since != null) {
+                    DetailRow(
+                        label = stringResource(R.string.history_fees_total),
+                        value = { Text(DollarFormat.fee(summary.total)) },
+                        note = stringResource(
+                            R.string.history_fees_total_note,
+                            pluralStringResource(R.plurals.history_fees_count, summary.totalCount, summary.totalCount),
+                            dayLabel(ActivityDates.day(since, clock)),
+                        ),
+                    )
+                }
             }
         }
         Text(

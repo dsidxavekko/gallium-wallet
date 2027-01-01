@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.settings
 
+import androidx.compose.material3.ButtonDefaults
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -157,7 +158,10 @@ private fun Overview(step: DecoyStep.Overview, actions: DecoyActions) {
             title = { Text(stringResource(R.string.decoy_remove_title)) },
             text = { Text(stringResource(R.string.decoy_remove_text)) },
             confirmButton = {
-                TextButton(onClick = actions.onRemoveConfirmed) { Text(stringResource(R.string.decoy_remove_confirm)) }
+                TextButton(
+                    onClick = actions.onRemoveConfirmed,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(stringResource(R.string.decoy_remove_confirm)) }
             },
             dismissButton = {
                 TextButton(onClick = actions.onRemoveDismissed) { Text(stringResource(R.string.decoy_remove_cancel)) }

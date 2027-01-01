@@ -1,5 +1,10 @@
 package app.gallium.wallet.core.ui
 
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,8 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
@@ -54,7 +57,10 @@ fun GroupedTile(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, co
     )
 }
 
-/** One row of a [ListGroup]: a standard list item on a tile. */
+/**
+ * One row of a [ListGroup] on a tile, laid out like a standard list item, but the icon and the trailing part are always
+ * centred: the standard one moves them to the top as soon as the text takes three lines, so neighbours don't line up.
+ */
 @Composable
 fun GroupedItem(
     headline: @Composable () -> Unit,
@@ -66,16 +72,30 @@ fun GroupedItem(
     onClick: (() -> Unit)? = null,
 ) {
     GroupedTile(modifier = modifier, onClick = onClick) {
-        ListItem(
-            headlineContent = headline,
-            overlineContent = overline,
-            supportingContent = supporting,
-            leadingContent = leading,
-            trailingContent = trailing,
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = if (supporting != null || overline != null) 72.dp else 56.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            val muted = MaterialTheme.colorScheme.onSurfaceVariant
+            leading?.let { Slot(muted, LocalTextStyle.current, it) }
+            Column(Modifier.weight(1f)) {
+                overline?.let { Slot(muted, MaterialTheme.typography.labelSmall, it) }
+                Slot(MaterialTheme.colorScheme.onSurface, MaterialTheme.typography.bodyLarge, headline)
+                supporting?.let { Slot(muted, MaterialTheme.typography.bodyMedium, it) }
+            }
+            trailing?.let { Slot(muted, MaterialTheme.typography.labelSmall, it) }
+        }
     }
 }
+
+@Composable
+private fun Slot(color: Color, style: TextStyle, content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalContentColor provides color) { ProvideTextStyle(style, content) }
 
 /**
  * One tile of label → value rows ("Date · Today, 11:50 AM"): short facts read at a glance,

@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.send
 
+import app.gallium.wallet.core.ui.ButtonPair
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
@@ -117,14 +118,13 @@ internal fun RecipientStep(
             ServerCheckSection(serverCheck, typed, onCheckAddress)
         }
         step.scanNote?.let { ScanNoteText(it) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ButtonPair {
             IconTonalButton(
                 CoreUiR.drawable.ic_content_paste,
                 stringResource(R.string.send_paste),
                 onClick = { readClipboard(context)?.let(onChange) },
-                modifier = Modifier.weight(1f),
             )
-            IconTonalButton(CoreUiR.drawable.ic_qr_code_scanner, stringResource(R.string.send_scan), onClick = onScan, modifier = Modifier.weight(1f))
+            IconTonalButton(CoreUiR.drawable.ic_qr_code_scanner, stringResource(R.string.send_scan), onClick = onScan)
         }
         val matches = if (typed != null) emptyList() else filterContacts(contacts, step.text)
         if (matches.isNotEmpty()) {

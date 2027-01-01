@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.tokens
 
+import app.gallium.wallet.core.ui.ButtonPair
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Context
@@ -8,7 +9,6 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -173,9 +173,9 @@ private fun EntryStep(entry: TokenCheckState.Entry, onText: (String) -> Unit, on
             keyboardActions = KeyboardActions(onDone = { onSubmit() }),
             minLines = 2,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            IconTonalButton(CoreUiR.drawable.ic_content_paste, stringResource(R.string.tokens_paste), onPaste, Modifier.weight(1f))
-            IconTonalButton(CoreUiR.drawable.ic_qr_code_scanner, stringResource(R.string.tokens_scan), onScan, Modifier.weight(1f))
+        ButtonPair {
+            IconTonalButton(CoreUiR.drawable.ic_content_paste, stringResource(R.string.tokens_paste), onPaste)
+            IconTonalButton(CoreUiR.drawable.ic_qr_code_scanner, stringResource(R.string.tokens_scan), onScan)
         }
     }
 }

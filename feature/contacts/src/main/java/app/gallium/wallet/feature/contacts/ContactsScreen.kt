@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.contacts
 
+import app.gallium.wallet.core.ui.ButtonPair
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -7,7 +8,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -204,14 +204,13 @@ internal fun AddContactScreen(
                     ),
                     minLines = 2,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ButtonPair {
                     IconTonalButton(
                         CoreUiR.drawable.ic_content_paste,
                         stringResource(R.string.contacts_paste),
                         onClick = { readClipboard(context)?.let(onAddress) },
-                        modifier = Modifier.weight(1f),
                     )
-                    IconTonalButton(CoreUiR.drawable.ic_qr_code_scanner, stringResource(R.string.contacts_scan), onClick = onScan, modifier = Modifier.weight(1f))
+                    IconTonalButton(CoreUiR.drawable.ic_qr_code_scanner, stringResource(R.string.contacts_scan), onClick = onScan)
                 }
                 OutlinedTextField(
                     value = form.name,

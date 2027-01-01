@@ -39,7 +39,7 @@ class TransactionPlannerTest {
         // Expected: 21000 × 25 gwei; max: 21000 × (2 × 20 + 5) gwei.
         assertEquals(BigInteger.valueOf(21_000).multiply(gwei).multiply(BigInteger.valueOf(25)), quote.expectedFee.units)
         assertEquals(BigInteger.valueOf(21_000).multiply(gwei).multiply(BigInteger.valueOf(45)), quote.maxFee.units)
-        assertEquals("< $0.01", DollarFormat.fee(quote.expectedFee))
+        assertEquals("\u200E< $0.01", DollarFormat.fee(quote.expectedFee))
 
         val tx = quote.transaction()
         assertEquals(5_042_002L, tx.chainId)

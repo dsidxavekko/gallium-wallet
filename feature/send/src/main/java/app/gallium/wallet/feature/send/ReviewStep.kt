@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.send
 
+import app.gallium.wallet.core.ui.addressLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -104,9 +105,8 @@ internal fun ReviewStep(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     step.recipientName?.let { ContactAvatar(it, Modifier.size(32.dp), onTinted = true) }
                     Text(
-                        stringResource(R.string.send_done_to, step.recipientName ?: shortAddress(step.recipient)),
+                        addressLabel(stringResource(R.string.send_done_to, step.recipientName ?: shortAddress(step.recipient)), shortAddress(step.recipient)),
                         style = MaterialTheme.typography.titleMedium,
-                        fontFamily = if (step.recipientName == null) FontFamily.Monospace else null,
                     )
                 }
             }

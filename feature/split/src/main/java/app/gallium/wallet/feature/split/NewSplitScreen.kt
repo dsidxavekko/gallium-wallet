@@ -257,8 +257,10 @@ private fun PeopleStep(
             }
         }
         when {
-            parts != null -> DetailRows {
-                DetailRow(stringResource(R.string.split_my_part), { Text(AssetFormat.amount(state.asset, parts.mine)) })
+            parts != null -> ListGroup {
+                DetailRows {
+                    DetailRow(stringResource(R.string.split_my_part), { Text(AssetFormat.amount(state.asset, parts.mine)) })
+                }
             }
             state.chosen.isEmpty() -> Text(
                 stringResource(R.string.split_pick_someone),

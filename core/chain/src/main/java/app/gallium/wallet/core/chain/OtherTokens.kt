@@ -74,7 +74,7 @@ object OtherTokens {
     fun balanceText(token: OtherToken): String? {
         val amount = token.amount ?: return null
         val suffix = token.symbol?.let { " $it" }.orEmpty()
-        if (isDust(amount.units, amount.decimals)) return "< 0.0001$suffix"
+        if (isDust(amount.units, amount.decimals)) return "\u200E< 0.0001$suffix" // the mark: see DollarFormat.fee
         return MoneyText.format(MoneyText.exact(amount.toBigDecimal(), SHOWN_DECIMALS), suffix = suffix, maxDecimals = SHOWN_DECIMALS)
     }
 

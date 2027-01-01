@@ -1,5 +1,6 @@
 package app.gallium.wallet.feature.home
 
+import androidx.compose.foundation.layout.offset
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -31,7 +32,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -173,20 +173,18 @@ fun HomeScreen(
 ) {
     Scaffold(
         modifier = modifier,
-        floatingActionButton = {
-            // Emergency lock: the lock screen shows at once, no need to wait for the background timeout.
-            FloatingActionButton(onClick = onLock) {
-                Icon(
-                    painter = painterResource(CoreUiR.drawable.ic_lock),
-                    contentDescription = stringResource(R.string.home_lock),
-                )
-            }
-        },
         topBar = {
             TopAppBar(
                 // A label, not a button: the network can't be changed here.
                 title = { NetworkLabel(state.networkName) },
                 actions = {
+                    // Emergency lock: the lock screen shows at once, no need to wait for the background timeout.
+                    IconButton(onClick = onLock) {
+                        Icon(
+                            painter = painterResource(CoreUiR.drawable.ic_lock),
+                            contentDescription = stringResource(R.string.home_lock),
+                        )
+                    }
                     IconButton(onClick = onSettings) {
                         Icon(
                             painter = painterResource(CoreUiR.drawable.ic_settings),
@@ -207,8 +205,7 @@ fun HomeScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
-                    // Extra room at the bottom so the lock button never covers the last row.
-                    .padding(top = 8.dp, bottom = 96.dp),
+                    .padding(top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 BalanceCard(state)
@@ -492,6 +489,8 @@ private fun BackupCard(offerCloud: Boolean, onCheck: () -> Unit, onCloud: () -> 
             if (offerCloud) {
                 TextButton(
                     onClick = onCloud,
+                    // Its text starts where the text above does.
+                    modifier = Modifier.offset(x = (-12).dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = GalliumTheme.colors.onWarningContainer),
                 ) { Text(stringResource(R.string.home_backup_cloud)) }
             }

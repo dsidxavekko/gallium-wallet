@@ -23,7 +23,8 @@ object DollarFormat {
     /** "$0.02", rounded up to the cent; "< $0.01" for a fee that is above zero but under a cent. */
     fun fee(amount: TokenAmount): String {
         val value = amount.toBigDecimal()
-        if (value.signum() > 0 && value < CENT) return "< ${format(CENT)}"
+        // The mark keeps "<" on its side in right-to-left languages: there "$0.01 >" would read as "more than a cent".
+        if (value.signum() > 0 && value < CENT) return "\u200E< ${format(CENT)}"
         return format(value.setScale(2, RoundingMode.UP))
     }
 

@@ -1,5 +1,8 @@
 package app.gallium.wallet.feature.settings
 
+import androidx.compose.ui.semantics.role
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.FlowRow
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateDpAsState
 import android.Manifest
@@ -437,6 +440,7 @@ private fun BigPaymentRow(amount: Int?, onChange: (Int?) -> Unit, modifier: Modi
         leading = { SettingsIcon(CoreUiR.drawable.ic_attach_money) },
         headline = { Text(stringResource(R.string.settings_big_payment)) },
         supporting = { Text(bigPaymentText(amount)) },
+        trailing = { Icon(painterResource(CoreUiR.drawable.ic_chevron_right), contentDescription = null) },
         onClick = { open = true },
     )
 }
@@ -593,17 +597,15 @@ private fun ThemeChoice(selected: ThemeMode?, onSelect: (ThemeMode) -> Unit) {
             SettingsIcon(CoreUiR.drawable.ic_contrast)
             Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyLarge)
         }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-            ThemeMode.entries.forEachIndexed { index, mode ->
-                SegmentedButton(
+        // Chips move to a second line when they don't fit; joined segments would cut "System" short in many languages.
+        FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ThemeMode.entries.forEach { mode ->
+                FilterChip(
                     selected = mode == selected,
                     onClick = { onSelect(mode) },
-                    shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
-                    // Room for the label on narrow phones: the check mark only shows on the chosen one anyway.
-                    icon = {},
-                ) {
-                    Text(stringResource(mode.label), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                    label = { Text(stringResource(mode.label)) },
+                    modifier = Modifier.semantics { role = Role.RadioButton },
+                )
             }
         }
         Text(
