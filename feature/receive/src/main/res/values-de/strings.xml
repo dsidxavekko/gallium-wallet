@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">Schalte NFC in den Einstellungen deines Handys ein und komm dann zurück.</string>
     <string name="receive_tap_off_button">NFC-Einstellungen öffnen</string>
     <string name="receive_tap_done">Fertig</string>
+    <string name="receive_elsewhere">Aus einem anderen Netzwerk</string>
+    <string name="receive_elsewhere_body">Wenn du USDC in einem anderen Wallet wie MetaMask hast, kann unsere Webseite sie über Circle hierher übertragen. Deine Adresse ist schon eingetragen. Öffne den Link dort, wo dieses Wallet ist: am Computer oder im eingebauten Browser des Wallets.</string>
+    <string name="receive_elsewhere_open">Seite öffnen</string>
 </resources>

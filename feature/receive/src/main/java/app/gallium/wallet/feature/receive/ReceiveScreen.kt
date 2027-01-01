@@ -50,11 +50,13 @@ import android.content.ContextWrapper
 import android.provider.Settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -112,6 +114,25 @@ fun ReceiveScreen(onBack: () -> Unit, onSplit: () -> Unit, viewModel: ReceiveVie
         onWithdrawn = { activity?.let(NfcAvailability::release) },
     )
 
+    val uriHandler = LocalUriHandler.current
+    var addMoney by rememberSaveable { mutableStateOf(false) }
+    val addMoneyLink = state.addMoneyLink
+    if (addMoney && addMoneyLink != null) {
+        AddMoneyDialog(
+            onOpen = {
+                addMoney = false
+                // No browser on the phone: nothing to open.
+                runCatching { uriHandler.openUri(addMoneyLink) }
+            },
+            onCopy = {
+                addMoney = false
+                copyText(context, linkClipLabel, addMoneyLink)
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) scope.launch { snackbar.showSnackbar(linkCopiedText) }
+            },
+            onDismiss = { addMoney = false },
+        )
+    }
+
     ReceiveContent(
         state = state,
         snackbar = snackbar,
@@ -135,6 +156,7 @@ fun ReceiveScreen(onBack: () -> Unit, onSplit: () -> Unit, viewModel: ReceiveVie
         onShareLink = { request -> state.address?.let { shareText(context, requestMessage(request, it)) } },
         onClearRequest = viewModel::clearRequest,
         onSplit = onSplit,
+        onAddMoney = { addMoney = true },
         nfc = nfc,
         onStartTap = viewModel::startTap,
         onStopTap = viewModel::stopTap,
@@ -188,6 +210,7 @@ internal fun ReceiveContent(
     onShareLink: (PaymentRequestState) -> Unit = {},
     onClearRequest: () -> Unit = {},
     onSplit: () -> Unit = {},
+    onAddMoney: () -> Unit = {},
     nfc: NfcState = NfcState.UNSUPPORTED,
     onStartTap: () -> Unit = {},
     onStopTap: () -> Unit = {},
@@ -324,6 +347,9 @@ internal fun ReceiveContent(
                 // A bill shared with friends is several requests at once: it has its own screen.
                 if (!state.simple) OutlinedButton(onClick = onSplit, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.receive_split), style = MaterialTheme.typography.titleMedium)
+                }
+                if (!state.simple) TextButton(onClick = onAddMoney, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                    Text(stringResource(R.string.receive_elsewhere), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

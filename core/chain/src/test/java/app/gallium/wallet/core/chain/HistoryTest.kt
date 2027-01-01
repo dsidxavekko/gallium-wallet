@@ -38,6 +38,20 @@ class HistoryTest {
         return HistoryBuilder.build(owner, network, api.transactions(owner), api.tokenTransfers(owner))
     }
 
+    /** USDC moved here from another network through Circle arrives from the zero address. */
+    @Test
+    fun onlyCirclesOwnNewMoneyCountsAsFromCircle() {
+        fun received(from: EvmAddress, token: EvmAddress): Activity = HistoryBuilder.build(
+            owner, network, emptyList(),
+            listOf(ExplorerTokenTransfer("0x" + "1".repeat(64), from, owner, token, "USDC", 6, BigInteger.valueOf(1_685_232), 1_800_000_000)),
+        ).single()
+
+        assertTrue(received(Activity.NO_CONTRACT, Usdc.ERC20_ADDRESS).fromCircle)
+        assertEquals(false, received(userWallet, Usdc.ERC20_ADDRESS).fromCircle)
+        // Any token can be created out of nothing and call itself USDC.
+        assertEquals(false, received(Activity.NO_CONTRACT, xylo).fromCircle)
+    }
+
     @Test
     fun readsTheTestWalletsHistory() = runTest {
         val history = realHistory()

@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">スマホの設定でNFCをオンにしてから戻ってください。</string>
     <string name="receive_tap_off_button">NFC設定を開く</string>
     <string name="receive_tap_done">完了</string>
+    <string name="receive_elsewhere">別のネットワークから追加</string>
+    <string name="receive_elsewhere_body">MetaMask など別のウォレットに USDC がある場合、ウェブページから Circle を通じてここに移せます。アドレスは入力済みです。そのウォレットがある場所でリンクを開いてください。パソコン、またはウォレット内蔵のブラウザです。</string>
+    <string name="receive_elsewhere_open">ページを開く</string>
 </resources>

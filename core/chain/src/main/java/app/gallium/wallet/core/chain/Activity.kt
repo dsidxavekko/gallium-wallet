@@ -106,6 +106,12 @@ data class Activity(
             is Kind.Created -> kind.contract
         }
 
+    /**
+     * Circle's own money that was created on Arc for this wallet, such as USDC moved from another network: nobody here sent
+     * it, so the chain names the zero address. Any other token can claim the same, and doesn't count.
+     */
+    val fromCircle: Boolean get() = kind is Kind.Received && kind.from == NO_CONTRACT && kind.money.asset != null
+
     companion object {
         /** Stands in for the address of a contract that was never created. */
         val NO_CONTRACT: EvmAddress = EvmAddress.fromAnyCase("0x" + "0".repeat(40))

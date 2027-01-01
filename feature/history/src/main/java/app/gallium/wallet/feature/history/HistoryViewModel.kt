@@ -344,6 +344,8 @@ class ActivityDetailsViewModel @Inject constructor(
         val item = activity ?: return null
         val sent = item.kind is Activity.Kind.Sent
         if (item.failed || !(sent || item.kind is Activity.Kind.Received) || item.id in state.lookAlikes) return null
+        // Nobody on Arc sent it: there is no person to name.
+        if (item.fromCircle) return null
         val money = moneyOf(item) ?: return null
         return Receipt(
             asset = money.asset ?: return null,
@@ -485,7 +487,7 @@ class ActivityDetailsViewModel @Inject constructor(
                 is Activity.Kind.Received -> kind.from
                 is Activity.Kind.Approved, is Activity.Kind.Revoked, is Activity.Kind.Called, is Activity.Kind.Created, is Activity.Kind.Taken -> return null
             }
-            if (address == owner || network.assetOf(address) != null) return null
+            if (address == owner || address == Activity.NO_CONTRACT || network.assetOf(address) != null) return null
             return address
         }
 

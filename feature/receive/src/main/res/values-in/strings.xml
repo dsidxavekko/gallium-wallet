@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">Nyalakan NFC di pengaturan ponsel Anda, lalu kembali.</string>
     <string name="receive_tap_off_button">Buka pengaturan NFC</string>
     <string name="receive_tap_done">Selesai</string>
+    <string name="receive_elsewhere">Tambah dari jaringan lain</string>
+    <string name="receive_elsewhere_body">Jika Anda punya USDC di dompet lain, seperti MetaMask, halaman web kami bisa memindahkannya ke sini lewat Circle. Alamat Anda sudah terisi. Buka tautan di tempat dompet itu berada: di komputer atau di browser bawaan dompet tersebut.</string>
+    <string name="receive_elsewhere_open">Buka halaman</string>
 </resources>

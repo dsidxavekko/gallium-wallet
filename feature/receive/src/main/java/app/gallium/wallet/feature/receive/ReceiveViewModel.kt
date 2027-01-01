@@ -56,6 +56,8 @@ data class ReceiveUiState(
     val tap: Boolean = false,
     /** The link for "pay me, any amount", shown to a phone held against this one when no amount was set. */
     val addressLink: String? = null,
+    /** The web page that moves USDC here from another network, with this address filled in. */
+    val addMoneyLink: String? = null,
 ) {
     /** What a phone held against this one gets: the requested amount, or just the address. */
     val tapLink: String? get() = request?.uri ?: addressLink
@@ -85,6 +87,7 @@ class ReceiveViewModel @Inject constructor(
                     address,
                     address?.let { QrMatrix.encode(it.checksummed) },
                     addressLink = address?.let { PaymentRequest.addressUri(network, it) },
+                    addMoneyLink = address?.let { addMoneyUrl(network, it) },
                 )
             }
             _state.update { loaded.copy(entry = it.entry, request = it.request, simple = it.simple, tap = it.tap) }

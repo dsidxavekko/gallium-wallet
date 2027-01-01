@@ -37,6 +37,8 @@ jobs:
         with:
           # Only main writes the build cache, so a pull request cannot plant entries a later main build trusts.
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - name: Website tests
+        run: node --test scripts/site-tests/cctp.test.cjs
       - name: Verify publisher signatures against pinned dependency hashes
         run: ./gradlew -p gradle/signatures verifySignatures --console=plain
       # The .sha256 next to the AAR could be changed together with it. The attestation can't: it proves the file was built by

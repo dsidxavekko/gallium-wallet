@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">Włącz NFC w ustawieniach telefonu i wróć.</string>
     <string name="receive_tap_off_button">Otwórz ustawienia NFC</string>
     <string name="receive_tap_done">Gotowe</string>
+    <string name="receive_elsewhere">Dodaj z innej sieci</string>
+    <string name="receive_elsewhere_body">Jeśli masz USDC w innym portfelu, na przykład MetaMask, nasza strona przeniesie je tutaj przez Circle. Twój adres jest już wpisany. Otwórz link tam, gdzie jest ten portfel: na komputerze albo we wbudowanej przeglądarce portfela.</string>
+    <string name="receive_elsewhere_open">Otwórz stronę</string>
 </resources>

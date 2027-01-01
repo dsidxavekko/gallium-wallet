@@ -31,4 +31,7 @@
     <string name="receive_tap_off_body">Включите NFC в настройках телефона и вернитесь.</string>
     <string name="receive_tap_off_button">Открыть настройки NFC</string>
     <string name="receive_tap_done">Готово</string>
+    <string name="receive_elsewhere">Пополнить из другой сети</string>
+    <string name="receive_elsewhere_body">Если у вас есть USDC в другом кошельке, например MetaMask, наша веб-страница переведёт их сюда через Circle. Ваш адрес уже вписан. Откройте ссылку там, где тот кошелёк: на компьютере или во встроенном браузере кошелька.</string>
+    <string name="receive_elsewhere_open">Открыть страницу</string>
 </resources>

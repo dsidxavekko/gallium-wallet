@@ -85,6 +85,11 @@ class HistoryScreenshotTest {
         ActivityDetailsScreen(items[0], state, "https://x", onBack = {}, note = NoteUi.Text("Thanks for dinner! 🍝"))
     }
 
+    @Test fun receivedFromAnotherNetwork() = captureThemes("history_details_from_circle") {
+        val money = (items[0].kind as Activity.Kind.Received).money
+        ActivityDetailsScreen(items[0].copy(kind = Activity.Kind.Received(money, Activity.NO_CONTRACT)), state, "https://x", onBack = {})
+    }
+
     @Test fun receivedDetailsWithSealedNote() = captureThemes("history_details_note_locked") {
         ActivityDetailsScreen(items[0], state, "https://x", onBack = {}, note = NoteUi.Locked)
     }
