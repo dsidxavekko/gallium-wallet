@@ -127,9 +127,6 @@ object Rules {
         "test test test test test test test test test test test junk",
     )
 
-    /** A line that names something stored on the device. */
-    val STORAGE_NAMING = Regex("""(?i)\bFile\(|alias|datastore|storeName|preferences|keystore|\.enc\b|\.slot\b""")
-
     /**
      * Whether a file is in a source set that can reach users: `src/main`, `src/release` or any flavour. Only test sets
      * (`test…`, `androidTest…`) and `debug` never ship.

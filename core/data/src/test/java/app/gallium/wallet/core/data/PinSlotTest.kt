@@ -4,6 +4,9 @@ import app.gallium.wallet.core.crypto.Argon2id
 import java.nio.ByteBuffer
 import java.security.SecureRandom
 import javax.crypto.AEADBadTagException
+import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -16,8 +19,16 @@ class PinSlotTest {
     /** Stands in for the phone's Keystore key. */
     private class Phone(seed: Byte) : PinSlot.OuterSeal {
         private val key = ByteArray(32) { seed }
-        override fun seal(plain: ByteArray) = AesGcm.encrypt(key, plain)
-        override fun open(sealed: ByteArray) = AesGcm.decrypt(key, sealed)
+        override fun seal(plain: ByteArray, header: ByteArray): ByteArray {
+            val cipher = cipher(Cipher.ENCRYPT_MODE, ByteArray(12).also(SecureRandom()::nextBytes), header)
+            return cipher.iv + cipher.doFinal(plain)
+        }
+        override fun open(sealed: ByteArray, header: ByteArray): ByteArray =
+            cipher(Cipher.DECRYPT_MODE, sealed.copyOf(12), header).doFinal(sealed, 12, sealed.size - 12)
+        private fun cipher(mode: Int, iv: ByteArray, header: ByteArray) = Cipher.getInstance("AES/GCM/NoPadding").apply {
+            init(mode, SecretKeySpec(key, "AES"), GCMParameterSpec(128, iv))
+            updateAAD(header)
+        }
     }
 
     private val phone = Phone(1)
@@ -49,19 +60,15 @@ class PinSlotTest {
         assertThrows(WalletUnreadableException::class.java) { open(slot(), outer = Phone(2)) }
     }
 
-    /** Whatever is damaged is reported as damage for the right PIN and for a wrong one, or opens nothing; never another key. */
+    /** Every byte, the salt and the cost too: a right PIN must never be called wrong because of damage. */
     @Test
-    fun aChangedByteNeverOpensAnotherKey() {
+    fun aChangedByteAnywhereIsDamageNotAWrongPin() {
         val slot = slot()
         for (at in slot.indices) {
             val changed = slot.copyOf().also { it[at] = (it[at].toInt() xor 1).toByte() }
-            val opened = try {
-                open(changed)
-            } catch (_: WalletUnreadableException) {
-                null
-            }
-            assertNull("byte $at", opened)
+            assertThrows("byte $at", WalletUnreadableException::class.java) { open(changed) }
         }
+        assertThrows(WalletUnreadableException::class.java) { open(slot + 0) }
     }
 
     @Test
@@ -75,8 +82,8 @@ class PinSlotTest {
     fun aSlotAskingForTooMuchWorkIsRefusedBeforeAnyWork() {
         var opened = false
         val counting = object : PinSlot.OuterSeal {
-            override fun seal(plain: ByteArray) = plain
-            override fun open(sealed: ByteArray): ByteArray {
+            override fun seal(plain: ByteArray, header: ByteArray) = plain
+            override fun open(sealed: ByteArray, header: ByteArray): ByteArray {
                 opened = true
                 throw AEADBadTagException()
             }

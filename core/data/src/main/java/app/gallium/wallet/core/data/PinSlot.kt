@@ -17,7 +17,8 @@ import javax.crypto.spec.SecretKeySpec
  * Keystore key ([OuterSeal]) that never leaves the phone. A copy of the file is useless elsewhere, whatever the PIN.
  *
  * The outer layer is opened first and doesn't depend on the PIN: when it fails the slot is damaged (or the phone lost
- * its key), never a wrong PIN.
+ * its key), never a wrong PIN. It also vouches for everything before it in the file, so a changed salt or cost is
+ * damage too.
  *
  * File: version (1 byte), memory in KiB, passes, lanes (4 bytes each), salt, sealed wallet key (each: length, bytes).
  */
@@ -36,37 +37,43 @@ internal object PinSlot {
 
     /** The layer that only works on this phone. [open] throws [AEADBadTagException] when the bytes don't match the key. */
     interface OuterSeal {
-        fun seal(plain: ByteArray): ByteArray
-        fun open(sealed: ByteArray): ByteArray
+        fun seal(plain: ByteArray, header: ByteArray): ByteArray
+        fun open(sealed: ByteArray, header: ByteArray): ByteArray
     }
 
     fun seal(walletKey: ByteArray, pin: CharArray, outer: OuterSeal, random: SecureRandom, cost: Argon2id.Cost = COST): ByteArray {
         val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
+        val header = header(salt, cost)
         val pinKey = pinKey(pin, salt, cost)
         val sealed = try {
-            outer.seal(AesGcm.encrypt(pinKey, walletKey))
+            outer.seal(AesGcm.encrypt(pinKey, walletKey), header)
         } finally {
             pinKey.fill(0)
         }
-        val bytes = ByteArrayOutputStream()
-        DataOutputStream(bytes).use { out ->
-            out.writeByte(VERSION)
-            out.writeInt(cost.memoryKib)
-            out.writeInt(cost.passes)
-            out.writeInt(cost.lanes)
-            out.writeInt(salt.size)
-            out.write(salt)
-            out.writeInt(sealed.size)
-            out.write(sealed)
+        return header + bytesOf {
+            writeInt(sealed.size)
+            write(sealed)
         }
-        return bytes.toByteArray()
     }
+
+    /** Everything in the file before the sealed wallet key. */
+    private fun header(salt: ByteArray, cost: Argon2id.Cost): ByteArray = bytesOf {
+        writeByte(VERSION)
+        writeInt(cost.memoryKib)
+        writeInt(cost.passes)
+        writeInt(cost.lanes)
+        writeInt(salt.size)
+        write(salt)
+    }
+
+    private fun bytesOf(block: DataOutputStream.() -> Unit): ByteArray =
+        ByteArrayOutputStream().also { DataOutputStream(it).use(block) }.toByteArray()
 
     /** The wallet key, or null if [pin] is wrong. [WalletUnreadableException] when no PIN can open this slot. */
     fun open(slot: ByteArray, pin: CharArray, outer: OuterSeal): ByteArray? {
         val parsed = parse(slot)
         val inner = try {
-            outer.open(parsed.sealed)
+            outer.open(parsed.sealed, header(parsed.salt, parsed.cost))
         } catch (e: AEADBadTagException) {
             throw WalletUnreadableException(e)
         }
@@ -92,6 +99,7 @@ internal object PinSlot {
             }
             val salt = input.readBytes(SALT_BYTES..SALT_BYTES)
             val sealed = input.readBytes(AesGcm.OVERHEAD_BYTES..MAX_SEALED_BYTES)
+            require(input.read() == -1) { "Something follows the PIN slot" }
             Parsed(cost, salt, sealed)
         }
     } catch (e: IOException) { // cut short

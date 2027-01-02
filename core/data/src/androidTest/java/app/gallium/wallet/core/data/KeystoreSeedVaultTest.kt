@@ -312,12 +312,56 @@ class KeystoreSeedVaultTest {
         assertEquals(PinCheck.Ok(phrase), vault.readPhrase(pin.toCharArray()))
     }
 
+    /** Killed between the phrase and the PIN slot: nothing of it is a wallet, and there is no address yet. */
     @Test
     fun aSetupCutShortIsNeitherAWalletNorAnOldOne() {
         vault().save(phrase, address, pin.toCharArray())
         File(walletDir, "pin.slot").delete()
+        File(walletDir, "address").delete()
         assertFalse(vault().hasWallet())
         assertNull(vault().oldWallet())
+        vault().save(phrase, address, pin.toCharArray())
+        assertEquals(PinCheck.Ok(phrase), vault().readPhrase(pin.toCharArray()))
+    }
+
+    /** With its address still there, its data may be too: nobody may start another wallet over it unasked. */
+    @Test
+    fun aWalletThatLostItsPinStorageIsAnOldOne() {
+        vault().save(phrase, address, pin.toCharArray())
+        File(walletDir, "pin.slot").delete()
+        assertEquals(OldWallet(address), vault().oldWallet())
+    }
+
+    @Test
+    fun anAddressLeftBehindNeverBecomesTheNewWallets() {
+        vault().save(phrase, otherAddress, pin.toCharArray())
+        listOf("pin.slot", "seed.enc").forEach { File(walletDir, it).delete() }
+        vault().save(phrase, address, pin.toCharArray())
+        assertEquals(address, vault().address())
+    }
+
+    @Test
+    fun aDamagedPhraseFileIsToldAtUnlockAndCountsNoWrongPin() {
+        vault().save(phrase, address, pin.toCharArray())
+        val seed = File(walletDir, "seed.enc")
+        seed.writeBytes(seed.readBytes().also { it[it.size - 1] = (it[it.size - 1].toInt() xor 1).toByte() })
+        repeat(6) {
+            try {
+                vault().verifyPin(pin.toCharArray())
+                fail("Expected the phrase to be unreadable")
+            } catch (_: WalletUnreadableException) {
+            }
+        }
+        assertEquals(0L, vault().pinLockoutRemaining())
+    }
+
+    @Test
+    fun aCleanupCutShortIsFinishedAtTheNextUnlock() {
+        vault().save(phrase, address, pin.toCharArray())
+        oldVault.apply { parentFile!!.mkdirs() }.writeText("vault")
+        assertTrue(vault().hasWallet())
+        vault().verifyPin(pin.toCharArray())
+        assertFalse(oldVault.exists())
     }
 
     /** Never "no wallet": that would offer a fresh start over a wallet that is still there. */

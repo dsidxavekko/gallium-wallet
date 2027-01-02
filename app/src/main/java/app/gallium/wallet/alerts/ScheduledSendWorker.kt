@@ -6,6 +6,7 @@ import androidx.work.WorkerParameters
 import app.gallium.wallet.core.chain.ArcNetwork
 import app.gallium.wallet.core.data.ScheduledTransfer
 import app.gallium.wallet.core.data.ScheduledTransfers
+import app.gallium.wallet.core.data.SeedVault
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -22,6 +23,7 @@ class ScheduledSendWorker(context: Context, params: WorkerParameters) : Coroutin
         fun scheduledTransfers(): ScheduledTransfers
         fun scheduledNotifier(): ScheduledSendNotifier
         fun scheduledNetwork(): ArcNetwork
+        fun scheduledVault(): SeedVault
     }
 
     override suspend fun doWork(): Result {
@@ -31,6 +33,7 @@ class ScheduledSendWorker(context: Context, params: WorkerParameters) : Coroutin
             id = id,
             transfers = deps.scheduledTransfers(),
             chainId = deps.scheduledNetwork().chainId,
+            hasWallet = deps.scheduledVault()::hasWallet,
             show = deps.scheduledNotifier()::show,
         )
         return if (done) Result.success() else Result.retry()
@@ -49,8 +52,11 @@ internal suspend fun remind(
     id: String,
     transfers: ScheduledTransfers,
     chainId: Long,
+    hasWallet: () -> Boolean,
     show: (ScheduledTransfer) -> Boolean,
 ): Boolean {
+    // The wallet of an earlier version still has to be restored: keep the reminder until Send can open.
+    if (!hasWallet()) return false
     val transfer = try {
         transfers.get(id)
     } catch (_: IOException) {

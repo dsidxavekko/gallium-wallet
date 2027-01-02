@@ -227,7 +227,8 @@ class OnboardingViewModel @Inject constructor(
     /** Any phrase but the old wallet's own means another wallet: the old one has to go first, if the person agrees. */
     fun onImportConfirmed() {
         val shown = _step.value as? OnboardingStep.ConfirmImport ?: return
-        if (oldWallet != null && oldWallet.address != shown.address) _askReplace.value = true else startPin()
+        // Read again: the first time the phone's Keystore may have been busy, which looks like an unknown address.
+        if (oldWallet != null && seedVault.oldWallet()?.address != shown.address) _askReplace.value = true else startPin()
     }
 
     // --- Restore from Google Drive ---
