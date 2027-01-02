@@ -22,7 +22,7 @@ internal class PinAttemptTracker(
     /**
      * Runs one PIN try. [open] returns what the PIN opens (or null if it opens nothing) and [use] works with it. The try
      * is counted as wrong before the slow check, so killing the process mid-check gives no free guess; a right PIN
-     * clears the count once [use] has finished, a failing [use] leaves it counted.
+     * clears the count, also when [use] fails: that says nothing about the PIN.
      *
      * The exceptions are a [WalletUnreadableException] (the storage can't be opened with any PIN) and a
      * [PinNotCheckedException] (it failed before the PIN was looked at, and its cause is thrown on) from [open]: the try
@@ -51,9 +51,11 @@ internal class PinAttemptTracker(
             val nextWait = PinAttemptPolicy.remainingLockout(next, time)
             return if (nextWait > 0) PinCheck.LockedOut(nextWait) else PinCheck.Wrong(PinAttemptPolicy.freeAttemptsLeft(next))
         }
-        val result = use(opened)
-        clear()
-        return PinCheck.Ok(result)
+        try {
+            return PinCheck.Ok(use(opened))
+        } finally {
+            clear()
+        }
     }
 
     /**

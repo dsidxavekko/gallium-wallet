@@ -78,20 +78,27 @@ class PinAttemptTrackerTest {
     }
 
     @Test
-    fun aThrowingOpenOrUseLeavesTheFailureCounted() {
+    fun aThrowingOpenLeavesTheFailureCounted() {
         val tracker = tracker()
         try {
             tracker.attempt<Unit, Unit>(open = { throw IllegalStateException("keystore") }, use = { })
             fail()
         } catch (_: IllegalStateException) {
         }
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 3), tracker.wrong())
+    }
+
+    /** The PIN was right: what failed afterwards must not add up to a pause. */
+    @Test
+    fun aRightPinClearsTheCountEvenIfWhatFollowsFails() {
+        val tracker = tracker()
+        repeat(3) { tracker.wrong() }
         try {
             tracker.attempt(open = { "key" }, use = { throw IllegalStateException("disk") })
             fail()
         } catch (_: IllegalStateException) {
         }
-        assertTrue(file.exists())
-        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 2), tracker.wrong())
+        assertEquals(PinCheck.Wrong(freeAttemptsLeft = 4), tracker.wrong())
     }
 
     @Test

@@ -151,7 +151,7 @@ class SecuritySelfCheckTest {
     fun theRecoveryPhraseIsNeverPutOnTheClipboardByThePhraseScreens() {
         val files = code.filter(::handlesSecrets)
         assertTrue("found only ${files.size} files that handle the phrase or a PIN", files.size >= 10)
-        // Such a screen may copy an address nothing else: the copied value has to
+        // Such a screen may copy an address, nothing else: the copied value has to
         // be an EvmAddress's checksummed text, on the same line.
         val findings = files.flatMap { file ->
             file.lines.mapIndexedNotNull { index, line ->

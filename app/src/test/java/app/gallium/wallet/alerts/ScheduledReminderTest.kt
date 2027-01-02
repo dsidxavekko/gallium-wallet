@@ -28,8 +28,8 @@ class ScheduledReminderTest {
         override suspend fun remove(id: String) = error("unused")
     }
 
-    private fun run(store: ScheduledTransfers) = runBlocking {
-        remind("plan-1", store, chainId = 5042002, show = { shown.add(it) })
+    private fun run(store: ScheduledTransfers, hasWallet: Boolean = true) = runBlocking {
+        remind("plan-1", store, chainId = 5042002, hasWallet = { hasWallet }, show = { shown.add(it) })
     }
 
     @Test
@@ -46,5 +46,11 @@ class ScheduledReminderTest {
     @Test
     fun aFileThatCannotBeReadKeepsTheReminder() {
         assertFalse(run(store { throw IOException("no key") }))
+    }
+
+    @Test
+    fun aWalletThatIsNotRestoredYetKeepsTheReminder() {
+        assertFalse(run(store { transfer }, hasWallet = false))
+        assertEquals(emptyList<ScheduledTransfer>(), shown)
     }
 }

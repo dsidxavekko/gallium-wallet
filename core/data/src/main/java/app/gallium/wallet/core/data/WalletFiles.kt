@@ -29,9 +29,11 @@ internal class OldPinStorage(private val context: Context) {
 
     fun exists(): Boolean = File(vaultDir, "c7").exists()
 
-    /** Best effort: each step runs even if an earlier one failed. Nothing deleted here can be opened any more. */
+    /**
+     * Best effort: each step runs even if an earlier one failed. Nothing deleted here can be opened any more. The
+     * vault file goes last: while it [exists], the rest may still be there.
+     */
     fun delete() {
-        runCatching { vaultDir.deleteRecursively() }
         // The second wallet of Gallium 0.8.x.
         runCatching { File(context.noBackupFilesDir, "w2").deleteRecursively() }
         runCatching { WalletFiles(context).file("device").delete() }
@@ -41,6 +43,7 @@ internal class OldPinStorage(private val context: Context) {
             keyStore.aliases().toList().filter { it == "gallium_device" || (it.startsWith("gallium_") && it.endsWith("_2")) }
                 .forEach(keyStore::deleteEntry)
         }
+        runCatching { vaultDir.deleteRecursively() }
     }
 
     private companion object {
