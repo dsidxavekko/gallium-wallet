@@ -33,12 +33,14 @@ import app.gallium.wallet.core.ui.motion.Motion
 /**
  * A group of rows on tinted tiles, like Android's own settings: big corners on the outside of the group,
  * small ones between tiles, a thin gap showing the background. Separates content without lines or borders.
+ * [animateSize] is off for a group whose content animates its own height: two animations would chase each other.
  */
 @Composable
-fun ListGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun ListGroup(modifier: Modifier = Modifier, animateSize: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     Column(
         // Rows that appear or go away (a contact match, a removed permission) grow and shrink the group smoothly.
-        modifier = modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).animateContentSize(Motion.snappy()),
+        modifier = modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+            .then(if (animateSize) Modifier.animateContentSize(Motion.snappy()) else Modifier),
         verticalArrangement = Arrangement.spacedBy(GroupGap),
         content = content,
     )
