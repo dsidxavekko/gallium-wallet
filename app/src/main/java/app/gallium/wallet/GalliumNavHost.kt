@@ -10,9 +10,6 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -23,6 +20,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,7 +58,8 @@ import app.gallium.wallet.core.ui.motion.backExit
 import app.gallium.wallet.core.ui.motion.fadeThrough
 import app.gallium.wallet.core.ui.motion.forwardEnter
 import app.gallium.wallet.core.ui.motion.forwardExit
-import app.gallium.wallet.core.ui.motion.sharedContainerWith
+import app.gallium.wallet.core.ui.motion.sharedContainerScreen
+import app.gallium.wallet.core.ui.motion.sharedElementWith
 import app.gallium.wallet.feature.backup.BackupCheckRoute
 import app.gallium.wallet.feature.backup.CloudBackupRoute
 import app.gallium.wallet.feature.contacts.ContactsRoute
@@ -186,7 +185,7 @@ private object Routes {
 /**
  * App navigation graph. Nested screens slide along the X axis (predictive back scrubs it). Two kinds of
  * screens morph instead: history details (the tapped row flies into the header) and Send / Receive opened
- * from the big Home buttons (the button grows into the screen). Those fade, and the shared elements move.
+ * from the big Home buttons (the button grows into the screen; going back is the usual slide).
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -226,13 +225,11 @@ private fun GalliumNavGraph(
     val explain: (String) -> Unit = { id ->
         GlossaryTerm.byId(id)?.let { term -> navController.navigate(Routes.glossary(term)) { launchSingleTop = true } }
     }
-    val currentTab = tabOf(navController.currentBackStackEntryAsState().value?.destination?.route)
-    CompositionLocalProvider(LocalExplain provides explain) {
-    Column(Modifier.fillMaxSize()) {
+    val openTab: (Tab) -> Unit = { navController.navigateToTab(it) }
+    CompositionLocalProvider(LocalExplain provides explain, LocalOpenTab provides openTab) {
     NavHost(
         navController = navController,
-        // The bar below already covers the system navigation inset: screens above it must not pad for it again.
-        modifier = Modifier.weight(1f).then(if (currentTab != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
+        modifier = Modifier.fillMaxSize(),
         startDestination = if (hasWallet) Routes.HOME else Routes.ONBOARDING,
         enterTransition = {
             when {
@@ -251,14 +248,14 @@ private fun GalliumNavGraph(
         popEnterTransition = {
             when {
                 targetState.isTabSwitchWith(initialState) -> fadeThrough().targetContentEnter
-                initialState.morphsFrom(targetState) -> morphEnter
+                initialState.morphsBackTo(targetState) -> morphEnter
                 else -> backEnter
             }
         },
         popExitTransition = {
             when {
                 targetState.isTabSwitchWith(initialState) -> fadeThrough().initialContentExit
-                initialState.morphsFrom(targetState) -> morphExit
+                initialState.morphsBackTo(targetState) -> morphExit
                 else -> backExit
             }
         },
@@ -267,14 +264,14 @@ private fun GalliumNavGraph(
         predictivePopEnterTransition = { _ ->
             when {
                 targetState.isTabSwitchWith(initialState) -> fadeThrough().targetContentEnter
-                initialState.morphsFrom(targetState) -> morphEnter
+                initialState.morphsBackTo(targetState) -> morphEnter
                 else -> backEnter
             }
         },
         predictivePopExitTransition = { _ ->
             when {
                 targetState.isTabSwitchWith(initialState) -> fadeThrough().initialContentExit
-                initialState.morphsFrom(targetState) -> morphExit
+                initialState.morphsBackTo(targetState) -> morphExit
                 else -> backExit
             }
         },
@@ -467,25 +464,6 @@ private fun GalliumNavGraph(
             SplitBillRoute(onBack = { navController.close(entry) })
         }
     }
-    AnimatedVisibility(
-        visible = currentTab != null,
-        enter = slideInVertically(tween(Motion.MEDIUM, easing = Motion.EmphasizedDecelerate)) { it },
-        exit = slideOutVertically(tween(Motion.SHORT, easing = Motion.EmphasizedAccelerate)) { it },
-    ) {
-        // Keeps the last tab selected while the bar slides away.
-        val shown = rememberLastTab(currentTab)
-        NavigationBar {
-            Tab.entries.forEach { tab ->
-                NavigationBarItem(
-                    selected = tab == shown,
-                    onClick = { if (tab != shown) navController.navigateToTab(tab) },
-                    icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                    label = { Text(stringResource(tab.label)) },
-                )
-            }
-        }
-    }
-    }
     }
 }
 
@@ -574,15 +552,48 @@ private fun NavGraphBuilder.screen(
     // Opaque, so a screen sliding away on back covers the one under it.
     val navScope = this
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        CompositionLocalProvider(LocalNavAnimatedScope provides navScope) { content(entry) }
+        CompositionLocalProvider(LocalNavAnimatedScope provides navScope) {
+            val tab = tabOf(route)
+            if (tab == null) content(entry) else TabScreen(tab) { content(entry) }
+        }
     }
 }
+
+/** Switches to a tab; provided by the nav host. */
+private val LocalOpenTab = staticCompositionLocalOf<(Tab) -> Unit> { {} }
+
+/**
+ * A top-level screen with the navigation bar under it. The bar belongs to the screen, so it slides with it: a bar
+ * outside the nav host came up during the back gesture and pushed the screen that was still open.
+ */
+@Composable
+private fun TabScreen(tab: Tab, content: @Composable () -> Unit) {
+    val openTab = LocalOpenTab.current
+    Column(Modifier.fillMaxSize()) {
+        // The bar already covers the system navigation inset: the screen above it must not pad for it again.
+        Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars)) { content() }
+        // One bar for all tabs: between two of them it stays in place while the screens fade.
+        NavigationBar(Modifier.sharedElementWith(TAB_BAR)) {
+            Tab.entries.forEach { item ->
+                NavigationBarItem(
+                    selected = item == tab,
+                    onClick = { if (item != tab) openTab(item) },
+                    icon = { Icon(painterResource(item.icon), contentDescription = null) },
+                    label = { Text(stringResource(item.label)) },
+                )
+            }
+        }
+    }
+}
+
+private const val TAB_BAR = "tab-bar"
 
 /** Send / Receive opened from the big Home buttons: the screen is the button, grown (container transform). */
 @Composable
 private fun HomeButtonContainer(entry: NavBackStackEntry, key: String, content: @Composable () -> Unit) {
     val morph = entry.fromHomeButton()
-    Box(Modifier.fillMaxSize().then(if (morph) Modifier.sharedContainerWith(key) else Modifier)) { content() }
+    val container = if (morph) Modifier.sharedContainerScreen(key).background(MaterialTheme.colorScheme.background) else Modifier
+    Box(Modifier.fillMaxSize().then(container)) { content() }
 }
 
 /** Opened by a Home button rather than an asset row, "Send again" or the tutorial (they pass arguments). */
@@ -611,13 +622,9 @@ private fun NavBackStackEntry.morphsFrom(from: NavBackStackEntry): Boolean {
     }
 }
 
+/** The same for going back; a Home button's screen grew out of it, but slides away like the others. */
+private fun NavBackStackEntry.morphsBackTo(to: NavBackStackEntry): Boolean =
+    destination.route == Routes.ACTIVITY && morphsFrom(to)
+
 private val morphEnter: EnterTransition = fadeIn(tween(Motion.MEDIUM, easing = Motion.EmphasizedDecelerate))
 private val morphExit: ExitTransition = fadeOut(tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate))
-
-/** [tab], or the last non-null one: the bar keeps its selection while it animates out. */
-@Composable
-private fun rememberLastTab(tab: Tab?): Tab? {
-    val last = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(tab) }
-    if (tab != null) last.value = tab
-    return last.value
-}

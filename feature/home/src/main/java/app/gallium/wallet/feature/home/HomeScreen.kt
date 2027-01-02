@@ -81,9 +81,11 @@ import app.gallium.wallet.core.ui.displayName
 import app.gallium.wallet.core.ui.motion.Motion
 import app.gallium.wallet.core.ui.motion.SharedKeys
 import app.gallium.wallet.core.ui.motion.cascade
+import app.gallium.wallet.core.ui.motion.fadesAsContainerGrows
 import app.gallium.wallet.core.ui.motion.pressScale
 import app.gallium.wallet.core.ui.motion.rememberCascade
-import app.gallium.wallet.core.ui.motion.sharedContainerWith
+import app.gallium.wallet.core.ui.motion.rememberSharedContainer
+import app.gallium.wallet.core.ui.motion.sharedContainerButton
 import app.gallium.wallet.core.ui.motion.valueChange
 import app.gallium.wallet.core.ui.theme.GalliumTheme
 
@@ -339,23 +341,25 @@ private fun ActionButtons(swapAvailable: Boolean, onSend: () -> Unit, onReceive:
         val receive = remember { MutableInteractionSource() }
         val swap = remember { MutableInteractionSource() }
         // Send and Receive grow into the screen they open (see GalliumNavHost).
+        val sendContainer = rememberSharedContainer(SharedKeys.SEND)
+        val receiveContainer = rememberSharedContainer(SharedKeys.RECEIVE)
         Button(
             onClick = onSend,
-            modifier = Modifier.weight(1f).aspectRatio(1f).sharedContainerWith(SharedKeys.SEND).pressScale(send, pressedScale = 0.96f),
+            modifier = Modifier.weight(1f).aspectRatio(1f).sharedContainerButton(sendContainer).pressScale(send, pressedScale = 0.96f),
             shape = MaterialTheme.shapes.extraLarge,
             contentPadding = ActionPadding,
             interactionSource = send,
         ) {
-            ActionLabel(CoreUiR.drawable.ic_send, stringResource(R.string.home_send))
+            ActionLabel(CoreUiR.drawable.ic_send, stringResource(R.string.home_send), Modifier.fadesAsContainerGrows(sendContainer))
         }
         FilledTonalButton(
             onClick = onReceive,
-            modifier = Modifier.weight(1f).aspectRatio(1f).sharedContainerWith(SharedKeys.RECEIVE).pressScale(receive, pressedScale = 0.96f),
+            modifier = Modifier.weight(1f).aspectRatio(1f).sharedContainerButton(receiveContainer).pressScale(receive, pressedScale = 0.96f),
             shape = MaterialTheme.shapes.extraLarge,
             contentPadding = ActionPadding,
             interactionSource = receive,
         ) {
-            ActionLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive))
+            ActionLabel(CoreUiR.drawable.ic_receive, stringResource(R.string.home_receive), Modifier.fadesAsContainerGrows(receiveContainer))
         }
         if (swapAvailable) {
             val swapName = stringResource(R.string.home_swap)
@@ -617,8 +621,8 @@ private fun BalanceText(text: String) {
 
 /** Icon over a one-line label, centered in a square button; a long translation shrinks instead of wrapping. */
 @Composable
-private fun ActionLabel(@DrawableRes icon: Int, text: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+private fun ActionLabel(@DrawableRes icon: Int, text: String, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(32.dp))
         val style = MaterialTheme.typography.titleMedium
         Text(

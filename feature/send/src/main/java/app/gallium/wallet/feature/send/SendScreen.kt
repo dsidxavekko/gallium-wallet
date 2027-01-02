@@ -66,8 +66,9 @@ fun SendScreen(onClose: () -> Unit, viewModel: SendViewModel = hiltViewModel()) 
             !viewModel.onBack() -> onClose()
         }
     }
-    // Always on: during "Sending…" Back must do nothing (the view model ignores it), not fall through and close Send.
-    BackHandler { back() }
+    // Off only on the first step, where Back just leaves: the nav host then moves the screen with the finger. On every
+    // other step it stays on: during "Sending…" Back must do nothing (the view model ignores it), not close Send.
+    BackHandler(enabled = scanning || step !is SendStep.Recipient) { back() }
     // Leaving the app (or locking it) before the payment starts going out stops it: nothing goes out unseen. A system
     // sheet over the app doesn't stop the activity, and neither rotating the phone is leaving.
     val activity = LocalActivity.current

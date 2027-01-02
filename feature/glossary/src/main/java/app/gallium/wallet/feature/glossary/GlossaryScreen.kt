@@ -1,7 +1,10 @@
 package app.gallium.wallet.feature.glossary
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -82,7 +85,7 @@ fun GlossaryScreen(onBack: () -> Unit, modifier: Modifier = Modifier, open: Glos
             }
             // One tile per term, each its own group so a tile can grow without moving the shape of its neighbours.
             items(terms, key = { it.id }) { term ->
-                ListGroup { TermTile(term, startOpen = term == open) }
+                ListGroup(animateSize = false) { TermTile(term, startOpen = term == open) }
             }
         }
     }
@@ -97,7 +100,6 @@ private fun TermTile(term: GlossaryTerm, startOpen: Boolean) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .animateContentSize(Motion.snappy())
                 .padding(horizontal = 16.dp, vertical = 16.dp)
                 .semantics(mergeDescendants = true) { stateDescription = state },
         ) {
@@ -109,7 +111,12 @@ private fun TermTile(term: GlossaryTerm, startOpen: Boolean) {
                     modifier = Modifier.size(24.dp),
                 )
             }
-            AnimatedVisibility(expanded) {
+            AnimatedVisibility(
+                expanded,
+                // Opens downwards from the title, so the first line is the first one to show.
+                enter = expandVertically(Motion.snappy(), expandFrom = Alignment.Top) + fadeIn(Motion.snappy()),
+                exit = shrinkVertically(Motion.snappy(), shrinkTowards = Alignment.Top) + fadeOut(Motion.snappy()),
+            ) {
                 Text(
                     stringResource(term.meaning),
                     style = MaterialTheme.typography.bodyLarge,
